@@ -1,0 +1,9 @@
+Orientation générale et public cible
+Les interfaces de la plateforme MNEMIA adoptent un style académique, sobre et professionnel, spécialement conçu pour répondre aux usages des enseignants-chercheurs et des étudiants du département. L'objectif est d'offrir un outil de travail efficace, rassurant et intuitif, sans éléments décoratifs superflus.
+Principes de conception à respecter par l'équipe
+• Interface épurée et fond clair : Privilégier des espaces aérés sur un fond clair (#F8FAF9 et #FFFFFF) afin de mettre en valeur le contenu scientifique et de limiter la fatigue visuelle.
+• Clarté et concision des textes : Éviter toute surcharge textuelle. Les libellés, consignes et descriptions doivent être courts, directs, simples à comprendre et parfaitement lisibles grâce à la hiérarchie typographique Manrope.
+• Navigation fluide et intuitive : Structurer les menus de façon logique pour permettre d'accéder à un mémoire, de lancer une recherche filtrée ou de déposer un travail en un minimum de clics.
+• Iconographie professionnelle : Utiliser exclusivement une bibliothèque d'icônes vectorielles uniformes et épurées (comme Lucide Icons ou Heroicons). L'usage d'emojis dans l'interface est strictement proscrit afin de préserver le sérieux institutionnel de l'application.
+• Champs de formulaire soignés : Soigner le design des champs de saisie et des barres de recherche en utilisant des bordures fines et douces (gris clair #CBD5E1 ou #E2E8F0), des arrondis légers (8 px) et un retour visuel subtil lors de la sélection, sans couleurs agressives.
+• Approche Responsive et PWA : Concevoir chaque écran pour qu'il s'adapte naturellement aux grands écrans d'ordinateur (consultation et encadrement) comme aux smartphones et tablettes (recherche rapide et installation en tant que Progressive Web App).

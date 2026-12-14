@@ -1,0 +1,10 @@
+Manrope de google font
+lien : https://fonts.google.com/specimen/Manrope
+
+Typographie officielle : Manrope
+La plateforme MNEMIA utilise exclusivement la police sans-serif Manrope afin de garantir une lecture fluide sur ordinateur comme sur mobile (PWA). La hiérarchie visuelle repose sur l'association stricte de la taille et de la graisse (poids) du texte :
+• Bold (700) est réservé aux titres principaux de pages et aux indicateurs clés pour capter immédiatement l'attention.
+• SemiBold (600) structure les titres des mémoires, les en-têtes de sections et les boutons d'action.
+• Medium (500) met en valeur les informations secondaires importantes (noms des auteurs, encadreurs, filtres et badges de statut).
+• Regular (400) est utilisé pour les résumés (abstracts), les descriptions et les champs de saisie afin d'assurer un confort de lecture prolongé.
+

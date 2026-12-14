@@ -1,0 +1,11 @@
+Choix de la palette principale
+Pour allier rigueur scientifique et modernité, l'identité visuelle de la plateforme MNEMIA repose sur l'association de deux teintes complémentaires :
+• Encre forestière (#24423B) — Couleur primaire : Ce vert profond évoque l'univers des bibliothèques, la pérennité du savoir et la confiance académique. Plus doux pour l'œil que le noir pur, il assure un confort de lecture optimal lors de la consultation des travaux de recherche.
+
+• Argile solaire (#E5A17E) — Couleur d'accent : Cette teinte chaude apporte une dimension humaine et originale qui permet de démarquer MNEMIA des portails universitaires classiques. Elle sert à guider l'attention de l'utilisateur vers les fonctionnalités clés.
+Règles d'application et d'accessibilité
+
+Afin de garantir une interface lisible, aérée et conforme aux bonnes pratiques d'ergonomie web (normes de contraste), la répartition des couleurs suit des règles strictes :
+• Structuration et lecture : L'Encre forestière (#24423B) est appliquée à la barre de navigation, aux titres hiérarchiques et aux textes principaux.
+• Interactions et mise en valeur : L'Argile solaire (#E5A17E) est réservée aux boutons d'action principaux (dépôt de mémoire, lancement de recherche), aux indicateurs actifs et aux étiquettes de mise en avant. Pour maintenir un contraste élevé, tout texte placé sur un fond Argile solaire est rédigé en Encre forestière.
+• Équilibre visuel : L'ensemble s'appuie sur un arrière-plan neutre en blanc cassé (#F8FAF9) et des cartes de contenu en blanc pur (#FFFFFF), offrant une présentation claire et sans surcharge visuelle.

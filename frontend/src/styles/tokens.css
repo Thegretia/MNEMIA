@@ -1,0 +1,11 @@
+/* Valeurs de la charte graphique (Charte_Graphique_Minimalist_MNEMIA/). */
+:root {
+  --couleur-primaire: #24423b; /* Encre forestière : navigation, titres, textes */
+  --couleur-accent: #e5a17e; /* Argile solaire : actions principales, éléments actifs */
+  --couleur-fond: #f8faf9;
+  --couleur-surface: #ffffff;
+  --couleur-bordure: #cbd5e1;
+  --couleur-bordure-douce: #e2e8f0;
+  --rayon: 8px;
+  --police: 'Manrope Variable', sans-serif;
+}

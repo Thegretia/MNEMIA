@@ -4,6 +4,7 @@ import AccountLocked from "./pages/AccountLocked";
 import AccountPending from "./pages/AccountPending";
 import ConfirmEmail from "./pages/ConfirmEmail";
 import Login from "./pages/Login";
+import Profile from "./pages/Profile";
 import { ComingSoon, ComingSoonPublic, NotFound } from "./pages/Placeholders";
 import Register from "./pages/Register";
 import RegisterSent from "./pages/RegisterSent";
@@ -36,7 +37,8 @@ export default function App() {
       <Route path="/import" element={guarded("Import", "tâche 13")} />
       <Route path="/revue/:id" element={guarded("Revue de la fiche", "tâche 15")} />
       <Route path="/administration" element={guarded("Administration")} />
-      <Route path="/profil" element={guarded("Mon profil", "tâche 11")} />
+      {/* Tâche 11 : Mon profil (tout utilisateur connecté) */}
+      <Route path="/profil" element={<RequireAuth><Profile /></RequireAuth>} />
       <Route path="/encadrements" element={guarded("Mes encadrements", "tâche 12")} />
       <Route path="/statistiques" element={guarded("Statistiques", "tâche 17")} />
       <Route path="/comptes" element={guarded("Comptes et rôles", "tâche 18")} />

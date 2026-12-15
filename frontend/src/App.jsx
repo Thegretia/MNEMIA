@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+﻿import { Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './layouts/AppLayout.jsx'
 import Administration from './pages/Administration/Administration.jsx'
 import Catalogue from './pages/Catalogue/Catalogue.jsx'
@@ -12,6 +12,7 @@ import LecteurPdf from './pages/LecteurPdf/LecteurPdf.jsx'
 import Profil from './pages/Profil/Profil.jsx'
 import RechercheParPage from './pages/RechercheParPage/RechercheParPage.jsx'
 import RevueFiche from './pages/RevueFiche/RevueFiche.jsx'
+import ConfirmationEmail from './pages/ConfirmationEmail/ConfirmationEmail.jsx'
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
         <Route index element={<Navigate to="/catalogue" replace />} />
         <Route path="connexion" element={<Connexion />} />
         <Route path="inscription" element={<Inscription />} />
+        <Route path="confirm-email" element={<ConfirmationEmail />} />
         <Route path="profil" element={<Profil />} />
         <Route path="catalogue" element={<Catalogue />} />
         <Route path="memoires/:id" element={<FicheMemoire />} />

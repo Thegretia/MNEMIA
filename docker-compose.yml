@@ -1,21 +1,71 @@
-# Services d'infrastructure uniquement. L'interface web, l'API Flask et le
-# worker IA (dossier de conception, §14.4) seront ajoutés avec leurs Dockerfile.
 services:
   db:
     image: pgvector/pgvector:pg17
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:?voir .env.example}
-      POSTGRES_USER: ${POSTGRES_USER:?voir .env.example}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?voir .env.example}
+      POSTGRES_DB: ${POSTGRES_DB:?Copie .env.example vers .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Copie .env.example vers .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configure le mot de passe PostgreSQL}
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
 
   redis:
     image: redis:7-alpine
     ports:
       - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      APP_NAME: MNEMIA API
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_HOST: db
+      DATABASE_PORT: 5432
+      DATABASE_NAME: ${POSTGRES_DB}
+      DATABASE_USER: ${POSTGRES_USER}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Configure JWT_SECRET_KEY dans .env}
+      JWT_ACCESS_MINUTES: ${JWT_ACCESS_MINUTES:-30}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      AUTH_COOKIE_SAMESITE: ${AUTH_COOKIE_SAMESITE:-lax}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      STORAGE_ROOT: /app/backend/var/documents
+      SEED_SUPERADMIN_EMAIL: ${SEED_SUPERADMIN_EMAIL:?Configure l’e-mail du super administrateur}
+      SEED_SUPERADMIN_PASSWORD: ${SEED_SUPERADMIN_PASSWORD:?Configure le mot de passe du super administrateur}
+      SEED_SUPERADMIN_NAME: ${SEED_SUPERADMIN_NAME:-MNEMIA Super Administrateur}
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    volumes:
+      - document-files:/app/backend/var/documents
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
 
 volumes:
   db-data:
+  document-files:

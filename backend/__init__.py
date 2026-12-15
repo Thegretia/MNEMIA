@@ -1,0 +1,1 @@
+"""MNEMIA backend application package."""

@@ -1,0 +1,158 @@
+from datetime import UTC, datetime, timedelta
+from secrets import token_urlsafe
+from typing import Annotated
+
+import jwt
+from fastapi import APIRouter, Depends, HTTPException, Response, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session, selectinload
+
+from backend.api.dependencies import CurrentUser
+from backend.core.config import Settings, get_settings
+from backend.core.security import create_access_token, verify_password
+from backend.db.models.identity import User, UserRole
+from backend.db.session import get_db
+from backend.domain.enums import AccountStatus
+from backend.schemas.auth import LoginRequest, UserRead
+from backend.services.roles import effective_role_codes
+
+
+router = APIRouter(prefix="/auth", tags=["Authentification"])
+MAX_LOGIN_ATTEMPTS = 5
+LOCKOUT_MINUTES = 15
+
+
+def serialize_user(user: User) -> UserRead:
+    return UserRead(
+        id=user.id,
+        full_name=user.full_name,
+        email=user.email,
+        account_status=user.account_status.value,
+        roles=sorted(effective_role_codes(user)),
+    )
+
+
+def set_session_cookies(
+    response: Response, *, access_token: str, csrf_token: str, settings: Settings
+) -> None:
+    max_age = settings.jwt_access_minutes * 60
+    cookie_options = {
+        "max_age": max_age,
+        "secure": settings.auth_cookie_secure,
+        "samesite": settings.auth_cookie_samesite,
+        "path": "/",
+    }
+    response.set_cookie(
+        key=settings.auth_cookie_name,
+        value=access_token,
+        httponly=True,
+        **cookie_options,
+    )
+    response.set_cookie(
+        key=settings.csrf_cookie_name,
+        value=csrf_token,
+        httponly=False,
+        **cookie_options,
+    )
+    response.headers["Cache-Control"] = "no-store"
+
+
+@router.post("/login", response_model=UserRead, summary="Ouvrir une session")
+def login(
+    payload: LoginRequest,
+    response: Response,
+    session: Annotated[Session, Depends(get_db)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> UserRead:
+    normalized_email = str(payload.email).strip().casefold()
+    user = session.scalar(
+        select(User)
+        .where(User.email == normalized_email)
+        .options(
+            selectinload(User.role_assignments)
+            .selectinload(UserRole.role)
+        )
+    )
+    now = datetime.now(UTC)
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Identifiants invalides ou compte indisponible.",
+        )
+    if user.locked_until is not None:
+        lock_until = user.locked_until
+        if lock_until.tzinfo is None:
+            lock_until = lock_until.replace(tzinfo=UTC)
+        if lock_until > now:
+            raise HTTPException(
+                status_code=status.HTTP_423_LOCKED,
+                detail="Compte temporairement bloqué après plusieurs échecs.",
+            )
+        user.locked_until = None
+        user.failed_login_attempts = 0
+
+    if user.account_status != AccountStatus.ACTIVE or not verify_password(
+        payload.password.get_secret_value(), user.password_hash
+    ):
+        if user.account_status == AccountStatus.ACTIVE:
+            user.failed_login_attempts += 1
+            if user.failed_login_attempts >= MAX_LOGIN_ATTEMPTS:
+                user.locked_until = now + timedelta(minutes=LOCKOUT_MINUTES)
+            session.commit()
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Identifiants invalides ou compte indisponible.",
+        )
+
+    user.failed_login_attempts = 0
+    user.locked_until = None
+    user.last_login_at = now
+    session.flush()
+    csrf_token = token_urlsafe(32)
+    access_token = create_access_token(
+        user_id=user.id,
+        token_version=user.token_version,
+        csrf_token=csrf_token,
+        settings=settings,
+    )
+    session.commit()
+    set_session_cookies(
+        response,
+        access_token=access_token,
+        csrf_token=csrf_token,
+        settings=settings,
+    )
+    return serialize_user(user)
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT, summary="Fermer la session")
+def logout(
+    response: Response,
+    user: CurrentUser,
+    session: Annotated[Session, Depends(get_db)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> Response:
+    user.token_version += 1
+    session.commit()
+    response.delete_cookie(
+        key=settings.auth_cookie_name,
+        path="/",
+        secure=settings.auth_cookie_secure,
+        httponly=True,
+        samesite=settings.auth_cookie_samesite,
+    )
+    response.delete_cookie(
+        key=settings.csrf_cookie_name,
+        path="/",
+        secure=settings.auth_cookie_secure,
+        httponly=False,
+        samesite=settings.auth_cookie_samesite,
+    )
+    response.headers["Cache-Control"] = "no-store"
+    response.status_code = status.HTTP_204_NO_CONTENT
+    return response
+
+
+@router.get("/me", response_model=UserRead, summary="Consulter la session active")
+def read_current_user(user: CurrentUser) -> UserRead:
+    return serialize_user(user)

@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import { RequireAuth } from "./components/Guards";
+import { RequireAuth, RequireRole } from "./components/Guards";
 import AccountLocked from "./pages/AccountLocked";
 import AccountPending from "./pages/AccountPending";
 import ConfirmEmail from "./pages/ConfirmEmail";
@@ -7,6 +7,7 @@ import Login from "./pages/Login";
 import { ComingSoon, ComingSoonPublic, NotFound } from "./pages/Placeholders";
 import Register from "./pages/Register";
 import RegisterSent from "./pages/RegisterSent";
+import Supervisions from "./pages/Supervisions";
 
 const guarded = (title: string, task?: string) => (
   <RequireAuth><ComingSoon title={title} task={task} /></RequireAuth>
@@ -37,7 +38,14 @@ export default function App() {
       <Route path="/revue/:id" element={guarded("Revue de la fiche", "tâche 15")} />
       <Route path="/administration" element={guarded("Administration")} />
       <Route path="/profil" element={guarded("Mon profil", "tâche 11")} />
-      <Route path="/encadrements" element={guarded("Mes encadrements", "tâche 12")} />
+      {/* Tâche 12 : Mes encadrements (rôle Enseignant ; le backend doit refaire ce contrôle) */}
+      <Route path="/encadrements" element={
+        <RequireAuth>
+          <RequireRole roles={["enseignant"]} action="consulter les encadrements" reserved="aux enseignants">
+            <Supervisions />
+          </RequireRole>
+        </RequireAuth>
+      } />
       <Route path="/statistiques" element={guarded("Statistiques", "tâche 17")} />
       <Route path="/comptes" element={guarded("Comptes et rôles", "tâche 18")} />
       <Route path="/references" element={guarded("Listes de référence", "tâche 19")} />

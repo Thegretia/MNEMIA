@@ -1,8 +1,9 @@
-﻿import '../../styles/auth.css'
+import React from 'react';
+import '../../styles/auth.css'
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import AuthLayout from "../../components/AuthLayout";
-import { AlertIcon, ArrowLeftIcon, CheckIcon, ClockIcon } from "../../components/Icons";
+import AuthLayout from "../../components/Auth/AuthLayout";
+import { AlertIcon, ArrowLeftIcon, CheckIcon, ClockIcon } from "../../components/Auth/Icons";
 import { confirmEmail } from "../../services/authApi";
 
 const ERRORS = {
@@ -94,6 +95,7 @@ export default function ConfirmEmailPage() {
     </AuthLayout>
   );
 }
+
 
 
 

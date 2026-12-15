@@ -1,4 +1,5 @@
-﻿import logoTile from "../../assets/logo-tile.png";
+import React from 'react';
+import logoTile from "../../assets/logo-tile.png";
 import logoMark from "../../assets/logo-mark.png";
 
 // variant "centered" : logo centré sur fond clair (mot de passe oublié)

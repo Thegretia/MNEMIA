@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+﻿import { Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './layouts/AppLayout.jsx'
 import Administration from './pages/Administration/Administration.jsx'
 import Catalogue from './pages/Catalogue/Catalogue.jsx'
@@ -12,6 +12,8 @@ import LecteurPdf from './pages/LecteurPdf/LecteurPdf.jsx'
 import Profil from './pages/Profil/Profil.jsx'
 import RechercheParPage from './pages/RechercheParPage/RechercheParPage.jsx'
 import RevueFiche from './pages/RevueFiche/RevueFiche.jsx'
+import MotDePasseOublie from './pages/MotDePasseOublie/MotDePasseOublie.jsx'
+import ReinitialisationMotDePasse from './pages/ReinitialisationMotDePasse/ReinitialisationMotDePasse.jsx'
 
 export default function App() {
   return (
@@ -20,6 +22,8 @@ export default function App() {
         <Route index element={<Navigate to="/catalogue" replace />} />
         <Route path="connexion" element={<Connexion />} />
         <Route path="inscription" element={<Inscription />} />
+        <Route path="forgot-password" element={<MotDePasseOublie />} />
+        <Route path="reset-password" element={<ReinitialisationMotDePasse />} />
         <Route path="profil" element={<Profil />} />
         <Route path="catalogue" element={<Catalogue />} />
         <Route path="memoires/:id" element={<FicheMemoire />} />
@@ -34,3 +38,4 @@ export default function App() {
     </Routes>
   )
 }
+

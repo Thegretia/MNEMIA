@@ -1,0 +1,97 @@
+.carte {
+  display: flex;
+  flex-direction: column;
+}
+.titre {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.outils {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.zoom {
+  min-width: 48px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-align: center;
+  color: #5b6b67;
+}
+.cadre {
+  max-height: 72vh;
+  padding: 20px;
+  overflow: auto;
+  background: #eef2f1;
+  border-radius: 10px;
+}
+.feuille {
+  position: relative;
+  min-width: 220px;
+  margin: 0 auto;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(20, 40, 35, 0.12);
+  transition: width 0.2s;
+}
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.zone {
+  position: absolute;
+  border: 1.5px dashed var(--couleur-accent);
+  border-radius: 4px;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.zoneActive {
+  background: rgba(229, 161, 126, 0.16);
+  border-style: solid;
+  border-color: #d98f68;
+}
+.etiquette {
+  position: absolute;
+  bottom: 100%;
+  left: -1px;
+  margin-bottom: 2px;
+  padding: 1px 6px;
+  background: var(--couleur-accent);
+  border-radius: 3px;
+  color: var(--couleur-primaire);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.squelette {
+  aspect-ratio: 3 / 4;
+  max-width: 420px;
+  margin: 0 auto;
+}
+.vide {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  aspect-ratio: 3 / 4;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 24px;
+  border: 1.5px dashed var(--couleur-bordure);
+  border-radius: 8px;
+  background: #fff;
+  text-align: center;
+  color: #5b6b67;
+}
+.vide p {
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .feuille {
+    transition: none;
+  }
+}

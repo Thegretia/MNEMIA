@@ -9,6 +9,7 @@ import FicheMemoire from './pages/FicheMemoire/FicheMemoire.jsx'
 import Import from './pages/Import/Import.jsx'
 import Inscription from './pages/Inscription/Inscription.jsx'
 import LecteurPdf from './pages/LecteurPdf/LecteurPdf.jsx'
+import ModifierMemoire from './pages/ModifierMemoire/ModifierMemoire.jsx'
 import Profil from './pages/Profil/Profil.jsx'
 import RechercheParPage from './pages/RechercheParPage/RechercheParPage.jsx'
 import RevueFiche from './pages/RevueFiche/RevueFiche.jsx'
@@ -24,6 +25,7 @@ export default function App() {
         <Route path="catalogue" element={<Catalogue />} />
         <Route path="memoires/:id" element={<FicheMemoire />} />
         <Route path="memoires/:id/lecture" element={<LecteurPdf />} />
+        <Route path="memoires/:id/modifier" element={<ModifierMemoire />} />
         <Route path="recherche-par-page" element={<RechercheParPage />} />
         <Route path="import" element={<Import />} />
         <Route path="revue/:id" element={<RevueFiche />} />

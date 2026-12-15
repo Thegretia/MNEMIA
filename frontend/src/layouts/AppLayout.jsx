@@ -7,6 +7,7 @@ const liens = [
   { to: '/recherche-par-page', label: 'Recherche par page' },
   { to: '/encadrements', label: 'Mes encadrements' },
   { to: '/import', label: 'Import' },
+  { to: '/gestion-memoires', label: 'Gestion des mémoires' },
   { to: '/administration', label: 'Administration' },
   { to: '/profil', label: 'Profil' },
   { to: '/connexion', label: 'Connexion' },

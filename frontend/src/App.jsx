@@ -6,6 +6,7 @@ import Connexion from './pages/Connexion/Connexion.jsx'
 import Encadrements from './pages/Encadrements/Encadrements.jsx'
 import PageIntrouvable from './pages/Erreurs/PageIntrouvable.jsx'
 import FicheMemoire from './pages/FicheMemoire/FicheMemoire.jsx'
+import GestionMemoires from './pages/GestionMemoires/GestionMemoires.jsx'
 import Import from './pages/Import/Import.jsx'
 import Inscription from './pages/Inscription/Inscription.jsx'
 import LecteurPdf from './pages/LecteurPdf/LecteurPdf.jsx'
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="memoires/:id/lecture" element={<LecteurPdf />} />
         <Route path="recherche-par-page" element={<RechercheParPage />} />
         <Route path="import" element={<Import />} />
+        <Route path="gestion-memoires" element={<GestionMemoires />} />
         <Route path="revue/:id" element={<RevueFiche />} />
         <Route path="encadrements" element={<Encadrements />} />
         <Route path="administration" element={<Administration />} />

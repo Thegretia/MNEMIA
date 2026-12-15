@@ -1,0 +1,38 @@
+/* Jetons issus des maquettes MNEMIA (à confirmer avec la charte).
+   Ne changer que ce fichier (idéalement partagé avec l'équipe 3.1). */
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/Manrope-VariableFont_wght.ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root {
+  --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Couleurs relevées sur les maquettes (valeurs approchées, à confirmer avec la charte) */
+  --color-bg: #f8faf9;
+  --color-surface: #ffffff;
+  --color-text: #1f3a33;
+  --color-text-muted: #4e555f;
+  --color-border: #d5dedb;
+  --color-primary: #24413c;          /* vert foncé : en-têtes, liens, navigation */
+  --color-primary-contrast: #ffffff;
+  --color-accent: #e5a07f;           /* saumon : boutons d'action principaux */
+  --color-accent-contrast: #24413c;
+  --color-success: #24413c;
+  --color-success-bg: #e3eeea;
+  --color-warning: #8a5a00;
+  --color-warning-bg: #fff3d6;
+  --color-error: #b42318;
+  --color-error-bg: #fdecea;
+  --color-focus: #24413c;
+  --color-wait: #83411e;          /* brun : texte « en attente » */
+  --color-wait-bg: #fdebe1;       /* fond d'icône « en attente » */
+  --color-surface-alt: #f4f7f6;   /* bloc d'étapes, puces */
+  --color-banner-sub: #9eb9b2;
+
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem;
+  --space-4: 1rem; --space-6: 1.5rem; --space-8: 2rem;
+  --radius: 14px;
+  --text-sm: 0.875rem; --text-base: 1rem; --text-lg: 1.25rem; --text-xl: 1.75rem;
+}

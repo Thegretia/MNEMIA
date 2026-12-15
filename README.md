@@ -9,7 +9,9 @@ Structure définie dans le dossier de conception, §14.1.
 ```
 ├── frontend/               # React + Vite + PWA
 ├── backend/
-│   ├── api/                # routes Flask / REST, auth, rôles
+│   ├── app/                # API FastAPI livrée (tâches 1 et 2) : routers, models, security
+│   ├── tests/              # tests pytest de l'API (cd backend && pytest)
+│   ├── api/                # (réservé) routes REST, auth, rôles
 │   ├── domain/             # règles métier, statuts, permissions
 │   ├── db/                 # PostgreSQL, migrations, repositories
 │   ├── services/           # import, recherche, export, RAG
@@ -30,3 +32,22 @@ Structure définie dans le dossier de conception, §14.1.
 ```
 
 Les données réelles et les secrets ne doivent jamais être ajoutés au dépôt.
+
+## Démarrage rapide
+
+```bash
+# Backend (http://localhost:8000, doc interactive : /docs)
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+python -m app.seed                 # comptes de démonstration (dev uniquement)
+uvicorn app.main:app --reload --port 8000
+
+# Frontend (http://localhost:5173, proxy /api vers :8000)
+cd frontend
+npm ci
+npm run dev
+```
+
+Avancement : tâches 1 (Connexion) et 2 (Inscription, confirmation, compte en attente) livrées, ainsi que le cadre de navigation. Les autres écrans sont des emplacements réservés. Détails : [docs/livraison-taches-1-2.md](docs/livraison-taches-1-2.md) et [docs/api.md](docs/api.md).

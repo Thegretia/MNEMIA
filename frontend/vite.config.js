@@ -1,4 +1,4 @@
-﻿import react from '@vitejs/plugin-react'
+import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
@@ -10,7 +10,7 @@ export default defineConfig({
       manifest: {
         name: 'MNEMIA',
         short_name: 'MNEMIA',
-        description: 'Archiver, rechercher et explorer les mÃ©moires du dÃ©partement.',
+        description: 'Archiver, rechercher et explorer les mémoires du département.',
         lang: 'fr',
         start_url: '/',
         display: 'standalone',
@@ -21,10 +21,8 @@ export default defineConfig({
           { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
           { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
-  test: { environment: 'jsdom', globals: true, setupFiles: './src/setupTests.js', css: false },
       },
     }),
   ],
   test: { environment: 'jsdom', globals: true, setupFiles: './src/setupTests.js', css: false },
 })
-

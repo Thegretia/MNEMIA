@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+from integration_recette.boucle_controlee.gerer_registre import promouvoir_initiale
 from integration_recette.boucle_controlee.promotion import ajouter_a_la_file, enregistrer_correction, porte_de_promotion
 from integration_recette.boucle_controlee.registre import enregistrer_candidat, lire, promouvoir, retour_arriere, version_active
 
@@ -48,3 +49,12 @@ def test_file_et_corrections(tmp_path: Path) -> None:
     assert chemin.exists()
     with pytest.raises(PermissionError):
         enregistrer_correction(tmp_path / "corrections", "MNM-000001", "theme", "a", "b", " ")
+
+
+def test_promotion_initiale_refusee_si_une_version_est_active(tmp_path: Path) -> None:
+    registre = tmp_path / "registre.json"
+    enregistrer_candidat(registre, "v1", {}, {})
+    enregistrer_candidat(registre, "v2", {}, {})
+    promouvoir_initiale(registre, "v1", "Responsable")
+    with pytest.raises(PermissionError):
+        promouvoir_initiale(registre, "v2", "Responsable")

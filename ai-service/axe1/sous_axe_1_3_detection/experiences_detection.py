@@ -118,11 +118,20 @@ def predire(detecteur: Any, couvertures: list[Couverture]) -> tuple[Predictions,
 def main() -> None:
     analyseur = argparse.ArgumentParser(description=__doc__)
     analyseur.add_argument("--sans-yolo", action="store_true")
+    analyseur.add_argument(
+        "--entrainer-graine", type=int, default=None, help="entraîne seulement cette graine, pour lancer les graines en parallèle"
+    )
     arguments = analyseur.parse_args()
     config = charger_configuration()
     p = config.section("detection")
     couvertures = charger_couvertures(config)
     DOSSIER.mkdir(parents=True, exist_ok=True)
+    if arguments.entrainer_graine is not None:
+        debut = time.perf_counter()
+        entrainer_yolo(config, couvertures, arguments.entrainer_graine)
+        trace = {"graine": arguments.entrainer_graine, "duree_s": round(time.perf_counter() - debut, 1)}
+        ecrire_json(DOSSIER / f"entrainement_yolo_graine_{arguments.entrainer_graine}.json", trace)
+        return
     resultats: dict[str, Any] = {"n_validation": 0, "methodes": {}, "plis": {}, "comparaisons": {}}
 
     heuristique = HeuristiqueMiseEnPage(config.section("corpus")["dpi_rendu"])
@@ -160,6 +169,9 @@ def main() -> None:
             debut = time.perf_counter()
             poids = entrainer_yolo(config, couvertures, graine)
             duree = time.perf_counter() - debut
+            fichier_trace = DOSSIER / f"entrainement_yolo_graine_{graine}.json"
+            if fichier_trace.exists():
+                duree = float(lire_json(fichier_trace)["duree_s"])
             detecteur = DetecteurYOLO(poids, p["taille_image_yolo"])
             nom = f"yolov8n_graine_{graine}"
             candidates[nom], temps_par_methode[nom] = predire(detecteur, validation)

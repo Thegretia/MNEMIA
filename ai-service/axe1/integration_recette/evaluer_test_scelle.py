@@ -25,6 +25,7 @@ from commun.hachage import sha256_fichier
 from commun.journalisation import configurer_journal
 from commun.metriques import champ_exact, metriques_binaires
 from commun.statistiques import bootstrap_ic
+from integration_recette.boucle_controlee.registre import lire as lire_registre
 from integration_recette.pipeline import executer
 from sous_axe_1_1_corpus.decoupage import FICHIER_EMPREINTE_PUBLIEE, NOM_ARCHIVE
 from sous_axe_1_3_detection.donnees_detection import Couverture
@@ -36,12 +37,14 @@ CHAMPS = ["theme", "auteurs", "encadrants", "annee", "resume"]
 journal = configurer_journal("test_scelle")
 
 
-def verifier_garde_fous(config: Configuration, autorise_par: str, aujourd_hui: date) -> Path:
+def verifier_garde_fous(config: Configuration, autorise_par: str, aujourd_hui: date, version: str) -> Path:
     ouverture = date.fromisoformat(config.section("decoupage")["date_ouverture_test"])
     if aujourd_hui < ouverture:
         raise PermissionError(f"ouverture du test interdite avant le {ouverture.isoformat()}")
     if not autorise_par.strip():
         raise PermissionError("l'ouverture exige le nom du responsable technique")
+    if lire_registre(config.chemin_boucle("registre"))["actif"] != version:
+        raise PermissionError(f"{version} n'est pas la version active du registre : la figer et la faire promouvoir d'abord")
     journal_ouverture = config.chemin("scelle") / "journal_ouverture.json"
     if journal_ouverture.exists():
         raise PermissionError("le test scellé a déjà été ouvert : une seule évaluation est permise")
@@ -102,7 +105,7 @@ def main() -> None:
     arguments = analyseur.parse_args()
     config = charger_configuration()
     maintenant = datetime.now(FUSEAU)
-    archive = verifier_garde_fous(config, arguments.autorise_par, maintenant.date())
+    archive = verifier_garde_fous(config, arguments.autorise_par, maintenant.date(), arguments.version)
     ecrire_json(
         config.chemin("scelle") / "journal_ouverture.json",
         {

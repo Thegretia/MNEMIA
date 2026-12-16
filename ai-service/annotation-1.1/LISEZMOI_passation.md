@@ -1,24 +1,28 @@
 # Passation — Sous-axe 1.1, lots d'annotation et contrôle croisé
-Responsable : KONO TCHOUMBA Jordan Julien Claude — préparé le 16/12/2026
+Responsable : KONO TCHOUMBA Jordan Julien Claude — mis à jour le 16/12/2026 (clôture J1)
 
-## État réel
+## État d'avancement (J1 — 16/12/2026)
 | Jour | Livrable | État |
-|---|---|---|
-| 16 | Fiche des 4 classes + exemple d'export | Prêts (exemple fait à la main, pas exporté d'un outil) |
-| 16 | Décision CVAT / LabelImg | Provisoire : test à faire (docs/decision_outil.md) |
-| 17 | Registre d'assignation + échantillon contrôlé | Script prêt ; manifeste requis |
-| 18 | Double vérification >= 10 % + taux de corrections | Script prêt ; annotations requises |
+| :--- | :--- | :--- |
+| 16 | Décision CVAT / LabelImg | Validé (`docs/decision_outil.md`) : CVAT retenu, LabelImg en repli |
+| 16 | Fiche des 4 classes + règles + exemple YOLO | Validé (`docs/guide_annotation.md`, `config/classes.txt`, `config/data.yaml`) |
+| 17 | Registre d'assignation + échantillon contrôlé | Script prêt (`scripts/lots.py`) ; en attente de `manifest.csv` (1.1) |
+| 18 | Double vérification >= 10 % + taux de corrections | Script prêt (`scripts/controle.py`) ; en attente des premiers exports YOLO |
 | 19 | Annotations v1 propres + rapport | À faire |
-| 20 | Annotations finales + rapport de contrôle | Gabarit prêt, à remplir |
+| 20 | Annotations finales + rapport de contrôle | Gabarit prêt (`docs/rapport_controle.md`), à remplir |
 
-## Reprendre le travail
-1. HALIMATOU / DASSI fournissent manifest.csv (colonnes document_id, split).
-2. `python scripts/lots.py manifest.csv registre_lots.csv`
-3. Chaque annotateur exporte en YOLO dans annotations/<NOM>/.
-4. Double annotation : `python scripts/controle.py annotations/A annotations/B`
-5. Remplir docs/rapport_controle.md.
+## Commandes d'exécution et de vérification
+1. **Générer le registre de répartition des lots (dès réception de `manifest.csv`) :**
+   ```bash
+   python scripts/lots.py manifest.csv registre_lots.csv
+   ```
+2. **Contrôler les exports YOLO et la double annotation (IoU >= 0,80) :**
+   ```bash
+   python scripts/controle.py annotations/A annotations/B
+   ```
+3. **Consigner les métriques :** reporter le taux de correction dans `docs/rapport_controle.md`.
 
-## Points à trancher par l'équipe
-- Volume : le plan Axe 1 vise 80 couvertures (100 à 120 si possible) ; le cahier des charges cite un repli à 300 pages complètes.
-- Heure limite : 20 h 00 (plan, interne) ; 23 h 59 (cahier). Suivre 20 h 00.
-- Valider avec 1.3 (TCHAKOENG) les règles de docs/guide_annotation.md avant d'annoter en série.
+## Règles de vigilance rappelées à l'équipe
+- **Confidentialité :** aucune image réelle de couverture, PDF ou annotation issue de données réelles ne doit être poussée sur GitHub.
+- **Volume & délais :** cible de 80 à 120 couvertures annotées ; clôture quotidienne GitHub + JIRA avant **20 h 00**.
+- **Alignement 1.3 :** vérifier avec TCHAKOENG DANDE Sosthene Franky l'import direct du `config/data.yaml` dans YOLOv8n.

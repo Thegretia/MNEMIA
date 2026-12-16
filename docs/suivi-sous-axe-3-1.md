@@ -16,10 +16,12 @@
   mémoires (CNN + RNN), le nom donne une identité claire : conserver
   les travaux académiques, les retrouver vite et les explorer.
 
-## 2. Charte graphique (NGAPOUT NGALEU Omar Messi)
+## 2. Charte graphique (réalisée avec NGAPOUT NGALEU Omar Messi)
 
-- **Branche de référence :** `ngapout_omar/`
-  (charte « Charte_Graphique_Minimalist_MNEMIA »).
+- **Dossier de référence :** `Charte_Graphique_Minimalist_MNEMIA/`
+  (à la racine du dépôt).
+- **Règle :** consulter la charte directement dans ce dossier,
+  sans dupliquer ses fichiers ici.
 - **Règle :** consulter la charte directement sur cette branche,
   sans dupliquer ses fichiers ici.
 - **Repères :** Encre forestière `#24423B`, Argile solaire

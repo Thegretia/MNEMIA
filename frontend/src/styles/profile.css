@@ -1,0 +1,37 @@
+/*
+ * Interface 11 « Mon profil ».
+ * Réutilise les variables de tokens.css / app.css (charte #24423B, #E5A17E, #F8FAF9, Manrope)
+ * et les classes partagées (.card, .field, .btn, .alert, .pill, .empty, .skeleton).
+ * Importé par la page : aucune modification des styles globaux.
+ */
+
+/* ---------- Commun ---------- */
+.page-title { color: var(--green); }
+.profile-stack { display: grid; gap: 18px; margin-top: 20px; }
+.profile-card { padding: 26px 24px 24px; }
+.profile-card + .profile-card { margin-top: 0; }
+.profile-sec { font-size: 18px; font-weight: 800; color: var(--green); }
+.profile-actions { display: flex; justify-content: flex-end; }
+.profile-btn { min-width: 150px; min-height: 48px; }
+.input[readonly] { background: var(--track); color: var(--muted); }
+.input:disabled { background: var(--track); cursor: not-allowed; }
+.profile-skeleton { height: 280px; }
+
+/* ---------- Identité (interface 11) ---------- */
+.profile-id { display: flex; align-items: center; gap: 18px; }
+.profile-id__avatar {
+  width: 84px; height: 84px; flex: none; border-radius: 50%;
+  background: var(--accent); color: var(--green);
+  display: grid; place-items: center; font-weight: 800; font-size: 26px;
+}
+.profile-id__text { min-width: 0; }
+.profile-id__name { font-size: 20px; font-weight: 800; color: var(--green); overflow-wrap: anywhere; }
+.profile-id__chips { margin: 8px 0 0; padding: 0; list-style: none; }
+.profile-form { margin-top: 26px; }
+
+/* ---------- Petits écrans ---------- */
+@media (max-width: 360px) {
+  .profile-id { flex-direction: column; align-items: flex-start; }
+  .profile-actions .btn { width: 100%; }
+}
+

@@ -1,21 +1,13 @@
-"""Contrats JSON des listes de référence : filières, années et enseignants (BF27)."""
+"""Contrats JSON des listes de référence : filières, années et enseignants (BF27).
+
+Dans les contrats de modification, un champ absent n’est pas modifié.
+"""
 
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
-from backend.schemas.admin import clean_text
-
-
-def _required_text(value: str) -> str:
-    cleaned = clean_text(value)
-    if cleaned is None:
-        raise ValueError("Ce champ ne peut pas être vide.")
-    return cleaned
-
-
-def _code(value: str) -> str:
-    return _required_text(value).upper().replace(" ", "_")
+from backend.schemas.text_fields import CodeText, NameText, OptionalText, RequiredText
 
 
 # --- Filières ------------------------------------------------------------------------------------
@@ -35,34 +27,14 @@ class ProgramCreate(BaseModel):
         json_schema_extra={"examples": [{"code": "SDIA", "name": "Science des données et IA"}]}
     )
 
-    code: str = Field(min_length=1, max_length=40)
-    name: str = Field(min_length=2, max_length=160)
-
-    @field_validator("code")
-    @classmethod
-    def _clean_code(cls, value: str) -> str:
-        return _code(value)
-
-    @field_validator("name")
-    @classmethod
-    def _clean_name(cls, value: str) -> str:
-        return _required_text(value)
+    code: CodeText = Field(max_length=40)
+    name: NameText = Field(max_length=160)
 
 
 class ProgramUpdate(BaseModel):
-    code: str | None = Field(default=None, min_length=1, max_length=40)
-    name: str | None = Field(default=None, min_length=2, max_length=160)
+    code: CodeText | None = Field(default=None, max_length=40)
+    name: NameText | None = Field(default=None, max_length=160)
     is_active: bool | None = None
-
-    @field_validator("code")
-    @classmethod
-    def _clean_code(cls, value: str | None) -> str | None:
-        return None if value is None else _code(value)
-
-    @field_validator("name")
-    @classmethod
-    def _clean_name(cls, value: str | None) -> str | None:
-        return None if value is None else _required_text(value)
 
 
 # --- Années --------------------------------------------------------------------------------------
@@ -81,24 +53,14 @@ class AcademicYearCreate(BaseModel):
     model_config = ConfigDict(json_schema_extra={"examples": [{"year": 2026, "label": "2025-2026"}]})
 
     year: int = Field(ge=1950, le=2100, description="Année de soutenance, comme `Memory.year`.")
-    label: str | None = Field(
+    label: OptionalText = Field(
         default=None, max_length=40, description="Par défaut « année-1–année », ex. 2025-2026."
     )
 
-    @field_validator("label")
-    @classmethod
-    def _clean_label(cls, value: str | None) -> str | None:
-        return clean_text(value)
-
 
 class AcademicYearUpdate(BaseModel):
-    label: str | None = Field(default=None, min_length=1, max_length=40)
+    label: RequiredText | None = Field(default=None, max_length=40)
     is_active: bool | None = None
-
-    @field_validator("label")
-    @classmethod
-    def _clean_label(cls, value: str | None) -> str | None:
-        return None if value is None else _required_text(value)
 
 
 # --- Enseignants ---------------------------------------------------------------------------------
@@ -128,9 +90,9 @@ class TeacherCreate(BaseModel):
         }
     )
 
-    full_name: str = Field(min_length=2, max_length=180)
+    full_name: NameText = Field(max_length=180)
     email: EmailStr | None = None
-    grade: str | None = Field(default=None, max_length=120)
+    grade: OptionalText = Field(default=None, max_length=120)
     user_id: UUID | None = Field(
         default=None, description="Compte applicatif de l’enseignant (rôle teacher), s’il existe."
     )
@@ -139,30 +101,10 @@ class TeacherCreate(BaseModel):
         description="Personne déjà connue (encadrant lu sur une page de garde) à rattacher.",
     )
 
-    @field_validator("full_name")
-    @classmethod
-    def _clean_name(cls, value: str) -> str:
-        return _required_text(value)
-
-    @field_validator("grade")
-    @classmethod
-    def _clean_grade(cls, value: str | None) -> str | None:
-        return clean_text(value)
-
 
 class TeacherUpdate(BaseModel):
-    full_name: str | None = Field(default=None, min_length=2, max_length=180)
+    full_name: NameText | None = Field(default=None, max_length=180)
     email: EmailStr | None = None
-    grade: str | None = Field(default=None, max_length=120)
-    user_id: UUID | None = None
+    grade: OptionalText = Field(default=None, max_length=120)
+    user_id: UUID | None = Field(default=None, description="`null` détache le compte lié.")
     is_active: bool | None = None
-
-    @field_validator("full_name")
-    @classmethod
-    def _clean_name(cls, value: str | None) -> str | None:
-        return None if value is None else _required_text(value)
-
-    @field_validator("grade")
-    @classmethod
-    def _clean_grade(cls, value: str | None) -> str | None:
-        return clean_text(value)

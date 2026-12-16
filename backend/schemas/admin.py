@@ -7,22 +7,12 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr, field_validator
 
 from backend.domain.password_policy import PASSWORD_MAX_LENGTH
-
-
-def clean_text(value: str | None) -> str | None:
-    """Supprime les espaces superflus; une chaîne vide devient ``None``."""
-    if value is None:
-        return None
-    value = " ".join(value.split())
-    return value or None
+from backend.schemas.text_fields import NameText, OptionalText
 
 
 StaffRoleCode = Literal["admin_staff", "administrator", "super_admin", "teacher"]
+MANAGEMENT_ROLE_CODES = frozenset({"admin_staff", "administrator", "super_admin"})
 RoleCode = Literal["student", "teacher", "admin_staff", "administrator", "super_admin"]
-
-
-class MessageResponse(BaseModel):
-    message: str
 
 
 # --- Comptes (BF25) ------------------------------------------------------------------------
@@ -74,52 +64,34 @@ class StaffAccountCreate(BaseModel):
         }
     )
 
-    full_name: str = Field(min_length=2, max_length=180)
+    full_name: NameText = Field(max_length=180)
     email: EmailStr
     password: SecretStr = Field(
         min_length=1,
         max_length=PASSWORD_MAX_LENGTH,
         description="Mot de passe initial : au moins 10 caractères, une lettre et un chiffre.",
     )
-    matricule: str | None = Field(default=None, max_length=80)
-    grade: str | None = Field(default=None, max_length=120)
+    matricule: OptionalText = Field(default=None, max_length=80)
+    grade: OptionalText = Field(default=None, max_length=120)
     roles: list[StaffRoleCode] = Field(
         default_factory=lambda: ["admin_staff"],
         min_length=1,
         description="Au moins un rôle de personnel (admin_staff, administrator ou super_admin).",
     )
 
-    @field_validator("full_name")
-    @classmethod
-    def _full_name(cls, value: str) -> str:
-        cleaned = clean_text(value)
-        if cleaned is None or len(cleaned) < 2:
-            raise ValueError("Le nom complet doit contenir au moins 2 caractères.")
-        return cleaned
-
-    @field_validator("matricule", "grade")
-    @classmethod
-    def _optional(cls, value: str | None) -> str | None:
-        return clean_text(value)
-
     @field_validator("roles")
     @classmethod
     def _staff_role_required(cls, value: list[str]) -> list[str]:
         unique = list(dict.fromkeys(value))
-        if not {"admin_staff", "administrator", "super_admin"}.intersection(unique):
+        if not MANAGEMENT_ROLE_CODES.intersection(unique):
             raise ValueError("Un compte du personnel doit avoir un rôle de personnel.")
         return unique
 
 
 class AccountStatusChange(BaseModel):
-    reason: str | None = Field(
+    reason: OptionalText = Field(
         default=None, max_length=500, description="Motif conservé dans le journal."
     )
-
-    @field_validator("reason")
-    @classmethod
-    def _reason(cls, value: str | None) -> str | None:
-        return clean_text(value)
 
 
 # --- Rôles (BF26) --------------------------------------------------------------------------

@@ -22,6 +22,10 @@ Amendement du 16 décembre 2026, avant toute mesure de cette expérience : ajout
 
 Règle : parmi les variantes dont le CER est significativement plus bas que celui de « aucun » (test des rangs signés de Wilcoxon apparié par page, correction de Holm), on retient celle de CER moyen le plus bas. Si aucune ne l'est, on retient « aucun ».
 
+Amendement du 16 décembre 2026, après l'échantillon d'exploration (50 documents, 66 pages) et avant l'échantillon de confirmation. Constats : (a) l'implémentation initiale utilisait un test bilatéral et le signe de la moyenne, ce qui pouvait retenir une variante meilleure en moyenne mais plus mauvaise sur la majorité des pages ; elle est corrigée en test unilatéral, conformément au texte de la règle ; (b) le test des rangs signés ignore l'amplitude des écarts, alors que l'enjeu principal est d'éviter les pages illisibles (CER supérieur à 0,5). Appliquée à l'exploration, la règle d'origine retient « aucun » ; cette décision est conservée pour l'exploration et publiée.
+
+Règle de confirmation : sur un second échantillon de 50 documents scannés du développement, disjoint du premier et tiré avec la graine globale + 1, on teste une seule hypothèse suggérée par l'exploration, « fond » contre « aucun », par un test de permutation unilatéral sur la moyenne des différences de CER par page (10 000 permutations, alpha 0,05, sans correction puisqu'il n'y a qu'un test). Si le test est significatif, « fond » devient le prétraitement par défaut ; sinon « aucun » est conservé.
+
 ## 4 Branches de classification
 
 Protocole : validation croisée stratifiée groupée à 5 plis sur le développement, répétée avec 3 graines, soit 15 mesures appariées par modèle. Métrique principale : aire sous la courbe ROC (AUC) sur la partie tenue à l'écart de chaque pli. Test : t corrigé de Nadeau et Bengio sur les 15 différences appariées (rapport test sur entraînement égal à 1/4).

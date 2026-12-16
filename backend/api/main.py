@@ -1,0 +1,39 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from backend.api.routers import admin, auth, health
+from backend.core.config import Settings, get_settings
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    application = FastAPI(
+        title=settings.app_name,
+        description=(
+            "API du catalogue sécurisé des mémoires de l’ENSPD. "
+            "La documentation interactive permet de tester la connexion et les rôles."
+        ),
+        version="0.1.0",
+        docs_url="/docs",
+        redoc_url="/redoc",
+        openapi_url="/openapi.json",
+    )
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origin_list,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "X-CSRF-Token"],
+    )
+    application.include_router(health.router)
+    application.include_router(auth.router, prefix="/api/v1")
+    application.include_router(admin.router, prefix="/api/v1")
+
+    @application.get("/", include_in_schema=False)
+    def root() -> dict[str, str]:
+        return {"application": settings.app_name, "docs": "/docs", "health": "/health/ready"}
+
+    return application
+
+
+app = create_app()

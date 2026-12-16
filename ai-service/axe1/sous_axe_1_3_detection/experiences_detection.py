@@ -45,6 +45,22 @@ def map_50(couvertures: list[Couverture], predictions: Predictions, seuil_iou: f
     return float(np.mean(valeurs)), par_classe
 
 
+def bootstrap_map(couvertures: list[Couverture], a: Predictions, repetitions: int = 2000, graine: int = 0) -> list[float]:
+    """Intervalle percentile à 95 % de la mAP d'une méthode, images rééchantillonnées avec remise."""
+    generateur = np.random.default_rng(graine)
+    valeurs = []
+    n = len(couvertures)
+    for _ in range(repetitions):
+        echantillon, pa = [], {}
+        for k, i in enumerate(generateur.integers(0, n, size=n)):
+            c = couvertures[i]
+            cle = f"{c.doc_id}#{k}"
+            echantillon.append(Couverture(cle, c.image, c.largeur, c.hauteur, c.type_pdf, c.fichier_pdf, c.pli, c.boites))
+            pa[cle] = a.get(c.doc_id, [])
+        valeurs.append(map_50(echantillon, pa)[0])
+    return [float(np.quantile(valeurs, 0.025)), float(np.quantile(valeurs, 0.975))]
+
+
 def bootstrap_difference(
     couvertures: list[Couverture], a: Predictions, b: Predictions, repetitions: int = 2000, graine: int = 0
 ) -> dict[str, float]:
@@ -178,7 +194,12 @@ def main() -> None:
             resultats.setdefault("entrainement_yolo_s", {})[nom] = round(duree, 1)
     for nom, preds in candidates.items():
         valeur, par_classe = map_50(validation, preds)
-        resultats["methodes"][nom] = {"map50": valeur, "ap50_par_classe": par_classe, "temps_cpu_s_par_page": temps_par_methode[nom]}
+        resultats["methodes"][nom] = {
+            "map50": valeur,
+            "ic95_bootstrap": bootstrap_map(validation, preds),
+            "ap50_par_classe": par_classe,
+            "temps_cpu_s_par_page": temps_par_methode[nom],
+        }
         ecrire_json(DOSSIER / f"predictions_validation_{nom}.json", preds)
     noms_yolo = [n for n in candidates if n.startswith("yolov8n")]
     if noms_yolo:

@@ -20,7 +20,7 @@ from pathlib import Path
 
 EXTENSIONS = {".py", ".md", ".txt", ".yaml", ".yml", ".cfg", ".toml", ".json", ".csv"}
 IGNORES = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", "node_modules", ".git"}
-FICHIERS_EXCLUS = {"controle_style.py"}
+FICHIERS_EXCLUS = {"controle_style.py", "test_controle_style.py"}
 FORMULATIONS = [
     "il est important de noter",
     "il convient de souligner",

@@ -16,7 +16,9 @@ Distance : moyenne, sur les pages, de la distance de Hamming normalisée entre e
 
 ## 3 Prétraitement des scans pour l'OCR
 
-Métrique : taux d'erreur caractères (CER) de Tesseract par page, sur un échantillon de pages scannées du développement. Ordre de simplicité : aucun, otsu, median_otsu, redressement_otsu, redressement_median_otsu, adaptatif.
+Métrique : taux d'erreur caractères (CER) de Tesseract par page, sur un échantillon de pages scannées du développement. Ordre de simplicité : aucun, otsu, fond, median_otsu, fond_otsu, redressement_otsu, redressement_fond_otsu, redressement_median_otsu, adaptatif.
+
+Amendement du 16 décembre 2026, avant toute mesure de cette expérience : ajout des variantes fond, fond_otsu et redressement_fond_otsu (division par le fond estimé). Raison : lors de la détection des doublons, Tesseract a rendu un texte vide sur 4 couvertures scannées ombrées, et la normalisation du fond a rétabli la lecture des 4. La règle de décision est inchangée.
 
 Règle : parmi les variantes dont le CER est significativement plus bas que celui de « aucun » (test des rangs signés de Wilcoxon apparié par page, correction de Holm), on retient celle de CER moyen le plus bas. Si aucune ne l'est, on retient « aucun ».
 

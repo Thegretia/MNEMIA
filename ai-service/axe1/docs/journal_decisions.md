@@ -125,3 +125,27 @@ Contexte : tâche J4. Options : Tesseract 5.3.4 (fra, psm 6) et EasyOCR 1.7.2 
 Wilcoxon unilatéral (EasyOCR inférieur à Tesseract) : p = 1,0. Choix : Tesseract. Alternative écartée : EasyOCR, à la fois moins précis et 23 fois plus coûteux en CPU sur ce corpus. Le sens inverse (Tesseract meilleur) n'a pas été testé formellement, la règle ne le prévoyant pas ; l'écart est donné à titre descriptif.
 
 Budget : 1 h prévu, 1 h 03 min mesuré (63 min de temps réel, dont l'essentiel pour EasyOCR), parce que l'entraînement de YOLOv8n a été lancé en parallèle. L'expérience a été menée à son terme ; le dépassement est signalé ici.
+
+## D10 Détecteur de zones
+
+Contexte : objectif O2, mAP@0,5 d'au moins 0,40 sur les quatre zones de couverture.
+
+Options : zones fixes, heuristique sur la mise en page, YOLOv8n (graines 11, 22 et 33, 20 époques à 320 pixels).
+
+Critère : règle écrite avant les résultats dans regles_decision.md. YOLOv8n n'est retenu que si l'intervalle bootstrap à 95 % de sa différence avec la meilleure méthode simple exclut zéro.
+
+Résultat : sur 45 couvertures de validation, zones fixes 0,132, heuristique 0,974 (IC 0,926 à 1,0), YOLOv8n 0,998 à 1,0 selon la graine. Différence YOLOv8n moins heuristique d'environ 0,025, borne basse de l'IC entre -0,0011 et 0,0 : zéro n'est pas exclu.
+
+Choix : heuristique, 0,136 s par page sans GPU, aucune dépendance sous AGPL-3.0.
+
+Alternative écartée : YOLOv8n, gain non significatif, licence AGPL-3.0 et entraînement d'environ 4 150 s par graine. Il reste le candidat si l'heuristique échoue sur des gabarits réels.
+
+## D11 Validation de bout en bout
+
+Contexte : O3 n'avait été mesuré qu'avec les boîtes vraies (D7).
+
+Mesure : heuristique, Tesseract, prétraitement « fond », marge 0,005, sur 45 mémoires et 225 champs du pli de validation.
+
+Résultat : 0,951 de champs exacts, IC bootstrap par document 0,916 à 0,982 ; 0,985 sur les PDF numériques et 0,900 sur les scans ; 0,17 s CPU par page en moyenne. Les recadrages prédits restent lisibles à 89 % au moins (année sur scans, n = 18).
+
+Choix : la chaîne est gelée telle quelle pour la version v0.5.0. Aucun réglage supplémentaire n'est fait à partir de ces chiffres.

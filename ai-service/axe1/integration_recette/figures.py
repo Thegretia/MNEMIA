@@ -141,7 +141,7 @@ def figure_detection() -> None:
         return
     comparaison = lire_json(fichier)
     validation = comparaison["n_validation"]
-    methodes = [m for m in comparaison["methodes"] if not m.endswith("_5_plis")]
+    methodes = [nom for nom, m in comparaison["methodes"].items() if "map50" in m]
     figure, axe = plt.subplots(figsize=(6.4, 3.4))
     for i, nom in enumerate(methodes):
         valeur = comparaison["methodes"][nom]["map50"]

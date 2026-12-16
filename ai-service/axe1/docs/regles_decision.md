@@ -44,6 +44,8 @@ Une courbe d'apprentissage (25 %, 50 % et 100 % de l'entraînement de chaque pli
 
 Le poids w de la moyenne pondérée w x score_image + (1 - w) x score_texte est choisi sur la grille 0 ; 0,1 ; ... ; 1 en maximisant l'AUC des prédictions hors pli du développement. Le seuil est le plus haut seuil qui atteint un rappel de 0,90 sur ces mêmes prédictions hors pli ; la marge par rapport à l'objectif O1 (0,85) absorbe une partie de l'écart attendu entre développement et test.
 
+Amendement du 16 décembre 2026, après la validation croisée et sans accès au test : appliquée à la lettre, la formule « plus haut seuil atteignant un rappel de 0,90 » rejette 10 % des mémoires même quand les scores hors pli séparent parfaitement les classes, puisqu'elle s'arrête au premier seuil qui atteint 0,90. Le seuil devient : parmi les seuils de rappel au moins égal à 0,90 et de précision maximale, le plus bas ; il est placé au milieu de l'intervalle qui le sépare du score immédiatement inférieur. L'intention de la règle, maximiser la précision sous contrainte de rappel, est inchangée.
+
 Ordre de simplicité : meilleure branche seule, moyenne pondérée, empilement par régression logistique. La fusion n'est retenue que si elle dépasse significativement la meilleure branche seule (test t corrigé sur l'AUC, 15 mesures).
 
 ## 6 Détection des quatre zones

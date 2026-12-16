@@ -21,8 +21,8 @@ from backend.schemas.admin.accounts import (
     RoleGrant,
     StaffAccountCreate,
 )
-from backend.services.admin import accounts
-from backend.services.admin.accounts import serialize_admin_user
+from backend.services.admin import account_queries, accounts, role_assignments
+from backend.services.admin.account_queries import serialize_admin_user
 
 
 router = APIRouter(prefix="/admin", tags=["Administration"])
@@ -33,7 +33,7 @@ OptionalReason = Annotated[AccountStatusChange | None, Body()]
 
 
 def _target(session: DbSession, user_id: UUID) -> User:
-    return call_service(accounts.get_user_or_404, session, user_id)
+    return call_service(account_queries.get_user_or_404, session, user_id)
 
 
 def _reason(payload: AccountStatusChange | None) -> str | None:
@@ -59,7 +59,7 @@ def list_users(
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> AdminUserPage:
-    users, total = accounts.list_users(
+    users, total = account_queries.list_users(
         session, status=account_status, role_code=role, query=q, page=page, page_size=page_size
     )
     return AdminUserPage(
@@ -205,7 +205,7 @@ def grant_role(
 ) -> AdminUserRead:
     target = _target(session, user_id)
     return serialize_admin_user(
-        call_service(accounts.grant_role, session, actor, target, payload.role_code)
+        call_service(role_assignments.grant_role, session, actor, target, payload.role_code)
     )
 
 
@@ -228,5 +228,5 @@ def revoke_role(
 ) -> AdminUserRead:
     target = _target(session, user_id)
     return serialize_admin_user(
-        call_service(accounts.revoke_role, session, actor, target, role_code)
+        call_service(role_assignments.revoke_role, session, actor, target, role_code)
     )

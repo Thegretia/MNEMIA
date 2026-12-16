@@ -1,184 +1,38 @@
-"""Administration des comptes (BF25) et attribution des rôles (BF26).
+"""Administration des comptes (BF25) : lecture, création du personnel, validation,
+désactivation, réactivation, déblocage et suppression.
 
-Les règles sont appliquées côté serveur :
-
-* un administrateur ne peut pas accorder ni retirer un rôle de gestion qu’il ne possède pas
-  lui-même (pas d’élévation de privilèges) ;
-* seul un super administrateur agit sur le compte d’un autre super administrateur ;
-* un administrateur ne peut ni se désactiver, ni se supprimer, ni se retirer ses propres
-  droits de gestion ;
-* il reste toujours au moins un super administrateur actif.
+Les garde-fous communs aux comptes et aux rôles sont dans ``guards.py``; un administrateur ne
+peut ni se désactiver ni se supprimer lui-même.
 """
 
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from uuid import UUID
 
-from sqlalchemy import delete, func, or_, select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy import delete, func, select
+from sqlalchemy.orm import Session
 
 from backend.core.security import hash_password
 from backend.db.models.audit import Notification
-from backend.db.models.identity import Role, User, UserRole
+from backend.db.models.identity import User, UserRole
 from backend.db.models.ingestion import DocumentSource, ImportBatch, ProcessingJob
 from backend.domain.enums import AccountStatus
 from backend.domain.password_policy import ensure_strong_password
-from backend.schemas.admin.accounts import (
-    MANAGEMENT_ROLE_CODES,
-    AdminUserRead,
-    RoleAssignmentRead,
-    StaffAccountCreate,
-)
+from backend.schemas.admin.accounts import StaffAccountCreate
+from backend.services.admin.account_queries import get_user_or_404
 from backend.services.admin.common import AdminError, audit_and_commit
-from backend.services.roles import effective_role_codes
+from backend.services.admin.guards import (
+    ensure_can_grant,
+    ensure_can_manage_target,
+    ensure_not_last_super_admin,
+    get_role,
+)
 
 
-MANAGEMENT_ROLES = MANAGEMENT_ROLE_CODES
+# --- Outils communs aux actions sur un compte ------------------------------------------------
 
 
-# --- Lecture --------------------------------------------------------------------------------
-
-
-def _with_roles():
-    return (
-        selectinload(User.role_assignments)
-        .selectinload(UserRole.role)
-        .selectinload(Role.parent_role)
-        .selectinload(Role.parent_role)
-    )
-
-
-def serialize_admin_user(user: User) -> AdminUserRead:
-    now = datetime.now(UTC)
-    locked_until = user.locked_until
-    if locked_until is not None and locked_until.tzinfo is None:
-        locked_until = locked_until.replace(tzinfo=UTC)
-    assignments = sorted(user.role_assignments, key=lambda item: item.role.code)
-    return AdminUserRead(
-        id=user.id,
-        full_name=user.full_name,
-        email=user.email,
-        matricule=user.matricule,
-        grade=user.grade,
-        account_status=user.account_status.value,
-        email_verified=user.email_verified_at is not None,
-        is_locked=locked_until is not None and locked_until > now,
-        last_login_at=user.last_login_at,
-        created_at=user.created_at,
-        roles=sorted(item.role.code for item in assignments if item.is_active),
-        effective_roles=sorted(effective_role_codes(user)),
-        role_assignments=[
-            RoleAssignmentRead(
-                code=item.role.code,
-                name=item.role.name,
-                is_active=item.is_active,
-                granted_at=item.granted_at,
-                granted_by_id=item.granted_by_id,
-            )
-            for item in assignments
-        ],
-    )
-
-
-def list_users(
-    session: Session,
-    *,
-    status: AccountStatus | None = None,
-    role_code: str | None = None,
-    query: str | None = None,
-    page: int = 1,
-    page_size: int = 20,
-) -> tuple[list[User], int]:
-    statement = select(User)
-    if status is not None:
-        statement = statement.where(User.account_status == status)
-    if role_code:
-        statement = statement.where(
-            User.id.in_(
-                select(UserRole.user_id)
-                .join(Role, Role.id == UserRole.role_id)
-                .where(Role.code == role_code, UserRole.is_active.is_(True))
-            )
-        )
-    if query:
-        pattern = f"%{query.strip().casefold()}%"
-        statement = statement.where(
-            or_(
-                func.lower(User.full_name).like(pattern),
-                func.lower(User.email).like(pattern),
-                func.lower(func.coalesce(User.matricule, "")).like(pattern),
-            )
-        )
-    total = session.scalar(select(func.count()).select_from(statement.subquery())) or 0
-    users = session.scalars(
-        statement.options(_with_roles())
-        .order_by(User.created_at.desc(), User.email)
-        .offset((page - 1) * page_size)
-        .limit(page_size)
-    ).all()
-    return list(users), total
-
-
-def get_user_or_404(session: Session, user_id: UUID) -> User:
-    user = session.scalar(select(User).where(User.id == user_id).options(_with_roles()))
-    if user is None:
-        raise AdminError(404, "Compte introuvable.")
-    return user
-
-
-# --- Garde-fous ------------------------------------------------------------------------------
-
-
-def _get_role(session: Session, code: str) -> Role:
-    role = session.scalar(select(Role).where(Role.code == code))
-    if role is None:
-        raise AdminError(
-            409, f"Le rôle « {code} » n’existe pas encore : lance le seeder des rôles."
-        )
-    return role
-
-
-def _ensure_can_manage_target(actor: User, target: User) -> None:
-    if "super_admin" in effective_role_codes(target) and "super_admin" not in effective_role_codes(
-        actor
-    ):
-        raise AdminError(403, "Seul un super administrateur peut gérer ce compte.")
-
-
-def _ensure_can_grant(actor: User, role_code: str) -> None:
-    if role_code in MANAGEMENT_ROLES and role_code not in effective_role_codes(actor):
-        raise AdminError(
-            403, "Tu ne peux pas attribuer ni retirer un rôle de gestion que tu ne possèdes pas."
-        )
-
-
-def _active_super_admin_count(session: Session) -> int:
-    return (
-        session.scalar(
-            select(func.count(func.distinct(UserRole.user_id)))
-            .join(Role, Role.id == UserRole.role_id)
-            .join(User, User.id == UserRole.user_id)
-            .where(
-                Role.code == "super_admin",
-                UserRole.is_active.is_(True),
-                User.account_status == AccountStatus.ACTIVE,
-            )
-        )
-        or 0
-    )
-
-
-def _ensure_not_last_super_admin(session: Session, target: User) -> None:
-    if (
-        _active_assignment(target, "super_admin") is not None
-        and target.account_status == AccountStatus.ACTIVE
-        and _active_super_admin_count(session) <= 1
-    ):
-        raise AdminError(409, "Impossible : il doit rester au moins un super administrateur actif.")
-
-
-def _audit_user_action(
+def audit_user_action(
     session: Session,
     actor: User,
     target: User,
@@ -197,12 +51,12 @@ def _audit_user_action(
     )
 
 
-def _clear_login_lock(user: User) -> None:
+def clear_login_lock(user: User) -> None:
     user.failed_login_attempts = 0
     user.locked_until = None
 
 
-def _reload(session: Session, user: User) -> User:
+def reload_user(session: Session, user: User) -> User:
     """Relit le compte et ses rôles après validation, pour une réponse à jour."""
     session.expire(user)
     return get_user_or_404(session, user.id)
@@ -219,7 +73,7 @@ def create_staff_account(session: Session, actor: User, payload: StaffAccountCre
     except ValueError as exc:
         raise AdminError(422, str(exc)) from exc
     for code in payload.roles:
-        _ensure_can_grant(actor, code)
+        ensure_can_grant(actor, code)
 
     if session.scalar(select(User.id).where(func.lower(User.email) == email)) is not None:
         raise AdminError(409, "Un compte utilise déjà cette adresse électronique.")
@@ -228,7 +82,7 @@ def create_staff_account(session: Session, actor: User, payload: StaffAccountCre
     ):
         raise AdminError(409, "Ce matricule est déjà utilisé.")
 
-    roles = [_get_role(session, code) for code in payload.roles]
+    roles = [get_role(session, code) for code in payload.roles]
     user = User(
         full_name=payload.full_name,
         email=email,
@@ -244,7 +98,7 @@ def create_staff_account(session: Session, actor: User, payload: StaffAccountCre
         session.add(
             UserRole(user_id=user.id, role_id=role.id, granted_by_id=actor.id, is_active=True)
         )
-    _audit_user_action(
+    audit_user_action(
         session,
         actor,
         user,
@@ -253,7 +107,7 @@ def create_staff_account(session: Session, actor: User, payload: StaffAccountCre
         email=email,
         roles=list(payload.roles),
     )
-    return _reload(session, user)
+    return reload_user(session, user)
 
 
 def validate_account(
@@ -271,8 +125,8 @@ def validate_account(
             "Relance l’utilisateur ou valide avec force=true.",
         )
     target.account_status = AccountStatus.ACTIVE
-    _clear_login_lock(target)
-    _audit_user_action(
+    clear_login_lock(target)
+    audit_user_action(
         session,
         actor,
         target,
@@ -289,13 +143,13 @@ def deactivate_account(
 ) -> User:
     if target.id == actor.id:
         raise AdminError(409, "Tu ne peux pas désactiver ton propre compte.")
-    _ensure_can_manage_target(actor, target)
+    ensure_can_manage_target(actor, target)
     if target.account_status == AccountStatus.DISABLED:
         raise AdminError(409, "Ce compte est déjà désactivé.")
-    _ensure_not_last_super_admin(session, target)
+    ensure_not_last_super_admin(session, target)
     target.account_status = AccountStatus.DISABLED
     target.token_version += 1  # révoque immédiatement les sessions ouvertes
-    _audit_user_action(
+    audit_user_action(
         session,
         actor,
         target,
@@ -309,12 +163,12 @@ def deactivate_account(
 def reactivate_account(
     session: Session, actor: User, target: User, *, reason: str | None = None
 ) -> User:
-    _ensure_can_manage_target(actor, target)
+    ensure_can_manage_target(actor, target)
     if target.account_status != AccountStatus.DISABLED:
         raise AdminError(409, "Seul un compte désactivé peut être réactivé.")
     target.account_status = AccountStatus.ACTIVE
-    _clear_login_lock(target)
-    _audit_user_action(
+    clear_login_lock(target)
+    audit_user_action(
         session,
         actor,
         target,
@@ -326,9 +180,9 @@ def reactivate_account(
 
 
 def unlock_account(session: Session, actor: User, target: User) -> User:
-    _ensure_can_manage_target(actor, target)
-    _clear_login_lock(target)
-    _audit_user_action(
+    ensure_can_manage_target(actor, target)
+    clear_login_lock(target)
+    audit_user_action(
         session, actor, target, "account.unlocked", "Le compte n’a pas pu être débloqué."
     )
     return target
@@ -348,8 +202,8 @@ def _has_import_history(session: Session, user: User) -> bool:
 def delete_account(session: Session, actor: User, target: User) -> None:
     if target.id == actor.id:
         raise AdminError(409, "Tu ne peux pas supprimer ton propre compte.")
-    _ensure_can_manage_target(actor, target)
-    _ensure_not_last_super_admin(session, target)
+    ensure_can_manage_target(actor, target)
+    ensure_not_last_super_admin(session, target)
     if _has_import_history(session, target):
         raise AdminError(
             409,
@@ -359,7 +213,7 @@ def delete_account(session: Session, actor: User, target: User) -> None:
     session.execute(delete(Notification).where(Notification.user_id == target.id))
     session.expire(target, ["notifications"])
     session.delete(target)
-    _audit_user_action(
+    audit_user_action(
         session,
         actor,
         target,
@@ -368,56 +222,3 @@ def delete_account(session: Session, actor: User, target: User) -> None:
         email=target.email,
         full_name=target.full_name,
     )
-
-
-# --- BF26 : rôles -------------------------------------------------------------------------------
-
-
-def _active_assignment(user: User, role_code: str) -> UserRole | None:
-    return next(
-        (item for item in user.role_assignments if item.is_active and item.role.code == role_code),
-        None,
-    )
-
-
-def grant_role(session: Session, actor: User, target: User, role_code: str) -> User:
-    _ensure_can_manage_target(actor, target)
-    _ensure_can_grant(actor, role_code)
-    role = _get_role(session, role_code)
-    assignment = next((item for item in target.role_assignments if item.role_id == role.id), None)
-    if assignment is not None and assignment.is_active:
-        raise AdminError(409, "Ce rôle est déjà attribué à ce compte.")
-    if assignment is None:
-        # Sinon, une ancienne attribution retirée est simplement réactivée.
-        assignment = UserRole(user_id=target.id, role_id=role.id)
-        target.role_assignments.append(assignment)
-    assignment.is_active = True
-    assignment.granted_by_id = actor.id
-    assignment.granted_at = datetime.now(UTC)
-    _audit_user_action(
-        session, actor, target, "role.granted", "Le rôle n’a pas pu être attribué.", role=role_code
-    )
-    return _reload(session, target)
-
-
-def revoke_role(session: Session, actor: User, target: User, role_code: str) -> User:
-    _ensure_can_manage_target(actor, target)
-    _ensure_can_grant(actor, role_code)
-    if target.id == actor.id and role_code in MANAGEMENT_ROLES:
-        raise AdminError(409, "Tu ne peux pas retirer tes propres droits de gestion.")
-    assignment = _active_assignment(target, role_code)
-    if assignment is None:
-        raise AdminError(404, "Ce rôle n’est pas attribué à ce compte.")
-    if role_code == "super_admin":
-        _ensure_not_last_super_admin(session, target)
-    if sum(1 for item in target.role_assignments if item.is_active) <= 1:
-        raise AdminError(
-            409, "Un compte doit garder au moins un rôle : attribue d’abord le nouveau rôle."
-        )
-    # Le retrait est conservé (is_active = false) pour garder la trace de l’attribution.
-    assignment.is_active = False
-    assignment.granted_by_id = actor.id
-    _audit_user_action(
-        session, actor, target, "role.revoked", "Le rôle n’a pas pu être retiré.", role=role_code
-    )
-    return _reload(session, target)

@@ -56,7 +56,13 @@ backend/
 │   └── text_fields.py            # champs texte nettoyés partagés
 ├── services/admin/               # règles métier
 │   ├── common.py                 # AdminError, get_or_404, audit_and_commit
-│   ├── accounts.py · audit_journal.py · references.py · stats.py
+│   ├── guards.py                 # garde-fous : élévation de privilèges, dernier super admin
+│   ├── account_queries.py        # liste, détail et sérialisation des comptes
+│   ├── accounts.py               # actions sur les comptes (BF25)
+│   ├── role_assignments.py       # attribution et retrait des rôles (BF26)
+│   ├── references/               # programs.py · years.py · teachers.py · _shared.py (BF27)
+│   ├── audit_journal.py          # lecture du journal (BF28)
+│   └── stats.py                  # statistiques (BF24)
 ├── db/models/reference.py        # AcademicYear, Teacher (migration 0002_reference_lists)
 └── tests/admin/                  # tests de ces fonctionnalités et helpers.py
 ```

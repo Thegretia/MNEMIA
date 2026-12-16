@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { RequireAuth, RequireRole } from "./components/Guards";
+import { EcranImport, EcranMemoires, VersModification } from "./pages/EcransGestion";
 import AccountLocked from "./pages/AccountLocked";
 import AccountPending from "./pages/AccountPending";
 import Backups from "./pages/Backups";
@@ -31,11 +32,12 @@ export default function App() {
       {/* Autres tâches : emplacements réservés */}
       <Route path="/catalogue" element={guarded("Catalogue", "tâche 6")} />
       <Route path="/recherche-par-page" element={guarded("Recherche par page", "tâche 7")} />
-      <Route path="/memoires" element={guarded("Mémoires", "tâche 14")} />
+      <Route path="/memoires" element={<EcranMemoires />} />
+      <Route path="/memoires/:id/modifier" element={<VersModification />} />
       <Route path="/memoires/:id" element={guarded("Fiche mémoire", "tâche 8")} />
       <Route path="/memoires/:id/modification" element={guarded("Modification du mémoire", "tâche 16")} />
       <Route path="/memoires/:id/lecture" element={guarded("Lecteur PDF", "tâche 9")} />
-      <Route path="/import" element={guarded("Import", "tâche 13")} />
+      <Route path="/import" element={<EcranImport />} />
       <Route path="/revue/:id" element={guarded("Revue de la fiche", "tâche 15")} />
       <Route path="/administration" element={guarded("Administration")} />
       {/* Tâche 11 : Mon profil (tout utilisateur connecté) */}

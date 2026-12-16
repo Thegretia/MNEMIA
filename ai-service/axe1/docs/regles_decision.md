@@ -54,6 +54,8 @@ Ordre de simplicité : zones fixes (boîte médiane par classe), heuristique de 
 
 Règle : une méthode plus complexe est retenue seulement si l'intervalle bootstrap apparié à 95 % (2 000 rééchantillonnages des images) de la différence de mAP avec la méthode plus simple exclut zéro. Comme YOLOv8n est sous AGPL-3.0, il doit en plus dépasser significativement la meilleure méthode sous licence permissive pour être retenu par défaut.
 
+Précision du 16 décembre 2026, avant l'entraînement de YOLOv8n : pour YOLOv8n, la condition doit être remplie pour au moins 2 graines sur 3 ; le modèle livré est alors celui de la graine médiane en mAP. Les poids sont ceux de la dernière époque, sans sélection sur le pli de validation. Le nombre d'époques (30) et la taille d'image (512) sont imposés par le budget de calcul CPU et ne sont pas réglés.
+
 ## 7 Moteur OCR
 
 Métrique principale : CER sur les zones et la page de résumé des mémoires scannés du développement ; métriques secondaires : exactitude des champs et temps CPU par page. Ordre de simplicité : Tesseract, puis EasyOCR.

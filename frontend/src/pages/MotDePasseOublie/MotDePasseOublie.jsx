@@ -1,10 +1,11 @@
-﻿import '../../styles/auth.css'
+import React from 'react';
+import '../../styles/auth.css'
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import AuthLayout from "../components/AuthLayout";
-import { ArrowLeftIcon, CheckCircleIcon, SendIcon } from "../components/Icons";
-import { requestPasswordReset } from "../api/authApi";
-import { isEmailValid } from "../lib/passwordRules";
+import AuthLayout from "../../components/Auth/AuthLayout";
+import { ArrowLeftIcon, CheckCircleIcon, SendIcon } from "../../components/Auth/Icons";
+import { requestPasswordReset } from "../../services/authApi";
+import { isEmailValid } from "../../utils/passwordRules";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");

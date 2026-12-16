@@ -1,5 +1,6 @@
-﻿import logoTile from "../assets/logo-tile.png";
-import logoMark from "../assets/logo-mark.png";
+import React from 'react';
+import logoTile from "../../assets/logo-tile.png";
+import logoMark from "../../assets/logo-mark.png";
 
 // variant "centered" : logo centré sur fond clair (mot de passe oublié)
 // variant "banner"   : bandeau vert "MNEMIA — Archives des mémoires — ENSPD" (écrans d'état)

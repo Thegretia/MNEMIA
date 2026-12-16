@@ -1,10 +1,11 @@
-﻿import '../../styles/auth.css'
+import React from 'react';
+import '../../styles/auth.css'
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import AuthLayout from "../components/AuthLayout";
-import { AlertIcon, EyeIcon, EyeOffIcon } from "../components/Icons";
-import { resetPassword } from "../api/authApi";
-import { checkPassword, isPasswordValid } from "../lib/passwordRules";
+import AuthLayout from "../../components/Auth/AuthLayout";
+import { AlertIcon, EyeIcon, EyeOffIcon } from "../../components/Auth/Icons";
+import { resetPassword } from "../../services/authApi";
+import { checkPassword, isPasswordValid } from "../../utils/passwordRules";
 
 const ERRORS = {
   TOKEN_EXPIRED: "Ce lien a expiré. Refaites une demande de réinitialisation.",

@@ -1,10 +1,11 @@
 import { AlertTriangle, Loader, Pencil, Search, Upload } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Acces, StatutMemoire } from '../../components/Pastilles.jsx'
-import { MEMOIRES_CHANGES, memoiresApi } from '../../services/memoires.js'
+import { Acces, StatutMemoire } from '../../components/Pastilles'
+import { ApiError } from '../../api/client'
+import { MEMOIRES_CHANGES, memoiresApi, type Compteurs, type Fiche, type References, type StatutFiche } from '../../services/memoires'
 
-const ONGLETS = [
+const ONGLETS: { cle: '' | StatutFiche; libelle: string }[] = [
   { cle: '', libelle: 'Toutes' },
   { cle: 'a_verifier', libelle: 'À vérifier' },
   { cle: 'publie', libelle: 'Publiées' },
@@ -22,18 +23,18 @@ export default function GestionMemoires() {
   const qUrl = params.get('q') ?? ''
 
   const [q, setQ] = useState(qUrl)
-  const [lignes, setLignes] = useState([])
+  const [lignes, setLignes] = useState<Fiche[]>([])
   const [total, setTotal] = useState(0)
-  const [compteurs, setCompteurs] = useState(null)
+  const [compteurs, setCompteurs] = useState<Compteurs | null>(null)
   const [page, setPage] = useState(1)
   const [chargement, setChargement] = useState(true)
   const [pageSuivante, setPageSuivante] = useState(false)
-  const [erreur, setErreur] = useState(null)
-  const [refs, setRefs] = useState({ filieres: [], annees: [] })
+  const [erreur, setErreur] = useState<string | null>(null)
+  const [refs, setRefs] = useState<References>({ filieres: [], annees: [] })
   const derniere = useRef(0)
 
   const definirParam = useCallback(
-    (cle, valeur) => {
+    (cle: string, valeur: string) => {
       setParams(
         (ancien) => {
           const n = new URLSearchParams(ancien)
@@ -61,7 +62,7 @@ export default function GestionMemoires() {
   }, [q, qUrl, definirParam])
 
   const charger = useCallback(
-    async (p) => {
+    async (p: number) => {
       const id = ++derniere.current
       if (p === 1) setChargement(true)
       else setPageSuivante(true)
@@ -74,7 +75,7 @@ export default function GestionMemoires() {
         setCompteurs(r.counts)
         setPage(p)
       } catch (e) {
-        if (id === derniere.current) setErreur(e.message || 'Erreur de chargement.')
+        if (id === derniere.current) setErreur(e instanceof ApiError ? e.message : 'Erreur de chargement.')
       } finally {
         if (id === derniere.current) {
           setChargement(false)
@@ -196,7 +197,7 @@ export default function GestionMemoires() {
   )
 }
 
-function LigneMemoire({ m }) {
+function LigneMemoire({ m }: { m: Fiche }) {
   const meta = [m.auteurs.join(', ') || 'Auteur non détecté', m.annee ?? 'Année ?', m.filiere?.affichage]
     .filter(Boolean)
     .join(' · ')

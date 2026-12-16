@@ -1,8 +1,8 @@
 import { Navigate, useParams } from "react-router-dom";
 import { AppShell } from "../components/AppShell";
 import { RequireAuth, RequireRole } from "../components/Guards";
-import GestionMemoires from "./GestionMemoires/GestionMemoires.jsx";
-import Import from "./Import/Import.jsx";
+import GestionMemoires from "./GestionMemoires/GestionMemoires";
+import Import from "./Import/Import";
 import "../styles/gestion.css";
 import "../styles/gestion-compat.css";
 
@@ -12,7 +12,7 @@ import "../styles/gestion-compat.css";
  */
 export const EcranImport = () => (
   <RequireAuth>
-    <RequireRole roles={["personnel"]} action="importer des mémoires" reserved="au personnel administratif">
+    <RequireRole roles={["personnel", "admin"]} action="importer des mémoires" reserved="au personnel administratif et à l'administrateur">
       <AppShell title="Import"><div className="ecran-gestion"><Import /></div></AppShell>
     </RequireRole>
   </RequireAuth>
@@ -20,7 +20,7 @@ export const EcranImport = () => (
 
 export const EcranMemoires = () => (
   <RequireAuth>
-    <RequireRole roles={["personnel"]} action="gérer les mémoires" reserved="au personnel administratif">
+    <RequireRole roles={["personnel", "admin"]} action="gérer les mémoires" reserved="au personnel administratif et à l'administrateur">
       <AppShell title="Mémoires"><div className="ecran-gestion"><GestionMemoires /></div></AppShell>
     </RequireRole>
   </RequireAuth>

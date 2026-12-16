@@ -1,34 +1,36 @@
 import { AlertTriangle, Check, FileUp, FileX, Loader, Pencil, RefreshCw, Upload } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { StatutFichier } from '../../components/Pastilles.jsx'
-import { controlerFichier, importsApi } from '../../services/imports.js'
-import { MEMOIRES_CHANGES } from '../../services/memoires.js'
+import { StatutFichier } from '../../components/Pastilles'
+import { ApiError } from '../../api/client'
+import { controlerFichier, importsApi, type FichierImporte, type FichierRefuse, type Lot } from '../../services/imports'
+import { MEMOIRES_CHANGES } from '../../services/memoires'
 
-const plur = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`
+const plur = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`
+const messageDe = (e: unknown, defaut: string) => (e instanceof ApiError ? e.message : defaut)
 
-function formatTaille(octets) {
+function formatTaille(octets: number) {
   if (octets < 1024 * 1024) return `${Math.max(1, Math.round(octets / 1024)).toLocaleString('fr-FR')} Ko`
   return `${(octets / (1024 * 1024)).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Mo`
 }
 
-function formatDate(iso) {
+function formatDate(iso: string) {
   const date = new Date(iso.endsWith('Z') ? iso : `${iso}Z`)
   return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 export default function Import() {
-  const [lot, setLot] = useState(null)
+  const [lot, setLot] = useState<Lot | null>(null)
   const [chargement, setChargement] = useState(true)
-  const [refusesLocaux, setRefusesLocaux] = useState([])
+  const [refusesLocaux, setRefusesLocaux] = useState<FichierRefuse[]>([])
   const [envoiEnCours, setEnvoiEnCours] = useState(false)
   const [survol, setSurvol] = useState(false)
-  const [erreur, setErreur] = useState(null)
-  const [notification, setNotification] = useState(null)
-  const champ = useRef(null)
+  const [erreur, setErreur] = useState<string | null>(null)
+  const [notification, setNotification] = useState<string | null>(null)
+  const champ = useRef<HTMLInputElement>(null)
   const etaitEnCours = useRef(false)
 
-  const appliquer = useCallback((nouveau) => {
+  const appliquer = useCallback((nouveau: Lot | null) => {
     setLot(nouveau)
     const enCours = !!nouveau && !nouveau.finished
     if (etaitEnCours.current && nouveau?.finished) {
@@ -49,7 +51,7 @@ export default function Import() {
     importsApi
       .dernierLot()
       .then(appliquer)
-      .catch((e) => setErreur(e.message))
+      .catch((e) => setErreur(messageDe(e, "Impossible de charger le dernier import.")))
       .finally(() => setChargement(false))
   }, [appliquer])
 
@@ -64,12 +66,12 @@ export default function Import() {
     return () => clearInterval(minuterie)
   }, [lot, appliquer])
 
-  async function envoyer(liste) {
+  async function envoyer(liste: File[]) {
     if (!liste.length || envoiEnCours) return
     setErreur(null)
     setNotification(null)
-    const refuses = []
-    const acceptes = []
+    const refuses: FichierRefuse[] = []
+    const acceptes: File[] = []
     liste.forEach((f) => {
       const motif = controlerFichier(f)
       if (motif) refuses.push({ filename: f.name, reason: motif })
@@ -81,25 +83,25 @@ export default function Import() {
     try {
       appliquer(await importsApi.deposer(acceptes))
     } catch (e) {
-      setErreur(e.message || "L'envoi a échoué. Réessayez.")
+      setErreur(messageDe(e, "L'envoi a échoué. Réessayez."))
     } finally {
       setEnvoiEnCours(false)
       if (champ.current) champ.current.value = ''
     }
   }
 
-  async function relancer(fichier) {
+  async function relancer(fichier: FichierImporte) {
     setErreur(null)
     setNotification(null)
     try {
       await importsApi.relancer(fichier.id)
       appliquer(await importsApi.dernierLot())
     } catch (e) {
-      setErreur(e.message || 'Relance impossible.')
+      setErreur(messageDe(e, 'Relance impossible.'))
     }
   }
 
-  function deposer(e) {
+  function deposer(e: DragEvent) {
     e.preventDefault()
     setSurvol(false)
     envoyer(Array.from(e.dataTransfer.files))
@@ -111,7 +113,7 @@ export default function Import() {
   )
 
   const c = lot?.counts
-  const pastilles = []
+  const pastilles: [classe: string, icone: ReactNode, texte: string][] = []
   if (c) {
     if (c.termine) pastilles.push(['ok', <Check key="i" size={15} aria-hidden />, plur(c.termine, 'terminé', 'terminés')])
     if (c.en_cours) pastilles.push(['cours', <Loader key="i" size={15} className="tourne" aria-hidden />, `${c.en_cours} en cours`])
@@ -218,7 +220,7 @@ export default function Import() {
   )
 }
 
-function CarteFichier({ f, onRelancer }) {
+function CarteFichier({ f, onRelancer }: { f: FichierImporte; onRelancer: () => void }) {
   const avecBarre = ['termine', 'en_cours', 'en_attente', 'recu'].includes(f.status)
   const pct = f.status === 'termine' ? 100 : f.progress
   const message = f.message || (f.status === 'en_attente' ? "Dans la file d'attente" : '')

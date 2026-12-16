@@ -1,7 +1,7 @@
 """Contrats JSON de l’administration : comptes, rôles et journal des actions sensibles."""
 
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr, field_validator
@@ -128,3 +128,28 @@ class AccountStatusChange(BaseModel):
 class RoleGrant(BaseModel):
     role_code: RoleCode
 
+
+# --- Journal (BF28) ------------------------------------------------------------------------
+
+
+class AuditLogRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    created_at: datetime
+    actor_id: UUID | None
+    actor_email: str | None
+    actor_name: str | None
+    action: str
+    target_type: str | None
+    target_id: str | None
+    outcome: str
+    details: dict[str, Any]
+    request_id: str | None
+
+
+class AuditLogPage(BaseModel):
+    items: list[AuditLogRead]
+    total: int
+    page: int
+    page_size: int

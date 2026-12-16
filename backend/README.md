@@ -41,13 +41,13 @@ backend/
 | Dossier | Ce qu’on y met | Fichiers déjà présents / consigne |
 |---|---|---|
 | `api/` | Adaptation HTTP : paramètres, dépendances, codes de réponse et liaison des routes. | `main.py` crée l’application, installe les middlewares et enregistre les routeurs. `dependencies.py` contient la résolution de l’utilisateur connecté et les contrôles de rôle; la session SQLAlchemy est fournie par `db/session.py`. |
-| `api/routers/` | Endpoints regroupés par fonctionnalité; un fichier par domaine lorsque le nombre de routes augmente. | `auth.py`, `admin.py` et `health.py`. Les routes devraient rester courtes et déléguer les règles métier aux services. Enregistrer tout nouveau routeur dans `api/main.py`. |
+| `api/routers/` | Endpoints regroupés par fonctionnalité; un fichier par domaine lorsque le nombre de routes augmente. | `auth.py` (connexion), `registration.py` (inscription, confirmation, mot de passe oublié), `profile.py` (profil), `admin.py` et `health.py`. Les routes devraient rester courtes et déléguer les règles métier aux services. Enregistrer tout nouveau routeur dans `api/main.py`. |
 | `core/` | Configuration globale et mécanismes transversaux qui ne dépendent pas d’un domaine particulier. | `config.py` lit `.env` et les variables d’environnement; `security.py` gère le hachage des mots de passe et les jetons. N’y placer ni routes ni modèles métier. |
 | `db/` | Tout ce qui concerne la persistance et les outils de base de données. | `base.py` définit la base ORM, les UUID et les horodatages; `session.py` crée les moteurs et sessions; `seed.py` initialise les rôles et le super administrateur; `export_schema.py` génère le snapshot SQL; `schema.sql` est le résultat généré, à ne pas modifier à la main. |
 | `db/models/` | Classes SQLAlchemy, colonnes, contraintes et relations persistées en base. | `identity.py` pour comptes/rôles, `catalog.py` pour mémoires/personnes/passages, `ingestion.py` pour documents/imports/traitements, `assistant.py` pour conversations, `audit.py` pour audit/notifications. Enregistrer chaque nouveau module modèle dans `models/__init__.py`. |
 | `domain/` | Types et règles métier indépendants de FastAPI et de SQLAlchemy. | `enums.py` définit les statuts et catégories partagés. Ajouter ici les règles pures qui n’ont pas besoin d’accéder à la base ou au réseau. |
 | `schemas/` | Modèles Pydantic utilisés pour valider les requêtes et façonner les réponses JSON. | `auth.py` contient les contrats d’authentification et de lecture utilisateur. Créer ou compléter un schéma plutôt que de renvoyer directement un objet SQLAlchemy. |
-| `services/` | Cas d’usage : orchestration des règles, contrôles métier et opérations réutilisables par plusieurs routes. | `roles.py` calcule les rôles effectifs par héritage. Les opérations catalogue, import et traitement IA pourront être ajoutées dans des modules dédiés ici. |
+| `services/` | Cas d’usage : orchestration des règles, contrôles métier et opérations réutilisables par plusieurs routes. | `roles.py` calcule les rôles effectifs par héritage; `accounts.py` porte les règles des comptes; `email.py` envoie les e-mails; `audit.py` écrit le journal des actions sensibles. Les opérations catalogue, import et traitement IA pourront être ajoutées dans des modules dédiés ici. |
 | `storage/` | Code d’accès aux fichiers : interface de stockage et implémentations locale ou distante. | Le dossier est actuellement un emplacement réservé. Les fichiers PDF ne doivent pas être ajoutés au dépôt : le chemin de données est piloté par `STORAGE_ROOT` (par défaut `backend/var/documents`, volume Docker `document-files`). |
 | `alembic/` | Outil et historique des évolutions du schéma PostgreSQL. | `env.py` configure Alembic; `versions/` contient les migrations appliquées et à appliquer. Ne pas réécrire une migration déjà partagée. |
 | `tests/` | Tests unitaires et d’intégration du backend. | `conftest.py` prépare la base temporaire et le client API; les fichiers `test_*.py` couvrent une fonctionnalité. Ajouter les tests près du sujet testé. |
@@ -236,8 +236,51 @@ Les routes d’écriture authentifiées requièrent également `X-CSRF-Token`, c
 | `GET /api/v1/auth/me` | Session | Retourne le compte et ses rôles hérités. |
 | `POST /api/v1/auth/logout` | Session + CSRF | Révoque les sessions et efface les cookies. |
 | `GET /api/v1/admin/roles` | Administrateur | Liste les rôles de référence. |
+| `POST /api/v1/auth/register` | Public | BF01 : inscription étudiant (matricule) ou enseignant (grade); compte `pending`. |
+| `POST /api/v1/auth/email/confirm` | Public (jeton e-mail) | BF02 : confirme l’adresse; le compte reste `pending` jusqu’à validation. |
+| `POST /api/v1/auth/email/resend-confirmation` | Public | Renvoie le lien de confirmation (réponse identique si l’adresse est inconnue). |
+| `POST /api/v1/auth/password/forgot` | Public | BF03 : envoie un lien de réinitialisation (réponse identique si l’adresse est inconnue). |
+| `POST /api/v1/auth/password/reset` | Public (jeton e-mail) | BF03 : nouveau mot de passe, sessions fermées, blocage levé. |
+| `GET /api/v1/profile` | Session | BF05 : consulter son profil (matricule, grade, rôles, confirmation). |
+| `PATCH /api/v1/profile` | Session + CSRF | BF05 : modifier nom, matricule ou grade. |
+| `POST /api/v1/profile/password` | Session + CSRF | BF05 : changer son mot de passe; les autres sessions sont fermées. |
 
 Les routes catalogue/import seront ajoutées par les prochains chantiers à partir des mêmes modèles et contrats.
+
+## Comptes : inscription, confirmation, mot de passe et profil
+
+Parcours d’un nouveau compte (BF01 à BF03, BF05) :
+
+1. `POST /auth/register` crée le compte **en attente** (`pending`) avec le rôle `student` ou `teacher`, jamais un rôle d’administration, puis envoie un lien de confirmation.
+2. Le lien ouvre la page frontend `FRONTEND_BASE_URL/confirmer-email?token=…`, qui appelle `POST /auth/email/confirm` avec `{"token": "…"}`. L’adresse est marquée confirmée (`email_verified_at`). Le compte reste `pending`.
+3. Un administrateur valide le compte (`pending` → `active`, route d’administration des comptes). La connexion n’est possible qu’ensuite.
+
+Mot de passe oublié : `POST /auth/password/forgot` envoie un lien vers `FRONTEND_BASE_URL/reinitialiser-mot-de-passe?token=…`. Cette page appelle `POST /auth/password/reset` avec `{"token": "…", "new_password": "…"}`. Pour ne pas révéler quels comptes existent, la demande de lien répond toujours `202` avec le même message.
+
+Règles de sécurité appliquées :
+
+- **Jetons sans table** : les liens contiennent un JWT signé avec un type dédié (`email_confirmation` ou `password_reset`). Ces jetons ne sont jamais acceptés comme session. Chaque jeton porte une empreinte de l’état du compte : un lien de réinitialisation devient inutilisable dès que le mot de passe change, donc il ne sert qu’une fois. Durées : 48 h pour la confirmation et 30 min pour la réinitialisation (`EMAIL_CONFIRMATION_TOKEN_HOURS`, `PASSWORD_RESET_TOKEN_MINUTES`).
+- **Mot de passe** : 10 à 128 caractères, au moins une lettre et un chiffre, différent de l’adresse (`domain/password_policy.py`). Il est haché avec Argon2.
+- **Changement ou réinitialisation du mot de passe** : `token_version` est incrémenté, ce qui ferme toutes les sessions. Lors d’un changement depuis le profil, la session courante reçoit de nouveaux cookies : le frontend doit relire le cookie `mnemia_csrf`. Une réinitialisation lève aussi le blocage après cinq échecs. Un e-mail d’avertissement est envoyé dans les deux cas.
+- **Profil** : l’adresse électronique n’est pas modifiable, car elle sert d’identifiant. Le matricule reste obligatoire pour un étudiant et le grade pour un enseignant. Le matricule est unique et enregistré en majuscules.
+- **Journal** : inscription, confirmation, modification du profil, demande et réinitialisation, changement de mot de passe (y compris les échecs) sont écrits dans `audit_logs` via `services/audit.py`, sans secret.
+
+### Envoi des e-mails
+
+Par défaut, `MAIL_BACKEND=console` : l’e-mail et son lien sont écrits dans les journaux de l’API (`docker compose logs -f api`). Cela permet de tester la confirmation et la réinitialisation dans Swagger sans serveur de messagerie. Pour un envoi réel :
+
+```dotenv
+MAIL_BACKEND=smtp
+MAIL_FROM=MNEMIA <no-reply@ton-domaine.org>
+SMTP_HOST=smtp.ton-fournisseur.org
+SMTP_PORT=587
+SMTP_USERNAME=...
+SMTP_PASSWORD=...
+SMTP_STARTTLS=true   # ou SMTP_SSL=true avec le port 465
+FRONTEND_BASE_URL=https://adresse-du-frontend
+```
+
+Les e-mails partent en tâche de fond : une panne SMTP est journalisée mais ne fait pas échouer l’inscription. Dans les tests, la fixture `outbox` remplace l’envoi et conserve les messages.
 
 ## Migrations et ajout de modèles
 

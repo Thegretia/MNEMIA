@@ -58,6 +58,8 @@ Règle : une méthode plus complexe est retenue seulement si l'intervalle bootst
 
 Précision du 16 décembre 2026, avant l'entraînement de YOLOv8n : pour YOLOv8n, la condition doit être remplie pour au moins 2 graines sur 3 ; le modèle livré est alors celui de la graine médiane en mAP. Les poids sont ceux de la dernière époque, sans sélection sur le pli de validation. Le nombre d'époques (30) et la taille d'image (512) sont imposés par le budget de calcul CPU et ne sont pas réglés.
 
+Réduction du 16 décembre 2026, avant tout résultat de YOLOv8n : la première époque de la graine 11 à 512 pixels n'était pas terminée après 10 minutes, et une mesure sur 20 % des images d'entraînement donne environ 18 s par lot de 16 images, soit environ 3,6 min par époque, 1 h 50 par graine et plus de 5 h pour les 3 graines, contre un budget de 2 h (section 9). Le run interrompu n'a produit aucun poids ni aucune mesure. Le protocole réduit est fixé à 20 époques et 320 pixels (environ 30 min par graine d'après la même mesure). Les 3 graines et la règle de décision sont inchangées. Cette réduction défavorise YOLOv8n par rapport à un entraînement complet ; une conclusion défavorable à YOLOv8n vaut pour ce budget de calcul seulement.
+
 ## 7 Moteur OCR
 
 Métrique principale : CER sur les zones et la page de résumé des mémoires scannés du développement ; métriques secondaires : exactitude des champs et temps CPU par page. Ordre de simplicité : Tesseract, puis EasyOCR.

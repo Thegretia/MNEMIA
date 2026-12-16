@@ -58,8 +58,8 @@ classification:
 
 detection:
   classes: ["THEME", "AUTEURS", "ENCADRANTS", "ANNEE"]
-  taille_image_yolo: 512
-  epoques_yolo: 30
+  taille_image_yolo: 320
+  epoques_yolo: 20
   graines_yolo: [11, 22, 33]
   seuil_iou: 0.5
   seuil_confiance: 0.25
@@ -70,7 +70,6 @@ extraction:
   psm_tesseract: 6
   langues_easyocr: ["fr"]
   dpi_ocr: 200
-  marge_crop: 0.02
   exactitude_cible: 0.55
   temps_cible_s_par_page: 30.0
 

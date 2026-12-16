@@ -1,0 +1,67 @@
+# Règles de décision préenregistrées de l'axe 1
+
+Ce document est versionné avant l'exécution des expériences de sélection. Son commit précède ceux qui ajoutent les résultats ; l'historique Git en fait foi. Toute modification ultérieure d'une règle doit être consignée dans le journal de décisions avec sa raison, et la comparaison concernée doit être relancée.
+
+## 1 Principes communs
+
+Toutes les options d'une même décision sont évaluées sur les mêmes documents, les mêmes plis et les mêmes graines. Le jeu de test scellé n'intervient dans aucune décision. Le seuil de signification est fixé à 0,05 ; lorsqu'une décision compare plusieurs options à une référence, les p-valeurs sont corrigées par la méthode de Holm.
+
+Si l'écart entre deux options n'est pas significatif, l'option la plus simple et la plus rapide est retenue. L'ordre de simplicité est déclaré ci-dessous pour chaque décision, avant de voir les résultats.
+
+Chaque performance publiée est accompagnée de son incertitude (écart-type, intervalle de confiance à 95 % ou intervalle bootstrap) et de l'effectif sur lequel elle repose.
+
+## 2 Seuil de détection des doublons
+
+Distance : moyenne, sur les pages, de la distance de Hamming normalisée entre empreintes dHash 16 x 16. Le seuil est le milieu de l'écart entre la plus grande distance d'une paire injectée et la plus petite distance d'une paire distincte. En cas de chevauchement, on retient la plus grande distance injectée, choix qui fusionne des groupes plutôt que de laisser passer un doublon.
+
+## 3 Prétraitement des scans pour l'OCR
+
+Métrique : taux d'erreur caractères (CER) de Tesseract par page, sur un échantillon de pages scannées du développement. Ordre de simplicité : aucun, otsu, median_otsu, redressement_otsu, redressement_median_otsu, adaptatif.
+
+Règle : parmi les variantes dont le CER est significativement plus bas que celui de « aucun » (test des rangs signés de Wilcoxon apparié par page, correction de Holm), on retient celle de CER moyen le plus bas. Si aucune ne l'est, on retient « aucun ».
+
+## 4 Branches de classification
+
+Protocole : validation croisée stratifiée groupée à 5 plis sur le développement, répétée avec 3 graines, soit 15 mesures appariées par modèle. Métrique principale : aire sous la courbe ROC (AUC) sur la partie tenue à l'écart de chaque pli. Test : t corrigé de Nadeau et Bengio sur les 15 différences appariées (rapport test sur entraînement égal à 1/4).
+
+Ordre de simplicité, du plus simple au plus complexe : régression logistique sur TF-IDF (texte), régression logistique sur pixels réduits (image), GRU (texte), MobileNetV3-Small (image).
+
+Règles :
+
+1. Branche texte : le GRU n'est retenu pour le pipeline que s'il dépasse significativement la régression logistique TF-IDF ; sinon la régression logistique est retenue.
+2. Branche image : MobileNetV3-Small n'est retenu que s'il dépasse significativement la régression logistique sur pixels ; sinon la régression logistique est retenue.
+3. Les modèles imposés par le plan (MobileNetV3 et GRU) sont livrés et mesurés dans tous les cas ; la règle décide seulement de ce que le pipeline utilise par défaut.
+
+Une courbe d'apprentissage (25 %, 50 % et 100 % de l'entraînement de chaque pli) et un découpage temporel (entraînement avant 2021, validation à partir de 2021) sont mesurés à titre de diagnostic ; ils n'entrent pas dans la règle.
+
+## 5 Fusion des scores et seuil
+
+Le poids w de la moyenne pondérée w x score_image + (1 - w) x score_texte est choisi sur la grille 0 ; 0,1 ; ... ; 1 en maximisant l'AUC des prédictions hors pli du développement. Le seuil est le plus haut seuil qui atteint un rappel de 0,90 sur ces mêmes prédictions hors pli ; la marge par rapport à l'objectif O1 (0,85) absorbe une partie de l'écart attendu entre développement et test.
+
+Ordre de simplicité : meilleure branche seule, moyenne pondérée, empilement par régression logistique. La fusion n'est retenue que si elle dépasse significativement la meilleure branche seule (test t corrigé sur l'AUC, 15 mesures).
+
+## 6 Détection des quatre zones
+
+Protocole : entraînement sur le pli d'entraînement, mesure sur le pli de validation (couvertures de la classe mémoire). YOLOv8n est entraîné avec 3 graines ; les méthodes déterministes sont mesurées une fois. Métrique : mAP à IoU 0,5 calculée par notre implémentation (interpolation sur tous les points).
+
+Ordre de simplicité : zones fixes (boîte médiane par classe), heuristique de mise en page sur le texte, YOLOv8n.
+
+Règle : une méthode plus complexe est retenue seulement si l'intervalle bootstrap apparié à 95 % (2 000 rééchantillonnages des images) de la différence de mAP avec la méthode plus simple exclut zéro. Comme YOLOv8n est sous AGPL-3.0, il doit en plus dépasser significativement la meilleure méthode sous licence permissive pour être retenu par défaut.
+
+## 7 Moteur OCR
+
+Métrique principale : CER sur les zones et la page de résumé des mémoires scannés du développement ; métriques secondaires : exactitude des champs et temps CPU par page. Ordre de simplicité : Tesseract, puis EasyOCR.
+
+Règle : EasyOCR n'est retenu que si son CER est significativement plus bas (Wilcoxon apparié, alpha 0,05) et si son temps par page reste sous 30 s sans GPU.
+
+## 8 Bornes de temps
+
+| Expérience | Budget maximal de calcul |
+|---|---|
+| Génération du corpus et scellement | 30 min |
+| Prétraitement OCR | 30 min |
+| Classification (15 exécutions par modèle et courbe d'apprentissage) | 2 h |
+| Détection YOLOv8n (3 graines) | 2 h |
+| Comparaison OCR | 1 h |
+
+Une expérience qui dépasse son budget est arrêtée ; le protocole réduit effectivement exécuté est décrit dans le journal de décisions.

@@ -1,0 +1,81 @@
+# Configuration unique de l'axe 1. Les chemins sont relatifs à la racine des
+# données, fixée par la variable d'environnement MNEMIA_AXE1_DONNEES
+# (à défaut : <racine du dépôt>/data/axe1, dossier exclu de Git).
+
+projet:
+  version: "0.5.0"
+  graine_globale: 20261216
+  fuseau: "Africa/Douala"
+
+chemins:
+  pdf: "corpus/pdf"
+  pages: "corpus/pages"
+  transcriptions: "corpus/transcriptions"
+  manifeste: "corpus/manifest/documents.json"
+  annotations: "corpus/manifest/annotations.json"
+  doublons: "corpus/manifest/doublons.json"
+  decoupages: "corpus/splits"
+  scelle: "scelle"
+  yolo: "detection/yolo_dataset"
+  modeles: "modeles"
+  sorties: "sorties"
+  caches: "caches"
+
+corpus:
+  nombre_documents: 560
+  proportion_memoire: 0.5
+  proportion_scans: 0.4
+  proportion_resume: 0.8
+  doublons_injectes: 12
+  annees: [2008, 2026]
+  pages_min: 3
+  pages_max: 5
+  dpi_rendu: 150
+  dpi_scan: 200
+
+decoupage:
+  proportion_test_scelle: 0.15
+  plis_validation_croisee: 5
+  proportion_validation: 0.2
+  annee_coupure_temporelle: 2021
+  date_ouverture_test: "2026-12-20"
+
+classification:
+  taille_image: 192
+  epoques_cnn: 14
+  epoques_gru: 12
+  lot: 32
+  taux_apprentissage_cnn: 0.002
+  taux_apprentissage_gru: 0.003
+  longueur_sequence: 160
+  taille_vocabulaire: 6000
+  dimension_plongement: 64
+  dimension_cachee: 64
+  graines: [11, 22, 33]
+  fractions_courbe: [0.25, 0.5, 1.0]
+  rappel_cible_reglage: 0.90
+  rappel_objectif: 0.85
+
+detection:
+  classes: ["THEME", "AUTEURS", "ENCADRANTS", "ANNEE"]
+  taille_image_yolo: 512
+  epoques_yolo: 40
+  graines_yolo: [11, 22, 33]
+  seuil_iou: 0.5
+  seuil_confiance: 0.25
+  map_cible: 0.40
+
+extraction:
+  langue_tesseract: "fra"
+  psm_tesseract: 6
+  langues_easyocr: ["fr"]
+  dpi_ocr: 200
+  marge_crop: 0.02
+  exactitude_cible: 0.55
+  temps_cible_s_par_page: 30.0
+
+boucle:
+  seuil_confiance_verification: 0.7
+  registre: "modeles/registre.json"
+  file_verification: "boucle/file_verification.jsonl"
+  corrections: "boucle/corrections"

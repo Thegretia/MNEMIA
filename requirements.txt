@@ -1,0 +1,13 @@
+# Environnement complet de développement : backend API + traitements IA.
+# L'image de l'API installe seulement backend/requirements.txt.
+-r backend/requirements-dev.txt
+
+# Services IA et workers futurs.
+celery[redis]==5.7.0
+opencv-python==5.1.0.95
+pdf2image==1.17.1
+pypdf==7.4.0
+torch==2.14.1
+torchvision==0.29.2
+ultralytics==8.4.239
+pytesseract==0.3.13

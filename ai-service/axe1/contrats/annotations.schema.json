@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "annotations.json",
+  "type": "object",
+  "required": [
+    "version_contrat",
+    "classes",
+    "repere",
+    "annotations"
+  ],
+  "properties": {
+    "version_contrat": {
+      "const": "1.0"
+    },
+    "classes": {
+      "const": [
+        "THEME",
+        "AUTEURS",
+        "ENCADRANTS",
+        "ANNEE"
+      ]
+    },
+    "repere": {
+      "type": "string"
+    },
+    "annotations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "doc_id",
+          "label",
+          "page",
+          "largeur",
+          "hauteur",
+          "boites",
+          "champs"
+        ],
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "pattern": "^MNM-[0-9]{6}$"
+          },
+          "label": {
+            "enum": [
+              "memoire",
+              "autre"
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "largeur": {
+            "type": "integer"
+          },
+          "hauteur": {
+            "type": "integer"
+          },
+          "boites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "classe",
+                "x0",
+                "y0",
+                "x1",
+                "y1"
+              ],
+              "properties": {
+                "classe": {
+                  "enum": [
+                    "THEME",
+                    "AUTEURS",
+                    "ENCADRANTS",
+                    "ANNEE"
+                  ]
+                },
+                "x0": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "y0": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "x1": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "y1": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "confiance": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          },
+          "champs": {
+            "type": "object",
+            "required": [
+              "theme",
+              "auteurs",
+              "encadrants",
+              "annee",
+              "resume"
+            ],
+            "properties": {
+              "theme": {
+                "type": "string"
+              },
+              "auteurs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "encadrants": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "annee": {
+                "type": "string"
+              },
+              "resume": {
+                "type": "string"
+              }
+            }
+          },
+          "page_resume": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

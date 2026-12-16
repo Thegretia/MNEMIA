@@ -1,0 +1,127 @@
+# Journal de décisions de l'axe 1
+
+Chaque entrée donne le contexte, les options comparées, le critère, le résultat chiffré avec son incertitude et son effectif, le choix, l'alternative écartée et la raison. Les règles appliquées sont celles de `regles_decision.md`, commitées avant les mesures ; les écarts à ces règles sont signalés comme tels. Toutes les valeurs proviennent des fichiers de `resultats/`, produits par les scripts du dépôt le 16 décembre 2026. Aucune décision n'utilise le test scellé.
+
+## D1 Signature de détection des doublons
+
+Contexte : les doublons doivent être regroupés avant tout découpage pour qu'un même document ne figure pas des deux côtés. Douze doublons ont été injectés (même contenu, autre rendu ou autre dégradation).
+
+Options : dHash 16 x 16 moyen sur les pages (règle préenregistrée), densité d'encre par bandes, texte de couverture (couche texte ou OCR après normalisation du fond).
+
+Critère : séparation complète entre la plus grande distance d'une paire injectée et la plus petite distance d'une paire distincte.
+
+| Signature | Paires distinctes comparées | Distance maximale injectée | Distance minimale distincte | Paires distinctes sous le maximum injecté |
+|---|---|---|---|---|
+| dHash | 54 410 | 0,6516 | 0,0234 | 51 442 |
+| Densité d'encre | 54 410 | 0,8599 | 0,0155 | 41 346 |
+| Texte de couverture | 163 294 | 0,0213 | 0,0750 | 0 |
+
+Choix : texte de couverture, seuil 0,0482 (milieu de l'écart), 560 groupes pour 572 documents.
+
+Écart à la règle préenregistrée : la règle prévoyait dHash et, en cas de chevauchement, le seuil égal à la plus grande distance injectée. Appliquée à la lettre, elle aurait fusionné 51 442 paires distinctes en groupes, ce qui rend le découpage impossible. Le changement de signature a été décidé après avoir vu le chevauchement de dHash, sur les seules données du corpus de travail et avant tout découpage ; il ne touche aucune mesure de performance. Alternative écartée : dHash, inapte à reconnaître un même document re-rendu sous une autre dégradation ou un autre type de PDF.
+
+## D2 Découpage et test scellé
+
+Contexte : plan collectif (test scellé ouvert le 20 décembre 2026) et règle d'absence de fuite.
+
+Choix : test scellé d'environ 15 % des groupes, stratifié par classe x type de PDF (82 documents dont 38 mémoires) ; développement de 490 documents en 5 plis groupés stratifiés ; découpage temporel de diagnostic à 2021 (331 et 159 documents). Empreinte publiée : `055aa314671a6f0b9f9ec68d7827538cca9b63c10adc18266f0a1d9a16de62e9`. Contrôle automatique d'absence de fuite à chaque construction.
+
+Alternative écartée : découpage aléatoire par document, qui placerait des doublons des deux côtés.
+
+## D3 Prétraitement des scans avant OCR
+
+Contexte : tâche J1 et J4 de LINAMOU Guy Aristide. Tesseract rendait un texte vide sur 4 couvertures ombrées pendant D1.
+
+Options : neuf variantes, de « aucun » à « adaptatif » (section 3 des règles).
+
+Critère : CER de Tesseract par page, test unilatéral contre « aucun ».
+
+Exploration, 50 documents et 66 pages scannées du développement :
+
+| Variante | CER moyen | Intervalle à 95 % | Pages de CER supérieur à 0,5 | p unilatérale (permutation) | p de Holm |
+|---|---|---|---|---|---|
+| aucun | 0,2376 | 0,0496 à 0,4255 | 9,1 % | sans objet | sans objet |
+| fond | 0,0212 | 0,0116 à 0,0308 | 0 % | 0,016 | 0,128 |
+
+Avec la correction de Holm sur huit variantes, aucune n'est significative : la règle d'origine retient « aucun » pour l'exploration, et cette décision est publiée. Un amendement daté et commité avant le second échantillon a fixé une confirmation sur une seule hypothèse.
+
+Confirmation, 50 autres documents et 67 pages :
+
+| Variante | CER moyen | Intervalle à 95 % | CER médian | Pages de CER supérieur à 0,5 | Temps CPU par page |
+|---|---|---|---|---|---|
+| aucun | 0,2127 | -0,0014 à 0,4268 | 0,0031 | 7,5 % | 0,31 s |
+| fond | 0,0157 | 0,0076 à 0,0238 | 0,0029 | 0 % | 0,48 s |
+
+Test de permutation unilatéral : p = 0,0058. Choix : « fond » (division par un flou gaussien de sigma 25). L'intervalle de Student de « aucun » déborde sous zéro parce que la distribution est très asymétrique (quelques pages illisibles) ; la médiane est donnée pour cette raison. Alternative écartée : « aucun », moins coûteux de 0,17 s par page mais avec 7,5 % de pages illisibles.
+
+Figure 2 : CER moyen par variante sur l'échantillon d'exploration.
+
+## D4 Lisibilité des scans
+
+Contexte : tâche J1 et J2. Mesure descriptive, sans choix de modèle.
+
+Résultat sur les pages scannées du développement (831 pages, dont 133 avec transcription de référence) : 94,7 % des pages exploitables (CER au plus 0,10) avec le prétraitement « fond », contre 86,5 % sans. La netteté (variance du laplacien) n'est pas significativement corrélée au CER (rho de Spearman -0,15, p = 0,08 sans prétraitement ; -0,16, p = 0,07 avec) ; le contraste non plus (p supérieur à 0,6). Erreur absolue d'estimation de l'inclinaison : médiane 0,063 degré, 90e centile 0,124 degré.
+
+Conséquence : la netteté ne sert pas de filtre automatique de qualité ; la file de vérification humaine repose sur la confiance de l'OCR.
+
+## D5 Branches de classification
+
+Protocole : validation croisée stratifiée groupée à 5 plis, 3 graines, 15 mesures appariées ; test t corrigé de Nadeau et Bengio.
+
+| Modèle | AUC moyenne (écart-type), n = 15 | AUC temporelle | AUC à 25 %, 50 %, 100 % de l'entraînement | Inférence par document |
+|---|---|---|---|---|
+| TF-IDF + régression logistique | 1,000 (0,000) | 1,000 | 1,000 ; 1,000 ; 1,000 | 0,14 ms |
+| GRU bidirectionnel | 1,000 (0,000) | 1,000 | 1,000 ; 1,000 ; 1,000 | 0,46 ms |
+| Pixels 48 x 34 + régression logistique | 0,856 (0,029) | 0,810 | 0,723 ; 0,805 ; 0,856 | 0,23 ms |
+| MobileNetV3-Small sans préentraînement | 0,583 (0,070) | 0,572 | 0,488 ; 0,513 ; 0,583 | 1,60 ms |
+
+Comparaisons : GRU contre TF-IDF, différence 0, p = 1,0 ; MobileNetV3 contre pixels, différence -0,273, t = -7,73, p = 2 x 10^-6.
+
+Choix : branche texte TF-IDF + régression logistique, branche image pixels + régression logistique. Alternatives écartées : GRU (pas meilleur, plus lent) et MobileNetV3-Small (significativement moins bon). Les deux modèles du plan sont livrés et mesurés.
+
+Limites : l'AUC de 1,0 de la branche texte montre que la tâche est triviale sur ce corpus ; elle ne dit rien des mémoires réels. MobileNetV3 est entraîné sans poids ImageNet (hôte refusé par le réseau) ; la courbe d'apprentissage croissante indique un manque de données plutôt qu'un plafond.
+
+Figure 1 : courbe d'apprentissage des quatre modèles.
+
+## D6 Fusion et seuil
+
+Options : meilleure branche seule, moyenne pondérée (poids sur une grille de 0,1), empilement par régression logistique ; pour chaque paire (règle et plan).
+
+Résultat : AUC 1,0 pour les trois options, différence 0, p = 1,0. Choix : branche seule, la plus simple. Poids de l'image réglé à 0.
+
+Seuil (après l'amendement du 16 décembre 2026, commité avant tout accès au test) : 0,5095 pour la paire de la règle, 0,5019 pour la paire du plan. Hors pli : rappel 1,0 et précision 1,0 (226 mémoires, 264 autres documents), également en réglage imbriqué. Sans l'amendement, la formule littérale aurait rejeté 10 % des mémoires malgré une séparation parfaite.
+
+Repli image seule, quand un document n'a pas de texte exploitable : seuil 0,0821 pour pixels + RL (rappel 0,903, précision 0,644 hors pli) ; seuil 0,2819 pour MobileNetV3 (rappel 0,991, précision 0,471).
+
+## D7 Marge de recadrage des zones
+
+Options : 0, 0,005 et 0,01 de la hauteur de page. Critère : champs de couverture exactement corrects, boîtes vraies, 226 mémoires et 904 champs.
+
+| Marge | Champs exacts |
+|---|---|
+| 0 | 0,925 |
+| 0,005 | 0,979 |
+| 0,01 | 0,952 |
+
+McNemar contre la marge 0 : 56 champs corrigés, 7 dégradés, p = 1,4 x 10^-10. Choix : 0,005. Alternative écartée : 0, qui coupe des jambages et des accents en bord de boîte. Les intervalles de la figure 3 (Wilson) traitent les champs comme indépendants alors qu'ils sont groupés par document ; ils sont donc un peu trop étroits.
+
+Figure 3 : exactitude des champs selon la marge.
+
+## D8 Protocole de YOLOv8n réduit au budget
+
+Contexte : la première époque à 512 pixels n'était pas terminée après 10 minutes ; environ 18 s par lot de 16 images, soit plus de 5 h pour 3 graines contre 2 h de budget. Le calcul n'occupait qu'un cœur par processus.
+
+Choix : 20 époques à 320 pixels, 3 graines entraînées en parallèle (un processus par graine), règle de décision inchangée. Amendement commité avant tout résultat de YOLOv8n. Alternative écartée : protocole complet, hors budget.
+
+## D9 Moteur OCR
+
+Contexte : tâche J4. Options : Tesseract 5.3.4 (fra, psm 6) et EasyOCR 1.7.2 (fr, CPU), dans l'ordre de simplicité. Protocole : boîtes vraies, marge 0,005, prétraitement « fond », 92 mémoires scannés du développement (460 champs).
+
+| Moteur | CER moyen par document, n = 92 | Intervalle à 95 % | Champs exacts, n = 460 | Temps CPU par page |
+|---|---|---|---|---|
+| Tesseract | 0,0087 | 0,0010 à 0,0164 | 0,928 | 0,44 s (écart-type 0,14) |
+| EasyOCR | 0,0601 | 0,0395 à 0,0807 | 0,743 | 10,11 s (écart-type 3,51) |
+
+Wilcoxon unilatéral (EasyOCR inférieur à Tesseract) : p = 1,0. Choix : Tesseract. Alternative écartée : EasyOCR, à la fois moins précis et 23 fois plus coûteux en CPU sur ce corpus. Le sens inverse (Tesseract meilleur) n'a pas été testé formellement, la règle ne le prévoyant pas ; l'écart est donné à titre descriptif.
+
+Budget : 1 h prévu, 1 h 03 min mesuré (63 min de temps réel, dont l'essentiel pour EasyOCR), parce que l'entraînement de YOLOv8n a été lancé en parallèle. L'expérience a été menée à son terme ; le dépassement est signalé ici.

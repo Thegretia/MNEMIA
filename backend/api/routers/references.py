@@ -23,7 +23,7 @@ from backend.schemas.references import (
     TeacherUpdate,
 )
 from backend.services import references
-from backend.services.admin_accounts import AdminError
+from backend.services.admin_common import AdminError
 
 
 router = APIRouter(prefix="/references", tags=["Listes de référence"])

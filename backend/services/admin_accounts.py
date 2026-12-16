@@ -16,7 +16,6 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from sqlalchemy import delete, func, or_, select
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from backend.core.security import hash_password
@@ -25,22 +24,17 @@ from backend.db.models.identity import Role, User, UserRole
 from backend.db.models.ingestion import DocumentSource, ImportBatch, ProcessingJob
 from backend.domain.enums import AccountStatus
 from backend.domain.password_policy import ensure_strong_password
-from backend.schemas.admin import AdminUserRead, RoleAssignmentRead, StaffAccountCreate
-from backend.services.audit import record_audit
+from backend.schemas.admin import (
+    MANAGEMENT_ROLE_CODES,
+    AdminUserRead,
+    RoleAssignmentRead,
+    StaffAccountCreate,
+)
+from backend.services.admin_common import AdminError, audit_and_commit
 from backend.services.roles import effective_role_codes
 
 
-MANAGEMENT_ROLES = frozenset({"admin_staff", "administrator", "super_admin"})
-ADMIN_ROLES = frozenset({"administrator", "super_admin"})
-
-
-class AdminError(Exception):
-    """Refus métier traduit en réponse HTTP par le routeur."""
-
-    def __init__(self, status_code: int, detail: str) -> None:
-        super().__init__(detail)
-        self.status_code = status_code
-        self.detail = detail
+MANAGEMENT_ROLES = MANAGEMENT_ROLE_CODES
 
 
 # --- Lecture --------------------------------------------------------------------------------
@@ -176,23 +170,42 @@ def _active_super_admin_count(session: Session) -> int:
 
 
 def _ensure_not_last_super_admin(session: Session, target: User) -> None:
-    holds_directly = any(
-        item.is_active and item.role.code == "super_admin" for item in target.role_assignments
-    )
     if (
-        holds_directly
+        _active_assignment(target, "super_admin") is not None
         and target.account_status == AccountStatus.ACTIVE
         and _active_super_admin_count(session) <= 1
     ):
         raise AdminError(409, "Impossible : il doit rester au moins un super administrateur actif.")
 
 
-def _commit(session: Session, conflict_detail: str) -> None:
-    try:
-        session.commit()
-    except IntegrityError as exc:
-        session.rollback()
-        raise AdminError(409, conflict_detail) from exc
+def _audit_user_action(
+    session: Session,
+    actor: User,
+    target: User,
+    action: str,
+    conflict_detail: str,
+    **details,
+) -> None:
+    audit_and_commit(
+        session,
+        actor,
+        action=action,
+        target_type="user",
+        target_id=target.id,
+        conflict_detail=conflict_detail,
+        details=details,
+    )
+
+
+def _clear_login_lock(user: User) -> None:
+    user.failed_login_attempts = 0
+    user.locked_until = None
+
+
+def _reload(session: Session, user: User) -> User:
+    """Relit le compte et ses rôles après validation, pour une réponse à jour."""
+    session.expire(user)
+    return get_user_or_404(session, user.id)
 
 
 # --- BF25 : comptes du personnel --------------------------------------------------------------
@@ -216,7 +229,6 @@ def create_staff_account(session: Session, actor: User, payload: StaffAccountCre
         raise AdminError(409, "Ce matricule est déjà utilisé.")
 
     roles = [_get_role(session, code) for code in payload.roles]
-    now = datetime.now(UTC)
     user = User(
         full_name=payload.full_name,
         email=email,
@@ -224,7 +236,7 @@ def create_staff_account(session: Session, actor: User, payload: StaffAccountCre
         matricule=payload.matricule,
         grade=payload.grade,
         account_status=AccountStatus.ACTIVE,
-        email_verified_at=now,
+        email_verified_at=datetime.now(UTC),
     )
     session.add(user)
     session.flush()
@@ -232,17 +244,16 @@ def create_staff_account(session: Session, actor: User, payload: StaffAccountCre
         session.add(
             UserRole(user_id=user.id, role_id=role.id, granted_by_id=actor.id, is_active=True)
         )
-    record_audit(
+    _audit_user_action(
         session,
-        action="account.staff_created",
-        actor_id=actor.id,
-        target_type="user",
-        target_id=user.id,
-        details={"email": email, "roles": list(payload.roles)},
+        actor,
+        user,
+        "account.staff_created",
+        "Un compte utilise déjà cette adresse ou ce matricule.",
+        email=email,
+        roles=list(payload.roles),
     )
-    _commit(session, "Un compte utilise déjà cette adresse ou ce matricule.")
-    session.expire(user)
-    return get_user_or_404(session, user.id)
+    return _reload(session, user)
 
 
 def validate_account(
@@ -252,24 +263,24 @@ def validate_account(
         raise AdminError(409, "Ce compte est déjà actif.")
     if target.account_status == AccountStatus.DISABLED:
         raise AdminError(409, "Ce compte est désactivé : utilise la réactivation.")
-    if target.email_verified_at is None and not force:
+    unverified = target.email_verified_at is None
+    if unverified and not force:
         raise AdminError(
             409,
             "L’adresse électronique n’est pas encore confirmée. "
             "Relance l’utilisateur ou valide avec force=true.",
         )
     target.account_status = AccountStatus.ACTIVE
-    target.failed_login_attempts = 0
-    target.locked_until = None
-    record_audit(
+    _clear_login_lock(target)
+    _audit_user_action(
         session,
-        action="account.validated",
-        actor_id=actor.id,
-        target_type="user",
-        target_id=target.id,
-        details={"forced": force and target.email_verified_at is None, "reason": reason},
+        actor,
+        target,
+        "account.validated",
+        "Le compte n’a pas pu être validé.",
+        forced=unverified,
+        reason=reason,
     )
-    _commit(session, "Le compte n’a pas pu être validé.")
     return target
 
 
@@ -284,15 +295,14 @@ def deactivate_account(
     _ensure_not_last_super_admin(session, target)
     target.account_status = AccountStatus.DISABLED
     target.token_version += 1  # révoque immédiatement les sessions ouvertes
-    record_audit(
+    _audit_user_action(
         session,
-        action="account.deactivated",
-        actor_id=actor.id,
-        target_type="user",
-        target_id=target.id,
-        details={"reason": reason},
+        actor,
+        target,
+        "account.deactivated",
+        "Le compte n’a pas pu être désactivé.",
+        reason=reason,
     )
-    _commit(session, "Le compte n’a pas pu être désactivé.")
     return target
 
 
@@ -303,33 +313,36 @@ def reactivate_account(
     if target.account_status != AccountStatus.DISABLED:
         raise AdminError(409, "Seul un compte désactivé peut être réactivé.")
     target.account_status = AccountStatus.ACTIVE
-    target.failed_login_attempts = 0
-    target.locked_until = None
-    record_audit(
+    _clear_login_lock(target)
+    _audit_user_action(
         session,
-        action="account.reactivated",
-        actor_id=actor.id,
-        target_type="user",
-        target_id=target.id,
-        details={"reason": reason},
+        actor,
+        target,
+        "account.reactivated",
+        "Le compte n’a pas pu être réactivé.",
+        reason=reason,
     )
-    _commit(session, "Le compte n’a pas pu être réactivé.")
     return target
 
 
 def unlock_account(session: Session, actor: User, target: User) -> User:
     _ensure_can_manage_target(actor, target)
-    target.failed_login_attempts = 0
-    target.locked_until = None
-    record_audit(
-        session,
-        action="account.unlocked",
-        actor_id=actor.id,
-        target_type="user",
-        target_id=target.id,
+    _clear_login_lock(target)
+    _audit_user_action(
+        session, actor, target, "account.unlocked", "Le compte n’a pas pu être débloqué."
     )
-    _commit(session, "Le compte n’a pas pu être débloqué.")
     return target
+
+
+def _has_import_history(session: Session, user: User) -> bool:
+    return any(
+        session.scalar(select(column).where(column == user.id).limit(1)) is not None
+        for column in (
+            DocumentSource.uploaded_by_id,
+            ImportBatch.created_by_id,
+            ProcessingJob.requested_by_id,
+        )
+    )
 
 
 def delete_account(session: Session, actor: User, target: User) -> None:
@@ -337,36 +350,34 @@ def delete_account(session: Session, actor: User, target: User) -> None:
         raise AdminError(409, "Tu ne peux pas supprimer ton propre compte.")
     _ensure_can_manage_target(actor, target)
     _ensure_not_last_super_admin(session, target)
-    has_history = any(
-        session.scalar(select(model.id).where(column == target.id).limit(1)) is not None
-        for model, column in (
-            (DocumentSource, DocumentSource.uploaded_by_id),
-            (ImportBatch, ImportBatch.created_by_id),
-            (ProcessingJob, ProcessingJob.requested_by_id),
-        )
-    )
-    if has_history:
+    if _has_import_history(session, target):
         raise AdminError(
             409,
             "Ce compte a importé des documents : désactive-le plutôt pour conserver la traçabilité.",
         )
-    record_audit(
-        session,
-        action="account.deleted",
-        actor_id=actor.id,
-        target_type="user",
-        target_id=target.id,
-        details={"email": target.email, "full_name": target.full_name},
-    )
     # Les notifications n’ont pas de sens sans leur destinataire.
     session.execute(delete(Notification).where(Notification.user_id == target.id))
     session.expire(target, ["notifications"])
     session.delete(target)
-    _commit(session, "Le compte n’a pas pu être supprimé.")
-
+    _audit_user_action(
+        session,
+        actor,
+        target,
+        "account.deleted",
+        "Le compte n’a pas pu être supprimé.",
+        email=target.email,
+        full_name=target.full_name,
+    )
 
 
 # --- BF26 : rôles -------------------------------------------------------------------------------
+
+
+def _active_assignment(user: User, role_code: str) -> UserRole | None:
+    return next(
+        (item for item in user.role_assignments if item.is_active and item.role.code == role_code),
+        None,
+    )
 
 
 def grant_role(session: Session, actor: User, target: User, role_code: str) -> User:
@@ -377,22 +388,16 @@ def grant_role(session: Session, actor: User, target: User, role_code: str) -> U
     if assignment is not None and assignment.is_active:
         raise AdminError(409, "Ce rôle est déjà attribué à ce compte.")
     if assignment is None:
-        assignment = UserRole(user_id=target.id, role_id=role.id, is_active=True)
+        # Sinon, une ancienne attribution retirée est simplement réactivée.
+        assignment = UserRole(user_id=target.id, role_id=role.id)
         target.role_assignments.append(assignment)
     assignment.is_active = True
     assignment.granted_by_id = actor.id
     assignment.granted_at = datetime.now(UTC)
-    record_audit(
-        session,
-        action="role.granted",
-        actor_id=actor.id,
-        target_type="user",
-        target_id=target.id,
-        details={"role": role_code},
+    _audit_user_action(
+        session, actor, target, "role.granted", "Le rôle n’a pas pu être attribué.", role=role_code
     )
-    _commit(session, "Le rôle n’a pas pu être attribué.")
-    session.expire(target)
-    return get_user_or_404(session, target.id)
+    return _reload(session, target)
 
 
 def revoke_role(session: Session, actor: User, target: User, role_code: str) -> User:
@@ -400,14 +405,7 @@ def revoke_role(session: Session, actor: User, target: User, role_code: str) -> 
     _ensure_can_grant(actor, role_code)
     if target.id == actor.id and role_code in MANAGEMENT_ROLES:
         raise AdminError(409, "Tu ne peux pas retirer tes propres droits de gestion.")
-    assignment = next(
-        (
-            item
-            for item in target.role_assignments
-            if item.role.code == role_code and item.is_active
-        ),
-        None,
-    )
+    assignment = _active_assignment(target, role_code)
     if assignment is None:
         raise AdminError(404, "Ce rôle n’est pas attribué à ce compte.")
     if role_code == "super_admin":
@@ -419,14 +417,7 @@ def revoke_role(session: Session, actor: User, target: User, role_code: str) -> 
     # Le retrait est conservé (is_active = false) pour garder la trace de l’attribution.
     assignment.is_active = False
     assignment.granted_by_id = actor.id
-    record_audit(
-        session,
-        action="role.revoked",
-        actor_id=actor.id,
-        target_type="user",
-        target_id=target.id,
-        details={"role": role_code},
+    _audit_user_action(
+        session, actor, target, "role.revoked", "Le rôle n’a pas pu être retiré.", role=role_code
     )
-    _commit(session, "Le rôle n’a pas pu être retiré.")
-    session.expire(target)
-    return get_user_or_404(session, target.id)
+    return _reload(session, target)

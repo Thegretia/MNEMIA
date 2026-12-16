@@ -6,10 +6,10 @@ retire des listes proposées sans casser les fiches existantes.
 
 from __future__ import annotations
 
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import func, select
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from backend.db.models.catalog import Memory, MemoryParticipant, Person, Program
@@ -26,181 +26,184 @@ from backend.schemas.references import (
     TeacherRead,
     TeacherUpdate,
 )
-from backend.services.admin_accounts import AdminError
-from backend.services.audit import record_audit
+from backend.services.admin_common import AdminError, audit_and_commit, get_or_404
 from backend.services.roles import effective_role_codes
 
 
-def _commit(session: Session, conflict_detail: str) -> None:
-    try:
-        session.commit()
-    except IntegrityError as exc:
-        session.rollback()
-        raise AdminError(409, conflict_detail) from exc
+def _set_changes(payload) -> dict[str, Any]:
+    """Champs envoyés et non nuls : ``null`` ne vaut jamais effacement pour ces champs."""
+    return {key: value for key, value in payload.model_dump(exclude_unset=True).items() if value is not None}
 
 
-def _changes(payload) -> dict:
-    return payload.model_dump(exclude_unset=True)
+def _ensure_unused(session: Session, condition, detail: str) -> None:
+    if session.scalar(select(Memory.id).where(condition).limit(1)) is not None:
+        raise AdminError(409, detail)
+
+
+def _ensure_unique(
+    session: Session, column, value: str | None, detail: str, *, except_id: UUID | None = None
+) -> None:
+    """Refuse une valeur déjà prise, sans tenir compte de la casse."""
+    if value is None:
+        return
+    statement = select(column.class_.id).where(func.lower(column) == value.casefold())
+    if except_id is not None:
+        statement = statement.where(column.class_.id != except_id)
+    if session.scalar(statement) is not None:
+        raise AdminError(409, detail)
+
+
+def _list(session: Session, model, *, order_by, include_inactive: bool) -> list:
+    statement = select(model).order_by(order_by)
+    if not include_inactive:
+        statement = statement.where(model.is_active.is_(True))
+    return list(session.scalars(statement).all())
 
 
 # --- Filières -----------------------------------------------------------------------------------
 
 
 def list_programs(session: Session, *, include_inactive: bool = False) -> list[Program]:
-    statement = select(Program).order_by(Program.name)
-    if not include_inactive:
-        statement = statement.where(Program.is_active.is_(True))
-    return list(session.scalars(statement).all())
+    return _list(session, Program, order_by=Program.name, include_inactive=include_inactive)
 
 
 def get_program(session: Session, program_id: UUID) -> Program:
-    program = session.get(Program, program_id)
-    if program is None:
-        raise AdminError(404, "Filière introuvable.")
-    return program
+    return get_or_404(session, Program, program_id, "Filière introuvable.")
 
 
 def _ensure_program_unique(
-    session: Session, *, code: str | None, name: str | None, except_id: UUID | None = None
+    session: Session, code: str | None, name: str | None, except_id: UUID | None = None
 ) -> None:
-    for column, value, label in ((Program.code, code, "ce code"), (Program.name, name, "ce nom")):
-        if value is None:
-            continue
-        statement = select(Program.id).where(func.lower(column) == value.casefold())
-        if except_id is not None:
-            statement = statement.where(Program.id != except_id)
-        if session.scalar(statement) is not None:
-            raise AdminError(409, f"Une filière utilise déjà {label}.")
+    _ensure_unique(session, Program.code, code, "Une filière utilise déjà ce code.", except_id=except_id)
+    _ensure_unique(session, Program.name, name, "Une filière utilise déjà ce nom.", except_id=except_id)
 
 
 def create_program(session: Session, actor: User, payload: ProgramCreate) -> Program:
-    _ensure_program_unique(session, code=payload.code, name=payload.name)
+    _ensure_program_unique(session, payload.code, payload.name)
     program = Program(code=payload.code, name=payload.name, is_active=True)
     session.add(program)
     session.flush()
-    record_audit(
+    audit_and_commit(
         session,
+        actor,
         action="reference.program_created",
-        actor_id=actor.id,
         target_type="program",
         target_id=program.id,
+        conflict_detail="Cette filière existe déjà.",
         details={"code": program.code, "name": program.name},
     )
-    _commit(session, "Cette filière existe déjà.")
     return program
 
 
 def update_program(
     session: Session, actor: User, program: Program, payload: ProgramUpdate
 ) -> Program:
-    changes = {key: value for key, value in _changes(payload).items() if value is not None}
-    _ensure_program_unique(
-        session, code=changes.get("code"), name=changes.get("name"), except_id=program.id
-    )
+    changes = _set_changes(payload)
+    _ensure_program_unique(session, changes.get("code"), changes.get("name"), program.id)
     for key, value in changes.items():
         setattr(program, key, value)
-    record_audit(
+    audit_and_commit(
         session,
+        actor,
         action="reference.program_updated",
-        actor_id=actor.id,
         target_type="program",
         target_id=program.id,
+        conflict_detail="Cette filière existe déjà.",
         details=changes,
     )
-    _commit(session, "Cette filière existe déjà.")
     return program
 
 
 def delete_program(session: Session, actor: User, program: Program) -> None:
-    if session.scalar(select(Memory.id).where(Memory.program_id == program.id).limit(1)):
-        raise AdminError(409, "Des mémoires utilisent cette filière : désactive-la plutôt.")
-    record_audit(
+    _ensure_unused(
         session,
-        action="reference.program_deleted",
-        actor_id=actor.id,
-        target_type="program",
-        target_id=program.id,
-        details={"code": program.code, "name": program.name},
+        Memory.program_id == program.id,
+        "Des mémoires utilisent cette filière : désactive-la plutôt.",
     )
     session.delete(program)
-    _commit(session, "La filière n’a pas pu être supprimée.")
+    audit_and_commit(
+        session,
+        actor,
+        action="reference.program_deleted",
+        target_type="program",
+        target_id=program.id,
+        conflict_detail="La filière n’a pas pu être supprimée.",
+        details={"code": program.code, "name": program.name},
+    )
 
 
 # --- Années -------------------------------------------------------------------------------------
 
 
 def list_years(session: Session, *, include_inactive: bool = False) -> list[AcademicYear]:
-    statement = select(AcademicYear).order_by(AcademicYear.year.desc())
-    if not include_inactive:
-        statement = statement.where(AcademicYear.is_active.is_(True))
-    return list(session.scalars(statement).all())
+    return _list(
+        session, AcademicYear, order_by=AcademicYear.year.desc(), include_inactive=include_inactive
+    )
 
 
 def get_year(session: Session, year_id: UUID) -> AcademicYear:
-    year = session.get(AcademicYear, year_id)
-    if year is None:
-        raise AdminError(404, "Année introuvable.")
-    return year
+    return get_or_404(session, AcademicYear, year_id, "Année introuvable.")
+
+
+def _ensure_label_free(session: Session, label: str | None, except_id: UUID | None = None) -> None:
+    _ensure_unique(
+        session, AcademicYear.label, label, "Ce libellé est déjà utilisé.", except_id=except_id
+    )
 
 
 def create_year(session: Session, actor: User, payload: AcademicYearCreate) -> AcademicYear:
     label = payload.label or f"{payload.year - 1}-{payload.year}"
     if session.scalar(select(AcademicYear.id).where(AcademicYear.year == payload.year)):
         raise AdminError(409, "Cette année existe déjà.")
-    if session.scalar(select(AcademicYear.id).where(AcademicYear.label == label)):
-        raise AdminError(409, "Ce libellé est déjà utilisé.")
+    _ensure_label_free(session, label)
     year = AcademicYear(year=payload.year, label=label, is_active=True)
     session.add(year)
     session.flush()
-    record_audit(
+    audit_and_commit(
         session,
+        actor,
         action="reference.year_created",
-        actor_id=actor.id,
         target_type="academic_year",
         target_id=year.id,
+        conflict_detail="Cette année existe déjà.",
         details={"year": year.year, "label": label},
     )
-    _commit(session, "Cette année existe déjà.")
     return year
 
 
 def update_year(
     session: Session, actor: User, year: AcademicYear, payload: AcademicYearUpdate
 ) -> AcademicYear:
-    changes = {key: value for key, value in _changes(payload).items() if value is not None}
-    if "label" in changes and session.scalar(
-        select(AcademicYear.id).where(
-            AcademicYear.label == changes["label"], AcademicYear.id != year.id
-        )
-    ):
-        raise AdminError(409, "Ce libellé est déjà utilisé.")
+    changes = _set_changes(payload)
+    _ensure_label_free(session, changes.get("label"), year.id)
     for key, value in changes.items():
         setattr(year, key, value)
-    record_audit(
+    audit_and_commit(
         session,
+        actor,
         action="reference.year_updated",
-        actor_id=actor.id,
         target_type="academic_year",
         target_id=year.id,
+        conflict_detail="Ce libellé est déjà utilisé.",
         details=changes,
     )
-    _commit(session, "Ce libellé est déjà utilisé.")
     return year
 
 
 def delete_year(session: Session, actor: User, year: AcademicYear) -> None:
-    if session.scalar(select(Memory.id).where(Memory.year == year.year).limit(1)):
-        raise AdminError(409, "Des mémoires portent cette année : désactive-la plutôt.")
-    record_audit(
-        session,
-        action="reference.year_deleted",
-        actor_id=actor.id,
-        target_type="academic_year",
-        target_id=year.id,
-        details={"year": year.year, "label": year.label},
+    _ensure_unused(
+        session, Memory.year == year.year, "Des mémoires portent cette année : désactive-la plutôt."
     )
     session.delete(year)
-    _commit(session, "L’année n’a pas pu être supprimée.")
+    audit_and_commit(
+        session,
+        actor,
+        action="reference.year_deleted",
+        target_type="academic_year",
+        target_id=year.id,
+        conflict_detail="L’année n’a pas pu être supprimée.",
+        details={"year": year.year, "label": year.label},
+    )
 
 
 # --- Enseignants --------------------------------------------------------------------------------
@@ -217,7 +220,7 @@ def _supervised_counts(session: Session, person_ids: list[UUID]) -> dict[UUID, i
         )
         .group_by(MemoryParticipant.person_id)
     ).all()
-    return {person_id: count for person_id, count in rows}
+    return dict(rows)
 
 
 def serialize_teachers(session: Session, teachers: list[Teacher]) -> list[TeacherRead]:
@@ -240,14 +243,19 @@ def serialize_teachers(session: Session, teachers: list[Teacher]) -> list[Teache
 def list_teachers(
     session: Session, *, include_inactive: bool = False, query: str | None = None
 ) -> list[Teacher]:
-    statement = select(Teacher).join(Person, Person.id == Teacher.person_id)
+    statement = (
+        select(Teacher)
+        .join(Person, Person.id == Teacher.person_id)
+        .options(selectinload(Teacher.person))
+        .order_by(Person.normalized_name)
+    )
     if not include_inactive:
         statement = statement.where(Teacher.is_active.is_(True))
-    if query and normalize_person_name(query):
+    normalized_query = normalize_person_name(query or "")
+    if normalized_query:
         statement = statement.where(
-            Person.normalized_name.contains(normalize_person_name(query), autoescape=True)
+            Person.normalized_name.contains(normalized_query, autoescape=True)
         )
-    statement = statement.options(selectinload(Teacher.person)).order_by(Person.normalized_name)
     return list(session.scalars(statement).all())
 
 
@@ -260,10 +268,10 @@ def get_teacher(session: Session, teacher_id: UUID) -> Teacher:
     return teacher
 
 
-def _check_teacher_account(session: Session, user_id: UUID, *, except_id: UUID | None = None) -> None:
-    user = session.get(User, user_id)
-    if user is None:
-        raise AdminError(404, "Compte introuvable.")
+def _check_teacher_account(
+    session: Session, user_id: UUID, *, except_id: UUID | None = None
+) -> None:
+    user = get_or_404(session, User, user_id, "Compte introuvable.")
     if "teacher" not in effective_role_codes(user):
         raise AdminError(409, "Ce compte n’a pas le rôle enseignant.")
     statement = select(Teacher.id).where(Teacher.user_id == user_id)
@@ -273,77 +281,82 @@ def _check_teacher_account(session: Session, user_id: UUID, *, except_id: UUID |
         raise AdminError(409, "Ce compte est déjà rattaché à un autre enseignant.")
 
 
-def create_teacher(session: Session, actor: User, payload: TeacherCreate) -> Teacher:
-    if payload.user_id is not None:
-        _check_teacher_account(session, payload.user_id)
+def _normalized_email(email: str | None) -> str | None:
+    return str(email).strip().casefold() if email else None
 
-    normalized = normalize_person_name(payload.full_name)
+
+def _find_or_create_person(session: Session, payload: TeacherCreate) -> Person:
+    """Rattache l’encadrant déjà lu sur des pages de garde plutôt que de créer un doublon."""
     if payload.person_id is not None:
-        person = session.get(Person, payload.person_id)
-        if person is None:
-            raise AdminError(404, "Personne introuvable.")
+        person = get_or_404(session, Person, payload.person_id, "Personne introuvable.")
     else:
-        # Rattache l’encadrant déjà lu sur des pages de garde plutôt que de créer un doublon.
+        normalized = normalize_person_name(payload.full_name)
         person = session.scalar(
             select(Person)
             .where(Person.normalized_name == normalized)
             .order_by(Person.created_at)
             .limit(1)
         )
-    if person is not None and session.scalar(
-        select(Teacher.id).where(Teacher.person_id == person.id)
-    ):
+        if person is None:
+            person = Person(full_name=payload.full_name, normalized_name=normalized)
+            session.add(person)
+            session.flush()
+            return person
+    if session.scalar(select(Teacher.id).where(Teacher.person_id == person.id)):
         raise AdminError(409, "Cet enseignant figure déjà dans la liste.")
-    if person is None:
-        person = Person(full_name=payload.full_name, normalized_name=normalized)
-        session.add(person)
+    return person
+
+
+def create_teacher(session: Session, actor: User, payload: TeacherCreate) -> Teacher:
+    if payload.user_id is not None:
+        _check_teacher_account(session, payload.user_id)
+    person = _find_or_create_person(session, payload)
     if payload.email is not None:
-        person.email = str(payload.email).strip().casefold()
-    session.flush()
+        person.email = _normalized_email(payload.email)
 
     teacher = Teacher(
         person_id=person.id, user_id=payload.user_id, grade=payload.grade, is_active=True
     )
     session.add(teacher)
     session.flush()
-    record_audit(
+    audit_and_commit(
         session,
+        actor,
         action="reference.teacher_created",
-        actor_id=actor.id,
         target_type="teacher",
         target_id=teacher.id,
-        details={"full_name": person.full_name, "user_id": str(payload.user_id) if payload.user_id else None},
+        conflict_detail="Cet enseignant figure déjà dans la liste.",
+        details={"full_name": person.full_name, "user_id": payload.user_id},
     )
-    _commit(session, "Cet enseignant figure déjà dans la liste.")
     return get_teacher(session, teacher.id)
 
 
 def update_teacher(
     session: Session, actor: User, teacher: Teacher, payload: TeacherUpdate
 ) -> Teacher:
-    changes = _changes(payload)
+    # Ici, ``null`` a un sens pour email, grade et user_id : il efface la valeur.
+    changes = payload.model_dump(exclude_unset=True)
     if changes.get("user_id") is not None:
         _check_teacher_account(session, changes["user_id"], except_id=teacher.id)
     if changes.get("full_name"):
         teacher.person.full_name = changes["full_name"]
         teacher.person.normalized_name = normalize_person_name(changes["full_name"])
     if "email" in changes:
-        teacher.person.email = str(changes["email"]).strip().casefold() if changes["email"] else None
-    if "grade" in changes:
-        teacher.grade = changes["grade"]
-    if "user_id" in changes:
-        teacher.user_id = changes["user_id"]
+        teacher.person.email = _normalized_email(changes["email"])
+    for key in ("grade", "user_id"):
+        if key in changes:
+            setattr(teacher, key, changes[key])
     if changes.get("is_active") is not None:
         teacher.is_active = changes["is_active"]
-    record_audit(
+    audit_and_commit(
         session,
+        actor,
         action="reference.teacher_updated",
-        actor_id=actor.id,
         target_type="teacher",
         target_id=teacher.id,
-        details={key: str(value) if isinstance(value, UUID) else value for key, value in changes.items()},
+        conflict_detail="Ce compte est déjà rattaché à un autre enseignant.",
+        details=changes,
     )
-    _commit(session, "Ce compte est déjà rattaché à un autre enseignant.")
     return get_teacher(session, teacher.id)
 
 
@@ -355,15 +368,16 @@ def delete_teacher(session: Session, actor: User, teacher: Teacher) -> None:
     ):
         raise AdminError(409, "Cet enseignant est cité dans des mémoires : désactive-le plutôt.")
     person = teacher.person
-    record_audit(
-        session,
-        action="reference.teacher_deleted",
-        actor_id=actor.id,
-        target_type="teacher",
-        target_id=teacher.id,
-        details={"full_name": person.full_name},
-    )
+    teacher_id, full_name = teacher.id, person.full_name
     session.delete(teacher)
     session.flush()
     session.delete(person)
-    _commit(session, "L’enseignant n’a pas pu être supprimé.")
+    audit_and_commit(
+        session,
+        actor,
+        action="reference.teacher_deleted",
+        target_type="teacher",
+        target_id=teacher_id,
+        conflict_detail="L’enseignant n’a pas pu être supprimé.",
+        details={"full_name": full_name},
+    )

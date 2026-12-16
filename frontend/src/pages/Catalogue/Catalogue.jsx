@@ -12,8 +12,8 @@
  * Page6.jsx/.css dans le même dossier (ex. src/pages/).
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Sidebar, Icon, chargerSession } from '../page5/Page5';
-import './Page6.css';
+import { Sidebar, Icon, chargerSession } from '../navigation/naviagation';
+import './catalogue.css';
 
 /* =================================================================
  * 1. BRANCHEMENT API — remplacez le corps de ces deux fonctions

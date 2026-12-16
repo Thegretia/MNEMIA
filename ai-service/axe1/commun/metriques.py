@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 import unicodedata
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 import numpy as np
+import numpy.typing as npt
 from rapidfuzz.distance import Levenshtein
+
+# Les fonctions acceptent indifféremment des listes et des tableaux numpy.
+Vecteur = Sequence[float] | npt.NDArray[np.floating]
+VecteurEntier = Sequence[int] | Sequence[bool] | npt.NDArray[np.integer] | npt.NDArray[np.bool_]
 
 
 @dataclass(frozen=True)
@@ -22,7 +27,7 @@ class MetriquesBinaires:
     vn: int
 
 
-def metriques_binaires(y_vrai: Sequence[int], y_predit: Sequence[int]) -> MetriquesBinaires:
+def metriques_binaires(y_vrai: VecteurEntier, y_predit: VecteurEntier) -> MetriquesBinaires:
     """Classe positive : 1 (mémoire)."""
     v = np.asarray(y_vrai, dtype=int)
     p = np.asarray(y_predit, dtype=int)
@@ -36,18 +41,34 @@ def metriques_binaires(y_vrai: Sequence[int], y_predit: Sequence[int]) -> Metriq
     return MetriquesBinaires(rappel, precision, f1, (vp + vn) / max(len(v), 1), vp, fp, fn, vn)
 
 
-def choisir_seuil(scores: Sequence[float], y_vrai: Sequence[int], rappel_cible: float) -> float:
-    """Plus haut seuil dont le rappel atteint la cible : il maximise la précision sous contrainte."""
+def choisir_seuil(scores: Vecteur, y_vrai: VecteurEntier, rappel_cible: float) -> float:
+    """Seuil de précision maximale parmi ceux qui atteignent le rappel cible.
+
+    En cas d'égalité de précision, le plus bas de ces seuils est retenu ; il est
+    ensuite placé au milieu de l'intervalle vers le score immédiatement
+    inférieur, pour ne pas coller à un score observé.
+    """
     s = np.asarray(scores, dtype=float)
     v = np.asarray(y_vrai, dtype=int)
-    positifs = np.sort(s[v == 1])[::-1]
-    if positifs.size == 0:
+    if not np.any(v == 1):
         return 0.5
-    rang = int(np.ceil(rappel_cible * positifs.size)) - 1
-    return float(positifs[max(rang, 0)])
+    candidats = np.unique(s)[::-1]
+    meilleur, meilleure_precision = float(candidats[-1]), -1.0
+    for seuil in candidats:
+        predits = s >= seuil
+        rappel = float(np.sum(predits & (v == 1)) / np.sum(v == 1))
+        if rappel < rappel_cible:
+            continue
+        precision = float(np.sum(predits & (v == 1)) / np.sum(predits))
+        if precision > meilleure_precision + 1e-12:
+            meilleur, meilleure_precision = float(seuil), precision
+        elif abs(precision - meilleure_precision) <= 1e-12:
+            meilleur = float(seuil)
+    inferieurs = s[s < meilleur]
+    return (meilleur + float(inferieurs.max())) / 2 if inferieurs.size else meilleur
 
 
-def iou(a: Sequence[float], b: Sequence[float]) -> float:
+def iou(a: Vecteur, b: Vecteur) -> float:
     ix0, iy0 = max(a[0], b[0]), max(a[1], b[1])
     ix1, iy1 = min(a[2], b[2]), min(a[3], b[3])
     inter = max(0.0, ix1 - ix0) * max(0.0, iy1 - iy0)
@@ -56,8 +77,8 @@ def iou(a: Sequence[float], b: Sequence[float]) -> float:
 
 
 def precision_moyenne(
-    verites: dict[str, list[list[float]]],
-    predictions: list[tuple[str, float, list[float]]],
+    verites: Mapping[str, Sequence[Sequence[float]]],
+    predictions: Sequence[tuple[str, float, Sequence[float]]],
     seuil_iou: float = 0.5,
 ) -> float:
     """AP d'une classe, interpolation sur tous les points (PASCAL VOC à partir de 2010).
@@ -118,7 +139,5 @@ def champ_exact(reference: str | list[str], valeur: str | list[str]) -> bool:
     if isinstance(reference, list) or isinstance(valeur, list):
         ref_liste = reference if isinstance(reference, list) else [reference]
         val_liste = valeur if isinstance(valeur, list) else [valeur]
-        return [normaliser_comparaison(x) for x in ref_liste if x.strip()] == [
-            normaliser_comparaison(x) for x in val_liste if x.strip()
-        ]
+        return [normaliser_comparaison(x) for x in ref_liste if x.strip()] == [normaliser_comparaison(x) for x in val_liste if x.strip()]
     return normaliser_comparaison(reference) == normaliser_comparaison(valeur)

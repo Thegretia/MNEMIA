@@ -135,13 +135,8 @@ def _couverture(page: _Page, contenu: ContenuDocument, generateur: random.Random
 
     taille_noms = generateur.choice([12, 13, 14])
     libelle_auteurs = generateur.choice(["Présenté par :", "Par :", "Rédigé par :", "Auteur :"])
-    libelle_encadrants = generateur.choice(
-        ["Sous la direction de :", "Encadrant :", "Directeur de mémoire :", "Encadré par :"]
-    )
-    lignes_encadrants = [
-        _ligne_encadrant(n, t, generateur)
-        for n, t in zip(contenu.encadrants, contenu.titres_encadrants, strict=True)
-    ]
+    libelle_encadrants = generateur.choice(["Sous la direction de :", "Encadrant :", "Directeur de mémoire :", "Encadré par :"])
+    lignes_encadrants = [_ligne_encadrant(n, t, generateur) for n, t in zip(contenu.encadrants, contenu.titres_encadrants, strict=True)]
     if deux_colonnes:
         y_depart = y
         page.ligne(libelle_auteurs, police_grasse, taille_noms, y, "gauche")

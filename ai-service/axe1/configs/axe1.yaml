@@ -59,7 +59,7 @@ classification:
 detection:
   classes: ["THEME", "AUTEURS", "ENCADRANTS", "ANNEE"]
   taille_image_yolo: 512
-  epoques_yolo: 40
+  epoques_yolo: 30
   graines_yolo: [11, 22, 33]
   seuil_iou: 0.5
   seuil_confiance: 0.25

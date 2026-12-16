@@ -196,13 +196,10 @@ def main() -> None:
         schema="annotations",
     )
     complements = {
-        r["document"]["doc_id"]: {"texte_annee": r["annotation"]["texte_annee"], "degradation": r["degradation"]}
-        for r in resultats
+        r["document"]["doc_id"]: {"texte_annee": r["annotation"]["texte_annee"], "degradation": r["degradation"]} for r in resultats
     }
     ecrire_json(config.chemin("caches") / "complements_generation.json", complements)
-    verite_doublons = [
-        {"doc_id": t.doc_id, "source": t.source_doublon, "mode": t.mode_doublon} for t in taches if t.source_doublon
-    ]
+    verite_doublons = [{"doc_id": t.doc_id, "source": t.source_doublon, "mode": t.mode_doublon} for t in taches if t.source_doublon]
     ecrire_json(config.chemin("caches") / "doublons_injectes_verite.json", verite_doublons)
     journal.info("corpus écrit : %d documents, %d pages", len(documents), sum(d["nb_pages"] for d in documents))
 

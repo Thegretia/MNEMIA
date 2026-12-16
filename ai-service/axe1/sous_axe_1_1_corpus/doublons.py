@@ -135,7 +135,9 @@ class _Union:
             self.parent[max(ra, rb)] = min(ra, rb)
 
 
-def regrouper(documents: list[dict[str, Any]], distances: dict[tuple[str, str], float], seuil: float) -> tuple[dict[str, str], list[dict[str, Any]]]:
+def regrouper(
+    documents: list[dict[str, Any]], distances: dict[tuple[str, str], float], seuil: float
+) -> tuple[dict[str, str], list[dict[str, Any]]]:
     """Groupe de chaque document (union des paires liées) et liste des paires détectées."""
     ids = [d["doc_id"] for d in documents]
     union = _Union(ids)

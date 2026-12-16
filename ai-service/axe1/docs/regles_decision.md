@@ -60,7 +60,11 @@ Métrique principale : CER sur les zones et la page de résumé des mémoires sc
 
 Règle : EasyOCR n'est retenu que si son CER est significativement plus bas (Wilcoxon apparié, alpha 0,05) et si son temps par page reste sous 30 s sans GPU.
 
-## 8 Bornes de temps
+## 8 Marge de recadrage des zones
+
+Ajout du 16 décembre 2026, avant toute mesure d'extraction. Grille : 0 ; 0,005 ; 0,01 de la hauteur de page, ajoutée de chaque côté de la boîte. Protocole : boîtes vraies, Tesseract avec le prétraitement retenu pour les scans, couche texte pour les PDF numériques, sur tous les mémoires du développement. Critère : part des quatre champs de couverture exactement corrects. Ordre de simplicité : 0, 0,005, 0,01. Règle : la marge de meilleure exactitude est retenue seulement si un test de McNemar apparié par champ contre la marge 0 donne p inférieur à 0,05 ; sinon la marge 0 est retenue.
+
+## 9 Bornes de temps
 
 | Expérience | Budget maximal de calcul |
 |---|---|

@@ -13,6 +13,8 @@ from backend.schemas.admin import (
     AccountStatusChange,
     AdminUserPage,
     AdminUserRead,
+    RoleCode,
+    RoleGrant,
     StaffAccountCreate,
 )
 from backend.schemas.auth import RoleRead
@@ -217,3 +219,49 @@ def delete_user(user_id: UUID, actor: AdminUser, session: DbSession) -> None:
         admin_accounts.delete_account(session, actor, target)
     except AdminError as exc:
         raise _http_error(exc) from exc
+
+
+# --- BF26 : rôles ---------------------------------------------------------------------------------
+
+
+@router.post(
+    "/users/{user_id}/roles",
+    response_model=AdminUserRead,
+    summary="Attribuer un rôle",
+    description=(
+        "Un utilisateur peut cumuler plusieurs rôles. Les rôles de gestion "
+        "(`admin_staff`, `administrator`, `super_admin`) ne peuvent être attribués que par "
+        "quelqu’un qui les possède."
+    ),
+    responses={**ADMIN_ERRORS, 404: {"description": "Compte introuvable."}, 409: {"description": "Rôle déjà attribué."}},
+)
+def grant_role(
+    user_id: UUID, payload: RoleGrant, actor: AdminUser, session: DbSession
+) -> AdminUserRead:
+    target = _target(session, user_id)
+    try:
+        user = admin_accounts.grant_role(session, actor, target, payload.role_code)
+    except AdminError as exc:
+        raise _http_error(exc) from exc
+    return serialize_admin_user(user)
+
+
+@router.delete(
+    "/users/{user_id}/roles/{role_code}",
+    response_model=AdminUserRead,
+    summary="Retirer un rôle",
+    description=(
+        "Le retrait est conservé dans l’historique des attributions. Un compte garde au moins "
+        "un rôle, et il reste toujours un super administrateur actif."
+    ),
+    responses={**ADMIN_ERRORS, 404: {"description": "Compte ou attribution introuvable."}, 409: {"description": "Retrait refusé."}},
+)
+def revoke_role(
+    user_id: UUID, role_code: RoleCode, actor: AdminUser, session: DbSession
+) -> AdminUserRead:
+    target = _target(session, user_id)
+    try:
+        user = admin_accounts.revoke_role(session, actor, target, role_code)
+    except AdminError as exc:
+        raise _http_error(exc) from exc
+    return serialize_admin_user(user)

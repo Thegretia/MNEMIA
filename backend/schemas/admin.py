@@ -18,6 +18,7 @@ def clean_text(value: str | None) -> str | None:
 
 
 StaffRoleCode = Literal["admin_staff", "administrator", "super_admin", "teacher"]
+RoleCode = Literal["student", "teacher", "admin_staff", "administrator", "super_admin"]
 
 
 class MessageResponse(BaseModel):
@@ -119,4 +120,11 @@ class AccountStatusChange(BaseModel):
     @classmethod
     def _reason(cls, value: str | None) -> str | None:
         return clean_text(value)
+
+
+# --- Rôles (BF26) --------------------------------------------------------------------------
+
+
+class RoleGrant(BaseModel):
+    role_code: RoleCode
 

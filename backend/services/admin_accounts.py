@@ -364,3 +364,69 @@ def delete_account(session: Session, actor: User, target: User) -> None:
     session.delete(target)
     _commit(session, "Le compte n’a pas pu être supprimé.")
 
+
+
+# --- BF26 : rôles -------------------------------------------------------------------------------
+
+
+def grant_role(session: Session, actor: User, target: User, role_code: str) -> User:
+    _ensure_can_manage_target(actor, target)
+    _ensure_can_grant(actor, role_code)
+    role = _get_role(session, role_code)
+    assignment = next((item for item in target.role_assignments if item.role_id == role.id), None)
+    if assignment is not None and assignment.is_active:
+        raise AdminError(409, "Ce rôle est déjà attribué à ce compte.")
+    if assignment is None:
+        assignment = UserRole(user_id=target.id, role_id=role.id, is_active=True)
+        target.role_assignments.append(assignment)
+    assignment.is_active = True
+    assignment.granted_by_id = actor.id
+    assignment.granted_at = datetime.now(UTC)
+    record_audit(
+        session,
+        action="role.granted",
+        actor_id=actor.id,
+        target_type="user",
+        target_id=target.id,
+        details={"role": role_code},
+    )
+    _commit(session, "Le rôle n’a pas pu être attribué.")
+    session.expire(target)
+    return get_user_or_404(session, target.id)
+
+
+def revoke_role(session: Session, actor: User, target: User, role_code: str) -> User:
+    _ensure_can_manage_target(actor, target)
+    _ensure_can_grant(actor, role_code)
+    if target.id == actor.id and role_code in MANAGEMENT_ROLES:
+        raise AdminError(409, "Tu ne peux pas retirer tes propres droits de gestion.")
+    assignment = next(
+        (
+            item
+            for item in target.role_assignments
+            if item.role.code == role_code and item.is_active
+        ),
+        None,
+    )
+    if assignment is None:
+        raise AdminError(404, "Ce rôle n’est pas attribué à ce compte.")
+    if role_code == "super_admin":
+        _ensure_not_last_super_admin(session, target)
+    if sum(1 for item in target.role_assignments if item.is_active) <= 1:
+        raise AdminError(
+            409, "Un compte doit garder au moins un rôle : attribue d’abord le nouveau rôle."
+        )
+    # Le retrait est conservé (is_active = false) pour garder la trace de l’attribution.
+    assignment.is_active = False
+    assignment.granted_by_id = actor.id
+    record_audit(
+        session,
+        action="role.revoked",
+        actor_id=actor.id,
+        target_type="user",
+        target_id=target.id,
+        details={"role": role_code},
+    )
+    _commit(session, "Le rôle n’a pas pu être retiré.")
+    session.expire(target)
+    return get_user_or_404(session, target.id)

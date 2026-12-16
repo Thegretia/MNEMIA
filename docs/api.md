@@ -1,12 +1,28 @@
 # API
 
-> Document en cours. Contenu attendu (dossier de conception, §18) : routes, schémas de requête/réponse, authentification, codes d'erreur et autorisations.
+API FastAPI (`backend/app`), documentation interactive sur `http://localhost:8000/docs`. État : tâches 1 et 2 (authentification).
+Détails des règles métier et décisions : [livraison-taches-1-2.md](livraison-taches-1-2.md).
 
-Seules les routes utilisées par les écrans **Import** (tâche 13) et **Gestion des mémoires** (tâche 14) sont décrites ici. Le frontend les appelle déjà ; elles restent à implémenter dans `backend/`.
+| Méthode | Route | Rôle |
+|---|---|---|
+| POST | `/api/auth/register` | Crée le compte (statut `pending`) et envoie le lien de confirmation. Réponse identique si l'adresse existe déjà. |
+| POST | `/api/auth/confirm-email` | Confirme l'adresse (idempotent, lien valable 48 h). |
+| POST | `/api/auth/resend-confirmation` | Renvoie le lien (réponse neutre). |
+| POST | `/api/auth/login` | JWT. Erreurs : `invalid_credentials` (+ `remaining_attempts`), `account_locked` (423), `email_not_confirmed`, `account_pending`, `account_disabled`. |
+| GET | `/api/auth/me` | Profil de l'utilisateur connecté. |
+| GET | `/api/health` | Vérification de disponibilité. |
+
+Format d'erreur uniforme : `{"detail": {"code", "message", "fields?"}}`, messages en français.
+
+> Reste à rédiger (dossier de conception, §18) : routes des tâches 3 à 21, autorisations par rôle.
+
+# Import et gestion des mémoires (tâches 13 et 14)
+
+Les routes utilisées par les écrans **Import** (tâche 13) et **Gestion des mémoires** (tâche 14) sont décrites ci-dessous. Le frontend les appelle déjà ; elles restent à implémenter dans `backend/`.
 
 ## Conventions
 
-- Préfixe : `/api`. En développement, Vite redirige `/api` vers `http://localhost:8000` (`frontend/vite.config.js`).
+- Préfixe : `/api`. En développement, Vite redirige `/api` vers `http://localhost:8000` (`frontend/vite.config.ts`).
 - Authentification : en-tête `Authorization: Bearer <jeton>`. Le frontend lit le jeton dans `localStorage`, clé `mnemia.token`.
 - Autorisation : personnel administratif et administrateur, sauf `/api/references` (tout utilisateur connecté). Le contrôle se fait côté serveur.
 - Erreurs : `{"detail": {"code": "...", "message": "..."}}`. Le message, en français, est affiché tel quel.

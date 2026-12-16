@@ -13,7 +13,7 @@
   fichier pose le plan de test avant l'arrivée des écrans.
 - **Aucun résultat n'est inscrit** tant qu'un test n'a pas été
   exécuté : tous les statuts partent à « À exécuter ».
-- **Références :** charte sur la branche `ngapout_omar/`, maquettes
+- **Références :** charte dans le dossier`Charte_Graphique_Minimalist_MNEMIA/ (à la racine du dépôt).`, maquettes
   du sous-axe 3.1, cahier des charges (recette, règles de gestion),
   dossier de conception.
 

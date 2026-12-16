@@ -1,0 +1,7 @@
+doc_id,source_kind,label,style,image,yolo,fields
+SYN-MEM-0001,synthetic,memoire,enspd,images/SYN-MEM-0001.png,labels/SYN-MEM-0001.txt,fields/SYN-MEM-0001.json
+SYN-MEM-0002,synthetic,memoire,enspd,images/SYN-MEM-0002.png,labels/SYN-MEM-0002.txt,fields/SYN-MEM-0002.json
+SYN-MEM-0003,synthetic,memoire,enspd,images/SYN-MEM-0003.png,labels/SYN-MEM-0003.txt,fields/SYN-MEM-0003.json
+SYN-MEM-0004,synthetic,memoire,enspd,images/SYN-MEM-0004.png,labels/SYN-MEM-0004.txt,fields/SYN-MEM-0004.json
+SYN-MEM-0005,synthetic,memoire,classique,images/SYN-MEM-0005.png,labels/SYN-MEM-0005.txt,fields/SYN-MEM-0005.json
+SYN-MEM-0006,synthetic,memoire,classique,images/SYN-MEM-0006.png,labels/SYN-MEM-0006.txt,fields/SYN-MEM-0006.json

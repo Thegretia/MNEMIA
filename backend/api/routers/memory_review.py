@@ -19,7 +19,7 @@ from backend.services import memory_review as service
 router = APIRouter(prefix="/staff/memories", tags=["Fiches (personnel)"])
 StaffUser = Annotated[
     User,
-    Depends(require_roles("administrative_staff", "administrator", "super_admin")),
+    Depends(require_roles("admin_staff", "administrator", "super_admin")),
 ]
 DbSession = Annotated[Session, Depends(get_db)]
 

@@ -77,12 +77,12 @@ def list_users(
             )
         )
     if query:
-        pattern = f"%{query.strip().casefold()}%"
+        term = query.strip().casefold()  # « % » et « _ » sont cherchés tels quels
         statement = statement.where(
             or_(
-                func.lower(User.full_name).like(pattern),
-                func.lower(User.email).like(pattern),
-                func.lower(func.coalesce(User.matricule, "")).like(pattern),
+                func.lower(User.full_name).contains(term, autoescape=True),
+                func.lower(User.email).contains(term, autoescape=True),
+                func.lower(func.coalesce(User.matricule, "")).contains(term, autoescape=True),
             )
         )
     total = session.scalar(select(func.count()).select_from(statement.subquery())) or 0

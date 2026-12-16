@@ -196,3 +196,12 @@ def test_delete_account_with_notifications(client, session):
     assert response.status_code == 204
     session.expire_all()
     assert session.scalar(select(Notification)) is None
+
+
+def test_user_search_treats_wildcards_literally(client, session):
+    seed_super_admin(session)
+    create_user(session, "awa@example.org", "student")
+    login_super_admin(client)
+
+    assert client.get("/api/v1/admin/users", params={"q": "%"}).json()["total"] == 0
+    assert client.get("/api/v1/admin/users", params={"q": "AWA@"}).json()["total"] == 1

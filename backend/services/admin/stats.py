@@ -75,7 +75,7 @@ def compute_overview(
             select(Memory.year, func.count(), _published_count())
             .where(in_scope)
             .group_by(Memory.year)
-            .order_by(Memory.year.desc())
+            .order_by(Memory.year.desc().nulls_last())
         ).all()
     ]
 

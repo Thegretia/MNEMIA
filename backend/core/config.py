@@ -1,6 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlencode
 
 from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -39,6 +40,23 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     storage_root: Path = PROJECT_ROOT / "backend" / "var" / "documents"
     max_upload_bytes: int = 50 * 1024 * 1024
+    # Comptes : liens envoyés par e-mail (confirmation d’adresse, réinitialisation).
+    frontend_base_url: str = "http://localhost:5173"
+    frontend_confirm_email_path: str = "/confirmer-email"
+    frontend_reset_password_path: str = "/reinitialiser-mot-de-passe"
+    email_confirmation_token_hours: int = 48
+    password_reset_token_minutes: int = 30
+    # Envoi des e-mails : "console" écrit le message dans les journaux (développement),
+    # "smtp" utilise le serveur configuré ci-dessous.
+    mail_backend: Literal["console", "smtp"] = "console"
+    mail_from: str = "MNEMIA <no-reply@mnemia.local>"
+    smtp_host: str = "localhost"
+    smtp_port: int = 587
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = None
+    smtp_starttls: bool = True
+    smtp_ssl: bool = False
+    smtp_timeout_seconds: int = 10
     seed_superadmin_email: str | None = None
     seed_superadmin_password: SecretStr | None = None
     seed_superadmin_name: str = "MNEMIA Super Administrateur"
@@ -52,6 +70,10 @@ class Settings(BaseSettings):
             if not self.auth_cookie_secure:
                 raise ValueError("En production, AUTH_COOKIE_SECURE doit être true (HTTPS requis).")
         return self
+
+    def frontend_url(self, path: str, **query: str) -> str:
+        url = f"{self.frontend_base_url.rstrip('/')}/{path.lstrip('/')}"
+        return f"{url}?{urlencode(query)}" if query else url
 
     @property
     def cors_origin_list(self) -> list[str]:

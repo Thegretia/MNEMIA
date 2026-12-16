@@ -1,0 +1,190 @@
+/* MNEMIA · Page 5 — Cadre de navigation par rôle
+ * Charte : Encre forestière #24423B, Argile solaire #E5A17E,
+ * fonds #F8FAF9 / #FFFFFF, police Manrope. */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --mn-encre: #24423b;
+  --mn-encre-hover: #2e5249;
+  --mn-argile: #e5a17e;
+  --mn-argile-hover: #dc9470;
+  --mn-fond: #f8faf9;
+  --mn-carte: #ffffff;
+  --mn-bordure: #e2e8f0;
+  --mn-bordure-forte: #cbd5e1;
+  --mn-texte: #24423b;
+  --mn-texte-2: #52645f;
+  --mn-texte-3: #6b7c77;
+  --mn-side-texte: #e9efed;
+  --mn-side-muted: #a8bbb5;
+  --mn-radius: 8px;
+  --mn-font: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.mn-icon { flex-shrink: 0; display: block; }
+
+/* ---------------- Sidebar ---------------- */
+.p5-sidebar {
+  box-sizing: border-box;
+  width: 248px;
+  height: 100%;
+  min-height: 100vh;
+  background: var(--mn-encre);
+  color: var(--mn-side-texte);
+  font-family: var(--mn-font);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px 20px;
+  -webkit-font-smoothing: antialiased;
+}
+.p5-sidebar *, .p5-sidebar *::before, .p5-sidebar *::after { box-sizing: border-box; }
+.p5-sidebar button { font-family: inherit; }
+
+.p5-brand { display: flex; align-items: center; gap: 12px; padding: 0 8px; margin-bottom: 30px; }
+.p5-logo {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-radius: 9px;
+}
+.p5-brand-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.p5-brand-name { font-size: 18px; font-weight: 800; letter-spacing: 0.06em; color: #fff; }
+.p5-brand-sub { font-size: 11px; font-weight: 500; color: var(--mn-side-muted); margin-top: 2px; }
+
+.p5-nav { flex: 1; overflow-y: auto; }
+.p5-section + .p5-section { margin-top: 18px; }
+.p5-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mn-side-muted);
+  padding: 0 12px;
+  margin-bottom: 8px;
+}
+.p5-section ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+
+.p5-item {
+  width: 100%;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--mn-radius);
+  background: transparent;
+  color: var(--mn-side-texte);
+  font-size: 14.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.p5-item:hover { background: rgba(255, 255, 255, 0.06); }
+.p5-item:focus-visible { outline: 2px solid var(--mn-argile); outline-offset: 2px; }
+.p5-item .mn-icon { opacity: 0.9; }
+.p5-item-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p5-item.is-active { background: var(--mn-argile); color: var(--mn-encre); font-weight: 600; }
+.p5-item.is-active .mn-icon { opacity: 1; }
+
+.p5-badge {
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--mn-argile);
+  color: var(--mn-encre);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.p5-item.is-active .p5-badge { background: var(--mn-encre); color: #fff; }
+
+.p5-bottom { padding-top: 16px; }
+.p5-install {
+  width: 100%;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+  border-radius: var(--mn-radius);
+  background: transparent;
+  color: var(--mn-side-texte);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.p5-install:hover { background: rgba(255, 255, 255, 0.06); }
+.p5-sep { height: 1px; background: rgba(255, 255, 255, 0.14); margin: 12px 0 14px; }
+
+.p5-user {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--mn-radius);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.p5-user:hover { background: rgba(255, 255, 255, 0.05); }
+.p5-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--mn-argile);
+  color: var(--mn-encre);
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.p5-user-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.p5-user-name { font-size: 14px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p5-user-role { font-size: 12px; font-weight: 500; color: var(--mn-side-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p5-logout { margin-top: 14px; }
+
+/* Mobile : le menu devient un tiroir (ouvert via la prop `ouvert`) */
+.p5-overlay { display: none; }
+@media (max-width: 900px) {
+  .p5-sidebar:not(.p5-sidebar--card) {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 50;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+  .p5-sidebar.is-open { transform: translateX(0); box-shadow: 0 0 40px rgba(0, 0, 0, 0.2); }
+  .p5-overlay.is-open { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(15, 30, 26, 0.45); }
+}
+
+/* ---------------- Écran de présentation (maquette 05) ---------------- */
+.p5-demo {
+  min-height: 100vh;
+  background: var(--mn-fond);
+  font-family: var(--mn-font);
+  color: var(--mn-texte);
+  padding: 40px;
+  box-sizing: border-box;
+}
+.p5-demo-intro { max-width: 890px; font-size: 13.5px; line-height: 1.55; color: var(--mn-texte-2); margin: 0 0 26px; }
+.p5-demo-grid { display: grid; grid-template-columns: repeat(4, 248px); gap: 40px; }
+.p5-demo-title { font-size: 16.5px; font-weight: 600; margin: 0 0 4px; }
+.p5-demo-sub { font-size: 13px; color: var(--mn-texte-2); margin: 0 0 12px; }
+.p5-sidebar--card { min-height: 960px; border-radius: 12px; }
+
+@media (max-width: 1199px) { .p5-demo-grid { grid-template-columns: repeat(2, 248px); } }
+@media (max-width: 640px) { .p5-demo { padding: 20px; } .p5-demo-grid { grid-template-columns: 248px; } }

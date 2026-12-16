@@ -1,0 +1,62 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import { RequireAuth, RequireRole } from "./components/Guards";
+import AccountLocked from "./pages/AccountLocked";
+import AccountPending from "./pages/AccountPending";
+import { EcranOubli, EcranReinitialisation, VersOubli } from "./pages/EcransMotDePasse";
+import Backups from "./pages/Backups";
+import ConfirmEmail from "./pages/ConfirmEmail";
+import Login from "./pages/Login";
+import Profile from "./pages/Profile";
+import { ComingSoon, NotFound } from "./pages/Placeholders";
+import Register from "./pages/Register";
+import RegisterSent from "./pages/RegisterSent";
+
+const guarded = (title: string, task?: string) => (
+  <RequireAuth><ComingSoon title={title} task={task} /></RequireAuth>
+);
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to="/catalogue" replace />} />
+
+      {/* Espace public : tâches 1 et 2 */}
+      <Route path="/connexion" element={<Login />} />
+      <Route path="/inscription" element={<Register />} />
+      <Route path="/inscription/envoyee" element={<RegisterSent />} />
+      <Route path="/confirmation" element={<ConfirmEmail />} />
+      <Route path="/compte-en-attente" element={<AccountPending />} />
+      <Route path="/compte-bloque" element={<AccountLocked />} />
+      <Route path="/mot-de-passe-oublie" element={<VersOubli />} />
+      <Route path="/forgot-password" element={<EcranOubli />} />
+      <Route path="/reset-password" element={<EcranReinitialisation />} />
+
+      {/* Autres tâches : emplacements réservés */}
+      <Route path="/catalogue" element={guarded("Catalogue", "tâche 6")} />
+      <Route path="/recherche-par-page" element={guarded("Recherche par page", "tâche 7")} />
+      <Route path="/memoires" element={guarded("Mémoires", "tâche 14")} />
+      <Route path="/memoires/:id" element={guarded("Fiche mémoire", "tâche 8")} />
+      <Route path="/memoires/:id/modification" element={guarded("Modification du mémoire", "tâche 16")} />
+      <Route path="/memoires/:id/lecture" element={guarded("Lecteur PDF", "tâche 9")} />
+      <Route path="/import" element={guarded("Import", "tâche 13")} />
+      <Route path="/revue/:id" element={guarded("Revue de la fiche", "tâche 15")} />
+      <Route path="/administration" element={guarded("Administration")} />
+      {/* Tâche 11 : Mon profil (tout utilisateur connecté) */}
+      <Route path="/profil" element={<RequireAuth><Profile /></RequireAuth>} />
+      <Route path="/encadrements" element={guarded("Mes encadrements", "tâche 12")} />
+      <Route path="/statistiques" element={guarded("Statistiques", "tâche 17")} />
+      <Route path="/comptes" element={guarded("Comptes et rôles", "tâche 18")} />
+      <Route path="/references" element={guarded("Listes de référence", "tâche 19")} />
+      <Route path="/journal" element={guarded("Journal", "tâche 20")} />
+      {/* Tâche 21 : Sauvegardes et restauration (administrateur seulement ; le backend doit refaire ce contrôle) */}
+      <Route path="/sauvegardes" element={
+        <RequireAuth>
+          <RequireRole roles={["admin"]} action="gérer les sauvegardes" reserved="à l'administrateur">
+            <Backups />
+          </RequireRole>
+        </RequireAuth>
+      } />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
+}

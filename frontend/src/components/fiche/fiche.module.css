@@ -1,0 +1,619 @@
+/* Styles communs aux interfaces 15 (revue) et 16 (modification).
+   Couleurs : variables de styles/tokens.css et styles/app.css, aucune valeur en dur. */
+
+/* Le cadre commun (AppShell) limite le contenu à 640 px : ces écrans de bureau s'élargissent. */
+:global(.shell__main):has(.page) {
+  max-width: 1200px;
+}
+
+.page {
+  max-width: 1160px;
+  margin: 0 auto;
+}
+
+/* En-tête de page */
+.fil {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.fil a {
+  color: var(--couleur-primaire);
+}
+.entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.titre {
+  margin: 4px 0 0;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+.chapo {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+.pastilles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Cartes */
+.carte {
+  padding: 24px;
+  background: var(--couleur-surface);
+  border: 1px solid var(--couleur-bordure-douce);
+  border-radius: 12px;
+}
+.carteTitre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 16px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.note {
+  margin: 12px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* Champs */
+.champ {
+  margin-top: 20px;
+}
+.champ:first-of-type {
+  margin-top: 0;
+}
+.champLigne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+  margin-bottom: 6px;
+}
+.label {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.saisie {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  background: var(--couleur-surface);
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon);
+  color: var(--couleur-primaire);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+textarea.saisie {
+  min-height: 72px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.saisie::placeholder {
+  color: var(--muted-2);
+}
+.saisie:hover:not(:disabled) {
+  border-color: var(--muted-2);
+}
+.saisie:focus,
+.saisie:focus-within {
+  outline: none;
+  border-color: var(--couleur-primaire);
+  box-shadow: 0 0 0 3px var(--sage);
+}
+.saisie:disabled {
+  background: var(--track);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.saisieIncertaine {
+  border-color: var(--couleur-accent);
+  box-shadow: 0 0 0 3px var(--accent-soft-2);
+}
+.saisieErreur {
+  border-color: var(--danger);
+}
+.aide {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.aideIncertaine {
+  color: var(--accent-ink);
+}
+.erreur {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--danger);
+}
+.grille2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0 16px;
+}
+.grille2 > .champ {
+  margin-top: 20px;
+}
+
+/* Champ de personnes (une étiquette par nom) */
+.personnes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  cursor: text;
+}
+.personne {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 32px;
+  padding: 0 4px 0 12px;
+  background: var(--track);
+  border-radius: 6px;
+  font-weight: 500;
+}
+.personneNom {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.personneRetirer {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.personneRetirer:hover {
+  background: var(--border-soft);
+  color: var(--couleur-primaire);
+}
+.personnesSaisie {
+  flex: 1;
+  min-width: 160px;
+  min-height: 32px;
+  padding: 0 8px;
+  background: none;
+  border: 0;
+  color: var(--couleur-primaire);
+}
+.personnesSaisie:focus {
+  outline: none;
+}
+
+.personnesInactif {
+  background: var(--track);
+  color: var(--muted);
+}
+.personnesInactif .personne {
+  background: var(--border-soft);
+}
+.personnesInactif .personneNom {
+  cursor: default;
+}
+
+/* Boutons */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--rayon);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.btnPrincipal {
+  background: var(--couleur-accent);
+  color: var(--couleur-primaire);
+}
+.btnPrincipal:hover:not(:disabled) {
+  background: var(--accent-600);
+}
+.btnContour {
+  background: var(--couleur-surface);
+  border-color: var(--couleur-bordure);
+  color: var(--couleur-primaire);
+}
+.btnContour:hover:not(:disabled) {
+  background: var(--couleur-fond);
+  border-color: var(--muted-2);
+}
+.btnDanger {
+  background: var(--couleur-surface);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+.btnDanger:hover:not(:disabled) {
+  background: var(--danger-soft);
+}
+.btnDangerPlein {
+  background: var(--danger);
+  color: #fff;
+}
+.btnDangerPlein:hover:not(:disabled) {
+  background: var(--danger);
+}
+.btnLarge {
+  width: 100%;
+}
+.btnIcone {
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+}
+
+/* Pastilles */
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.pastilleSauge {
+  background: var(--sage);
+  color: var(--couleur-primaire);
+}
+.pastilleNeutre {
+  background: var(--track);
+  color: var(--muted);
+}
+.pastilleAccent {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.pastilleEmbargo {
+  background: var(--couleur-surface);
+  border-color: var(--accent-soft-2);
+  color: var(--accent-ink);
+}
+.pastilleConfidentiel {
+  background: var(--couleur-surface);
+  border-color: var(--couleur-primaire);
+  color: var(--couleur-primaire);
+}
+.pastilleContour {
+  background: var(--couleur-surface);
+  border-color: var(--couleur-primaire);
+  color: var(--couleur-primaire);
+}
+.pastilleDanger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* Alertes */
+.alerte {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  line-height: 1.45;
+}
+.alerte > svg {
+  flex: none;
+}
+.alerteTexte {
+  flex: 1;
+}
+.alerteAccent {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.alerteErreur {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.alerteSucces {
+  background: var(--sage);
+  color: var(--couleur-primaire);
+}
+.alerteInfo {
+  background: var(--track);
+  color: var(--couleur-primaire);
+}
+.alerte .btn {
+  min-height: 38px;
+}
+
+/* Choix d'accès (cartes radio) */
+.choix {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.option {
+  display: block;
+  padding: 14px 16px;
+  border: 1px solid var(--couleur-bordure-douce);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.option:hover {
+  border-color: var(--couleur-bordure);
+}
+.optionActive {
+  border-color: var(--couleur-primaire);
+}
+.optionLigne {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.optionLigne input {
+  width: 16px;
+  height: 16px;
+  margin: 3px 0 0;
+  accent-color: var(--couleur-primaire);
+}
+.optionLibelle {
+  display: block;
+  font-weight: 500;
+}
+.optionAide {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.optionDate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 12px 0 0 28px;
+  font-size: 0.9rem;
+}
+.optionDate .saisie {
+  width: auto;
+  min-width: 160px;
+}
+.optionDate .erreur {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* Boîte de dialogue */
+.dialogue {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  color: var(--couleur-primaire);
+  box-shadow: 0 20px 50px rgba(20, 40, 35, 0.25);
+}
+.dialogueLarge {
+  width: min(880px, calc(100vw - 32px));
+}
+.dialogue::backdrop {
+  background: rgba(20, 35, 31, 0.45);
+}
+.dialogueCorps {
+  padding: 24px;
+}
+.dialogueTitre {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  font-size: 1.2rem;
+}
+.dialogueTexte {
+  margin: 10px 0 0;
+  color: var(--muted);
+}
+.dialogue .actions {
+  margin-top: 20px;
+}
+
+/* Chargement */
+.squelette {
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--track) 25%, var(--couleur-fond) 50%, var(--track) 75%);
+  background-size: 200% 100%;
+  animation: squelette 1.3s infinite;
+}
+@keyframes squelette {
+  to {
+    background-position: -200% 0;
+  }
+}
+.tourne {
+  animation: tourne 0.9s linear infinite;
+}
+@keyframes tourne {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .squelette,
+  .tourne {
+    animation: none;
+  }
+}
+
+.masque {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.bandeauSimulation {
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  border: 1px dashed var(--couleur-bordure);
+  border-radius: var(--rayon);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .carte {
+    padding: 18px;
+  }
+  .titre {
+    font-size: 1.45rem;
+  }
+  .actions {
+    justify-content: stretch;
+  }
+  .actions .btn {
+    flex: 1 1 auto;
+  }
+}
+
+/* Page de garde */
+.carteGarde {
+  display: flex;
+  flex-direction: column;
+}
+.titreGarde {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.outils {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.zoom {
+  min-width: 48px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-align: center;
+  color: var(--muted);
+}
+.cadre {
+  max-height: 72vh;
+  padding: 20px;
+  overflow: auto;
+  background: var(--track);
+  border-radius: 10px;
+}
+.feuille {
+  position: relative;
+  min-width: 220px;
+  margin: 0 auto;
+  background: var(--couleur-surface);
+  box-shadow: 0 2px 10px rgba(20, 40, 35, 0.12);
+  transition: width 0.2s;
+}
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.zone {
+  position: absolute;
+  border: 1.5px dashed var(--couleur-accent);
+  border-radius: 4px;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.zoneActive {
+  background: rgba(229, 161, 126, 0.16);
+  border-style: solid;
+  border-color: var(--accent-600);
+}
+.etiquette {
+  position: absolute;
+  bottom: 100%;
+  left: -1px;
+  margin-bottom: 2px;
+  padding: 1px 6px;
+  background: var(--couleur-accent);
+  border-radius: 3px;
+  color: var(--couleur-primaire);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.squeletteGarde {
+  aspect-ratio: 3 / 4;
+  max-width: 420px;
+  margin: 0 auto;
+}
+.videGarde {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  aspect-ratio: 3 / 4;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 24px;
+  border: 1.5px dashed var(--couleur-bordure);
+  border-radius: 8px;
+  background: var(--couleur-surface);
+  text-align: center;
+  color: var(--muted);
+}
+.videGarde p {
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .feuille {
+    transition: none;
+  }
+}

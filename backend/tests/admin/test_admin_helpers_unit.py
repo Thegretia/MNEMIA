@@ -5,8 +5,8 @@ import pytest
 from pydantic import BaseModel, ValidationError
 
 from backend.domain.names import normalize_person_name
-from backend.schemas.text_fields import CodeText, NameText, OptionalText
-from backend.services.admin_common import jsonable
+from backend.schemas.admin.text_fields import CodeText, NameText, OptionalText
+from backend.services.admin.common import jsonable
 
 
 class Sample(BaseModel):

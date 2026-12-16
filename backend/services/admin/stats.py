@@ -16,7 +16,7 @@ from backend.db.models.catalog import Memory, MemoryParticipant, Person, Program
 from backend.db.models.identity import Role, User, UserRole
 from backend.db.models.ingestion import ImportBatch, ProcessingJob
 from backend.domain.enums import ParticipantType, PublicationStatus
-from backend.schemas.stats import (
+from backend.schemas.admin.stats import (
     AccountStats,
     AdminStatsOverview,
     CountByKey,

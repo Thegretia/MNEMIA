@@ -1,13 +1,13 @@
-"""Contrats JSON de l’administration : comptes, rôles et journal des actions sensibles."""
+"""Contrats JSON de l’administration des comptes (BF25) et des rôles (BF26)."""
 
 from datetime import datetime
-from typing import Any, Literal
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr, field_validator
 
 from backend.domain.password_policy import PASSWORD_MAX_LENGTH
-from backend.schemas.text_fields import NameText, OptionalText
+from backend.schemas.admin.text_fields import NameText, OptionalText
 
 
 StaffRoleCode = Literal["admin_staff", "administrator", "super_admin", "teacher"]
@@ -99,29 +99,3 @@ class AccountStatusChange(BaseModel):
 
 class RoleGrant(BaseModel):
     role_code: RoleCode
-
-
-# --- Journal (BF28) ------------------------------------------------------------------------
-
-
-class AuditLogRead(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: UUID
-    created_at: datetime
-    actor_id: UUID | None
-    actor_email: str | None
-    actor_name: str | None
-    action: str
-    target_type: str | None
-    target_id: str | None
-    outcome: str
-    details: dict[str, Any]
-    request_id: str | None
-
-
-class AuditLogPage(BaseModel):
-    items: list[AuditLogRead]
-    total: int
-    page: int
-    page_size: int

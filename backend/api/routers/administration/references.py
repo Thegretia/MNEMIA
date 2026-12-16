@@ -3,15 +3,13 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Query, status
 
-from backend.api.dependencies import CurrentUser, require_roles
-from backend.db.models.identity import User
-from backend.db.models.reference import AcademicYear
+from backend.api.dependencies import CurrentUser
+from backend.api.routers.administration.common import AUTH_ERRORS, AdminUser, DbSession, call_service
 from backend.db.models.catalog import Program
-from backend.db.session import get_db
-from backend.schemas.references import (
+from backend.db.models.reference import AcademicYear
+from backend.schemas.admin.references import (
     AcademicYearCreate,
     AcademicYearRead,
     AcademicYearUpdate,
@@ -22,30 +20,19 @@ from backend.schemas.references import (
     TeacherRead,
     TeacherUpdate,
 )
-from backend.services import references
-from backend.services.admin_common import AdminError
+from backend.services.admin import references
 
 
 router = APIRouter(prefix="/references", tags=["Listes de référence"])
-AdminUser = Annotated[User, Depends(require_roles("administrator", "super_admin"))]
-DbSession = Annotated[Session, Depends(get_db)]
 IncludeInactive = Annotated[
     bool, Query(description="Inclure les entrées désactivées (gestion de la liste).")
 ]
 
 WRITE_ERRORS = {
-    401: {"description": "Session absente ou expirée."},
-    403: {"description": "Réservé à l’administrateur, ou jeton CSRF invalide."},
+    **AUTH_ERRORS,
     404: {"description": "Entrée introuvable."},
     409: {"description": "Doublon, ou entrée encore utilisée par des mémoires."},
 }
-
-
-def _call(function, *args, **kwargs):
-    try:
-        return function(*args, **kwargs)
-    except AdminError as exc:
-        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
 
 
 # --- Filières -----------------------------------------------------------------------------------
@@ -66,7 +53,7 @@ def list_programs(
     responses=WRITE_ERRORS,
 )
 def create_program(payload: ProgramCreate, actor: AdminUser, session: DbSession) -> Program:
-    return _call(references.create_program, session, actor, payload)
+    return call_service(references.create_program, session, actor, payload)
 
 
 @router.patch(
@@ -78,8 +65,8 @@ def create_program(payload: ProgramCreate, actor: AdminUser, session: DbSession)
 def update_program(
     program_id: UUID, payload: ProgramUpdate, actor: AdminUser, session: DbSession
 ) -> Program:
-    program = _call(references.get_program, session, program_id)
-    return _call(references.update_program, session, actor, program, payload)
+    program = call_service(references.get_program, session, program_id)
+    return call_service(references.update_program, session, actor, program, payload)
 
 
 @router.delete(
@@ -89,8 +76,8 @@ def update_program(
     responses=WRITE_ERRORS,
 )
 def delete_program(program_id: UUID, actor: AdminUser, session: DbSession) -> None:
-    program = _call(references.get_program, session, program_id)
-    _call(references.delete_program, session, actor, program)
+    program = call_service(references.get_program, session, program_id)
+    call_service(references.delete_program, session, actor, program)
 
 
 # --- Années -------------------------------------------------------------------------------------
@@ -111,7 +98,7 @@ def list_years(
     responses=WRITE_ERRORS,
 )
 def create_year(payload: AcademicYearCreate, actor: AdminUser, session: DbSession) -> AcademicYear:
-    return _call(references.create_year, session, actor, payload)
+    return call_service(references.create_year, session, actor, payload)
 
 
 @router.patch(
@@ -123,8 +110,8 @@ def create_year(payload: AcademicYearCreate, actor: AdminUser, session: DbSessio
 def update_year(
     year_id: UUID, payload: AcademicYearUpdate, actor: AdminUser, session: DbSession
 ) -> AcademicYear:
-    year = _call(references.get_year, session, year_id)
-    return _call(references.update_year, session, actor, year, payload)
+    year = call_service(references.get_year, session, year_id)
+    return call_service(references.update_year, session, actor, year, payload)
 
 
 @router.delete(
@@ -134,8 +121,8 @@ def update_year(
     responses=WRITE_ERRORS,
 )
 def delete_year(year_id: UUID, actor: AdminUser, session: DbSession) -> None:
-    year = _call(references.get_year, session, year_id)
-    _call(references.delete_year, session, actor, year)
+    year = call_service(references.get_year, session, year_id)
+    call_service(references.delete_year, session, actor, year)
 
 
 # --- Enseignants --------------------------------------------------------------------------------
@@ -164,7 +151,7 @@ def list_teachers(
     responses=WRITE_ERRORS,
 )
 def create_teacher(payload: TeacherCreate, actor: AdminUser, session: DbSession) -> TeacherRead:
-    teacher = _call(references.create_teacher, session, actor, payload)
+    teacher = call_service(references.create_teacher, session, actor, payload)
     return references.serialize_teachers(session, [teacher])[0]
 
 
@@ -178,8 +165,8 @@ def create_teacher(payload: TeacherCreate, actor: AdminUser, session: DbSession)
 def update_teacher(
     teacher_id: UUID, payload: TeacherUpdate, actor: AdminUser, session: DbSession
 ) -> TeacherRead:
-    teacher = _call(references.get_teacher, session, teacher_id)
-    teacher = _call(references.update_teacher, session, actor, teacher, payload)
+    teacher = call_service(references.get_teacher, session, teacher_id)
+    teacher = call_service(references.update_teacher, session, actor, teacher, payload)
     return references.serialize_teachers(session, [teacher])[0]
 
 
@@ -190,5 +177,5 @@ def update_teacher(
     responses=WRITE_ERRORS,
 )
 def delete_teacher(teacher_id: UUID, actor: AdminUser, session: DbSession) -> None:
-    teacher = _call(references.get_teacher, session, teacher_id)
-    _call(references.delete_teacher, session, actor, teacher)
+    teacher = call_service(references.get_teacher, session, teacher_id)
+    call_service(references.delete_teacher, session, actor, teacher)

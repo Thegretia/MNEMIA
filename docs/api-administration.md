@@ -40,4 +40,23 @@ La migration `0002_reference_lists` ajoute les tables `academic_years` et `teach
 | `AcademicYear` (`academic_years`) | Années proposées dans les filtres; `year` correspond à `Memory.year`, `label` (ex. `2025-2026`) est affiché. |
 | `Teacher` (`teachers`) | Enseignant de référence : relie une `Person` (encadrant cité sur les fiches) et, éventuellement, un compte `User` de rôle `teacher`. |
 
-Code : `backend/api/routers/{admin,references,stats}.py`, `backend/services/{admin_accounts,references,stats,audit_journal}.py`, `backend/schemas/{admin,references,stats}.py`. Les routeurs `references` et `stats` sont rattachés dans `admin.py`, déjà enregistré par `main.py`.
+Organisation du code (un sous-module par domaine) :
+
+```text
+backend/
+├── api/routers/administration/   # routes HTTP
+│   ├── __init__.py               # regroupe les sous-routeurs (rattaché à routers/admin.py)
+│   ├── common.py                 # dépendances de rôle, session, traduction des erreurs
+│   ├── accounts.py               # /admin/users… : comptes (BF25) et rôles (BF26)
+│   ├── journal.py                # /admin/audit-logs… (BF28)
+│   ├── references.py             # /references/… (BF27)
+│   └── stats.py                  # /stats/overview (BF24)
+├── schemas/admin/                # contrats JSON
+│   ├── accounts.py · journal.py · references.py · stats.py
+│   └── text_fields.py            # champs texte nettoyés partagés
+├── services/admin/               # règles métier
+│   ├── common.py                 # AdminError, get_or_404, audit_and_commit
+│   ├── accounts.py · audit_journal.py · references.py · stats.py
+├── db/models/reference.py        # AcademicYear, Teacher (migration 0002_reference_lists)
+└── tests/admin/                  # tests de ces fonctionnalités et helpers.py
+```

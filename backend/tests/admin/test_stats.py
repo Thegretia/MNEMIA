@@ -1,6 +1,6 @@
 from backend.db.models.catalog import Memory, MemoryParticipant, Person, Program
 from backend.domain.enums import AccessLevel, AccountStatus, ParticipantType, PublicationStatus, ReviewStatus
-from backend.tests.admin_helpers import create_user, login, login_super_admin, seed_super_admin
+from backend.tests.admin.helpers import create_user, login, login_super_admin, seed_super_admin
 
 
 def _catalog(session):

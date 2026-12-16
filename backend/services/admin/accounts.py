@@ -24,13 +24,13 @@ from backend.db.models.identity import Role, User, UserRole
 from backend.db.models.ingestion import DocumentSource, ImportBatch, ProcessingJob
 from backend.domain.enums import AccountStatus
 from backend.domain.password_policy import ensure_strong_password
-from backend.schemas.admin import (
+from backend.schemas.admin.accounts import (
     MANAGEMENT_ROLE_CODES,
     AdminUserRead,
     RoleAssignmentRead,
     StaffAccountCreate,
 )
-from backend.services.admin_common import AdminError, audit_and_commit
+from backend.services.admin.common import AdminError, audit_and_commit
 from backend.services.roles import effective_role_codes
 
 

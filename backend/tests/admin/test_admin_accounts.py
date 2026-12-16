@@ -3,7 +3,7 @@ from sqlalchemy import select
 from backend.db.models.audit import AuditLog
 from backend.db.models.identity import User
 from backend.domain.enums import AccountStatus
-from backend.tests.admin_helpers import (
+from backend.tests.admin.helpers import (
     create_user,
     login,
     login_super_admin,

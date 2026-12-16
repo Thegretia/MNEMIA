@@ -17,7 +17,7 @@ from backend.db.models.identity import User
 from backend.db.models.reference import AcademicYear, Teacher
 from backend.domain.enums import ParticipantType
 from backend.domain.names import normalize_person_name
-from backend.schemas.references import (
+from backend.schemas.admin.references import (
     AcademicYearCreate,
     AcademicYearUpdate,
     ProgramCreate,
@@ -26,7 +26,7 @@ from backend.schemas.references import (
     TeacherRead,
     TeacherUpdate,
 )
-from backend.services.admin_common import AdminError, audit_and_commit, get_or_404
+from backend.services.admin.common import AdminError, audit_and_commit, get_or_404
 from backend.services.roles import effective_role_codes
 
 

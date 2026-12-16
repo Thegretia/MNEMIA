@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from backend.db.models.audit import AuditLog
 from backend.db.models.identity import User
-from backend.schemas.admin import AuditLogRead
+from backend.schemas.admin.journal import AuditLogRead
 
 
 def search_audit_logs(

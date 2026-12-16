@@ -1,18 +1,14 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, HTTPException, Query
 
-from backend.api.dependencies import require_roles
-from backend.db.models.identity import User
-from backend.db.session import get_db
-from backend.schemas.stats import AdminStatsOverview
-from backend.services.stats import compute_overview
+from backend.api.routers.administration.common import AUTH_ERRORS, DbSession, StaffUser
+from backend.schemas.admin.stats import AdminStatsOverview
+from backend.services.admin.stats import compute_overview
 
 
 router = APIRouter(prefix="/stats", tags=["Statistiques"])
-StaffUser = Annotated[User, Depends(require_roles("admin_staff"))]
 
 
 @router.get(
@@ -25,14 +21,13 @@ StaffUser = Annotated[User, Depends(require_roles("admin_staff"))]
         "administratif (et donc à l’administrateur, par héritage)."
     ),
     responses={
-        401: {"description": "Session absente ou expirée."},
-        403: {"description": "Réservé au personnel administratif."},
+        **AUTH_ERRORS,
         422: {"description": "Intervalle d’années invalide."},
     },
 )
 def stats_overview(
     _: StaffUser,
-    session: Annotated[Session, Depends(get_db)],
+    session: DbSession,
     year_from: Annotated[int | None, Query(ge=1950, le=2100)] = None,
     year_to: Annotated[int | None, Query(ge=1950, le=2100)] = None,
     program_id: Annotated[UUID | None, Query()] = None,

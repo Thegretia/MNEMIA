@@ -149,3 +149,13 @@ Mesure : heuristique, Tesseract, prétraitement « fond », marge 0,005, sur 45 
 Résultat : 0,951 de champs exacts, IC bootstrap par document 0,916 à 0,982 ; 0,985 sur les PDF numériques et 0,900 sur les scans ; 0,17 s CPU par page en moyenne. Les recadrages prédits restent lisibles à 89 % au moins (année sur scans, n = 18).
 
 Choix : la chaîne est gelée telle quelle pour la version v0.5.0. Aucun réglage supplémentaire n'est fait à partir de ces chiffres.
+
+## D12 Pages lues sur les vrais mémoires
+
+Contexte : la chaîne rendait toutes les pages d'un PDF, alors qu'elle ne lit que la couverture et le résumé. Les vrais mémoires dépassent souvent cent pages.
+
+Choix : rendu limité aux deux premières pages pour la classification et la détection, et recherche du résumé bornée aux dix premières pages (`pages_max_resume`). C'est une borne de calcul, pas un réglage.
+
+Vérification : sur le corpus synthétique (au plus 5 pages), l'extraction de bout en bout donne la même exactitude avant et après le changement, 0,951 sur 225 champs, avec des résultats identiques champ par champ.
+
+Risque : un résumé placé après la dixième page n'est pas trouvé. La part de résumés trouvés sera relevée sur la partie développement des vrais mémoires.

@@ -4,8 +4,8 @@
       "doc_id": "MNM-000001",
       "source": "ocr_tesseract",
       "nb_pages": 5,
-      "temps_cpu_s": 1.487,
-      "temps_ecoule_s": 1.685,
+      "temps_cpu_s": 1.47,
+      "temps_ecoule_s": 1.595,
       "champs": {
         "theme": {
           "valeur": "Approche par algorithmes génétiques pour l'aide au diagnostic",
@@ -43,7 +43,7 @@
       "doc_id": "MNM-000004",
       "source": "natif",
       "nb_pages": 3,
-      "temps_cpu_s": 0.03,
+      "temps_cpu_s": 0.031,
       "temps_ecoule_s": 0.031,
       "champs": {
         "theme": {
@@ -82,8 +82,8 @@
       "doc_id": "MNM-000010",
       "source": "natif",
       "nb_pages": 5,
-      "temps_cpu_s": 0.028,
-      "temps_ecoule_s": 0.03,
+      "temps_cpu_s": 0.026,
+      "temps_ecoule_s": 0.026,
       "champs": {
         "theme": {
           "valeur": "Contribution à la formulation de médicaments : analyse des extraits végétaux par chromatographie liquide",
@@ -120,8 +120,8 @@
       "doc_id": "MNM-000025",
       "source": "natif",
       "nb_pages": 3,
-      "temps_cpu_s": 0.028,
-      "temps_ecoule_s": 0.028,
+      "temps_cpu_s": 0.031,
+      "temps_ecoule_s": 0.044,
       "champs": {
         "theme": {
           "valeur": "Approche par inventaires floristiques pour la conservation de la biodiversité",
@@ -158,8 +158,8 @@
       "doc_id": "MNM-000027",
       "source": "natif",
       "nb_pages": 4,
-      "temps_cpu_s": 0.025,
-      "temps_ecoule_s": 0.025,
+      "temps_cpu_s": 0.026,
+      "temps_ecoule_s": 0.026,
       "champs": {
         "theme": {
           "valeur": "Modélisation des complexes de coordination par adsorption sur charbon actif en vue de la formulation de médicaments",
@@ -197,8 +197,8 @@
       "doc_id": "MNM-000059",
       "source": "natif",
       "nb_pages": 4,
-      "temps_cpu_s": 0.02,
-      "temps_ecoule_s": 0.02,
+      "temps_cpu_s": 0.021,
+      "temps_ecoule_s": 0.021,
       "champs": {
         "theme": {
           "valeur": "Modélisation des extraits végétaux par catalyse hétérogène en vue de la conservation des aliments",
@@ -236,8 +236,8 @@
       "doc_id": "MNM-000063",
       "source": "ocr_tesseract",
       "nb_pages": 4,
-      "temps_cpu_s": 1.876,
-      "temps_ecoule_s": 1.89,
+      "temps_cpu_s": 1.915,
+      "temps_ecoule_s": 2.04,
       "champs": {
         "theme": {
           "valeur": "Etude des extraits végétaux par adsorption sur charbon actif pour la protection contre la corrosion",
@@ -352,8 +352,8 @@
       "doc_id": "MNM-000094",
       "source": "ocr_tesseract",
       "nb_pages": 4,
-      "temps_cpu_s": 1.578,
-      "temps_ecoule_s": 1.691,
+      "temps_cpu_s": 1.597,
+      "temps_ecoule_s": 1.666,
       "champs": {
         "theme": {
           "valeur": "Analyse des plantes médicinales par cultures in vitro",
@@ -392,8 +392,8 @@
       "doc_id": "MNM-000101",
       "source": "ocr_tesseract",
       "nb_pages": 4,
-      "temps_cpu_s": 1.809,
-      "temps_ecoule_s": 1.902,
+      "temps_cpu_s": 1.822,
+      "temps_ecoule_s": 1.88,
       "champs": {
         "theme": {
           "valeur": "Analyse des réseaux sociaux par réseaux de neurones convolutifs",
@@ -431,8 +431,8 @@
       "doc_id": "MNM-000104",
       "source": "natif",
       "nb_pages": 3,
-      "temps_cpu_s": 0.026,
-      "temps_ecoule_s": 0.026,
+      "temps_cpu_s": 0.028,
+      "temps_ecoule_s": 0.029,
       "champs": {
         "theme": {
           "valeur": "Approche par méthodes variationnelles pour l'optimisation de portefeuilles",
@@ -469,8 +469,8 @@
       "doc_id": "MNM-000107",
       "source": "ocr_tesseract",
       "nb_pages": 5,
-      "temps_cpu_s": 1.905,
-      "temps_ecoule_s": 1.987,
+      "temps_cpu_s": 1.984,
+      "temps_ecoule_s": 2.048,
       "champs": {
         "theme": {
           "valeur": "Contribution à la recommandation de contenus : analyse des flux de données massives par algorithmes génétiques",
@@ -546,8 +546,8 @@
       "doc_id": "MNM-000164",
       "source": "natif",
       "nb_pages": 4,
-      "temps_cpu_s": 0.057,
-      "temps_ecoule_s": 0.057,
+      "temps_cpu_s": 0.054,
+      "temps_ecoule_s": 0.055,
       "champs": {
         "theme": {
           "valeur": "Étude des matrices creuses par schémas aux différences finies pour la dynamique des populations",
@@ -585,7 +585,7 @@
       "source": "natif",
       "nb_pages": 3,
       "temps_cpu_s": 0.041,
-      "temps_ecoule_s": 0.041,
+      "temps_ecoule_s": 0.042,
       "champs": {
         "theme": {
           "valeur": "Approche par techniques de compression pour la sécurité des communications",
@@ -623,8 +623,8 @@
       "doc_id": "MNM-000198",
       "source": "ocr_tesseract",
       "nb_pages": 5,
-      "temps_cpu_s": 1.735,
-      "temps_ecoule_s": 1.772,
+      "temps_cpu_s": 1.746,
+      "temps_ecoule_s": 1.794,
       "champs": {
         "theme": {
           "valeur": "Contribution à la formulation de médicaments : analyse des huiles essentielles par catalyse hétérogène",
@@ -662,8 +662,8 @@
       "doc_id": "MNM-000208",
       "source": "ocr_tesseract",
       "nb_pages": 4,
-      "temps_cpu_s": 1.841,
-      "temps_ecoule_s": 1.881,
+      "temps_cpu_s": 1.931,
+      "temps_ecoule_s": 1.968,
       "champs": {
         "theme": {
           "valeur": "Contribution à la mécanique des fluides : analyse des matrices creuses par schémas aux différences finies",
@@ -701,8 +701,8 @@
       "doc_id": "MNM-000214",
       "source": "natif",
       "nb_pages": 4,
-      "temps_cpu_s": 0.022,
-      "temps_ecoule_s": 0.022,
+      "temps_cpu_s": 0.023,
+      "temps_ecoule_s": 0.023,
       "champs": {
         "theme": {
           "valeur": "Approche par suivis écologiques pour la santé publique",
@@ -741,7 +741,7 @@
       "source": "natif",
       "nb_pages": 3,
       "temps_cpu_s": 0.027,
-      "temps_ecoule_s": 0.027,
+      "temps_ecoule_s": 0.028,
       "champs": {
         "theme": {
           "valeur": "Contribution à la dépollution des eaux : analyse des polymères biodégradables par adsorption sur charbon actif",
@@ -780,7 +780,7 @@
       "source": "natif",
       "nb_pages": 4,
       "temps_cpu_s": 0.023,
-      "temps_ecoule_s": 0.023,
+      "temps_ecoule_s": 0.024,
       "champs": {
         "theme": {
           "valeur": "Approche par suivis écologiques pour la santé publique",
@@ -818,8 +818,8 @@
       "doc_id": "MNM-000285",
       "source": "natif",
       "nb_pages": 4,
-      "temps_cpu_s": 0.023,
-      "temps_ecoule_s": 0.023,
+      "temps_cpu_s": 0.022,
+      "temps_ecoule_s": 0.022,
       "champs": {
         "theme": {
           "valeur": "Approche par spectroscopie Raman pour l'isolation thermique",
@@ -858,8 +858,8 @@
       "doc_id": "MNM-000307",
       "source": "ocr_tesseract",
       "nb_pages": 4,
-      "temps_cpu_s": 1.182,
-      "temps_ecoule_s": 1.362,
+      "temps_cpu_s": 1.169,
+      "temps_ecoule_s": 1.347,
       "champs": {
         "theme": {
           "valeur": "Modélisation des flux de données massives par apprentissage profond en vue de la recommandation de contenus",
@@ -896,8 +896,8 @@
       "doc_id": "MNM-000308",
       "source": "natif",
       "nb_pages": 3,
-      "temps_cpu_s": 0.027,
-      "temps_ecoule_s": 0.027,
+      "temps_cpu_s": 0.029,
+      "temps_ecoule_s": 0.03,
       "champs": {
         "theme": {
           "valeur": "Analyse des plantes médicinales par analyses phylogénétiques",
@@ -935,8 +935,8 @@
       "doc_id": "MNM-000333",
       "source": "natif",
       "nb_pages": 4,
-      "temps_cpu_s": 0.032,
-      "temps_ecoule_s": 0.032,
+      "temps_cpu_s": 0.031,
+      "temps_ecoule_s": 0.05,
       "champs": {
         "theme": {
           "valeur": "Analyse des équations aux dérivées partielles par méthodes des éléments finis",
@@ -974,8 +974,8 @@
       "doc_id": "MNM-000338",
       "source": "natif",
       "nb_pages": 3,
-      "temps_cpu_s": 0.026,
-      "temps_ecoule_s": 0.029,
+      "temps_cpu_s": 0.025,
+      "temps_ecoule_s": 0.032,
       "champs": {
         "theme": {
           "valeur": "Contribution à le traitement du signal : analyse des chaînes de Markov par méthodes variationnelles",
@@ -1012,8 +1012,8 @@
       "doc_id": "MNM-000341",
       "source": "ocr_tesseract",
       "nb_pages": 3,
-      "temps_cpu_s": 1.827,
-      "temps_ecoule_s": 1.9,
+      "temps_cpu_s": 1.785,
+      "temps_ecoule_s": 1.838,
       "champs": {
         "theme": {
           "valeur": "Approche par apprentissage par renforcement pour la planification de ressources",
@@ -1050,8 +1050,8 @@
       "doc_id": "MNM-000363",
       "source": "natif",
       "nb_pages": 3,
-      "temps_cpu_s": 0.024,
-      "temps_ecoule_s": 0.024,
+      "temps_cpu_s": 0.029,
+      "temps_ecoule_s": 0.032,
       "champs": {
         "theme": {
           "valeur": "Contribution à la recommandation de contenus : analyse des réseaux de capteurs par réseaux de neurones convolutifs",
@@ -1089,8 +1089,8 @@
       "doc_id": "MNM-000372",
       "source": "natif",
       "nb_pages": 5,
-      "temps_cpu_s": 0.142,
-      "temps_ecoule_s": 0.143,
+      "temps_cpu_s": 0.067,
+      "temps_ecoule_s": 0.068,
       "champs": {
         "theme": {
           "valeur": "Étude des plasmas froids par modèles de transport pour la détection de gaz",
@@ -1165,8 +1165,8 @@
       "doc_id": "MNM-000395",
       "source": "natif",
       "nb_pages": 5,
-      "temps_cpu_s": 0.026,
-      "temps_ecoule_s": 0.026,
+      "temps_cpu_s": 0.023,
+      "temps_ecoule_s": 0.023,
       "champs": {
         "theme": {
           "valeur": "Analyse des systèmes distribués par techniques de compression",
@@ -1204,8 +1204,8 @@
       "doc_id": "MNM-000406",
       "source": "ocr_tesseract",
       "nb_pages": 4,
-      "temps_cpu_s": 1.796,
-      "temps_ecoule_s": 1.822,
+      "temps_cpu_s": 1.949,
+      "temps_ecoule_s": 1.996,
       "champs": {
         "theme": {
           "valeur": "Contribution à la formulation de médicaments : analyse des huiles essentielles par catalyse hétérogène",
@@ -1243,8 +1243,8 @@
       "doc_id": "MNM-000409",
       "source": "natif",
       "nb_pages": 3,
-      "temps_cpu_s": 0.035,
-      "temps_ecoule_s": 0.035,
+      "temps_cpu_s": 0.11,
+      "temps_ecoule_s": 0.12,
       "champs": {
         "theme": {
           "valeur": "Étude des ondes acoustiques par simulations ab initio pour la détection de gaz",
@@ -1281,8 +1281,8 @@
       "doc_id": "MNM-000413",
       "source": "ocr_tesseract",
       "nb_pages": 4,
-      "temps_cpu_s": 2.01,
-      "temps_ecoule_s": 2.108,
+      "temps_cpu_s": 2.038,
+      "temps_ecoule_s": 2.143,
       "champs": {
         "theme": {
           "valeur": "Contribution à la formulation de médicaments : analyse des argiles naturelles par synthèse sol-gel",
@@ -1321,8 +1321,8 @@
       "doc_id": "MNM-000417",
       "source": "natif",
       "nb_pages": 4,
-      "temps_cpu_s": 0.024,
-      "temps_ecoule_s": 0.024,
+      "temps_cpu_s": 0.026,
+      "temps_ecoule_s": 0.027,
       "champs": {
         "theme": {
           "valeur": "Contribution à la dynamique des populations : analyse des matrices creuses par méthodes des éléments finis",
@@ -1361,8 +1361,8 @@
       "doc_id": "MNM-000419",
       "source": "natif",
       "nb_pages": 3,
-      "temps_cpu_s": 0.027,
-      "temps_ecoule_s": 0.029,
+      "temps_cpu_s": 0.026,
+      "temps_ecoule_s": 0.026,
       "champs": {
         "theme": {
           "valeur": "Analyse des nanostructures de carbone par calculs de structure électronique",
@@ -1399,8 +1399,8 @@
       "doc_id": "MNM-000423",
       "source": "ocr_tesseract",
       "nb_pages": 3,
-      "temps_cpu_s": 0.933,
-      "temps_ecoule_s": 1.136,
+      "temps_cpu_s": 0.959,
+      "temps_ecoule_s": 1.079,
       "champs": {
         "theme": {
           "valeur": "Contribution à la protection contre la corrosion : analyse des polymères biodégradables par électrochimie analytique",
@@ -1437,8 +1437,8 @@
       "doc_id": "MNM-000444",
       "source": "natif",
       "nb_pages": 5,
-      "temps_cpu_s": 0.134,
-      "temps_ecoule_s": 0.134,
+      "temps_cpu_s": 0.148,
+      "temps_ecoule_s": 0.152,
       "champs": {
         "theme": {
           "valeur": "Contribution à la gestion des ressources halieutiques : analyse des cultures de manioc par tests de sensibilité",
@@ -1476,8 +1476,8 @@
       "doc_id": "MNM-000457",
       "source": "ocr_tesseract",
       "nb_pages": 5,
-      "temps_cpu_s": 1.674,
-      "temps_ecoule_s": 1.581,
+      "temps_cpu_s": 1.759,
+      "temps_ecoule_s": 1.699,
       "champs": {
         "theme": {
           "valeur": "Étude des couches minces semi-conductrices par modèles de transport pour la conversion d'énergie",
@@ -1516,8 +1516,8 @@
       "doc_id": "MNM-000486",
       "source": "ocr_tesseract",
       "nb_pages": 5,
-      "temps_cpu_s": 1.745,
-      "temps_ecoule_s": 1.667,
+      "temps_cpu_s": 1.806,
+      "temps_ecoule_s": 1.734,
       "champs": {
         "theme": {
           "valeur": "Contribution à les Capteurs optiques : analyse des ondes acoustiques par Spectroscopie Raman",
@@ -1555,8 +1555,8 @@
       "doc_id": "MNM-000496",
       "source": "natif",
       "nb_pages": 3,
-      "temps_cpu_s": 0.026,
-      "temps_ecoule_s": 0.026,
+      "temps_cpu_s": 0.027,
+      "temps_ecoule_s": 0.028,
       "champs": {
         "theme": {
           "valeur": "Étude des systèmes dynamiques par méthodes variationnelles pour la mécanique des fluides",
@@ -1595,8 +1595,8 @@
       "doc_id": "MNM-000501",
       "source": "ocr_tesseract",
       "nb_pages": 3,
-      "temps_cpu_s": 1.523,
-      "temps_ecoule_s": 1.322,
+      "temps_cpu_s": 1.508,
+      "temps_ecoule_s": 1.298,
       "champs": {
         "theme": {
           "valeur": "Analyse des huiles essentielles par électrochimie analytique",
@@ -1634,7 +1634,7 @@
       "source": "ocr_tesseract",
       "nb_pages": 3,
       "temps_cpu_s": 1.695,
-      "temps_ecoule_s": 1.649,
+      "temps_ecoule_s": 1.631,
       "champs": {
         "theme": {
           "valeur": "Approche par méthodes des éléments finis pour la mécanique des fluides",
@@ -1672,8 +1672,8 @@
       "doc_id": "MNM-000546",
       "source": "ocr_tesseract",
       "nb_pages": 3,
-      "temps_cpu_s": 1.053,
-      "temps_ecoule_s": 0.996,
+      "temps_cpu_s": 0.982,
+      "temps_ecoule_s": 0.874,
       "champs": {
         "theme": {
           "valeur": "Contribution à la détection d'anomalies : analyse des graphes de connaissances par apprentissage par renforcement",
@@ -1712,8 +1712,8 @@
       "doc_id": "MNM-000569",
       "source": "ocr_tesseract",
       "nb_pages": 4,
-      "temps_cpu_s": 1.535,
-      "temps_ecoule_s": 1.282,
+      "temps_cpu_s": 1.561,
+      "temps_ecoule_s": 1.313,
       "champs": {
         "theme": {
           "valeur": "Analyse des plantes médicinales par cultures in vitro",

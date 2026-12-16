@@ -38,6 +38,8 @@ class ParametresExtraction:
     dpi_ocr: int
     marge_crop: float
     variante_pretraitement: str
+    # Borne de calcul, pas un réglage : le corpus synthétique compte au plus 5 pages.
+    pages_max_resume: int = 10
 
 
 def temps_cpu() -> float:
@@ -108,7 +110,7 @@ def extraire_natif(chemin_pdf: Path, zones: list[dict[str, Any]], p: ParametresE
             )
             brut = couverture.within_bbox(boite).extract_text() or ""
             champs[champ] = {"valeur": _valeur(champ, brut), "brut": brut, "confiance": 1.0}
-        for page in pdf.pages[1:]:
+        for page in pdf.pages[1 : p.pages_max_resume]:
             lignes = (page.extract_text() or "").splitlines()
             corps = paragraphe_resume(lignes)
             if corps is not None:
@@ -120,7 +122,7 @@ def extraire_natif(chemin_pdf: Path, zones: list[dict[str, Any]], p: ParametresE
 def extraire_ocr(chemin_pdf: Path, zones: list[dict[str, Any]], moteur: MoteurOCR, p: ParametresExtraction) -> dict[str, dict[str, Any]]:
     champs = _champs_vides()
     pretraiter = VARIANTES[p.variante_pretraitement]
-    pages = [np.asarray(image) for image in rendre_pages(chemin_pdf, p.dpi_ocr)]
+    pages = [np.asarray(image) for image in rendre_pages(chemin_pdf, p.dpi_ocr, p.pages_max_resume)]
     couverture = pages[0]
     hauteur, largeur = couverture.shape
     echelle = p.dpi_ocr / p.dpi_rendu

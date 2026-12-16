@@ -26,7 +26,7 @@ from commun.hachage import sha256_fichier
 from commun.journalisation import configurer_journal
 from integration_recette.boucle_controlee.promotion import ajouter_a_la_file
 from integration_recette.boucle_controlee.registre import lire, version_active
-from sous_axe_1_1_corpus.scan import rendre_pages
+from sous_axe_1_1_corpus.scan import compter_pages, rendre_pages
 from sous_axe_1_2_classification.donnees import image_couverture, texte_document
 from sous_axe_1_2_classification.modeles import Modele
 from sous_axe_1_2_classification.persistance import charger
@@ -38,6 +38,8 @@ from sous_axe_1_4_extraction.ocr import MoteurOCR, creer_moteur
 CARACTERES_MIN_TEXTE_NATIF = 20
 LONGUEUR_MIN_TEXTE = 20
 MARGE_INCERTITUDE = 0.1
+# Couverture et page suivante (résumé) : la chaîne ne lit rien au-delà.
+PAGES_LUES = 2
 journal = configurer_journal("pipeline")
 
 
@@ -78,7 +80,9 @@ def charger_version(config: Configuration, version: str | None = None) -> Modele
     e = composants["extraction"]
     ex = config.section("extraction")
     moteur = creer_moteur(e["moteur"], ex["langue_tesseract"], ex["psm_tesseract"], tuple(ex["langues_easyocr"]))
-    parametres_extraction = ParametresExtraction(config.section("corpus")["dpi_rendu"], ex["dpi_ocr"], e["marge"], e["pretraitement"])
+    parametres_extraction = ParametresExtraction(
+        config.section("corpus")["dpi_rendu"], ex["dpi_ocr"], e["marge"], e["pretraitement"], ex["pages_max_resume"]
+    )
     return ModelesCharges(
         entree["version"], image, texte, c["poids_image"], c["seuil"], c["seuil_image_seule"], detecteur, moteur, parametres_extraction
     )
@@ -98,9 +102,10 @@ def traiter_document(
     etapes: dict[str, float] = {}
     dpi = config.section("corpus")["dpi_rendu"]
     type_pdf = detecter_type(chemin_pdf)
-    pages = rendre_pages(chemin_pdf, dpi)
+    pages = rendre_pages(chemin_pdf, dpi, PAGES_LUES)
+    nb_pages = compter_pages(chemin_pdf)
     chemins_pages = []
-    for numero, image in enumerate(pages[:2], start=1):
+    for numero, image in enumerate(pages, start=1):
         chemin = travail / f"{doc_id}_p{numero}.png"
         image.save(chemin)
         chemins_pages.append(chemin)
@@ -108,7 +113,7 @@ def traiter_document(
         "doc_id": doc_id,
         "fichier": str(chemin_pdf.resolve()),
         "type_pdf": type_pdf,
-        "nb_pages": len(pages),
+        "nb_pages": nb_pages,
         "pages": [{"page": i + 1, "image": str(c)} for i, c in enumerate(chemins_pages)],
     }
     etapes["ingestion"] = temps_cpu() - debut
@@ -161,7 +166,7 @@ def traiter_document(
         "extraction": extraction,
         "temps_cpu_s": duree,
         "etapes_cpu_s": etapes,
-        "nb_pages": len(pages),
+        "nb_pages": nb_pages,
         "type_pdf": type_pdf,
     }
 

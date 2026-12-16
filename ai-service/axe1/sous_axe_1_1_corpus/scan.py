@@ -42,11 +42,24 @@ class ParametresDegradation:
         )
 
 
-def rendre_pages(chemin_pdf: Path, dpi: int) -> list[Image.Image]:
-    """Rend toutes les pages d'un PDF en niveaux de gris."""
+def rendre_pages(chemin_pdf: Path, dpi: int, nombre: int | None = None) -> list[Image.Image]:
+    """Rend en niveaux de gris les ``nombre`` premières pages d'un PDF, ou toutes si ``nombre`` vaut None.
+
+    Un vrai mémoire compte souvent plus de cent pages alors que la chaîne n'en
+    lit que deux : tout rendre coûterait du temps et de la mémoire pour rien.
+    """
     document = pdfium.PdfDocument(str(chemin_pdf))
     try:
-        return [page.render(scale=dpi / 72).to_pil().convert("L") for page in document]
+        limite = len(document) if nombre is None else min(nombre, len(document))
+        return [document[i].render(scale=dpi / 72).to_pil().convert("L") for i in range(limite)]
+    finally:
+        document.close()
+
+
+def compter_pages(chemin_pdf: Path) -> int:
+    document = pdfium.PdfDocument(str(chemin_pdf))
+    try:
+        return len(document)
     finally:
         document.close()
 

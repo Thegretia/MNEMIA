@@ -72,9 +72,19 @@ extraction:
   dpi_ocr: 200
   exactitude_cible: 0.55
   temps_cible_s_par_page: 30.0
+  # Pages parcourues au plus pour trouver le résumé (borne de calcul pour les vrais mémoires).
+  pages_max_resume: 10
 
 boucle:
   seuil_confiance_verification: 0.7
   registre: "modeles/registre.json"
   file_verification: "boucle/file_verification.jsonl"
   corrections: "boucle/corrections"
+
+donnees_reelles:
+  # Seuil de distance du texte de couverture retenu en D1 sur le corpus synthétique.
+  seuil_doublon_texte: 0.0482
+  dpi_signature: 150
+  proportion_scelle: 0.4
+  graine_partage: 20261216
+  champs_evalues: ["theme", "auteurs", "encadrants", "annee"]

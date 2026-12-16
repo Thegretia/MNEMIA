@@ -51,6 +51,7 @@ Les données sont écrites hors du dépôt, dans le dossier désigné par `MNEMI
 | Entraînement final et gel | `python -m sous_axe_1_2_classification.entrainer_final --version v0.5.0`, puis `python -m integration_recette.figer_version --version v0.5.0` | voir le journal |
 | Promotion humaine | `python -m integration_recette.boucle_controlee.gerer_registre promouvoir-initiale --version v0.5.0 --valide-par "Nom"` | sans objet |
 | Mesure O5 | `python -m integration_recette.mesure_temps_cpu --version v0.5.0` | voir le journal |
+| Vrais mémoires (Colab) | `notebooks/colab_donnees_reelles.ipynb`, protocole dans `docs/protocole_donnees_reelles.md` | agrégats anonymes seulement |
 | Évaluation scellée, le 20 décembre 2026 seulement | voir `docs/plan_evaluation_scellee.md` | sans objet |
 
 Pipeline sur des PDF quelconques :

@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.api.dependencies import require_roles
+from backend.api.routers import references, stats
 from backend.db.models.identity import Role, User
 from backend.db.session import get_db
 from backend.domain.enums import AccountStatus
@@ -24,7 +25,7 @@ from backend.services import admin_accounts, audit_journal
 from backend.services.admin_accounts import AdminError, serialize_admin_user
 
 
-router = APIRouter(prefix="/admin", tags=["Administration"])
+admin_router = APIRouter(prefix="/admin", tags=["Administration"])
 AdminUser = Annotated[User, Depends(require_roles("administrator", "super_admin"))]
 DbSession = Annotated[Session, Depends(get_db)]
 
@@ -45,7 +46,7 @@ def _target(session: Session, user_id: UUID) -> User:
         raise _http_error(exc) from exc
 
 
-@router.get("/roles", response_model=list[RoleRead], summary="Lister les rôles")
+@admin_router.get("/roles", response_model=list[RoleRead], summary="Lister les rôles")
 def list_roles(
     _: AdminUser,
     session: Annotated[Session, Depends(get_db)],
@@ -56,7 +57,7 @@ def list_roles(
 # --- BF25 : comptes -----------------------------------------------------------------------------
 
 
-@router.get(
+@admin_router.get(
     "/users",
     response_model=AdminUserPage,
     summary="Lister les comptes",
@@ -83,7 +84,7 @@ def list_users(
     )
 
 
-@router.get(
+@admin_router.get(
     "/users/{user_id}",
     response_model=AdminUserRead,
     summary="Consulter un compte",
@@ -93,7 +94,7 @@ def read_user(user_id: UUID, _: AdminUser, session: DbSession) -> AdminUserRead:
     return serialize_admin_user(_target(session, user_id))
 
 
-@router.post(
+@admin_router.post(
     "/users/staff",
     response_model=AdminUserRead,
     status_code=status.HTTP_201_CREATED,
@@ -118,7 +119,7 @@ def create_staff_account(
     return serialize_admin_user(user)
 
 
-@router.post(
+@admin_router.post(
     "/users/{user_id}/validate",
     response_model=AdminUserRead,
     summary="Valider un compte en attente",
@@ -145,7 +146,7 @@ def validate_user(
     return serialize_admin_user(user)
 
 
-@router.post(
+@admin_router.post(
     "/users/{user_id}/deactivate",
     response_model=AdminUserRead,
     summary="Désactiver un compte",
@@ -168,7 +169,7 @@ def deactivate_user(
     return serialize_admin_user(user)
 
 
-@router.post(
+@admin_router.post(
     "/users/{user_id}/reactivate",
     response_model=AdminUserRead,
     summary="Réactiver un compte désactivé",
@@ -190,7 +191,7 @@ def reactivate_user(
     return serialize_admin_user(user)
 
 
-@router.post(
+@admin_router.post(
     "/users/{user_id}/unlock",
     response_model=AdminUserRead,
     summary="Débloquer un compte après des échecs de connexion",
@@ -205,7 +206,7 @@ def unlock_user(user_id: UUID, actor: AdminUser, session: DbSession) -> AdminUse
     return serialize_admin_user(user)
 
 
-@router.delete(
+@admin_router.delete(
     "/users/{user_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Supprimer un compte",
@@ -226,7 +227,7 @@ def delete_user(user_id: UUID, actor: AdminUser, session: DbSession) -> None:
 # --- BF26 : rôles ---------------------------------------------------------------------------------
 
 
-@router.post(
+@admin_router.post(
     "/users/{user_id}/roles",
     response_model=AdminUserRead,
     summary="Attribuer un rôle",
@@ -248,7 +249,7 @@ def grant_role(
     return serialize_admin_user(user)
 
 
-@router.delete(
+@admin_router.delete(
     "/users/{user_id}/roles/{role_code}",
     response_model=AdminUserRead,
     summary="Retirer un rôle",
@@ -272,7 +273,7 @@ def revoke_role(
 # --- BF28 : journal des actions sensibles ---------------------------------------------------------
 
 
-@router.get(
+@admin_router.get(
     "/audit-logs",
     response_model=AuditLogPage,
     summary="Consulter le journal des actions sensibles",
@@ -312,7 +313,7 @@ def list_audit_logs(
     return AuditLogPage(items=items, total=total, page=page, page_size=page_size)
 
 
-@router.get(
+@admin_router.get(
     "/audit-logs/actions",
     response_model=list[str],
     summary="Lister les types d’action présents dans le journal",
@@ -320,3 +321,12 @@ def list_audit_logs(
 )
 def list_audit_actions(_: AdminUser, session: DbSession) -> list[str]:
     return audit_journal.list_audit_actions(session)
+
+
+# --- Enregistrement ------------------------------------------------------------------------------
+# main.py n’inclut que ``admin.router`` : les routeurs des listes de référence et des statistiques
+# y sont rattachés ici, avec leurs propres préfixes (/references, /stats).
+router = APIRouter()
+router.include_router(admin_router)
+router.include_router(references.router)
+router.include_router(stats.router)

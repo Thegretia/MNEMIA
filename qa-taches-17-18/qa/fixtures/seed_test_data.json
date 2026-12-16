@@ -1,0 +1,34 @@
+{
+  "_comment": "Jeu de données de test partagé (tâches 17 et 18). À charger dans la base de TEST du backend. Mot de passe de tous les comptes : Test#2026pwd",
+  "password": "Test#2026pwd",
+  "users": [
+    {"id": 1, "key": "admin",    "name": "Eyenga Roger",     "email": "eyenga.roger@enspd-udo.cm", "roles": ["administrateur", "personnel_administratif"], "status": "actif"},
+    {"id": 2, "key": "admin2",   "name": "Admin Second",     "email": "admin.second@enspd-udo.cm", "roles": ["administrateur"], "status": "actif"},
+    {"id": 3, "key": "staff",    "name": "Kamga Sylvie",     "email": "kamga.sylvie@enspd-udo.cm", "roles": ["personnel_administratif"], "status": "actif"},
+    {"id": 4, "key": "teacher",  "name": "Dr. Ekambi Paul",  "email": "ekambi.paul@enspd-udo.cm",  "roles": ["enseignant"], "status": "actif"},
+    {"id": 5, "key": "student",  "name": "Ngo Bassa Line",   "email": "ngo.bassa@enspd-udo.cm",    "roles": ["etudiant"], "status": "actif"},
+    {"id": 6, "key": "disabled", "name": "Fouda Serge",      "email": "fouda.serge@enspd-udo.cm",  "roles": ["etudiant"], "status": "desactive"}
+  ],
+  "registrations": [
+    {"id": 101, "name": "Abessolo Junior", "email": "j.abessolo@enspd-udo.cm", "profil": "etudiant",   "matricule_ou_grade": "23RT0211",          "email_confirmed": true},
+    {"id": 102, "name": "Dr. Mvondo Claire","email": "c.mvondo@enspd-udo.cm",  "profil": "enseignant", "matricule_ou_grade": "Chargée de cours", "email_confirmed": true},
+    {"id": 103, "name": "Talla Brice",     "email": "b.talla@enspd-udo.cm",    "profil": "etudiant",   "matricule_ou_grade": "23GL0098",          "email_confirmed": false}
+  ],
+  "memoires": [
+    {"id": 1,  "theme": "Détection de fraude par apprentissage",   "year": 2024, "filiere": "SDIA",                 "encadrants": ["Pr. Mbarga Étienne", "Dr. Ekambi Paul"], "status": "publie"},
+    {"id": 2,  "theme": "Classification de documents scannés",     "year": 2024, "filiere": "SDIA",                 "encadrants": ["Pr. Mbarga Étienne"], "status": "publie"},
+    {"id": 3,  "theme": "Prévision de la demande électrique",      "year": 2025, "filiere": "SDIA",                 "encadrants": ["Dr. Ekambi Paul"], "status": "publie"},
+    {"id": 4,  "theme": "Architecture micro-services",             "year": 2025, "filiere": "Génie Logiciel",       "encadrants": ["Dr. Nkoulou Samuel"], "status": "publie"},
+    {"id": 5,  "theme": "Tests automatisés d'une API de paiement", "year": 2025, "filiere": "Génie Logiciel",       "encadrants": ["Dr. Nkoulou Samuel", "Pr. Mbarga Étienne"], "status": "publie"},
+    {"id": 6,  "theme": "Supervision d'un réseau SD-WAN",          "year": 2025, "filiere": "Réseaux et Télécoms",  "encadrants": ["Dr. Ngassa Hélène"], "status": "publie"},
+    {"id": 7,  "theme": "OCR de pages manuscrites",                "year": 2026, "filiere": "SDIA",                 "encadrants": ["Pr. Mbarga Étienne"], "status": "publie"},
+    {"id": 8,  "theme": "Application mobile de santé (embargo)",   "year": 2026, "filiere": "Génie Logiciel",       "encadrants": ["Dr. Ekambi Paul"], "status": "publie", "confidentialite": "embargo"},
+    {"id": 9,  "theme": "Segmentation d'images médicales",         "year": 2025, "filiere": "SDIA",                 "encadrants": ["Dr. Ngassa Hélène"], "status": "a_verifier"},
+    {"id": 10, "theme": "Recommandation de mémoires",              "year": 2026, "filiere": "SDIA",                 "encadrants": ["Dr. Ekambi Paul"], "status": "a_verifier"},
+    {"id": 11, "theme": "Gestion de parc informatique",            "year": 2024, "filiere": "Génie Logiciel",       "encadrants": ["Dr. Nkoulou Samuel"], "status": "depublie"},
+    {"id": 12, "theme": "Qualité de service 4G",                   "year": 2023, "filiere": "Réseaux et Télécoms",  "encadrants": ["Dr. Ngassa Hélène"], "status": "archive"},
+    {"id": 13, "theme": "Analyse de sentiments en français",       "year": 2023, "filiere": "SDIA",                 "encadrants": ["Pr. Mbarga Étienne"], "status": "publie"},
+    {"id": 14, "theme": "Routage dans les réseaux mesh",           "year": 2022, "filiere": "Réseaux et Télécoms",  "encadrants": ["Dr. Ngassa Hélène"], "status": "publie"}
+  ],
+  "filieres": ["SDIA", "Génie Logiciel", "Réseaux et Télécoms"]
+}

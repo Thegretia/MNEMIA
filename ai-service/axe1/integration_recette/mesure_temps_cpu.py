@@ -20,6 +20,7 @@ from commun.config import RACINE_AXE1, charger_configuration
 from commun.fichiers_json import ecrire_json, lire_json
 from commun.journalisation import configurer_journal
 from commun.statistiques import resumer
+from donnees_reelles.preannotation import processeur
 from integration_recette.pipeline import executer
 
 journal = configurer_journal("mesure_o5")
@@ -34,7 +35,12 @@ def main() -> None:
     chemins = [config.chemin("pdf") / f"{doc_id}.pdf" for doc_id in decoupage["validation"]]
     with tempfile.TemporaryDirectory() as dossier:
         temps = executer(chemins, Path(dossier), config, arguments.version, alimenter_file=False)["temps"]
-    synthese: dict[str, object] = {"version": arguments.version, "n_documents": len(temps), "processeurs_logiques": os.cpu_count()}
+    synthese: dict[str, object] = {
+        "version": arguments.version,
+        "n_documents": len(temps),
+        "processeurs_logiques": os.cpu_count(),
+        "processeur": processeur(),
+    }
     for type_pdf in ("numerique", "scan"):
         sous = [t for t in temps if t["type_pdf"] == type_pdf]
         par_page = [t["temps_cpu_s"] / t["nb_pages"] for t in sous]
@@ -52,6 +58,10 @@ def main() -> None:
     global_s = resumer(tous)
     synthese["global_s_par_page"] = global_s.__dict__
     synthese["global_s_par_page_max"] = float(np.max(tous))
+    # La chaîne ne lit que deux pages : le temps par document borne le temps par page lue.
+    par_document = resumer([t["temps_cpu_s"] for t in temps])
+    synthese["global_s_par_document"] = par_document.__dict__
+    synthese["global_s_par_document_max"] = float(max(t["temps_cpu_s"] for t in temps))
     synthese["objectif_s_par_page"] = config.section("extraction")["temps_cible_s_par_page"]
     ecrire_json(RACINE_AXE1 / "resultats" / "recette" / "mesure_o5_validation.json", synthese)
     ecrire_json(RACINE_AXE1 / "resultats" / "recette" / "mesure_o5_par_document.json", temps)

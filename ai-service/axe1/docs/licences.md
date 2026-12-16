@@ -24,6 +24,6 @@ Consultation du 16 décembre 2026 : fichier LICENSE du dépôt source (raw.gith
 
 1. YOLOv8n et ses poids sont sous AGPL-3.0. Un service réseau qui les utilise doit pouvoir fournir son code source complet à ses utilisateurs. Pour cette raison, la règle 6 du document `regles_decision.md` exige que YOLOv8n dépasse significativement la meilleure méthode sous licence permissive avant d'être retenu par défaut. Les deux méthodes permissives comparées sont les zones fixes et l'heuristique de mise en page, écrites pour ce projet.
 2. PyMuPDF (AGPL-3.0 ou licence commerciale) a été écarté au profit de pypdfium2 et de pdfplumber pour ne pas étendre la contrainte AGPL au rendu et à la lecture des PDF.
-3. EasyOCR est sous Apache-2.0, mais ses poids (craft_mlt_25k, latin_g2) sont téléchargés à part ; leur empreinte SHA-256 est notée dans la fiche du moteur OCR.
+3. EasyOCR est sous Apache-2.0, mais ses poids (craft_mlt_25k, latin_g2) sont téléchargés à part. Il n'est pas retenu (journal, D9) : ses poids ne sont pas livrés et n'ont pas de fiche.
 4. MobileNetV3-Small est entraîné sans poids préentraînés (paramètre `weights=None`) : l'hôte de téléchargement des poids ImageNet de torchvision n'est pas accessible depuis l'environnement de calcul. Aucune licence de jeu de données ImageNet n'est donc engagée par les poids livrés.
 5. Les versions plus récentes publiées après l'installation (ultralytics 8.4.242, torch 2.15.0) n'ont pas été adoptées pendant le gel : les mesures restent liées aux versions épinglées dans `requirements.txt`.

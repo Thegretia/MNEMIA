@@ -452,11 +452,11 @@ def section_integration(r: Rapport) -> None:
 def section_bilan(r: Rapport) -> None:
     fusion = lire_json(RESULTATS / "1_2_classification" / "analyse_classification.json")["fusion"]["regle"]
     marge = lire_json(RESULTATS / "1_4_extraction" / "marge_recadrage.json")
-    tesseract = lire_json(RESULTATS / "1_4_extraction" / "comparaison_moteurs.json")["moteurs"]["tesseract"]
     exactitude = marge["marges"][str(marge["retenue"])]["exactitude"]
     bout = lire_json(RESULTATS / "1_4_extraction" / "bout_en_bout_validation.json")
     detection = lire_json(RESULTATS / "1_3_detection" / "comparaison_detecteurs.json")
     map_retenu = detection["methodes"][detection["decision"]["retenu"]]["map50"]
+    o5 = lire_json(RESULTATS / "recette" / "mesure_o5_validation.json")
     r.h1("8 Écarts aux règles et transparence")
     r.liste(
         [
@@ -487,27 +487,25 @@ def section_bilan(r: Rapport) -> None:
             [
                 "O5 temps par page",
                 "moins de 30 s sans GPU",
-                f"extraction {v(bout['temps_cpu_s_par_page']['moyenne'], 2)} s CPU par page (OCR seul {v(tesseract['temps_cpu_s_par_page']['moyenne'], 2)} s) ; pipeline complet avec classification à mesurer",
+                f"chaîne complète {v(o5['global_s_par_page']['moyenne'], 2)} s CPU par page (IC {v(o5['global_s_par_page']['ic_bas'], 2)} à {v(o5['global_s_par_page']['ic_haut'], 2)}, maximum {v(o5['global_s_par_page_max'], 2)} s, n = {o5['n_documents']}) en validation, dont {v(o5['scan']['s_par_page']['moyenne'], 2)} s pour les scans ; mesure finale sur le test scellé",
             ],
         ],
         [3.5, 4, 9],
     )
     r.h1("10 Ce qui reste à faire")
     r.para(
-        "L'axe 1 n'est pas terminé, mais les quatre sous-axes ont leurs choix mesurés et validés sur le développement. Reste la phase de recette : geler, faire promouvoir, mesurer le temps complet, puis ouvrir une seule fois le test scellé."
+        "L'axe 1 n'est pas terminé, mais les quatre sous-axes ont leurs choix mesurés et validés sur le développement. La version v0.5.0 est figée, O5 est mesuré en validation et les fiches des modèles sont écrites. Restent la promotion humaine, l'ouverture unique du test scellé et l'évaluation sur les vrais mémoires."
     )
     r.tableau(
         "Travail restant.",
         [
             ["Tâche", "Dépend de", "Échéance"],
-            ["Geler v0.5.0, la faire promouvoir par une personne nommée", "étapes précédentes", "17 décembre"],
-            ["Mesurer O5 sur le pipeline complet (tâche J5)", "version promue", "18 décembre"],
-            ["Fiches des modèles avec empreintes SHA-256", "version figée", "18 décembre"],
+            ["Faire promouvoir v0.5.0 par une personne nommée", "version figée", "17 décembre"],
             ["Évaluation scellée unique, avec le responsable technique", "tout ce qui précède", "20 décembre"],
             [
-                "Données réelles du Drive : traitement local, dédoublonnage, annotation d'un échantillon, second lot scellé",
-                "accord écrit de l'enseignante",
-                "après le sprint",
+                "Vrais mémoires sur Colab : inventaire, annotation à l'aveugle, évaluation du développement, lot scellé réel une fois",
+                "confirmation écrite de l'enseignante",
+                "17 décembre, lot scellé réel le 20",
             ],
         ],
         [8.5, 4.5, 3],

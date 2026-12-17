@@ -20,7 +20,7 @@ ai-service/axe1/
 ├── contrats/                      schémas JSON des fichiers d'échange
 ├── commun/                        configuration, graines, hachage, contrats, métriques
 ├── sous_axe_1_1_corpus/           corpus synthétique, doublons, découpage, scellement, lisibilité
-│   ├── generateurs/               couvertures synthétiques, rendu des couvertures et des pages
+│   ├── generateurs/               couvertures synthétiques, rendu des pages (rendu_couvertures.py : export de notebook, à convertir)
 │   ├── manifeste/                 inventaire, documents.json, vérification et enrichissement du manifeste
 │   ├── controles/                 validation du corpus, cohérence des labels, scans prêts pour l'OCR
 │   ├── annotation/                répartition en lots, contrôle des annotations, config/
@@ -111,7 +111,7 @@ La commande lit tous les `*.pdf` du dossier et écrit dans `<dossier_sorties>` :
 
 ## 7 Scripts des contributions intégrées
 
-Ces scripts se lancent comme des fichiers (pas avec `-m`), depuis `ai-service/axe1` sauf mention contraire. Leur mode d'emploi détaillé est dans `docs/`.
+Ces scripts se lancent depuis `ai-service/axe1`, comme des fichiers sauf quand la commande indique `python -m`. Leur mode d'emploi détaillé est dans `docs/`. `generateurs/rendu_couvertures.py` est un export de notebook Colab (lignes `!pip`) : il ne s'exécute pas tel quel et reste à convertir par son auteur.
 
 | Besoin | Commande | Documentation |
 |---|---|---|
@@ -121,6 +121,9 @@ Ces scripts se lancent comme des fichiers (pas avec `-m`), depuis `ai-service/ax
 | Vérifier un manifeste | `python sous_axe_1_1_corpus/manifeste/verifier_manifeste.py --entree <dossier> --manifeste manifest.csv` | `docs/1_1_corpus/manifeste.md` |
 | Valider le corpus | `python sous_axe_1_1_corpus/controles/valider_corpus.py --racine <dossier> --manifeste <documents.json>` | docstring du script |
 | Vérifier les scans avant OCR | `python sous_axe_1_1_corpus/controles/verifier_scans_ocr.py --corpus <dossier> --manifest <documents.json>` | docstring du script |
+| Répartir les couvertures en lots d'annotation | `python sous_axe_1_1_corpus/annotation/lots.py manifest.csv registre_lots.csv` | `docs/1_1_corpus/annotation_passation.md` |
+| Comparer deux annotations (IoU) | `python sous_axe_1_1_corpus/annotation/controle.py <dossier_annotateur> <dossier_reference>` | `docs/1_1_corpus/annotation_decision_outil.md` |
+| Générer des documents « autre » provisoires | `python -m sous_axe_1_2_classification.autres_provisoires` (import par le paquet : pas de lancement comme fichier) | `docs/1_2_classification/branche_image_mobilenetv3.md` |
 | Contrôler un export YOLO | `python sous_axe_1_3_detection/format_yolo/verifier_export.py <images> <labels>` | `docs/1_3_detection/annotation_boites.md` |
 | Vérifier le lot témoin YOLO | `python sous_axe_1_3_detection/format_yolo/verifier_lot_temoin.py` | `docs/1_3_detection/lot_temoin.md` |
 | Entraîner ou appliquer la branche image | `python sous_axe_1_2_classification/branche_image_mobilenetv3.py train ...` | `docs/1_2_classification/branche_image_mobilenetv3.md` |

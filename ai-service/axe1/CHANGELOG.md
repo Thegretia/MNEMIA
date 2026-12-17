@@ -8,20 +8,20 @@ Chaque pull request de l'axe ajoute au moins une ligne dans la section « Non pu
 
 ### Ajouté
 
-Branches intégrées le 17 décembre 2026 par `git merge --no-ff`, dans cet ordre. Les commits et leurs auteurs d'origine sont conservés dans l'historique Git. L'auteur indiqué est l'identifiant Git des commits ; quand cet identifiant est un nom complet, il n'est pas recopié ici (consulter `git log`).
+Branches intégrées le 17 décembre 2026 par `git merge --no-ff`, dans cet ordre. Les commits et leurs auteurs d'origine sont conservés dans l'historique Git : `git log --no-merges origin/axe1/integration..<branche>` les liste. Un auteur n'est cité ici que par son login GitHub, et seulement quand l'identifiant Git des commits est ce login ; sinon, consulter `git log`.
 
-- `nerge-mobilenet-entrainement` (sous-axe `1.2`, auteur Git `noumedem`) : branche image MobileNetV3 (`branche_image_mobilenetv3.py`), générateur de documents « autre » provisoires (`autres_provisoires.py`), notebook d'entraînement Colab, documentation et tests.
-- `feature/axe1-texte-natif-prudencia` (sous-axes `1.1` à `1.4` et recette, auteurs Git `Claude` pour 21 commits et un membre de l'axe pour 1 commit) : paquet `ai-service/axe1/` complet, du corpus synthétique à la version figée v0.5.0 (137 fichiers).
-- `tchatchouang-aelle-regles-identifiants` (sous-axe `1.3`, auteur Git `Aelle`) : règles de construction des `document_id` (`docs/1_1_corpus/regles_identifiants.md`).
-- `feature/AX1-annotation-kit` (sous-axe `1.1`, auteur Git `KonoTJ`) : scripts de répartition en lots et de contrôle des annotations, classes et `data.yaml`, guide d'annotation, choix de l'outil, gabarit de rapport de contrôle, note de passation.
-- `axe1/tchakoueng-franky-classes-protocole-boites-yolo` (sous-axe `1.3`, auteurs Git `Aelle` et `KonoTJ`) : classes YOLO figées, protocole d'annotation des boîtes, vérificateur d'export, exemple synthétique.
-- `tchatchouang-aelle-yolo-lot-temoin` (sous-axe `1.3`, auteur Git `Aelle`) : lot témoin de 5 pages fictives au format YOLO (images, labels, aperçus, classes), vérificateur, notebook de préparation.
-- `tchatchouang-aelle-manifeste` (sous-axe `1.1`, auteur Git `Aelle`) : scripts d'inventaire, de vérification et de fusion du manifeste, documents factices de test.
-- `ivana-controle-automatiaue-fichiers` (sous-axe `1.2` d'après le plan, code rangé en `1.1`, auteur Git `IvanaNie`) : contrôle automatique du corpus (`valider_corpus.py`) et ses tests, journal de validation.
-- `cyrielle-rendu-couvertures` (sous-axe `1.1`, auteur Git sous son nom complet) : rendu des pages de garde de PDF pilotes avec contrôle qualité, rendu des pages de 60 PDF synthétiques (`rendu_pages.py`), rapports, index des pages, tests.
-- `philomene_coherence_labels` (sous-axe `1.2` d'après le plan, code rangé en `1.1`, auteur Git sous son nom complet) : audit de cohérence des labels du corpus synthétique (`verifier_labels.py`) et sa documentation. Contenu de son CHANGELOG repris plus bas.
-- `axe1/Tsague_nydhelle` (sous-axe `1.1`, auteur Git `tsaguenydhelle-ctrl`) : dictionnaire d'étiquettes et des classes, préparation de `apport.csv`, enrichissement du manifeste.
-- `albane-ocr-preparation` (sous-axe `1.4`, auteur Git `albane614`) : rapport de préparation OCR du premier jour.
+- `nerge-mobilenet-entrainement` (sous-axe `1.2`, auteur : voir `git log`) : branche image MobileNetV3 (`branche_image_mobilenetv3.py`), générateur de documents « autre » provisoires (`autres_provisoires.py`), notebook d'entraînement Colab, documentation et tests.
+- `feature/axe1-texte-natif-prudencia` (sous-axes `1.1` à `1.4` et recette, 22 commits dont 21 signés `Claude` ; auteur : voir `git log`) : paquet `ai-service/axe1/` complet, du corpus synthétique à la version figée v0.5.0 (137 fichiers).
+- `tchatchouang-aelle-regles-identifiants` (sous-axe `1.3`, auteur : voir `git log`) : règles de construction des `document_id` (`docs/1_1_corpus/regles_identifiants.md`).
+- `feature/AX1-annotation-kit` (sous-axe `1.1`, auteur `KonoTJ`) : scripts de répartition en lots et de contrôle des annotations, classes et `data.yaml`, guide d'annotation, choix de l'outil, gabarit de rapport de contrôle, note de passation.
+- `axe1/tchakoueng-franky-classes-protocole-boites-yolo` (sous-axe `1.3`, auteurs : `KonoTJ` et voir `git log`) : classes YOLO figées, protocole d'annotation des boîtes, vérificateur d'export, exemple synthétique.
+- `tchatchouang-aelle-yolo-lot-temoin` (sous-axe `1.3`, auteur : voir `git log`) : lot témoin de 5 pages fictives au format YOLO (images, labels, aperçus, classes), vérificateur, notebook de préparation.
+- `tchatchouang-aelle-manifeste` (sous-axe `1.1`, auteur : voir `git log`) : scripts d'inventaire, de vérification et de fusion du manifeste, documents factices de test.
+- `ivana-controle-automatiaue-fichiers` (sous-axe `1.2` d'après le plan, code rangé en `1.1`, auteur `IvanaNie`) : contrôle automatique du corpus (`valider_corpus.py`) et ses tests, journal de validation.
+- `cyrielle-rendu-couvertures` (sous-axe `1.1`, auteur : voir `git log`) : rendu des pages de garde de PDF pilotes avec contrôle qualité, rendu des pages de 60 PDF synthétiques (`rendu_pages.py`), rapports, index des pages, tests.
+- `philomene_coherence_labels` (sous-axe `1.2` d'après le plan, code rangé en `1.1`, auteur : voir `git log`) : audit de cohérence des labels du corpus synthétique (`verifier_labels.py`) et sa documentation. Contenu de son CHANGELOG repris plus bas.
+- `axe1/Tsague_nydhelle` (sous-axe `1.1`, auteur `tsaguenydhelle-ctrl`) : dictionnaire d'étiquettes et des classes, préparation de `apport.csv`, enrichissement du manifeste.
+- `albane-ocr-preparation` (sous-axe `1.4`, auteur `albane614`) : rapport de préparation OCR du premier jour.
 
 Outillage et documentation :
 
@@ -54,7 +54,8 @@ Outillage et documentation :
 - `scripts/manifeste/inventaire.py`, `fusionner_colonnes.py`, `verifier_manifeste.py` : doublons identiques octet pour octet des versions rangées dans `sous_axe_1_1_corpus/manifeste/`.
 - `ai-service/pipeline/logs/validation_20261217_011851.log`, `validation_20261217_012645.log`, `validation_20261217_013601.log` : journaux d'exécution générés par `valider_corpus.py`.
 - `ai-service/pipeline/logs/validation_20261217_012645.json` : rapport généré d'un passage antérieur (manifeste de test de 4 documents, verdict REFUSE). Le passage suivant (verdict VALIDE) est conservé dans `resultats/1_1_corpus/validation_corpus_20261217.json`.
-- `.gitkeep` de `ai-service/classification/`, `ai-service/detection/`, `ai-service/ocr/`, `ai-service/pipeline/` (dossiers vidés) et de `data/synthetic/raw/`, `data/synthetic/processed/` (dossier ignoré par Git, données dans `MNEMIA_AXE1_DONNEES`).
+- `.gitkeep` de `ai-service/classification/`, `ai-service/detection/`, `ai-service/pipeline/` (dossiers vidés par la restructuration) et de `ai-service/ocr/` (dossier vide, sans usage) : suppression prévue par le plan de restructuration.
+- `data/synthetic/raw/.gitkeep` et `data/synthetic/processed/.gitkeep` : suppression prévue par le plan de restructuration, car les données de l'axe vivent dans `MNEMIA_AXE1_DONNEES`. Le `.gitignore` racine, hors périmètre, garde encore les règles qui les réautorisaient ; `data/` reste ignoré et utilisable en local. À confirmer par le responsable (restaurer ces deux fichiers ou nettoyer le `.gitignore` racine).
 - Fichiers dont le contenu a été repris ailleurs : `ai-service/classification/requirements-image.txt`, `ai-service/detection/lot_temoin/requirements.txt`, `ai-service/pipeline/scripts/requirements.txt`, `axe1/ocr/requirements.txt`, `axe1/ocr/pytest.ini`, `axe1/ocr/.gitignore`, `scripts/manifeste/requirements.txt`, `scripts/manifeste/.gitignore`, `scripts/manifeste/README.md`, `CHANGELOG.md` racine.
 
 ### Contenu repris du CHANGELOG racine

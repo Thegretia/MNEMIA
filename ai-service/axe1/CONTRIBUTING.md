@@ -32,7 +32,7 @@ Exemple : `feat(1.2): ajoute la branche GRU sur le texte natif`. Un commit fait 
 ## 3 Pull requests
 
 - Une pull request par tâche, vers `axe1/integration`.
-- Utiliser le modèle de l'axe : ajouter `?template=axe1.md` à l'adresse de création de la pull request, ou copier `.github/PULL_REQUEST_TEMPLATE/axe1.md`.
+- Utiliser le modèle de l'axe : copier le contenu de `.github/PULL_REQUEST_TEMPLATE/axe1.md` dans la description. Quand ce fichier sera aussi sur `main` (GitHub ne lit les modèles que sur la branche par défaut), il suffira d'ajouter `&template=axe1.md` à l'adresse de création de la pull request.
 - Relecture et validation par `@aurelien-sema`, responsable technique de l'axe. Les relecteurs de chaque sous-axe sont dans `.github/CODEOWNERS`.
 - La CI de l'axe (`ruff check .` et `python -m pytest -q`) doit être verte avant la relecture.
 - Fusion par « Create a merge commit » pour garder les commits et leurs auteurs.

@@ -25,6 +25,13 @@ tests/ocr_archivage/**/*.csv
 /textes/
 /mesures/
 /inventaire*/
+# Sorties posées à la racine de l'axe (ex. « inventaire <dossier> <sortie.csv> » lancé depuis
+# ai-service/axe1) : jamais versées. Les résultats légitimes vont dans resultats/.
+/*.csv
+/*.pdf
+/*.png
+/*.jpg
+/*.jpeg
 
 # Manifeste réel et dossiers privés (ex-scripts/manifeste/.gitignore).
 manifest_reel.csv

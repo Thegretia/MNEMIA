@@ -10,4 +10,4 @@ Les identifiants de classes sont figés dans `sous_axe_1_3_detection/format_yolo
 python ai-service/axe1/sous_axe_1_3_detection/format_yolo/verifier_export.py chemin/images chemin/labels
 ```
 
-Chaque image doit avoir un fichier `.txt` portant le même nom. Les vraies pages de garde, données personnelles et secrets ne doivent jamais être ajoutés au dépôt. Le contenu du dossier `examples/` est synthétique.
+Chaque image doit avoir un fichier `.txt` portant le même nom. Les vraies pages de garde, données personnelles et secrets ne doivent jamais être ajoutés au dépôt. Le contenu du dossier `sous_axe_1_3_detection/format_yolo/exemples/` est synthétique.

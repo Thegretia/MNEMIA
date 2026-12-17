@@ -46,7 +46,15 @@ export default function App() {
         </RequireAuth>
       } />
       <Route path="/memoires/:id/lecture" element={guarded("Lecteur PDF", "tâche 9")} />
-
+      <Route path="/import" element={<EcranImport />} />
+      {/* Tâche 15 : Revue de fiche ; /revue/nouveau pour une saisie manuelle complète */}
+      <Route path="/revue/:id" element={
+        <RequireAuth>
+          <RequireRole roles={["personnel"]} action="vérifier une fiche" reserved="au personnel administratif">
+            <RevueFiche />
+          </RequireRole>
+        </RequireAuth>
+      } />
       <Route path="/administration" element={guarded("Administration")} />
       {/* Tâche 11 : Mon profil (tout utilisateur connecté) */}
       <Route path="/profil" element={<RequireAuth><Profile /></RequireAuth>} />

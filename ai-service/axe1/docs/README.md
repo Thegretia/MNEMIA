@@ -55,6 +55,9 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_1_corpus/rendu_pages.md](1_1_corpus/rendu_pages.md) | Explique comment installer et lancer le script de rendu des PDF synthétiques en images, avec ses options et le format de pages_index.csv. |
 | [1_1_corpus/verification_labels.md](1_1_corpus/verification_labels.md) | Mode d'emploi du script d'audit des labels du corpus synthétique : critères vérifiés, entrées attendues, exécution et détection des fuites entre splits. |
 | [1_1_corpus/scans_synthetiques.md](1_1_corpus/scans_synthetiques.md) | Simulation de scans traçables à partir de PDF synthétiques : dégradations, rattachement aux identifiants, contrôle de lot. |
+| [1_1_corpus/typologie.md](1_1_corpus/typologie.md) | Classe chaque fichier inventorié en numérique, scanné, mixte ou image, relève copies exactes, quasi-copies et défauts de lisibilité, et explique pourquoi la première page seule ne suffit pas. |
+| [1_1_corpus/decoupage_reel.md](1_1_corpus/decoupage_reel.md) | Chaîne complète des vrais mémoires, du Drive au lot scellé : groupes, exclusions, tirage stratifié, contrôles anti-fuite, archive déterministe et son SHA-256. |
+| [1_1_corpus/transcriptions.md](1_1_corpus/transcriptions.md) | Schéma des transcriptions de référence et génération de textes synthétiques reliés aux doc_id, avec les contrôles de cohérence. |
 | [1_1_corpus/annotation_j2/](1_1_corpus/annotation_j2/) | Livrables J2 de l'annotation (lot60b) : compte rendu, fiche d'échantillon de contrôle, anomalies remontées au sous-axe 1.3, mode d'emploi des scripts, modèle de registre des lots. |
 
 ## Sous-axe `1.2` : classification (`1_2_classification/`)
@@ -72,7 +75,8 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 |---|---|
 | [1_3_detection/annotation_boites.md](1_3_detection/annotation_boites.md) | Explique où trouver les classes YOLO figées, le vérificateur d'export et l'exemple synthétique pour annoter les champs des pages de garde. |
 | [1_3_detection/lot_temoin.md](1_3_detection/lot_temoin.md) | Présente le lot témoin de cinq pages de garde fictives annotées : contenu des dossiers, classes, format des lignes et règles d'annotation. |
-| [1_3_detection/protocole_annotation_boites.md](1_3_detection/protocole_annotation_boites.md) | Règles d'annotation des pages de garde en version 0 : classes figées, tracé des boîtes, cas particuliers, nommage des fichiers et contrôle d'export. |
+| [1_3_detection/protocole_annotation_boites.md](1_3_detection/protocole_annotation_boites.md) | Règles d'annotation des pages de garde en version 1.1 : classes figées et leur source unique, une boîte par classe, règles de coordonnées YOLO, nommage des fichiers et contrôle d'export. |
+| [1_3_detection/controle_lot01.md](1_3_detection/controle_lot01.md) | Résultat du contrôle de format du lot d'annotation LOT01 du 17/12 et contrôle à refaire avec la règle outillée. |
 | [1_3_detection/yolo.md](1_3_detection/yolo.md) | Mode d'emploi de la chaîne YOLOv8n : conversion du contrat, entraînement, prédiction, mAP et repli. |
 | [1_3_detection/colab_yolo.md](1_3_detection/colab_yolo.md) | Entraînement de YOLOv8n sur Colab, pas à pas. |
 | [1_3_detection/guide_annotation_zones.md](1_3_detection/guide_annotation_zones.md) | Règles de tracé des quatre zones pour la détection. |

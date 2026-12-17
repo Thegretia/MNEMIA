@@ -5,11 +5,16 @@ import sys
 from collections import Counter
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
-from inventaire import COLONNES, EXTENSIONS, calculer_sha256
+try:  # python -m sous_axe_1_1_corpus.manifeste.verifier_manifeste
+    from .inventaire import COLONNES, calculer_sha256, lister_fichiers
+except ImportError:  # python sous_axe_1_1_corpus/manifeste/verifier_manifeste.py
+    from inventaire import COLONNES, calculer_sha256, lister_fichiers
 
-ETATS = {"ok", "illisible", "protege", "inaccessible"}
+ETATS = {"ok", "illisible", "protege", "inaccessible",
+         "a_convertir", "a_extraire", "non_pris_en_charge"}
 ANOMALIES = {"doublon", "pdf_corrompu", "pdf_protege", "pdf_repare",
-             "fichier_vide", "acces_impossible", "image_corrompue"}
+             "fichier_vide", "acces_impossible", "image_corrompue",
+             "format_non_pdf", "archive", "format_inconnu"}
 VALEURS = {"source_kind": {"", "real", "synthetic"},
            "document_type": {"", "memoire", "autre", "incertain"},
            "split": {"", "train", "validation", "test"}}
@@ -93,11 +98,10 @@ def verifier(dossier, manifeste):
             erreurs.append(f"fuite possible : copies exactes dans des splits differents ({sha[:16]})")
 
     # Fichiers presents dans le dossier mais absents du manifeste
-    for p in sorted(dossier.rglob("*")):
-        if p.is_file() and p.suffix.lower() in EXTENSIONS:
-            relatif = p.relative_to(dossier).as_posix()
-            if relatif not in chemins:
-                erreurs.append(f"fichier absent du manifeste : {relatif}")
+    for p in lister_fichiers(dossier):
+        relatif = p.relative_to(dossier).as_posix()
+        if relatif not in chemins:
+            erreurs.append(f"fichier absent du manifeste : {relatif}")
 
     return erreurs, len(lignes)
 

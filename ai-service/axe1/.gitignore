@@ -49,3 +49,10 @@ sous_axe_1_3_detection/yolo/weights/
 # Sorties de l'analyse du texte natif lancée depuis la racine de l'axe (sous-axe 1.4).
 /DONNEES/
 /resultats_v*/
+
+# Corpus réel (sous-axe 1.1) : tableaux nominatifs et lot scellé, toujours dans le dossier privé.
+typologie.csv
+anomalies.csv
+splits.csv
+test_scelle_reel_*.tar
+test_scelle_reel_*.tar.sha256

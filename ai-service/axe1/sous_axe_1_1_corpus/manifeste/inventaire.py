@@ -1,6 +1,21 @@
+"""Inventaire d'un dossier de documents : une ligne par fichier, identifiant stable.
+
+Usage (depuis ai-service/axe1) :
+    python -m sous_axe_1_1_corpus.manifeste.inventaire --entree <dossier> --sortie manifest.csv \
+        [--source-kind real|synthetic] [--bilan bilan_inventaire.json]
+
+Règles (voir docs/1_1_corpus/regles_identifiants.md) :
+- tous les fichiers du dossier sont inventoriés, sauf les fichiers système
+  (``.DS_Store``, ``Thumbs.db``, ``desktop.ini``, fichiers cachés) ;
+- ``document_id`` = ``DOC-`` + 16 premiers caractères du SHA-256 du contenu ;
+- les PDF et les images sont ouverts pour vérifier qu'ils se lisent ;
+- les autres formats sont gardés et signalés (Word à convertir, archive à extraire).
+"""
+
 import argparse
 import csv
 import hashlib
+import json
 from collections import Counter
 from pathlib import Path
 
@@ -10,8 +25,12 @@ COLONNES = ["document_id", "nom_fichier", "chemin_relatif", "taille_octets",
             "sha256", "etat_lecture", "source_kind", "document_type",
             "split", "anomalie"]
 
-
+# Formats lus par la chaîne (PDF et images de pages).
 EXTENSIONS = {".pdf", ".jpg", ".jpeg", ".png"}
+# Formats gardés à l'inventaire mais à traiter avant usage.
+EXTENSIONS_A_CONVERTIR = {".doc", ".docx", ".odt", ".rtf", ".ppt", ".pptx"}
+EXTENSIONS_ARCHIVES = {".zip", ".rar", ".7z", ".tar", ".gz"}
+FICHIERS_SYSTEME = {".ds_store", "thumbs.db", "desktop.ini"}
 
 
 def calculer_sha256(chemin):
@@ -20,6 +39,19 @@ def calculer_sha256(chemin):
         for bloc in iter(lambda: f.read(1024 * 1024), b""):
             empreinte.update(bloc)
     return empreinte.hexdigest()
+
+
+def est_inventoriable(chemin, dossier):
+    """Vrai pour tout fichier qui n'est ni caché ni un fichier système."""
+    relatif = chemin.relative_to(dossier)
+    if any(partie.startswith(".") for partie in relatif.parts):
+        return False
+    return chemin.is_file() and chemin.name.lower() not in FICHIERS_SYSTEME
+
+
+def lister_fichiers(dossier):
+    fichiers = [p for p in dossier.rglob("*") if est_inventoriable(p, dossier)]
+    return sorted(fichiers, key=lambda p: p.relative_to(dossier).as_posix())
 
 
 def lire_pdf(chemin):
@@ -57,21 +89,27 @@ def lire_image(chemin):
 
 
 def lire_fichier(chemin):
-    if chemin.suffix.lower() == ".pdf":
+    suffixe = chemin.suffix.lower()
+    if chemin.stat().st_size == 0:
+        return "illisible", ["fichier_vide"]
+    if suffixe == ".pdf":
         return lire_pdf(chemin)
-    return lire_image(chemin)
+    if suffixe in EXTENSIONS:
+        return lire_image(chemin)
+    if suffixe in EXTENSIONS_A_CONVERTIR:
+        return "a_convertir", ["format_non_pdf"]
+    if suffixe in EXTENSIONS_ARCHIVES:
+        return "a_extraire", ["archive"]
+    return "non_pris_en_charge", ["format_inconnu"]
 
 
-def inventorier(dossier):
-    fichiers = [p for p in dossier.rglob("*")
-                if p.is_file() and p.suffix.lower() in EXTENSIONS]
-    fichiers.sort(key=lambda p: p.relative_to(dossier).as_posix())
-
+def inventorier(dossier, source_kind=""):
     lignes = []
-    for chemin in fichiers:
+    for chemin in lister_fichiers(dossier):
         ligne = dict.fromkeys(COLONNES, "")
         ligne["nom_fichier"] = chemin.name
         ligne["chemin_relatif"] = chemin.relative_to(dossier).as_posix()
+        ligne["source_kind"] = source_kind
         try:
             ligne["taille_octets"] = chemin.stat().st_size
             ligne["sha256"] = calculer_sha256(chemin)
@@ -82,7 +120,7 @@ def inventorier(dossier):
         ligne["anomalie"] = ";".join(anomalies)
         lignes.append(ligne)
 
-    # Signaler les doublons
+    # Signaler les doublons (copies exactes)
     compteur = Counter(l["sha256"] for l in lignes if l["sha256"])
     for ligne in lignes:
         if compteur[ligne["sha256"]] > 1:
@@ -90,30 +128,53 @@ def inventorier(dossier):
     return lignes
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Inventaire des PDF et des images")
-    parser.add_argument("--entree", default="donnees_test", help="dossier des PDF")
-    parser.add_argument("--sortie", default="manifest.csv", help="fichier CSV produit")
-    args = parser.parse_args()
+def bilan(lignes):
+    """Chiffres agrégés de l'inventaire, sans aucun nom de fichier."""
+    anomalies = Counter(c for l in lignes for c in l["anomalie"].split(";") if c)
+    extensions = Counter(Path(l["nom_fichier"]).suffix.lower() or "(aucune)" for l in lignes)
+    return {
+        "fichiers": len(lignes),
+        "identifiants_distincts": len({l["document_id"] for l in lignes if l["document_id"]}),
+        "octets": sum(int(l["taille_octets"] or 0) for l in lignes),
+        "etat_lecture": dict(sorted(Counter(l["etat_lecture"] for l in lignes).items())),
+        "anomalies": dict(sorted(anomalies.items())),
+        "extensions": dict(sorted(extensions.items())),
+    }
 
-    dossier = Path(args.entree)
-    if not dossier.is_dir():
-        parser.error(f"dossier introuvable : {args.entree}")
 
-    lignes = inventorier(dossier)
-
-    sortie = Path(args.sortie)
+def ecrire_manifeste(lignes, sortie):
+    sortie = Path(sortie)
     sortie.parent.mkdir(parents=True, exist_ok=True)
     with open(sortie, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=COLONNES)
         writer.writeheader()
         writer.writerows(lignes)
 
-    print("Fichiers inventoriés :", len(lignes))
-    print("Anomalies :")
-    for ligne in lignes:
-        if ligne["anomalie"]:
-            print(" ", ligne["document_id"], "->", ligne["anomalie"])
+
+def main():
+    parser = argparse.ArgumentParser(description="Inventaire des documents d'un dossier")
+    parser.add_argument("--entree", default="donnees_test", help="dossier des documents")
+    parser.add_argument("--sortie", default="manifest.csv", help="fichier CSV produit")
+    parser.add_argument("--source-kind", default="", choices=["", "real", "synthetic"],
+                        help="valeur de la colonne source_kind")
+    parser.add_argument("--bilan", help="fichier JSON des chiffres agrégés (sans noms)")
+    args = parser.parse_args()
+
+    dossier = Path(args.entree)
+    if not dossier.is_dir():
+        parser.error(f"dossier introuvable : {args.entree}")
+
+    lignes = inventorier(dossier, args.source_kind)
+    ecrire_manifeste(lignes, args.sortie)
+    resume = bilan(lignes)
+    if args.bilan:
+        Path(args.bilan).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.bilan).write_text(json.dumps(resume, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    print("Fichiers inventoriés :", resume["fichiers"])
+    print("Identifiants distincts :", resume["identifiants_distincts"])
+    print("États de lecture :", resume["etat_lecture"])
+    print("Anomalies :", resume["anomalies"] or "aucune")
 
 
 if __name__ == "__main__":

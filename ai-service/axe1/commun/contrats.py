@@ -218,6 +218,52 @@ SCHEMAS: dict[str, dict[str, Any]] = {
             },
         },
     },
+    "transcriptions": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "transcriptions.json",
+        "description": "Textes de référence par document, reliés au doc_id ; corpus synthétique uniquement.",
+        "type": "object",
+        "required": ["version_contrat", "corpus", "synthetique", "generateur", "transcriptions"],
+        "properties": {
+            "version_contrat": {"const": VERSION_CONTRAT},
+            "corpus": {"type": "string"},
+            "synthetique": {"const": True},
+            "generateur": {
+                "type": "object",
+                "required": ["nom", "graine"],
+                "properties": {"nom": {"type": "string"}, "graine": {"type": "integer"}},
+            },
+            "transcriptions": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "required": ["doc_id", "label", "source", "langue", "champs", "pages", "sha256_texte"],
+                    "additionalProperties": False,
+                    "properties": {
+                        "doc_id": _DOC_ID,
+                        "label": {"enum": LABELS},
+                        "source": {"enum": ["synthetique", "manuelle", "ocr"]},
+                        "langue": {"const": "fr"},
+                        "champs": _CHAMPS_VERITE,
+                        "pages": {
+                            "type": "array",
+                            "minItems": 1,
+                            "items": {
+                                "type": "object",
+                                "required": ["page", "texte"],
+                                "additionalProperties": False,
+                                "properties": {
+                                    "page": {"type": "integer", "minimum": 1},
+                                    "texte": {"type": "string", "minLength": 1},
+                                },
+                            },
+                        },
+                        "sha256_texte": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                    },
+                },
+            },
+        },
+    },
 }
 
 

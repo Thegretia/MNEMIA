@@ -8,6 +8,7 @@ from PIL import Image
 
 from sous_axe_1_1_corpus.controles import valider_corpus as vc
 
+
 def _pdf_valide() -> bytes:
     """Vrai PDF d'une page, produit par Pillow (accepté aussi par pypdf)."""
     import io

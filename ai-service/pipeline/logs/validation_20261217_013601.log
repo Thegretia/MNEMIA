@@ -1,8 +1,0 @@
-2026-12-17 01:36:01,047 | INFO    | validate_corpus v1.2 | python 3.14.10
-2026-12-17 01:36:01,084 | INFO    | Manifeste : c:\Users\JOUVENCE SARL\Desktop\Ivana\projet_cnn_rnn\manifest_lot60b.csv (120 documents)
-2026-12-17 01:36:03,847 | WARNING | [W_FORMAT_IGNORE] outils/controler_lot.py
-2026-12-17 01:36:03,856 | WARNING | [W_FORMAT_IGNORE] outils/generer_pdf_demo.py
-2026-12-17 01:36:03,873 | WARNING | [W_FORMAT_IGNORE] outils/simuler_scans.py
-2026-12-17 01:36:03,882 | WARNING | [W_FORMAT_IGNORE] outils/verifier_scans.py
-2026-12-17 01:36:03,921 | INFO    | Bilan : 120 documents | 0 erreur(s) | 4 avertissement(s) | 2.86 s
-2026-12-17 01:36:03,948 | INFO    | VERDICT : VALIDE | journal : c:\Users\JOUVENCE SARL\Desktop\Ivana\projet_cnn_rnn\verification_automatique_fichiers\logs\validation_20261217_013601.log | rapport : c:\Users\JOUVENCE SARL\Desktop\Ivana\projet_cnn_rnn\verification_automatique_fichiers\logs\validation_20261217_013601.json

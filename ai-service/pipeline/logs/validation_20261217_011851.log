@@ -1,2 +1,0 @@
-2026-12-17 01:18:51,947 | INFO    | validate_corpus v1.2 | python 3.14.10
-2026-12-17 01:18:51,948 | ERROR   | Impossible de valider : [Errno 2] No such file or directory: 'c:\\Users\\JOUVENCE SARL\\Desktop\\Ivana\\projet_cnn_rnn\\manifest.csv'

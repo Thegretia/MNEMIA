@@ -1,0 +1,8 @@
+path: .
+train: images/train
+val: images/val
+names:
+  0: theme
+  1: auteurs
+  2: encadrants
+  3: annee

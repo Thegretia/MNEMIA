@@ -12,4 +12,4 @@ sources:
 - pretraitement_decision.json
 - pretraitement_exploration_par_page.csv
 - pretraitement_confirmation_par_page.csv
-version_opencv: 5.0.0
+version_opencv: 5.1.0

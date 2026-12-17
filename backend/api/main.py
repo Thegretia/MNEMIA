@@ -1,19 +1,20 @@
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI                             # pour créer l'application
+from fastapi.middleware.cors import CORSMiddleware      # pour autoriser le frontend
 
-from backend.api.routers import (
+from backend.api.routers import (       # toutes les routes
     admin,
     auth,
     health,
     memories,
     memory_publication,
     profile,
+    recherche_page,                     # ma partie
     registration,
 )
-from backend.core.config import Settings, get_settings
+from backend.core.config import Settings, get_settings  # la configuration
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None) -> FastAPI:    # construit l'application
     settings = settings or get_settings()
     application = FastAPI(
         title=settings.app_name,
@@ -26,7 +27,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url="/redoc",
         openapi_url="/openapi.json",
     )
-    application.add_middleware(
+    application.add_middleware(         # règles pour le frontend
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
         allow_credentials=True,
@@ -40,6 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(admin.router, prefix="/api/v1")
     application.include_router(memories.router, prefix="/api/v1")
     application.include_router(memory_publication.router, prefix="/api/v1")
+    application.include_router(recherche_page.router, prefix="/api/v1")    # ma route
 
     @application.get("/", include_in_schema=False)
     def root() -> dict[str, str]:

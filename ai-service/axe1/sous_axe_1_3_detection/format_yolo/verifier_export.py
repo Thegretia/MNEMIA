@@ -1,9 +1,17 @@
-"""Contrôle un export YOLO : python verifier_export.py images/ labels/"""
+"""Contrôle un export YOLO : python -m sous_axe_1_3_detection.format_yolo.verifier_export images/ labels/
+
+Règles : regles_boites.py (protocole v1.1, une boîte par classe et par page).
+"""
 import sys
 from collections import Counter
 from pathlib import Path
 
-NOMS = ["theme", "auteurs", "encadrants", "annee"]
+try:  # python -m sous_axe_1_3_detection.format_yolo.verifier_export
+    from .regles_boites import CLASSES, verifier_fichier
+except ImportError:  # python verifier_export.py, depuis ce dossier
+    from regles_boites import CLASSES, verifier_fichier
+
+NOMS = CLASSES
 
 
 def verifier(images, labels):
@@ -14,21 +22,12 @@ def verifier(images, labels):
     erreurs += [f"{s} : .txt sans image" for s in sorted(set(txts) - imgs)]
     stats = Counter()
     for stem, chemin in sorted(txts.items()):
-        for i, ligne in enumerate(chemin.read_text(encoding="utf-8").splitlines(), 1):
-            if not ligne.strip():
-                continue
-            try:
-                c, *v = ligne.split()
-                c = int(c)
-                xc, yc, w, h = map(float, v)
-                assert 0 <= c < len(NOMS), "classe inconnue"
-                assert 0 < w <= 1 and 0 < h <= 1, "taille invalide"
-                e = 1e-4
-                assert xc - w / 2 >= -e and xc + w / 2 <= 1 + e, "hors image (x)"
-                assert yc - h / 2 >= -e and yc + h / 2 <= 1 + e, "hors image (y)"
-                stats[NOMS[c]] += 1
-            except (ValueError, AssertionError) as ex:
-                erreurs.append(f"{stem}.txt ligne {i} : {ex}")
+        lignes = chemin.read_text(encoding="utf-8").splitlines()
+        erreurs += [f"{stem}.txt {e}" for e in verifier_fichier(lignes)]
+        for ligne in lignes:
+            premier = ligne.split()[:1]
+            if premier and premier[0].isdecimal() and int(premier[0]) < len(NOMS):
+                stats[NOMS[int(premier[0])]] += 1
     return erreurs, stats
 
 

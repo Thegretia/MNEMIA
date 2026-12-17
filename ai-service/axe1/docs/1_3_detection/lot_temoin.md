@@ -23,8 +23,8 @@ Valeurs séparées par des espaces, coordonnées entre 0 et 1.
   tailles, sans couper de lettre ni d'accent, sans toucher le titre ni la zone voisine.
 - Thème sur plusieurs lignes : un seul rectangle.
 - Noms dans un même bloc : un seul rectangle.
-- Noms dans des blocs séparés : un rectangle par bloc, avec la même classe.
-  Le post-traitement devra garder toutes ces boîtes.
+- Noms dans des blocs séparés : un seul rectangle qui englobe tous les blocs, sans les
+  titres de bloc (guide d'annotation 1.1, règle d'une boîte par classe et par page).
 - Zone absente : aucune ligne.
 - Document « autre » : fichier .txt vide.
 - Noms de fichiers : doc_id du manifeste, identique pour l'image et le .txt

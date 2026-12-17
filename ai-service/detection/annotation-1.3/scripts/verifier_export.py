@@ -14,6 +14,7 @@ def verifier(images, labels):
     erreurs += [f"{s} : .txt sans image" for s in sorted(set(txts) - imgs)]
     stats = Counter()
     for stem, chemin in sorted(txts.items()):
+        vues = set()
         for i, ligne in enumerate(chemin.read_text(encoding="utf-8").splitlines(), 1):
             if not ligne.strip():
                 continue
@@ -26,6 +27,8 @@ def verifier(images, labels):
                 e = 1e-4
                 assert xc - w / 2 >= -e and xc + w / 2 <= 1 + e, "hors image (x)"
                 assert yc - h / 2 >= -e and yc + h / 2 <= 1 + e, "hors image (y)"
+                assert c not in vues, "deux boîtes pour la même classe"
+                vues.add(c)
                 stats[NOMS[c]] += 1
             except (ValueError, AssertionError) as ex:
                 erreurs.append(f"{stem}.txt ligne {i} : {ex}")

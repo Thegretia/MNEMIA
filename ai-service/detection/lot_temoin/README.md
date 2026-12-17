@@ -8,6 +8,7 @@ Cinq pages de garde **fictives** et leurs annotations. Aucune donnée réelle.
 - apercus/ : les images avec leurs rectangles
 - classes.yaml : numéros et noms des classes
 - verifier.py : vérification automatique
+- correspondance_noms.csv : anciens noms et doc_id
 
 ## Classes (ordre figé)
 0 theme, 1 auteurs, 2 encadrants, 3 annee
@@ -27,7 +28,7 @@ Valeurs séparées par des espaces, coordonnées entre 0 et 1.
 - Zone absente : aucune ligne.
 - Document « autre » : fichier .txt vide.
 - Noms de fichiers : doc_id du manifeste, identique pour l'image et le .txt
-  (_p1, etc. si plusieurs pages). Les noms page_001 du lot sont provisoires.
+  (_p1, etc. si plusieurs pages). Les fichiers du lot portent leur doc_id (DOC- + 16 premiers caractères du SHA-256 de l'image) ; l'ancienne numérotation page_00X est dans correspondance_noms.csv.
 
 ## Lancer la vérification
 Testé avec Python 3.13.18. Depuis le dossier lot_temoin :

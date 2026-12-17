@@ -1,0 +1,11 @@
+fichier,pages,page_couverture,type,score,nettete,luminosite,contraste,alertes
+01_couverture.pdf,1,1,numerique,7,1656,235,54,ok
+02_Couverture_PFE_Memoire.pdf,1,1,scan_sans_texte,0,441,236,56,OCR_requis_page_a_confirmer
+03_DJOBA_ET_OVELY.pdf,105,1,numerique,6,1432,243,44,ok
+04_VPN_L2TP_IPSec.pdf,90,1,numerique,8,1650,232,61,ok
+05_M001.pdf,14,1,scan_sans_texte,0,6,241,43,OCR_requis_page_a_confirmer;flou
+06_M002.pdf,24,1,scan_sans_texte,0,4,218,53,OCR_requis_page_a_confirmer;flou
+07_M006.pdf,16,1,scan_sans_texte,0,43,148,45,OCR_requis_page_a_confirmer;flou
+08_M009.pdf,12,1,scan_sans_texte,0,7,227,44,OCR_requis_page_a_confirmer;flou
+09_M003.pdf,23,1,scan_sans_texte,0,6,195,41,OCR_requis_page_a_confirmer;flou
+10_D001_Divin_Djimene.pdf,16,1,scan_sans_texte,0,693,234,50,OCR_requis_page_a_confirmer

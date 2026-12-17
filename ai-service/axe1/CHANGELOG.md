@@ -38,6 +38,9 @@ Outillage et documentation :
 - `.github/CODEOWNERS`, modèle de pull request `.github/PULL_REQUEST_TEMPLATE/axe1.md`, CI `.github/workflows/axe1-ci.yml` (ruff et pytest, Python `3.13`, PyTorch CPU, Tesseract).
 - `.gitignore` de l'axe (journaux, caches, données du module `ocr_archivage`, manifeste réel).
 
+- `axe1/1.1-linamou-lot-lisible` (sous-axe `1.1`, auteur : voir `git log`) : classement des pages scannées par lisibilité (`lot_lisible.py`), fichiers `lot_scanne_lisible.csv` et `parametres_pretraitement.yaml`, constante `SIGMA_FOND`, document `docs/1_1_corpus/lot_scanne_lisible.md`.
+- `axe1/docs-linamou-guide-integration` (transverse, auteur : voir `git log`) : guide d'intégration pour les axes 2 et 3 et état de livraison de la version v0.5.0.
+
 ### Modifié
 
 - Restructuration : tout le code et toute la documentation de l'axe sont rangés sous `ai-service/axe1/`, par sous-axe, avec `git mv` dans des commits qui ne contiennent que des déplacements (`git log --follow` retrouve l'historique). Anciens emplacements : `ai-service/classification/`, `ai-service/detection/`, `ai-service/pipeline/`, `ai-service/annotation-1.1/`, `axe1/ocr/`, `scripts/`, `docs/`, `tests/`, `test_corpus/` et la racine du dépôt.

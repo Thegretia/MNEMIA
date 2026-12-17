@@ -51,3 +51,16 @@ Les noms de fichiers de pages sont en anglais (livraison de Teuda) ; un écran �
 - Les appels à l'API passent par `api/`, jamais directement dans une page.
 - Ne supprimer un `.gitkeep` que lorsque le dossier contient un vrai fichier.
 - Masquer un bouton ne protège rien : les droits sont toujours vérifiés par l'API.
+
+### Administration — interfaces 19 et 20
+
+Avec le serveur de la branche axe-2-backend-foundation lancé localement, depuis le dossier frontend :
+
+```sh
+VITE_AUTH_V1=true VITE_API_TARGET=http://127.0.0.1:8000 npm run dev
+```
+
+Ouvrir /references ou /journal puis se connecter avec un compte administrator ou super_admin.
+Le proxy conserve la même origine. La connexion, la restauration de session et la déconnexion utilisent /api/v1/auth et les cookies du serveur. Les mutations relisent mnemia_csrf à chaque requête. Pour une compilation, définir VITE_AUTH_V1 au moment du build.
+Sans ce réglage, la connexion historique reste disponible pour les autres lots. Les deux écrans exigent la session v1.
+Ce réglage ne migre pas les autres services métier vers la v1.

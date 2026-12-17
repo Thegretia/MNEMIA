@@ -25,7 +25,7 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown;
   const { json, auth = true, headers, ...rest } = init;
   const h = new Headers(headers);
   if (json !== undefined) h.set("Content-Type", "application/json");
-  const token = tokenStore.get();
+  const token = import.meta.env.VITE_AUTH_V1 === "true" ? null : tokenStore.get();
   if (auth && token) h.set("Authorization", `Bearer ${token}`);
 
   let res: Response;
@@ -40,7 +40,7 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown;
   if (!res.ok) {
     const d = (body as { detail?: ApiDetail } | null)?.detail;
     const detail: ApiDetail = d && typeof d === "object" && "code" in d ? d : { code: "server_error", message: "Une erreur est survenue. Réessayez dans un instant." };
-    if (res.status === 401 && auth && ["session_expired", "not_authenticated"].includes(detail.code)) onUnauthorized?.();
+    if (res.status === 401 && ((auth && ["session_expired", "not_authenticated"].includes(detail.code)) || (path.startsWith("/v1/") && path !== "/v1/auth/login"))) onUnauthorized?.();
     throw new ApiError(res.status, detail);
   }
   return body as T;

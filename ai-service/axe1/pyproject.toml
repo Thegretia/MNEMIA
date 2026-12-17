@@ -1,6 +1,9 @@
 [tool.ruff]
 line-length = 140
 target-version = "py312"
+# Export de notebook Colab (code commenté et commandes « ! ») : n'est pas du Python valide.
+# À convertir en script par son auteur ; exclu du lint en attendant.
+extend-exclude = ["sous_axe_1_1_corpus/generateurs/rendu_couvertures.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
@@ -10,6 +13,30 @@ ignore = ["RUF001", "RUF002", "RUF003"]
 # Le rapport contient de longues phrases de prose française.
 "integration_recette/rapport_pdf.py" = ["E501"]
 "integration_recette/fiches_modeles.py" = ["E501"]
+
+# Code intégré par la restructuration de décembre 2026 : style d'origine conservé tel quel
+# (aucune modification de contenu permise). Ces exceptions sont à résorber par les auteurs ;
+# n'en ajouter aucune nouvelle : tout nouveau code respecte les règles ci-dessus.
+"notebooks/1_2_mobilenetv3_entrainement.ipynb" = ["B905", "E401", "E402", "E501", "E701", "E702", "I001", "SIM115"]
+"notebooks/1_3_preparation_formats_yolo.ipynb" = ["B905", "E402", "F811", "I001"]
+"sous_axe_1_1_corpus/annotation/controle.py" = ["E401", "E501", "E701", "E702", "E731", "E741", "I001"]
+"sous_axe_1_1_corpus/annotation/lots.py" = ["E401", "E702", "I001", "SIM115"]
+"sous_axe_1_1_corpus/controles/valider_corpus.py" = ["B007", "RUF100"]
+"sous_axe_1_1_corpus/controles/verifier_labels.py" = ["E501", "SIM103", "W292"]
+"sous_axe_1_1_corpus/controles/verifier_scans_ocr.py" = ["B905", "E401", "E701", "E702", "E731", "E741", "F401", "F541", "I001", "SIM105"]
+"sous_axe_1_1_corpus/generateurs/couvertures_synthetiques.py" = ["B905", "E401", "E501", "E701", "E702", "E731", "E741", "I001"]
+"sous_axe_1_1_corpus/manifeste/construire_documents_json.py" = ["UP015"]
+"sous_axe_1_1_corpus/manifeste/enrichir_manifeste.py" = ["E741"]
+"sous_axe_1_1_corpus/manifeste/fusionner_colonnes.py" = ["E741"]
+"sous_axe_1_1_corpus/manifeste/inventaire.py" = ["E741"]
+"sous_axe_1_1_corpus/manifeste/preparer_apport_labels.py" = ["E741"]
+"sous_axe_1_1_corpus/manifeste/verifier_manifeste.py" = ["B023", "E741"]
+"sous_axe_1_2_classification/autres_provisoires.py" = ["E401", "E501", "E701", "E702", "I001", "SIM905"]
+"sous_axe_1_2_classification/branche_image_mobilenetv3.py" = ["B905", "E401", "E501", "E701", "E702", "E741", "I001", "RUF046", "UP006", "UP035", "UP045"]
+"sous_axe_1_3_detection/format_yolo/verifier_lot_temoin.py" = ["RUF005"]
+"tests/test_branche_image_mobilenetv3.py" = ["E702", "RUF005", "RUF059"]
+"tests/test_couvertures_synthetiques.py" = ["E702"]
+"tests/test_valider_corpus.py" = ["F541", "RUF059"]
 
 [tool.mypy]
 python_version = "3.13"

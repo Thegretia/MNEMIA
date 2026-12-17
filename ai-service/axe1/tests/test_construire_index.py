@@ -1,13 +1,12 @@
-import sys
 from pathlib import Path
 
 import pytest
 
-RACINE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RACINE / "ai-service" / "classification"))
-from build_index import construire  # noqa: E402
+from sous_axe_1_2_classification.construire_index import construire
 
-SOURCE = RACINE / "ai-service" / "classification" / "exemples"
+RACINE = Path(__file__).resolve().parents[1]
+
+SOURCE = RACINE / "sous_axe_1_1_corpus" / "exemples" / "couvertures"
 
 
 def test_index_complet_et_unique():

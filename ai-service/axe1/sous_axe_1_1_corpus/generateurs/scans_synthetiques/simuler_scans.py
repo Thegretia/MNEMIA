@@ -5,7 +5,7 @@ Chaîne par page : rendu à 200 dpi -> teinte papier -> rotation légère + déc
 -> bruit -> compression JPEG -> ré-emballage en PDF sans couche texte.
 Les paramètres sont tirés d'un générateur seedé par (seed, doc_id) : le même lot se régénère à l'identique.
 
-    python scripts/scans_synthetiques/simuler_scans.py \
+    python sous_axe_1_1_corpus/generateurs/scans_synthetiques/simuler_scans.py \
         --sources data/synthetique/pdf --out data/synthetique/scans \
         [--annotations data/synthetique/annotations_sources.json] [--seed 2026]
 
@@ -289,7 +289,7 @@ def main(argv=None) -> int:
         "lot_source": a.lot,
         "repartition_niveaux": {n: sum(e["degradations"]["niveau"] == n for e in entrees) for n in NIVEAUX},
         "dpi": a.dpi,
-        "outil": "scripts/scans_synthetiques/simuler_scans.py",
+        "outil": "sous_axe_1_1_corpus/generateurs/scans_synthetiques/simuler_scans.py",
         "nb_scans": len(entrees),
         "scans": entrees,
         "refuses": erreurs,

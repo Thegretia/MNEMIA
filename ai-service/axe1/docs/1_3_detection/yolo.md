@@ -1,7 +1,7 @@
 # Sous-axe 1.3 · Détection des zones bibliographiques
 
 **But** : localiser sur chaque page de garde de mémoire 4 zones (`titre`, `auteurs`, `encadrants`, `annee`) avec YOLOv8n, ou un repli documenté, et atteindre **mAP@0,5 ≥ 0,40** sur le jeu scellé (objectif O3).
-**Reçoit** de 1.1 : `annotations.json` + `splits/`. **Fournit** à 1.4 et 2.3 : poids, boîtes (`predictions.json`), mAP, `docs/detection/repli-detection.md`.
+**Reçoit** de 1.1 : `annotations.json` + `splits/`. **Fournit** à 1.4 et 2.3 : poids, boîtes (`predictions.json`), mAP, `docs/1_3_detection/repli_detection.md`.
 **Équipe** : TCHAKOENG DANDE S. F., TCHATCHOUANG DJUICHI A., DILANGUE F. A. R., DJONTU MOAFO G.-R. ; renfort de 1.2 dès le jeudi.
 
 ## Calendrier (cahier des charges v5.0)
@@ -19,7 +19,7 @@
 ## Arborescence dans le dépôt MNEMIA
 
 ```
-ai-service/detection/
+ai-service/axe1/sous_axe_1_3_detection/yolo/
   configs/yolo.yaml              réglages imposés (§7.5)
   common.py                      classes, lecture du contrat, conversions de boîtes
   detecteur.py                   lecture robuste PDF/images + détection (1 boîte par classe)
@@ -33,7 +33,7 @@ ai-service/detection/
   fallback/regression_zones.py   repli : gabarits k-moyennes + MobileNetV3 + ridge
   notebooks/colab_yolo.md        entraîner sur GPU Colab (données synthétiques uniquement)
   weights/ runs/                 ignorés par git (poids publiés en release avec leur SHA-256)
-docs/detection/                  guide d'annotation, décision de repli (G3), fiche modèle
+docs/1_3_detection/                  guide d'annotation, décision de repli (G3), fiche modèle
 tests/test_detection.py, tests/test_predict.py
 ```
 
@@ -43,14 +43,14 @@ tests/test_detection.py, tests/test_predict.py
 
 ```bash
 python -m venv .venv && source .venv/bin/activate     # Windows : .venv\Scripts\activate
-pip install -r ai-service/detection/requirements.txt
+pip install -r requirements.txt   # depuis ai-service/axe1
 pytest -q tests/test_detection.py      # 25 tests, < 5 s
 ```
 
 ### 2. Vérifier la chaîne sur des pages factices (5 minutes, CPU)
 
 ```bash
-cd ai-service/detection
+cd ai-service/axe1/sous_axe_1_3_detection/yolo
 python make_toy_dataset.py --out ../../_toy --n 60
 python contract_to_yolo.py --annotations ../../_toy/annotations.json --splits-dir ../../_toy/splits \
        --images-dir ../../_toy/pages --out ../../_toy_yolo
@@ -77,7 +77,7 @@ label-studio start
 python ls_to_contract.py --export export.json --out <annotations.json> --splits-dir <splits>
 ```
 
-Règles de tracé : `docs/detection/guide-annotation-zones.md`. Les pages qui ne sont pas des pages de garde (sommaire, corps du texte) : ne rien tracer, `ls_to_contract.py` les ignore. Si 1.1 a déjà publié `export_to_contract.py` et les splits, utiliser les leurs (`--no-splits`).
+Règles de tracé : `docs/1_3_detection/guide_annotation_zones.md`. Les pages qui ne sont pas des pages de garde (sommaire, corps du texte) : ne rien tracer, `ls_to_contract.py` les ignore. Si 1.1 a déjà publié `export_to_contract.py` et les splits, utiliser les leurs (`--no-splits`).
 
 ### 4. Convertir les vraies annotations
 
@@ -122,7 +122,7 @@ python fallback/regression_zones.py predict --model weights/repli.pkl --images-d
 python eval_map.py --annotations <A> --predictions predictions/repli_val.json --split <splits>/val.json
 ```
 
-Puis remplir `docs/detection/repli-detection.md`.
+Puis remplir `docs/1_3_detection/repli_detection.md`.
 
 ## Règles à ne pas oublier
 

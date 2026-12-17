@@ -1,6 +1,6 @@
 """Index d'entrée du classifieur : doc_id, label, image, texte (+ empreinte de l'image).
 
-Usage : python ai-service/classification/build_index.py
+Usage (depuis ai-service/axe1) : python -m sous_axe_1_2_classification.construire_index
 Le texte vient des champs synthétiques (vérité terrain), pas d'un OCR.
 Un split absent reste vide : il est attribué par le responsable des splits.
 """
@@ -62,9 +62,9 @@ def construire(source, splits):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--source", default="ai-service/classification/exemples")
+    ap.add_argument("--source", default="sous_axe_1_1_corpus/exemples/couvertures")
     ap.add_argument("--splits", help="CSV doc_id,split")
-    ap.add_argument("--sortie", default="ai-service/classification/index/index_classifieur.csv")
+    ap.add_argument("--sortie", default="resultats/1_2_classification/index_classifieur.csv")
     a = ap.parse_args()
     lignes = construire(a.source, lire_splits(a.splits))
     Path(a.sortie).parent.mkdir(parents=True, exist_ok=True)

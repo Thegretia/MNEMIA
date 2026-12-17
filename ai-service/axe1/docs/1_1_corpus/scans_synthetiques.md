@@ -7,13 +7,13 @@ Fournir des PDF qui ressemblent à des scans (PDF « image », sans couche texte
 détection (1.3) et OCR (1.4), tout en gardant pour chaque scan un lien vérifiable vers le `doc_id` du PDF numérique d'origine.
 
 ## Chaîne
-1. `scripts/scans_synthetiques/generer_pdf_demo.py` : PDF numériques synthétiques `SYN_M_0001.pdf`… (noms fictifs, mention
+1. `sous_axe_1_1_corpus/generateurs/scans_synthetiques/generer_pdf_demo.py` : PDF numériques synthétiques `SYN_M_0001.pdf`… (noms fictifs, mention
    « DOCUMENT SYNTHÉTIQUE » en pied de page) + `annotations_sources.json` (4 zones, boîtes `[x,y,w,h]` à 200 dpi).
    À remplacer par les PDF du générateur officiel 1.1 dès qu'ils existent : le script de scan accepte tout dossier `<doc_id>.pdf`.
-2. `scripts/scans_synthetiques/simuler_scans.py` : pour chaque page, rendu 200 dpi → teinte papier → rotation ±1,5° et décalage ±15 px
+2. `sous_axe_1_1_corpus/generateurs/scans_synthetiques/simuler_scans.py` : pour chaque page, rendu 200 dpi → teinte papier → rotation ±1,5° et décalage ±15 px
    → flou gaussien (0,3–1,0) → bruit (σ 3–8) → ombre de reliure éventuelle → JPEG (qualité 60–85) → PDF image.
    Paramètres tirés par `random.Random(f"{seed}:{doc_id}")` : **lot reproductible** à l'identique.
-3. `scripts/scans_synthetiques/verifier_scans.py` : contrôle du rattachement, rapport `rapport_verification.json`, code retour 0/1.
+3. `sous_axe_1_1_corpus/generateurs/scans_synthetiques/verifier_scans.py` : contrôle du rattachement, rapport `rapport_verification.json`, code retour 0/1.
 
 ## Traçabilité
 - `scan_id = doc_id + "_SCAN"` ; le `doc_id` source est aussi écrit dans les métadonnées du PDF (`keywords: doc_id=…`).
@@ -33,10 +33,10 @@ les plages de dégradation (statistiques agrégées, sans image ni texte recopi�
 ## Reproduire
 ```bash
 pip install pymupdf pillow numpy pytest
-python scripts/scans_synthetiques/generer_pdf_demo.py --out data/synthetique/pdf --n 20
-python scripts/scans_synthetiques/simuler_scans.py --sources data/synthetique/pdf --out data/synthetique/scans \
+python sous_axe_1_1_corpus/generateurs/scans_synthetiques/generer_pdf_demo.py --out data/synthetique/pdf --n 20
+python sous_axe_1_1_corpus/generateurs/scans_synthetiques/simuler_scans.py --sources data/synthetique/pdf --out data/synthetique/scans \
        --annotations data/synthetique/annotations_sources.json
-python scripts/scans_synthetiques/verifier_scans.py --sources data/synthetique/pdf --scans data/synthetique/scans
+python sous_axe_1_1_corpus/generateurs/scans_synthetiques/verifier_scans.py --sources data/synthetique/pdf --scans data/synthetique/scans
 pytest tests/test_scans_synthetiques.py -q
 ```
 Résultat du 16 déc. : 20/20 scans rattachés, conforme = True ; 7/7 tests passés.
@@ -45,9 +45,9 @@ Résultat du 16 déc. : 20/20 scans rattachés, conforme = True ; 7/7 tests pass
 Source : dossier Drive `lot_60_couvertures_synthetiques/lot60` de l'équipe 1.1 (60 pages de garde PNG 1240×1754, soit A4 à **150 dpi**,
 labels YOLO 4 classes, `fields/*.json` avec `box_px` [x0,y0,x1,y1], `index.csv` avec `source_kind=synthetic`).
 ```bash
-python scripts/scans_synthetiques/simuler_scans.py --sources lot60/images --index lot60/index.csv \
+python sous_axe_1_1_corpus/generateurs/scans_synthetiques/simuler_scans.py --sources lot60/images --index lot60/index.csv \
        --labels-yolo lot60/labels --fields lot60/fields --dpi 150 --out lot60_scans
-python scripts/scans_synthetiques/verifier_scans.py --sources lot60/images --scans lot60_scans
+python sous_axe_1_1_corpus/generateurs/scans_synthetiques/verifier_scans.py --sources lot60/images --scans lot60_scans
 ```
 Résultat : **60/60 scans SYN-MEM-xxxx_SCAN rattachés, conforme = True**, 0 source refusée ; 8/8 tests passés.
 Sorties : `pdf/` (PDF image), `pages/` (JPG 1240×1754), `labels/` (YOLO recalculé), `fields/` (box_px recalculées,
@@ -60,10 +60,10 @@ Anomalies relevées sur le lot60 (à transmettre à 1.1) :
 ## Lot v2 « lot60b » (version retenue, 16 déc. 22 h 50)
 Source : Drive `lot_60_couvertures_v2/lot60b` (60 pages, styles enspd 26 / classique 34, 1240×1754 à 150 dpi).
 ```bash
-python scripts/scans_synthetiques/controler_lot.py --lot lot60b --lot-precedent lot60 --out lot60b_scans/rapport_qualite_lot60b.md
-python scripts/scans_synthetiques/simuler_scans.py --sources lot60b/images --index lot60b/index.csv --labels-yolo lot60b/labels \
+python sous_axe_1_1_corpus/generateurs/scans_synthetiques/controler_lot.py --lot lot60b --lot-precedent lot60 --out lot60b_scans/rapport_qualite_lot60b.md
+python sous_axe_1_1_corpus/generateurs/scans_synthetiques/simuler_scans.py --sources lot60b/images --index lot60b/index.csv --labels-yolo lot60b/labels \
        --fields lot60b/fields --dpi 150 --lot lot60b --out lot60b_scans
-python scripts/scans_synthetiques/verifier_scans.py --sources lot60b/images --scans lot60b_scans
+python sous_axe_1_1_corpus/generateurs/scans_synthetiques/verifier_scans.py --sources lot60b/images --scans lot60b_scans
 ```
 Résultat : **60/60 scans rattachés, conforme = True** ; niveaux de dégradation léger 27 / moyen 23 / fort 10 ; 9/9 tests passés.
 
@@ -83,6 +83,6 @@ Une seule page de garde annotée par document ; pas encore de pliure, tache, tam
 plages de dégradation fixées à la main, à calibrer sur les vrais scans en local.
 
 ## Dans ce dépôt
-- Code : `scripts/scans_synthetiques/` (dépendances : `requirements.txt` du même dossier).
+- Code : `sous_axe_1_1_corpus/generateurs/scans_synthetiques/` (dépendances : `requirements.txt` du même dossier).
 - Tests : `pytest -q tests/test_scans_synthetiques.py` (7 tests, environ 30 s).
 - Les lots générés vont dans `data/` (ignoré par git) : seuls le code et ce protocole sont versionnés.

@@ -1,6 +1,6 @@
 """Vérifie que chaque scan simulé est bien rattaché à son doc_id source.
 
-    python scripts/scans_synthetiques/verifier_scans.py --sources data/synthetique/pdf --scans data/synthetique/scans
+    python sous_axe_1_1_corpus/generateurs/scans_synthetiques/verifier_scans.py --sources data/synthetique/pdf --scans data/synthetique/scans
 Contrôles (une ligne de rapport par scan) :
   1. le PDF source <doc_id>.pdf existe et son SHA-256 = source_sha256 du manifeste
   2. le PDF scanné existe et son SHA-256 = scan_sha256 ; idem pour la page de garde JPG

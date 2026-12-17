@@ -1,8 +1,8 @@
 """Entraîne YOLOv8n sur les 4 zones bibliographiques.
 
-    python ai-service/detection/train_yolo.py --config configs/yolo.yaml --imgsz 640
+    python sous_axe_1_3_detection/yolo/train_yolo.py --config configs/yolo.yaml --imgsz 640   (depuis ai-service/axe1)
 
-Écrit les poids retenus dans ai-service/detection/weights/detecteur_yolov8n.pt et affiche leur SHA-256
+Écrit les poids retenus dans sous_axe_1_3_detection/yolo/weights/detecteur_yolov8n.pt et affiche leur SHA-256
 (à reporter dans weights.lock.json). Reprendre après une coupure : --resume runs/.../last.pt
 """
 from __future__ import annotations
@@ -17,7 +17,8 @@ from pathlib import Path
 import yaml
 
 HERE = Path(__file__).resolve().parent
-MODELES = HERE  # configs/, runs/ et weights/ sont dans ai-service/detection/
+MODELES = HERE  # runs/ et weights/ sont dans sous_axe_1_3_detection/yolo/ (ignorés par Git)
+RACINE_AXE1 = HERE.parents[1]  # configs/ est à la racine de ai-service/axe1
 
 
 def sha256(path: Path) -> str:
@@ -30,7 +31,7 @@ def sha256(path: Path) -> str:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--config", type=Path, default=MODELES / "configs" / "yolo.yaml")
+    p.add_argument("--config", type=Path, default=RACINE_AXE1 / "configs" / "yolo.yaml")
     p.add_argument("--data", type=Path, required=True, help="data.yaml produit par contract_to_yolo.py")
     p.add_argument("--imgsz", type=int)
     p.add_argument("--epochs", type=int)

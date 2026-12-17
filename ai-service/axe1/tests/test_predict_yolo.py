@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-DET = Path(__file__).resolve().parents[1] / "ai-service" / "detection"
+DET = Path(__file__).resolve().parents[1] / "sous_axe_1_3_detection" / "yolo"
 sys.path.insert(0, str(DET))
 
 from detecteur import (Boite, Detecteur, EntreeInvalide, ModeleInvalide,  # noqa: E402

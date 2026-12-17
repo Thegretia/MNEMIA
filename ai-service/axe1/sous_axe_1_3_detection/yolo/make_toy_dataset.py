@@ -1,6 +1,6 @@
 """Génère de fausses pages de garde (niveau N0) pour tester la chaîne 1.3 sans attendre 1.1.
 
-Ce n'est PAS le générateur synthétique officiel (sous-axe 1.1, voir scripts/scans_synthetiques/ et la branche nerge-couvertures-synthetiques) :
+Ce n'est PAS le générateur synthétique officiel (sous-axe 1.1, voir sous_axe_1_1_corpus/generateurs/scans_synthetiques/ et la branche nerge-couvertures-synthetiques) :
 juste assez réaliste pour vérifier que conversion, entraînement, prédiction et mAP tournent.
 
     python make_toy_dataset.py --out /tmp/toy --n 60

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-DET = Path(__file__).resolve().parents[1] / "ai-service" / "detection"
+DET = Path(__file__).resolve().parents[1] / "sous_axe_1_3_detection" / "yolo"
 sys.path.insert(0, str(DET))
 
 from common import CLASSES, iou_xywh, xywh_to_yolo  # noqa: E402

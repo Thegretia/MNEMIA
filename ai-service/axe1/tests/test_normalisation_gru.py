@@ -4,7 +4,7 @@ dès qu'elles sont disponibles."""
 
 import unittest
 
-from normalisation_gru import (
+from sous_axe_1_2_classification.normalisation_gru import (
     MOTS_PROTEGES,
     nettoyer_texte_gru,
     rapport_mots_frequents,

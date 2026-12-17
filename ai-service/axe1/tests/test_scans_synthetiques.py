@@ -7,7 +7,7 @@ from pathlib import Path
 import pymupdf as fitz
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "scans_synthetiques"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "sous_axe_1_1_corpus" / "generateurs" / "scans_synthetiques"))
 import generer_pdf_demo  # noqa: E402
 import simuler_scans  # noqa: E402
 import verifier_scans  # noqa: E402

@@ -7,22 +7,22 @@ Exécution → Modifier le type d'exécution → GPU T4, puis, cellule par cellu
 ```python
 !git clone https://github.com/<organisation>/archivage-memoires.git
 %cd archivage-memoires
-!pip -q install -r ai-service/detection/requirements.txt
+!pip -q install -r sous_axe_1_3_detection/yolo/requirements.txt
 
 # Sauvegarde sur Drive : une session Colab peut s'arrêter à tout moment (risque R10)
 from google.colab import drive; drive.mount('/content/drive')
 
-!python ai-service/detection/contract_to_yolo.py --copy \
+!python sous_axe_1_3_detection/yolo/contract_to_yolo.py --copy \
     --annotations data/synthetic/annotations.json --splits-dir data/synthetic/splits \
     --images-dir data/synthetic/pages --out /content/data_yolo
-!python ai-service/detection/train_yolo.py --data /content/data_yolo/data.yaml \
+!python sous_axe_1_3_detection/yolo/train_yolo.py --data /content/data_yolo/data.yaml \
     --device 0 --project /content/drive/MyDrive/runs_1_3
 ```
 
 Reprise après coupure :
 
 ```python
-!python ai-service/detection/train_yolo.py --data /content/data_yolo/data.yaml \
+!python sous_axe_1_3_detection/yolo/train_yolo.py --data /content/data_yolo/data.yaml \
     --resume /content/drive/MyDrive/runs_1_3/yolov8n_zones/weights/last.pt
 ```
 

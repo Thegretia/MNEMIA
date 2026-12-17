@@ -4,7 +4,7 @@ Ce n'est pas le générateur officiel du corpus 1.1 : il sert à produire un lot
 tant que les PDF synthétiques de l'équipe ne sont pas disponibles. Chaque page porte la mention
 « DOCUMENT SYNTHÉTIQUE » et les noms sont tirés au hasard dans des listes fictives.
 
-    python scripts/scans_synthetiques/generer_pdf_demo.py --out data/synthetique/pdf --n 12
+    python sous_axe_1_1_corpus/generateurs/scans_synthetiques/generer_pdf_demo.py --out data/synthetique/pdf --n 12
 Produit : <out>/<doc_id>.pdf et <out>/../annotations_sources.json (boîtes [x,y,w,h] à 200 dpi).
 """
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """Contrôle qualité d'un lot de pages de garde synthétiques (format lot60 : images/, labels/, fields/, index.csv).
 
-    python scripts/scans_synthetiques/controler_lot.py --lot lot60b [--lot-precedent lot60] --out rapport_qualite_lot60b.md
+    python sous_axe_1_1_corpus/generateurs/scans_synthetiques/controler_lot.py --lot lot60b [--lot-precedent lot60] --out rapport_qualite_lot60b.md
 Contrôles : fichiers présents pour chaque doc_id ; source_kind=synthetic ; dimensions ; une boîte YOLO max par classe,
 dans l'image ; cohérence YOLO ↔ fields (IoU) ; règles du guide d'annotation (libellé « Thème : » ou « Année académique »
 inclus dans la boîte, année au format AAAA-AAAA) ; doc_id réutilisés avec un contenu différent d'un lot précédent.

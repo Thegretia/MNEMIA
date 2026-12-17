@@ -4,7 +4,7 @@
 |---|---|
 | Sous-axe | 1.3 Détection des zones |
 | Version | v0.1 (à mettre à jour à chaque poids publiés) |
-| Architecture | YOLOv8n (Ultralytics), initialisé sur COCO ; ou repli documenté (`docs/detection/repli-detection.md`) |
+| Architecture | YOLOv8n (Ultralytics), initialisé sur COCO ; ou repli documenté (`docs/1_3_detection/repli_detection.md`) |
 | Licence | AGPL-3.0 (imposée par Ultralytics, décision D-02) |
 | Classes | 0 titre · 1 auteurs · 2 encadrants · 3 annee |
 | Entrée | Page RGB rendue à 200 dpi ou photo redressée, redimensionnée à 640 px (800 si l'année est trop petite) |

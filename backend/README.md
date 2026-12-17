@@ -236,8 +236,12 @@ Les routes d’écriture authentifiées requièrent également `X-CSRF-Token`, c
 | `GET /api/v1/auth/me` | Session | Retourne le compte et ses rôles hérités. |
 | `POST /api/v1/auth/logout` | Session + CSRF | Révoque les sessions et efface les cookies. |
 | `GET /api/v1/admin/roles` | Administrateur | Liste les rôles de référence. |
+| `GET /api/v1/memoires?recherche=...` | Session | Recherche les mémoires publiés dans le thème, le résumé, la filière et les noms. |
+| `GET /api/v1/memoires/{id}` | Session | Retourne la fiche, les participants et la disponibilité du PDF. |
+| `GET /api/v1/memoires/{id}/pdf` | Session + droits de lecture | Diffuse en ligne le PDF prêt d’un mémoire publié. |
+| `POST /api/v1/recherche-par-page` | Session + CSRF | OCR temporaire d’une page et classement des passages indexés. |
 
-Les routes catalogue/import seront ajoutées par les prochains chantiers à partir des mêmes modèles et contrats.
+La recherche par page nécessite Poppler et Tesseract dans l’image API; le Dockerfile installe leurs outils et les langues française et anglaise. La page soumise est temporaire et n’est jamais ajoutée au catalogue.
 
 ## Migrations et ajout de modèles
 

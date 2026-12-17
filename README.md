@@ -9,7 +9,7 @@ Structure définie dans le dossier de conception, §14.1.
 ```
 ├── frontend/               # React + Vite + PWA
 ├── backend/
-│   ├── api/                # routes Flask / REST, auth, rôles
+│   ├── api/                # routes FastAPI / REST, auth, rôles
 │   ├── domain/             # règles métier, statuts, permissions
 │   ├── db/                 # PostgreSQL, migrations, repositories
 │   ├── services/           # import, recherche, export, RAG

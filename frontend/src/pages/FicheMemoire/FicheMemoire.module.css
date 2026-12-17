@@ -1,0 +1,40 @@
+.page { position: relative; max-width: 900px; margin: 0 auto; padding-bottom: 84px; }
+.retour, .lienRetour { display: inline-flex; align-items: center; gap: 7px; color: #586a65; font-size: .9rem; font-weight: 600; text-decoration: none; }
+.retour:hover, .lienRetour:hover { color: var(--couleur-primaire); text-decoration: underline; }
+.entete { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin: 24px 0; padding-bottom: 22px; border-bottom: 1px solid var(--couleur-bordure-douce); }
+.entete h1 { margin: 0; color: var(--couleur-primaire); font-size: clamp(1.65rem, 4vw, 2.3rem); line-height: 1.2; overflow-wrap: anywhere; }
+.surtitre { margin: 0 0 6px; color: #60716d; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.theme { margin: 12px 0 0; color: #52615e; font-size: 1.05rem; }
+.boutonPdf, .pdfIndisponible { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 8px; padding: 11px 15px; border: 1px solid transparent; border-radius: var(--rayon); background: var(--couleur-accent); color: var(--couleur-primaire); font-size: .9rem; font-weight: 700; text-decoration: none; }
+.boutonPdf:hover { background: #d98f68; }
+.pdfIndisponible { border-color: var(--couleur-bordure-douce); background: #f2f4f3; color: #65726f; cursor: not-allowed; }
+.grilleMeta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.champMeta { min-width: 0; padding: 16px; border: 1px solid var(--couleur-bordure-douce); border-radius: 10px; background: var(--couleur-surface); }
+.champMeta dt { margin-bottom: 5px; color: #60716d; font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.champMeta dd { margin: 0; color: var(--couleur-primaire); overflow-wrap: anywhere; }
+.sectionResume { margin-top: 24px; padding: 22px; border: 1px solid var(--couleur-bordure-douce); border-radius: 12px; background: var(--couleur-surface); }
+.sectionResume h2 { margin: 0; color: var(--couleur-primaire); font-size: 1.25rem; }
+.resume { margin: 14px 0 0; color: #40514c; line-height: 1.8; white-space: pre-wrap; }
+.resumeAbsent { min-height: 28px; margin: 14px 0 0; color: #73807d; font-style: italic; }
+.sourceResume { margin: 16px 0 0; color: #73807d; font-size: .8rem; }
+.notePdf { margin: 16px 0 0; padding: 13px 15px; border-left: 3px solid var(--couleur-accent); background: #fffaf7; color: #5a635f; font-size: .9rem; }
+.chargement { max-width: 900px; margin: 40px auto; color: #62706d; }
+.etatPage { display: grid; justify-items: center; gap: 10px; max-width: 600px; margin: 48px auto; padding: 34px 24px; border: 1px solid var(--couleur-bordure-douce); border-radius: 14px; background: var(--couleur-surface); text-align: center; }
+.etatIcone { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 50%; background: #f7ece7; color: #74462f; }
+.etatPage h1 { margin: 4px 0 0; font-size: 1.5rem; }
+.etatPage p { margin: 0; color: #5e6c68; }
+.lienRetour, .boutonSimple { margin-top: 8px; }
+.boutonSimple { padding: 9px 14px; border: 1px solid var(--couleur-primaire); border-radius: var(--rayon); background: transparent; color: var(--couleur-primaire); font-weight: 600; cursor: pointer; }
+.assistant { position: fixed; right: 24px; bottom: 24px; z-index: 10; display: grid; justify-items: end; gap: 10px; }
+.assistantBouton { display: inline-flex; min-width: 62px; height: 58px; align-items: center; justify-content: center; gap: 5px; padding: 0 14px; border: 0; border-radius: 30px; background: var(--couleur-primaire); box-shadow: 0 8px 24px rgb(36 66 59 / 25%); color: #fff; cursor: pointer; }
+.assistantBouton span { font-size: .75rem; font-weight: 700; }
+.iconeFermer { transform: rotate(45deg); }
+.assistantPanneau { width: min(280px, calc(100vw - 40px)); padding: 16px; border: 1px solid var(--couleur-bordure-douce); border-radius: 12px; background: var(--couleur-surface); box-shadow: 0 8px 28px rgb(36 66 59 / 14%); }
+.assistantPanneau p { margin: 5px 0 0; color: #61706c; font-size: .86rem; }
+@media (max-width: 620px) {
+  .entete { flex-direction: column; }
+  .grilleMeta { grid-template-columns: 1fr; }
+  .boutonPdf, .pdfIndisponible { width: 100%; justify-content: center; }
+  .sectionResume { padding: 17px; }
+  .assistant { right: 16px; bottom: 16px; }
+}

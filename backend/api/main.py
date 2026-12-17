@@ -6,6 +6,7 @@ from backend.api.routers import (       # toutes les routes
     auth,
     health,
     memories,
+    memory_access,
     memory_publication,
     memory_review,
     profile,
@@ -40,6 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:    # construit l'ap
     application.include_router(registration.router, prefix="/api/v1")
     application.include_router(profile.router, prefix="/api/v1")
     application.include_router(admin.router, prefix="/api/v1")
+    application.include_router(memory_access.router, prefix="/api/v1")
     application.include_router(memory_review.router, prefix="/api/v1")
     application.include_router(memories.router, prefix="/api/v1")
     application.include_router(memory_publication.router, prefix="/api/v1")

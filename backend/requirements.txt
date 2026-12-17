@@ -12,3 +12,6 @@ pgvector==0.5.1
 pwdlib[argon2]==0.4.2
 PyJWT==2.15.1
 
+pillow          # ouvrir les images
+pypdf           # lire les PDF
+pytesseract     # lire le texte des images

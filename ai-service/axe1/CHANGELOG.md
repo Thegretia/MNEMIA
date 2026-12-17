@@ -38,7 +38,17 @@ Outillage et documentation :
 - `.github/CODEOWNERS`, modèle de pull request `.github/PULL_REQUEST_TEMPLATE/axe1.md`, CI `.github/workflows/axe1-ci.yml` (ruff et pytest, Python `3.13`, PyTorch CPU, Tesseract).
 - `.gitignore` de l'axe (journaux, caches, données du module `ocr_archivage`, manifeste réel).
 
+Tâches J1 (16/12) reprises le 18 décembre 2026 sur la branche `aurelien-structure-annotation` (auteur `aurelien-sema`), avec les données du Drive de l'équipe :
+
+- HALIMATOU Sadiya, manifeste et identifiants : inventaire complet de tous les formats (Word et archives signalés au lieu d'être ignorés, fichiers système écartés), option `--source-kind`, bilan sans nom de fichier, import du vérificateur en module ; tableau des quatre conventions d'identifiants dans `docs/1_1_corpus/regles_identifiants.md` ; `tests/test_manifeste.py` rempli (8 tests).
+- KWARISSA LADA Lydia, typologie : `sous_axe_1_1_corpus/manifeste/typologie.py` (numérique, scanné, mixte, image ; doublons exacts et quasi-copies ; lisibilité par résolution, netteté et contraste ; tableau des anomalies), `docs/1_1_corpus/typologie.md`, 4 tests.
+- DASSI Riostelle, découpage et scellement : `sous_axe_1_1_corpus/decoupage_reel.py` (groupes avec pièces séparées d'un même mémoire, exclusions motivées, tirage stratifié du protocole des vrais mémoires, contrôles anti-fuite, archive tar déterministe anonymisée et SHA-256, commande `verifier`), `docs/1_1_corpus/decoupage_reel.md`, 7 tests.
+- KPOUMIE Amza, transcriptions : schéma `transcriptions` dans `commun/contrats.py` et `contrats/transcriptions.schema.json`, générateur et vérificateur `sous_axe_1_1_corpus/transcriptions.py`, `docs/1_1_corpus/transcriptions.md`, 5 tests.
+- TCHAKOENG DANDE Sosthène, classes et boîtes : protocole 1.1 et contrôle de LOT01 repris de sa branche, règles de coordonnées `sous_axe_1_3_detection/format_yolo/regles_boites.py`, contrôle d'une boîte par classe dans `verifier_export.py`, test de concordance des cinq fichiers de classes, 11 tests.
+
 ### Modifié
+
+- `verifier_lot_temoin.py` et `docs/1_3_detection/lot_temoin.md` : une seule boîte par classe et par page, comme le guide d'annotation 1.1 (les encadrants en deux blocs ne donnent plus deux boîtes).
 
 - Restructuration : tout le code et toute la documentation de l'axe sont rangés sous `ai-service/axe1/`, par sous-axe, avec `git mv` dans des commits qui ne contiennent que des déplacements (`git log --follow` retrouve l'historique). Anciens emplacements : `ai-service/classification/`, `ai-service/detection/`, `ai-service/pipeline/`, `ai-service/annotation-1.1/`, `axe1/ocr/`, `scripts/`, `docs/`, `tests/`, `test_corpus/` et la racine du dépôt.
 - Fichiers renommés en français : `synthetic_covers.py` devient `couvertures_synthetiques.py`, `render_cover.py` devient `rendu_couvertures.py`, `validate_corpus.py` devient `valider_corpus.py`, `verification_labels.py` devient `verifier_labels.py`, `verif_scans_ocr.py` devient `verifier_scans_ocr.py`, `build_documents_json.py` devient `construire_documents_json.py`, `enrich_manifest.py` devient `enrichir_manifeste.py`, `image_branch.py` devient `branche_image_mobilenetv3.py`, `provisional_others.py` devient `autres_provisoires.py`, `lot_temoin/verifier.py` devient `format_yolo/verifier_lot_temoin.py`.

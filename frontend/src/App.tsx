@@ -6,10 +6,12 @@ import AccountPending from "./pages/AccountPending";
 import Backups from "./pages/Backups";
 import ConfirmEmail from "./pages/ConfirmEmail";
 import Login from "./pages/Login";
+import ModificationMemoire from "./pages/ModificationMemoire/ModificationMemoire";
 import Profile from "./pages/Profile";
 import { ComingSoon, ComingSoonPublic, NotFound } from "./pages/Placeholders";
 import Register from "./pages/Register";
 import RegisterSent from "./pages/RegisterSent";
+import RevueFiche from "./pages/RevueFiche/RevueFiche";
 
 const guarded = (title: string, task?: string) => (
   <RequireAuth><ComingSoon title={title} task={task} /></RequireAuth>
@@ -35,10 +37,24 @@ export default function App() {
       <Route path="/memoires" element={<EcranMemoires />} />
       <Route path="/memoires/:id/modifier" element={<VersModification />} />
       <Route path="/memoires/:id" element={guarded("Fiche mémoire", "tâche 8")} />
-      <Route path="/memoires/:id/modification" element={guarded("Modification du mémoire", "tâche 16")} />
+      {/* Tâche 16 : Modification d'un mémoire (personnel et administrateur ; le backend doit refaire ce contrôle) */}
+      <Route path="/memoires/:id/modification" element={
+        <RequireAuth>
+          <RequireRole roles={["personnel"]} action="modifier un mémoire" reserved="au personnel administratif">
+            <ModificationMemoire />
+          </RequireRole>
+        </RequireAuth>
+      } />
       <Route path="/memoires/:id/lecture" element={guarded("Lecteur PDF", "tâche 9")} />
       <Route path="/import" element={<EcranImport />} />
-      <Route path="/revue/:id" element={guarded("Revue de la fiche", "tâche 15")} />
+      {/* Tâche 15 : Revue de fiche ; /revue/nouveau pour une saisie manuelle complète */}
+      <Route path="/revue/:id" element={
+        <RequireAuth>
+          <RequireRole roles={["personnel"]} action="vérifier une fiche" reserved="au personnel administratif">
+            <RevueFiche />
+          </RequireRole>
+        </RequireAuth>
+      } />
       <Route path="/administration" element={guarded("Administration")} />
       {/* Tâche 11 : Mon profil (tout utilisateur connecté) */}
       <Route path="/profil" element={<RequireAuth><Profile /></RequireAuth>} />

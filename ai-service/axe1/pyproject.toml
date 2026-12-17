@@ -5,6 +5,42 @@ target-version = "py312"
 # À convertir en script par son auteur ; exclu du lint en attendant.
 extend-exclude = ["sous_axe_1_1_corpus/generateurs/rendu_couvertures.py"]
 
+[tool.ruff.format]
+# Code intégré par la restructuration de décembre 2026 : mise en forme d'origine conservée.
+# À reformater par les auteurs (ruff format <fichier>) puis à retirer de cette liste.
+exclude = [
+    "notebooks/1_2_mobilenetv3_entrainement.ipynb",
+    "notebooks/1_3_preparation_formats_yolo.ipynb",
+    "sous_axe_1_1_corpus/annotation/controle.py",
+    "sous_axe_1_1_corpus/annotation/lots.py",
+    "sous_axe_1_1_corpus/controles/valider_corpus.py",
+    "sous_axe_1_1_corpus/controles/verifier_labels.py",
+    "sous_axe_1_1_corpus/controles/verifier_scans_ocr.py",
+    "sous_axe_1_1_corpus/generateurs/couvertures_synthetiques.py",
+    "sous_axe_1_1_corpus/generateurs/rendu_pages.py",
+    "sous_axe_1_1_corpus/manifeste/construire_documents_json.py",
+    "sous_axe_1_1_corpus/manifeste/enrichir_manifeste.py",
+    "sous_axe_1_1_corpus/manifeste/fusionner_colonnes.py",
+    "sous_axe_1_1_corpus/manifeste/inventaire.py",
+    "sous_axe_1_1_corpus/manifeste/preparer_apport_labels.py",
+    "sous_axe_1_1_corpus/manifeste/verifier_manifeste.py",
+    "sous_axe_1_2_classification/autres_provisoires.py",
+    "sous_axe_1_2_classification/branche_image_mobilenetv3.py",
+    "sous_axe_1_3_detection/format_yolo/verifier_export.py",
+    "sous_axe_1_3_detection/format_yolo/verifier_lot_temoin.py",
+    "sous_axe_1_4_extraction/ocr_archivage/configuration.py",
+    "sous_axe_1_4_extraction/ocr_archivage/inventaire.py",
+    "sous_axe_1_4_extraction/ocr_archivage/__main__.py",
+    "sous_axe_1_4_extraction/ocr_archivage/metriques.py",
+    "sous_axe_1_4_extraction/ocr_archivage/moteur_ocr.py",
+    "sous_axe_1_4_extraction/ocr_archivage/pretraitement.py",
+    "tests/ocr_archivage/conftest.py",
+    "tests/test_branche_image_mobilenetv3.py",
+    "tests/test_couvertures_synthetiques.py",
+    "tests/test_rendu_pages.py",
+    "tests/test_valider_corpus.py",
+]
+
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
 ignore = ["RUF001", "RUF002", "RUF003"]

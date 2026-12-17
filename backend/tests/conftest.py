@@ -12,6 +12,7 @@ from backend.core.config import Settings, get_settings
 from backend.db.base import Base
 import backend.db.models  # noqa: F401 - register every model
 from backend.db.session import get_db
+from backend.services.email import OutgoingEmail, get_mailer
 
 
 class SyncASGIClient:
@@ -37,6 +38,9 @@ class SyncASGIClient:
 
     def post(self, url: str, **kwargs):
         return self.request("POST", url, **kwargs)
+
+    def patch(self, url: str, **kwargs):
+        return self.request("PATCH", url, **kwargs)
 
     def close(self) -> None:
         self._portal.call(self._client.aclose)
@@ -72,16 +76,38 @@ def session(engine) -> Generator[Session, None, None]:
         yield db
 
 
+class OutboxMailer:
+    """Remplace l’envoi réel : les tests lisent les e-mails dans ``messages``."""
+
+    def __init__(self) -> None:
+        self.messages: list[OutgoingEmail] = []
+
+    def send(self, message: OutgoingEmail) -> None:
+        self.messages.append(message)
+
+
 @pytest.fixture
-def client(engine, settings) -> Generator[SyncASGIClient, None, None]:
-    app = create_app(settings)
+def outbox() -> OutboxMailer:
+    return OutboxMailer()
+
+
+@pytest.fixture
+def app(engine, settings, outbox):
+    application = create_app(settings)
 
     def override_get_db():
         with Session(engine, autoflush=False, expire_on_commit=False) as db:
             yield db
 
-    app.dependency_overrides[get_db] = override_get_db
-    app.dependency_overrides[get_settings] = lambda: settings
+    application.dependency_overrides[get_db] = override_get_db
+    application.dependency_overrides[get_settings] = lambda: settings
+    application.dependency_overrides[get_mailer] = lambda: outbox
+    yield application
+    application.dependency_overrides.clear()
+
+
+@pytest.fixture
+def client(app) -> Generator[SyncASGIClient, None, None]:
     test_client = SyncASGIClient(app)
     try:
         yield test_client

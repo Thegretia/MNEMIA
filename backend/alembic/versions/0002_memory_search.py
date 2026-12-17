@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from alembic import op
 
 revision: str = "0002_memory_search"
-down_revision: str | None = "0001_initial"
+down_revision: str | None = "0002_reference_lists"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { RequireAuth, RequireRole } from "./components/Guards";
+import { EcranImport, EcranMemoires, VersModification } from "./pages/EcransGestion";
 import AccountLocked from "./pages/AccountLocked";
 import AccountPending from "./pages/AccountPending";
 import Backups from "./pages/Backups";
@@ -33,7 +34,8 @@ export default function App() {
       {/* Autres tâches : emplacements réservés */}
       <Route path="/catalogue" element={guarded("Catalogue", "tâche 6")} />
       <Route path="/recherche-par-page" element={guarded("Recherche par page", "tâche 7")} />
-      <Route path="/memoires" element={guarded("Mémoires", "tâche 14")} />
+      <Route path="/memoires" element={<EcranMemoires />} />
+      <Route path="/memoires/:id/modifier" element={<VersModification />} />
       <Route path="/memoires/:id" element={guarded("Fiche mémoire", "tâche 8")} />
       {/* Tâche 16 : Modification d'un mémoire (personnel et administrateur ; le backend doit refaire ce contrôle) */}
       <Route path="/memoires/:id/modification" element={
@@ -44,15 +46,7 @@ export default function App() {
         </RequireAuth>
       } />
       <Route path="/memoires/:id/lecture" element={guarded("Lecteur PDF", "tâche 9")} />
-      <Route path="/import" element={guarded("Import", "tâche 13")} />
-      {/* Tâche 15 : Revue de fiche ; /revue/nouveau pour une saisie manuelle complète */}
-      <Route path="/revue/:id" element={
-        <RequireAuth>
-          <RequireRole roles={["personnel"]} action="vérifier une fiche" reserved="au personnel administratif">
-            <RevueFiche />
-          </RequireRole>
-        </RequireAuth>
-      } />
+
       <Route path="/administration" element={guarded("Administration")} />
       {/* Tâche 11 : Mon profil (tout utilisateur connecté) */}
       <Route path="/profil" element={<RequireAuth><Profile /></RequireAuth>} />

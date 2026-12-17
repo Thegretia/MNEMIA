@@ -7,7 +7,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY requirements.txt /app/backend/requirements.txt
-RUN pip install --no-cache-dir -r /app/backend/requirements.txt
+RUN pip install --no-cache-dir --index-url https://pypi.org/simple -r /app/backend/requirements.txt
 
 COPY . /app/backend
 RUN useradd --create-home --uid 10001 mnemia \

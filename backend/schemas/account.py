@@ -77,7 +77,22 @@ class RegistrationRequest(BaseModel):
     email: EmailStr
     password: SecretStr = PasswordField
     matricule: str | None = Field(default=None, max_length=80)
-    grade: str | None = Field(default=None, max_length=120)
+    grade: str | None = Field(
+        default=None,
+        max_length=120,
+        description=(
+            "Rang académique de l’enseignant, obligatoire si profile_type vaut `teacher`. "
+            "Saisir le libellé officiel utilisé par l’ENSPD. Exemples indicatifs : "
+            "Assistant, Maître-assistant, Maître de conférences, Professeur titulaire. "
+            "Le champ reste libre : ces exemples ne forment pas une liste fermée."
+        ),
+        examples=[
+            "Assistant",
+            "Maître-assistant",
+            "Maître de conférences",
+            "Professeur titulaire",
+        ],
+    )
 
     _name = field_validator("full_name")(_clean_name)
     _optional = field_validator("matricule", "grade")(_clean_optional)

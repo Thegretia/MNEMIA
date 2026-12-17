@@ -1,8 +1,0 @@
-ultralytics>=8.3,<9      # YOLOv8n (AGPL-3.0) ; installe torch et torchvision
-scikit-learn>=1.4        # repli : k-moyennes, ridge, régression logistique
-pyyaml>=6
-pillow>=10
-pypdfium2>=4        # rendu des PDF en images (pdf_to_pages.py), sans poppler
-numpy>=1.26
-pytest>=8
-# Annotation (machine locale uniquement) : pip install label-studio

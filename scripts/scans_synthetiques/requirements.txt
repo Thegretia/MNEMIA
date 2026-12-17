@@ -1,4 +1,0 @@
-pymupdf>=1.24      # rendu et écriture des PDF (AGPL-3.0)
-numpy>=1.26
-pillow>=10
-pytest>=8

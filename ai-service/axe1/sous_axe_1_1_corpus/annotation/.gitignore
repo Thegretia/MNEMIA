@@ -1,0 +1,14 @@
+# Dossiers de travail de l'annotation (sous-axe 1.1) : données réelles possibles et sorties
+# générées. Portée limitée à ce dossier (ex-motifs du .gitignore racine, déplacés ici pour ne pas
+# masquer les labels et manifestes légitimes du reste du dépôt).
+covers/
+pages/
+annotations/
+ref_labels/
+labels_alignes/
+exports_cvat/
+test.txt
+manifest*.csv
+artefacts_splits/
+labels/
+labels_doc/

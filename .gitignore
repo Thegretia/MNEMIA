@@ -30,18 +30,14 @@ __pycache__/
 node_modules/
 dist/
 
-# --- Axe 1.1 : données réelles et registres nominatifs ---
-covers/
-pages/
-annotations/
-ref_labels/
-labels_alignes/
-exports_cvat/
+# Registres d'annotation nominatifs de l'axe 1 (sous-axe 1.1) : jamais versés, où qu'ils soient.
 registre_lots*.csv
-test.txt
-manifest*.csv
-artefacts_splits/
-labels/
-labels_doc/
 !registre_lots_modele.csv
 *_exclus.csv
+
+# Sorties de scripts lancés depuis la racine du dépôt (ex. analyse du texte natif, sous-axe 1.4).
+/DONNEES/
+/resultats_v*/
+
+# Éditeur
+/.vscode/

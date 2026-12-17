@@ -37,3 +37,15 @@ tests/ocr_archivage/**/*.csv
 manifest_reel.csv
 PRIVE_manifeste/
 sous_axe_1_1_corpus/manifeste/*.zip
+
+# Détection YOLO (ex-ai-service/detection/.gitignore) : sorties d'entraînement et poids,
+# jamais versés (poids publiés en Release avec leur SHA-256).
+sous_axe_1_3_detection/yolo/runs/
+sous_axe_1_3_detection/yolo/weights/
+*.pt
+*.pkl
+*.cache
+
+# Sorties de l'analyse du texte natif lancée depuis la racine de l'axe (sous-axe 1.4).
+/DONNEES/
+/resultats_v*/

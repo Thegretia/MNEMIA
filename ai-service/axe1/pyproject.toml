@@ -43,6 +43,27 @@ python_version = "3.13"
 ignore_missing_imports = true
 warn_unused_ignores = true
 check_untyped_defs = true
+# Export de notebook Colab, pas du Python valide (voir [tool.ruff]).
+exclude = ["sous_axe_1_1_corpus/generateurs/rendu_couvertures\\.py"]
+
+# Code intégré par la restructuration de décembre 2026 : contenu conservé tel quel.
+# Exceptions à résorber par les auteurs ; n'en ajouter aucune nouvelle.
+[[tool.mypy.overrides]]
+module = [
+    "sous_axe_1_1_corpus.annotation.lots",
+    "sous_axe_1_1_corpus.controles.valider_corpus",
+    "sous_axe_1_1_corpus.controles.verifier_scans_ocr",
+    "sous_axe_1_1_corpus.generateurs.couvertures_synthetiques",
+    "sous_axe_1_1_corpus.generateurs.rendu_pages",
+    "sous_axe_1_1_corpus.manifeste.fusionner_colonnes",
+    "sous_axe_1_1_corpus.manifeste.preparer_apport_labels",
+    "sous_axe_1_1_corpus.manifeste.verifier_manifeste",
+    "sous_axe_1_2_classification.branche_image_mobilenetv3",
+    "sous_axe_1_3_detection.format_yolo.verifier_export",
+    "sous_axe_1_4_extraction.ocr_archivage.inventaire",
+    "test_branche_image_mobilenetv3",
+]
+ignore_errors = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

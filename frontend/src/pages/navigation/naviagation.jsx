@@ -15,7 +15,7 @@
  * revérifie chaque action (ce menu n'est qu'un confort d'affichage).
  */
 import { useEffect, useState } from 'react';
-import './Page5.css';
+import './naviagation.css';
 
 /* =================================================================
  * 1. BRANCHEMENT API — à remplacer par un fetch vers Flask

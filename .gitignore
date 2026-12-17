@@ -1,17 +1,5 @@
-# Secrets
-.env
-.env.*
-!.env.example
 
-# Données réelles et jeu de test scellé : jamais dans le dépôt
-/data/
 
-# Python
-__pycache__/
-*.pyc
-.venv/
-.pytest_cache/
-
-# Node
-node_modules/
-dist/
+DONNEES/
+resultats*/
+.vscode/

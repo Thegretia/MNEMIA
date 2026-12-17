@@ -1,0 +1,6 @@
+# Ordre FIGÉ : ne jamais renuméroter. Format d'une ligne : classe xc yc w h (normalisés 0-1)
+names:
+  0: theme
+  1: auteurs
+  2: encadrants
+  3: annee

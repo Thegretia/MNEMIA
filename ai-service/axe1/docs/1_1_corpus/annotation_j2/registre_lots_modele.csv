@@ -1,0 +1,3 @@
+lot_id,document_id,image_file,annotateur,date_attribution,double_annotation,controleur,statut,zones_absentes,nb_corrections,commentaires
+LOT01,EXEMPLE-0001,exemple_0001.png,PRENOM_NOM,2026-12-17,oui,PRENOM_NOM,a_annoter,,,Ligne d'exemple (synthétique) : à supprimer
+LOT01,EXEMPLE-0002,exemple_0002.png,PRENOM_NOM,2026-12-17,non,,a_annoter,,,Statuts : a_annoter | annote | controle | corrige | valide

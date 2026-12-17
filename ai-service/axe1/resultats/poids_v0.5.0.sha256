@@ -1,0 +1,5 @@
+b2211ee1cafeca2f97c7144c0100a4c2fb55e7345c5fd8c9586c75996223d4f4  v0.5.0/classification/gru/gru.pt
+16895c1230da02d6fc54de3ab40286da8e26fc0151db6b713a83f08668e22d0a  v0.5.0/classification/gru/gru_tokeniseur.json
+aa7c5c0eb7a3bc984070472a2339731c47c051fd9207b3bdecdba718e73baa82  v0.5.0/classification/mobilenetv3/mobilenetv3_small.pt
+7766fd791638abebecd85a7042c0452a38fa3e8295ba1c3bd4693efa88b8b266  v0.5.0/classification/pixels_lr/pixels_lr.joblib
+7e6764234f2380556008971edcbe74f0ce1769325d1f15999751e9943fd1d9c5  v0.5.0/classification/tfidf_lr/tfidf_lr.joblib

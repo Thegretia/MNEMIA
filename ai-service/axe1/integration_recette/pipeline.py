@@ -1,0 +1,246 @@
+"""Pipeline intégré de l'axe 1 : ingestion, classification, détection, extraction, catalogue.
+
+Usage : ``python -m integration_recette.pipeline --entree <pdf ou dossier> --sortie <dossier>``.
+Les modèles sont ceux de la version active du registre (ou ``--version``).
+L'ajout d'un document ne modifie aucun poids : les cas à faible confiance
+partent dans la file de vérification humaine.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pdfplumber
+import torch
+
+from commun.config import Configuration, charger_configuration
+from commun.contrats import COLONNES_CATALOGUE, SEPARATEUR_PERSONNES, VERSION_CONTRAT
+from commun.fichiers_json import ecrire_json
+from commun.hachage import sha256_fichier
+from commun.journalisation import configurer_journal
+from integration_recette.boucle_controlee.promotion import ajouter_a_la_file
+from integration_recette.boucle_controlee.registre import lire, version_active
+from sous_axe_1_1_corpus.scan import compter_pages, rendre_pages
+from sous_axe_1_2_classification.donnees import image_couverture, texte_document
+from sous_axe_1_2_classification.modeles import Modele
+from sous_axe_1_2_classification.persistance import charger
+from sous_axe_1_3_detection.detecteurs import DetecteurYOLO, HeuristiqueMiseEnPage, ZonesFixes, meilleure_par_classe
+from sous_axe_1_3_detection.donnees_detection import Couverture
+from sous_axe_1_4_extraction.extraire import ParametresExtraction, extraire_document, temps_cpu
+from sous_axe_1_4_extraction.ocr import MoteurOCR, creer_moteur
+
+CARACTERES_MIN_TEXTE_NATIF = 20
+LONGUEUR_MIN_TEXTE = 20
+MARGE_INCERTITUDE = 0.1
+# Couverture et page suivante (résumé) : la chaîne ne lit rien au-delà.
+PAGES_LUES = 2
+journal = configurer_journal("pipeline")
+
+
+@dataclass
+class ModelesCharges:
+    version: str
+    image: Modele
+    texte: Modele
+    poids_image: float
+    seuil: float
+    seuil_image_seule: float
+    detecteur: Any
+    moteur: MoteurOCR
+    extraction: ParametresExtraction
+
+
+def charger_version(config: Configuration, version: str | None = None) -> ModelesCharges:
+    chemin_registre = config.chemin_boucle("registre")
+    entree = version_active(chemin_registre) if version is None else {"version": version, **lire(chemin_registre)["versions"][version]}
+    composants = entree["composants"]
+    parametres = config.section("classification")
+    racine_modeles = config.chemin("modeles")
+    c = composants["classification"]
+    image = charger(c["image"]["nom"], parametres, racine_modeles / c["image"]["dossier"], c["image"]["empreintes"])
+    texte = charger(c["texte"]["nom"], parametres, racine_modeles / c["texte"]["dossier"], c["texte"]["empreintes"])
+    d = composants["detection"]
+    detecteur: Any
+    if d["methode"] == "yolov8n":
+        poids = racine_modeles / d["poids"]
+        if sha256_fichier(poids) != d["sha256"]:
+            raise RuntimeError("poids YOLOv8n : empreinte différente du registre")
+        detecteur = DetecteurYOLO(poids, config.section("detection")["taille_image_yolo"])
+    elif d["methode"] == "zones_fixes":
+        detecteur = ZonesFixes()
+        detecteur.medianes = {k: np.array(v) for k, v in d["medianes"].items()}
+    else:
+        detecteur = HeuristiqueMiseEnPage(config.section("corpus")["dpi_rendu"])
+    e = composants["extraction"]
+    ex = config.section("extraction")
+    moteur = creer_moteur(e["moteur"], ex["langue_tesseract"], ex["psm_tesseract"], tuple(ex["langues_easyocr"]))
+    parametres_extraction = ParametresExtraction(
+        config.section("corpus")["dpi_rendu"], ex["dpi_ocr"], e["marge"], e["pretraitement"], ex["pages_max_resume"]
+    )
+    return ModelesCharges(
+        entree["version"], image, texte, c["poids_image"], c["seuil"], c["seuil_image_seule"], detecteur, moteur, parametres_extraction
+    )
+
+
+def detecter_type(chemin_pdf: Path) -> str:
+    """Numérique si la première page porte une couche texte exploitable, sinon scan."""
+    with pdfplumber.open(chemin_pdf) as pdf:
+        return "numerique" if len(pdf.pages[0].chars) >= CARACTERES_MIN_TEXTE_NATIF else "scan"
+
+
+def traiter_document(
+    doc_id: str, chemin_pdf: Path, modeles: ModelesCharges, config: Configuration, travail: Path, file: Path | None
+) -> dict[str, Any]:
+    """Traite un PDF ; ``file`` vaut None quand aucun cas ne doit partir en vérification (test scellé)."""
+    debut = temps_cpu()
+    etapes: dict[str, float] = {}
+    dpi = config.section("corpus")["dpi_rendu"]
+    type_pdf = detecter_type(chemin_pdf)
+    pages = rendre_pages(chemin_pdf, dpi, PAGES_LUES)
+    nb_pages = compter_pages(chemin_pdf)
+    chemins_pages = []
+    for numero, image in enumerate(pages, start=1):
+        chemin = travail / f"{doc_id}_p{numero}.png"
+        image.save(chemin)
+        chemins_pages.append(chemin)
+    document = {
+        "doc_id": doc_id,
+        "fichier": str(chemin_pdf.resolve()),
+        "type_pdf": type_pdf,
+        "nb_pages": nb_pages,
+        "pages": [{"page": i + 1, "image": str(c)} for i, c in enumerate(chemins_pages)],
+    }
+    etapes["ingestion"] = temps_cpu() - debut
+    repere = temps_cpu()
+    variante = modeles.extraction.variante_pretraitement
+    texte = texte_document(document, Path("/"), variante)
+    vignette = image_couverture(chemins_pages[0])[None, ...]
+    score_image = float(modeles.image.predire(vignette, [texte])[0])
+    modalites = ["image"]
+    score_texte: float | None = None
+    if len(texte.strip()) >= LONGUEUR_MIN_TEXTE:
+        score_texte = float(modeles.texte.predire(vignette, [texte])[0])
+        modalites.append("texte")
+        fusion = modeles.poids_image * score_image + (1 - modeles.poids_image) * score_texte
+        seuil = modeles.seuil
+    else:
+        fusion, seuil = score_image, modeles.seuil_image_seule
+    label = "memoire" if fusion >= seuil else "autre"
+    prediction: dict[str, Any] = {
+        "doc_id": doc_id,
+        "classification": {
+            "score_cnn": round(score_image, 6),
+            "score_texte": None if score_texte is None else round(score_texte, 6),
+            "score_fusion": round(fusion, 6),
+            "seuil": round(seuil, 6),
+            "label_predit": label,
+            "modalites": modalites,
+        },
+    }
+    if file is not None and abs(fusion - seuil) < MARGE_INCERTITUDE:
+        ajouter_a_la_file(file, doc_id, 1, "classification proche du seuil", label, fusion)
+    etapes["classification"] = temps_cpu() - repere
+    extraction = None
+    if label == "memoire":
+        repere = temps_cpu()
+        couverture = Couverture(doc_id, chemins_pages[0], pages[0].width, pages[0].height, type_pdf, chemin_pdf, -1, [])
+        boites = meilleure_par_classe(modeles.detecteur.predire(couverture), config.section("detection")["seuil_confiance"])
+        prediction["detection"] = {"page": 1, "methode": modeles.detecteur.nom, "boites": boites}
+        etapes["detection"] = temps_cpu() - repere
+        repere = temps_cpu()
+        extraction = extraire_document(document, Path("/"), boites, modeles.moteur, modeles.extraction)
+        seuil_confiance = config.section("boucle")["seuil_confiance_verification"]
+        for champ, contenu in extraction["champs"].items():
+            if file is not None and contenu["confiance"] is not None and contenu["confiance"] < seuil_confiance:
+                ajouter_a_la_file(file, doc_id, 1, f"confiance faible sur {champ}", contenu["valeur"], contenu["confiance"])
+        etapes["extraction"] = temps_cpu() - repere
+    duree = temps_cpu() - debut
+    return {
+        "prediction": prediction,
+        "extraction": extraction,
+        "temps_cpu_s": duree,
+        "etapes_cpu_s": etapes,
+        "nb_pages": nb_pages,
+        "type_pdf": type_pdf,
+    }
+
+
+def ligne_catalogue(extraction: dict[str, Any], type_pdf: str) -> dict[str, str]:
+    champs = extraction["champs"]
+    return {
+        "doc_id": extraction["doc_id"],
+        "theme": champs["theme"]["valeur"],
+        "auteurs": SEPARATEUR_PERSONNES.join(champs["auteurs"]["valeur"]),
+        "encadrants": SEPARATEUR_PERSONNES.join(champs["encadrants"]["valeur"]),
+        "annee": champs["annee"]["valeur"],
+        "resume": champs["resume"]["valeur"],
+        "type_pdf": type_pdf,
+        "source_extraction": extraction["source"],
+    }
+
+
+def executer(
+    chemins: list[Path], sortie: Path, config: Configuration, version: str | None = None, alimenter_file: bool = True
+) -> dict[str, Any]:
+    """Traite les PDF et écrit les trois sorties du contrat ; le test scellé n'alimente jamais la file."""
+    torch.set_num_threads(1)
+    file = config.chemin_boucle("file_verification") if alimenter_file else None
+    modeles = charger_version(config, version)
+    sortie.mkdir(parents=True, exist_ok=True)
+    resultats = []
+    with tempfile.TemporaryDirectory() as dossier:
+        for chemin in sorted(chemins):
+            doc_id = chemin.stem
+            resultats.append(traiter_document(doc_id, chemin, modeles, config, Path(dossier), file))
+            journal.info("%s traité en %.2f s CPU", doc_id, resultats[-1]["temps_cpu_s"])
+    predictions = {
+        "version_contrat": VERSION_CONTRAT,
+        "modeles": {"version": modeles.version},
+        "documents": [r["prediction"] for r in resultats],
+    }
+    extractions = {
+        "version_contrat": VERSION_CONTRAT,
+        "configuration": {"version": modeles.version},
+        "documents": [r["extraction"] for r in resultats if r["extraction"]],
+    }
+    ecrire_json(sortie / "predictions.json", predictions, schema="predictions")
+    ecrire_json(sortie / "extraction.json", extractions, schema="extraction")
+    with (sortie / "catalogue.csv").open("w", newline="", encoding="utf-8") as flux:
+        ecrivain = csv.DictWriter(flux, fieldnames=COLONNES_CATALOGUE)
+        ecrivain.writeheader()
+        for r in resultats:
+            if r["extraction"]:
+                ecrivain.writerow(ligne_catalogue(r["extraction"], r["type_pdf"]))
+    temps = [
+        {
+            "doc_id": r["prediction"]["doc_id"],
+            "type_pdf": r["type_pdf"],
+            "nb_pages": r["nb_pages"],
+            "temps_cpu_s": r["temps_cpu_s"],
+            "etapes_cpu_s": r["etapes_cpu_s"],
+            "label_predit": r["prediction"]["classification"]["label_predit"],
+        }
+        for r in resultats
+    ]
+    ecrire_json(sortie / "temps.json", temps)
+    return {"documents": len(resultats), "temps": temps}
+
+
+def main() -> None:
+    analyseur = argparse.ArgumentParser(description=__doc__)
+    analyseur.add_argument("--entree", type=Path, required=True)
+    analyseur.add_argument("--sortie", type=Path, required=True)
+    analyseur.add_argument("--version", default=None)
+    arguments = analyseur.parse_args()
+    chemins = sorted(arguments.entree.glob("*.pdf")) if arguments.entree.is_dir() else [arguments.entree]
+    executer(chemins, arguments.sortie, charger_configuration(), arguments.version)
+
+
+if __name__ == "__main__":
+    main()

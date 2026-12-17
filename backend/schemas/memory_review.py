@@ -46,7 +46,7 @@ class ReviewDecision(BaseModel):
 
 class MemoryReviewRead(BaseModel):
     id: UUID
-    theme: str
+    theme: str | None
     abstract: str | None
     year: int | None
     program_code: str | None
@@ -57,3 +57,4 @@ class MemoryReviewRead(BaseModel):
     access_level: AccessLevel
     embargo_until: date | None
     reviewed_by_id: UUID | None
+    missing_fields: list[str] = Field(description="Champs restés vides, à compléter.")

@@ -13,3 +13,7 @@ PyYAML==6.0.5
 RapidFuzz==3.14.7
 jsonschema==4.26.0
 joblib==1.6.0
+
+# Branche image MobileNetV3 (ex-classification/requirements-image.txt, versions non figées
+# à l'origine). torch, torchvision et pandas : ceux préinstallés par Colab (pandas à figer).
+matplotlib==3.11.2

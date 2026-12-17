@@ -1,7 +1,0 @@
-# Branche image (MobileNetV3). Colab les a déjà ; en local : pip install -r ai-service/classification/requirements-image.txt
-torch
-torchvision
-pillow
-numpy
-matplotlib
-pandas

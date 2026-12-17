@@ -1,0 +1,32 @@
+# Fichiers ignorés propres à l'axe 1 (s'ajoutent au .gitignore racine).
+
+# Journaux d'exécution générés par les scripts (ex. valider_corpus.py --logs logs).
+logs/
+*.log
+
+# Caches d'outils (ex-axe1/ocr/.gitignore).
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Module ocr_archivage (ex-axe1/ocr/.gitignore) : données du corpus et sorties de mesure,
+# jamais versées. Les motifs sont limités au module et à ses tests pour ne pas masquer
+# les figures et les résultats légitimes du reste de l'axe.
+sous_axe_1_4_extraction/ocr_archivage/**/*.pdf
+sous_axe_1_4_extraction/ocr_archivage/**/*.jpg
+sous_axe_1_4_extraction/ocr_archivage/**/*.jpeg
+sous_axe_1_4_extraction/ocr_archivage/**/*.png
+sous_axe_1_4_extraction/ocr_archivage/**/*.csv
+tests/ocr_archivage/**/*.pdf
+tests/ocr_archivage/**/*.jpg
+tests/ocr_archivage/**/*.jpeg
+tests/ocr_archivage/**/*.png
+tests/ocr_archivage/**/*.csv
+/textes/
+/mesures/
+/inventaire*/
+
+# Manifeste réel et dossiers privés (ex-scripts/manifeste/.gitignore).
+manifest_reel.csv
+PRIVE_manifeste/
+sous_axe_1_1_corpus/manifeste/*.zip

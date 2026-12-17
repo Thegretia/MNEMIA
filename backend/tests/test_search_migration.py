@@ -12,7 +12,7 @@ from backend.tests.conftest import alembic_config, run_alembic
 
 def test_there_is_a_single_alembic_head():
     heads = ScriptDirectory.from_config(alembic_config()).get_heads()
-    assert heads == ["0002_memory_search"]
+    assert len(heads) == 1, heads
 
 
 def test_search_objects_are_not_created_on_sqlite(engine):

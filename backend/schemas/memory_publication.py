@@ -11,7 +11,7 @@ class PublishRequest(BaseModel):
 
 class DuplicateCandidate(BaseModel):
     id: UUID
-    theme: str
+    theme: str | None
     year: int | None
     publication_status: PublicationStatus
     reason: str
@@ -21,7 +21,7 @@ class MemoryStatusRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
-    theme: str
+    theme: str | None
     publication_status: PublicationStatus
     review_status: ReviewStatus
     access_level: AccessLevel

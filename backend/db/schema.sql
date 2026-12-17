@@ -85,7 +85,7 @@ CREATE TABLE academic_years (
 );
 
 CREATE TABLE memories (
-	theme TEXT NOT NULL, 
+	theme TEXT, 
 	abstract TEXT, 
 	year INTEGER, 
 	program_id UUID, 
@@ -99,6 +99,7 @@ CREATE TABLE memories (
 	updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL, 
 	CONSTRAINT pk_memories PRIMARY KEY (id), 
 	CONSTRAINT ck_memories_published_requires_review CHECK (publication_status != 'published' OR review_status = 'approved'), 
+	CONSTRAINT ck_memories_published_requires_theme CHECK (publication_status != 'published' OR theme IS NOT NULL), 
 	CONSTRAINT ck_memories_embargo_requires_date CHECK (access_level != 'embargoed' OR embargo_until IS NOT NULL), 
 	CONSTRAINT fk_memories_program_id_programs FOREIGN KEY(program_id) REFERENCES programs (id) ON DELETE SET NULL, 
 	CONSTRAINT ck_memories_publication_status CHECK (publication_status IN ('needs_review', 'published', 'unpublished', 'archived')), 

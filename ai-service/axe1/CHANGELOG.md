@@ -23,6 +23,15 @@ Branches intégrées le 17 décembre 2026 par `git merge --no-ff`, dans cet ordr
 - `axe1/Tsague_nydhelle` (sous-axe `1.1`, auteur `tsaguenydhelle-ctrl`) : dictionnaire d'étiquettes et des classes, préparation de `apport.csv`, enrichissement du manifeste.
 - `albane-ocr-preparation` (sous-axe `1.4`, auteur `albane614`) : rapport de préparation OCR du premier jour.
 
+Passe 2, le 17 décembre 2026 : branches poussées avant le gel de 14 h, intégrées de la même façon (`git merge --no-ff`, auteurs conservés).
+
+- `miguel-ocr-metadonnees` (PR #39, sous-axe `1.2`, auteur `miguelrony88-cmd`) : normalisation conservatrice du texte pour le GRU (`sous_axe_1_2_classification/normalisation_gru.py`) et ses tests.
+- `axe1/djontu-rene-scans-synthetiques-tracables` (PR #40, sous-axe `1.1`, auteur Git sous son nom complet) : simulation de scans traçables, PDF de démonstration, contrôle de lot (`sous_axe_1_1_corpus/generateurs/scans_synthetiques/`), documentation et tests.
+- `axe1/djontu-rene-detection-prediction-robuste` (PR #41, sous-axe `1.3`, même auteur) : chaîne YOLOv8n (conversion du contrat, entraînement, prédiction robuste, mAP) dans `sous_axe_1_3_detection/yolo/`, repli par régression de zones dans `sous_axe_1_3_detection/repli/`, `configs/yolo.yaml`, fiche modèle, guide d'annotation des zones, décision G3, tests.
+- `axe1/1.2-halimatou-manifeste-index` (sous-axe `1.2`, auteur Git sous son nom complet) : index d'entrée du classifieur (`sous_axe_1_2_classification/construire_index.py`), index et manifeste des exemples dans `resultats/1_2_classification/`, rapport, tests.
+- `feature/AX1-annotation-regle-unique-lots-controle-j2` (sous-axe `1.1`, auteur `KonoTJ`) : règle unique v1.1 (une boîte par classe), scripts de répartition des lots, d'alignement des labels, de contrôle d'export, d'accord inter-annotateurs et de renommage vers les `document_id` ; livrables J2 dans `docs/1_1_corpus/annotation_j2/`.
+- `prudencia-typologie-texte-natif` (sous-axe `1.4`, auteur Git sous son nom complet) : script d'analyse de la typologie du texte natif (`sous_axe_1_4_extraction/analyse_texte_natif.py`), script de mesure de l'exactitude des champs (`mesure_exactitude.py`) et rapport (`docs/1_4_extraction/rapport_typologie_texte_natif.pdf`, agrégats seulement).
+
 Outillage et documentation :
 
 - `README.md`, `CONTRIBUTING.md`, ce `CHANGELOG.md` et l'index `docs/README.md` de l'axe ; `ai-service/README.md`.
@@ -49,6 +58,10 @@ Outillage et documentation :
   - Branche image : `torch`, `torchvision`, `pillow`, `numpy`, `matplotlib` et `pandas` non figés à l'origine ; `pandas` reste à figer.
 - `pyproject.toml` : exceptions ruff et mypy ciblées par fichier, et exclusion de `ruff format`, pour le code intégré dont le style d'origine est conservé ; `rendu_couvertures.py` (export de notebook, pas du Python valide) est exclu du lint.
 
+- Passe 2 : déplacements seuls (`git mv`) des six branches ci-dessus, puis correction des chemins d'import des tests et des scripts YOLO (le repli lit `common.py` dans `yolo/`, `train_yolo.py` lit `configs/yolo.yaml` à la racine de l'axe), des valeurs par défaut de `construire_index.py`, des lignes d'usage et des liens de documentation ; le lien de l'entrée « 17 déc. 2026 · Sous-axe 1.3 » du `docs/journal.md` racine pointe vers le nouveau chemin.
+- `.gitignore` : les motifs larges ajoutés à la racine par deux branches (`labels/`, `annotations/`, `manifest*.csv`, `test.txt`, `resultats*/`…) masquaient aussi des fichiers légitimes de l'axe (labels YOLO, manifestes de test, `resultats/`). Ils sont limités au dossier `sous_axe_1_1_corpus/annotation/` ou ancrés à la racine (`/DONNEES/`, `/resultats_v*/`, `/.vscode/`). Les règles qui protègent les registres nominatifs (`registre_lots*.csv`, `*_exclus.csv`) restent globales. Sorties YOLO (`runs/`, `weights/`, `*.pt`) ignorées dans l'axe.
+- `pyproject.toml` : exceptions ruff, format et mypy de la passe 2, dans les mêmes conditions que pour la première intégration (style d'origine conservé, à résorber par les auteurs).
+
 ### Supprimé
 
 - `scripts/manifeste/inventaire.py`, `fusionner_colonnes.py`, `verifier_manifeste.py` : doublons identiques octet pour octet des versions rangées dans `sous_axe_1_1_corpus/manifeste/`.
@@ -57,6 +70,8 @@ Outillage et documentation :
 - `.gitkeep` de `ai-service/classification/`, `ai-service/detection/`, `ai-service/pipeline/` (dossiers vidés par la restructuration) et de `ai-service/ocr/` (dossier vide, sans usage) : suppression prévue par le plan de restructuration.
 - `data/synthetic/raw/.gitkeep` et `data/synthetic/processed/.gitkeep` : suppression prévue par le plan de restructuration, car les données de l'axe vivent dans `MNEMIA_AXE1_DONNEES`. Le `.gitignore` racine, hors périmètre, garde encore les règles qui les réautorisaient ; `data/` reste ignoré et utilisable en local. À confirmer par le responsable (restaurer ces deux fichiers ou nettoyer le `.gitignore` racine).
 - Fichiers dont le contenu a été repris ailleurs : `ai-service/classification/requirements-image.txt`, `ai-service/detection/lot_temoin/requirements.txt`, `ai-service/pipeline/scripts/requirements.txt`, `axe1/ocr/requirements.txt`, `axe1/ocr/pytest.ini`, `axe1/ocr/.gitignore`, `scripts/manifeste/requirements.txt`, `scripts/manifeste/.gitignore`, `scripts/manifeste/README.md`, `CHANGELOG.md` racine.
+
+- Passe 2 : `ai-service/detection/requirements.txt` et `scripts/scans_synthetiques/requirements.txt` (dépendances déjà figées, en versions compatibles, dans `requirements.txt` de l'axe) ; `ai-service/detection/.gitignore` (repris dans le `.gitignore` de l'axe).
 
 ### Contenu repris du CHANGELOG racine
 

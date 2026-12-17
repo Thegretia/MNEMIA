@@ -54,12 +54,17 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_1_corpus/regles_identifiants.md](1_1_corpus/regles_identifiants.md) | Règles de construction des document_id, gestion des doublons, nommage des fichiers dérivés, valeurs autorisées du manifeste et confidentialité. |
 | [1_1_corpus/rendu_pages.md](1_1_corpus/rendu_pages.md) | Explique comment installer et lancer le script de rendu des PDF synthétiques en images, avec ses options et le format de pages_index.csv. |
 | [1_1_corpus/verification_labels.md](1_1_corpus/verification_labels.md) | Mode d'emploi du script d'audit des labels du corpus synthétique : critères vérifiés, entrées attendues, exécution et détection des fuites entre splits. |
+| [1_1_corpus/scans_synthetiques.md](1_1_corpus/scans_synthetiques.md) | Simulation de scans traçables à partir de PDF synthétiques : dégradations, rattachement aux identifiants, contrôle de lot. |
+| [1_1_corpus/annotation_j2/](1_1_corpus/annotation_j2/) | Livrables J2 de l'annotation (lot60b) : compte rendu, fiche d'échantillon de contrôle, anomalies remontées au sous-axe 1.3, mode d'emploi des scripts, modèle de registre des lots. |
 
 ## Sous-axe `1.2` : classification (`1_2_classification/`)
 
 | Document | Contenu |
 |---|---|
 | [1_2_classification/branche_image_mobilenetv3.md](1_2_classification/branche_image_mobilenetv3.md) | Décrit la branche image MobileNetV3 qui calcule le score de couverture de mémoire : principe d'entraînement, choix du checkpoint, du seuil et fichiers produits. |
+| [1_2_classification/normalisation_gru.md](1_2_classification/normalisation_gru.md) | Règles de normalisation conservatrice du texte d'entrée du GRU et contrôle anti-perte des mots discriminants. |
+| [1_2_classification/index_classifieur.md](1_2_classification/index_classifieur.md) | Construction de l'index d'entrée du classifieur (doc_id, label, image, texte, empreinte). |
+| [1_2_classification/rapport_index_classifieur.md](1_2_classification/rapport_index_classifieur.md) | Rapport de tâche du 17/12/2026 sur le manifeste et l'index du classifieur (chemins d'origine, avant restructuration). |
 
 ## Sous-axe `1.3` : détection (`1_3_detection/`)
 
@@ -68,6 +73,11 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_3_detection/annotation_boites.md](1_3_detection/annotation_boites.md) | Explique où trouver les classes YOLO figées, le vérificateur d'export et l'exemple synthétique pour annoter les champs des pages de garde. |
 | [1_3_detection/lot_temoin.md](1_3_detection/lot_temoin.md) | Présente le lot témoin de cinq pages de garde fictives annotées : contenu des dossiers, classes, format des lignes et règles d'annotation. |
 | [1_3_detection/protocole_annotation_boites.md](1_3_detection/protocole_annotation_boites.md) | Règles d'annotation des pages de garde en version 0 : classes figées, tracé des boîtes, cas particuliers, nommage des fichiers et contrôle d'export. |
+| [1_3_detection/yolo.md](1_3_detection/yolo.md) | Mode d'emploi de la chaîne YOLOv8n : conversion du contrat, entraînement, prédiction, mAP et repli. |
+| [1_3_detection/colab_yolo.md](1_3_detection/colab_yolo.md) | Entraînement de YOLOv8n sur Colab, pas à pas. |
+| [1_3_detection/guide_annotation_zones.md](1_3_detection/guide_annotation_zones.md) | Règles de tracé des quatre zones pour la détection. |
+| [1_3_detection/fiche_modele_detecteur.md](1_3_detection/fiche_modele_detecteur.md) | Fiche modèle du détecteur YOLOv8n. |
+| [1_3_detection/repli_detection.md](1_3_detection/repli_detection.md) | Décision de la porte G3 (repli ou non) avec les mesures. |
 
 ## Sous-axe `1.4` : OCR et extraction (`1_4_extraction/`)
 
@@ -75,3 +85,4 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 |---|---|
 | [1_4_extraction/ocr_archivage.md](1_4_extraction/ocr_archivage.md) | Guide du module OCR du sous-axe `1.4` : prérequis Tesseract, rôle de chaque fichier, configuration, utilisation et mesures d'erreur de lecture. |
 | [1_4_extraction/rapport_preparation_ocr_jour1.md](1_4_extraction/rapport_preparation_ocr_jour1.md) | Rapport daté du 16/12/2026 sur la préparation OCR du lot synthétique lot60b : cohérence du lot et exploitabilité prévue, sans OCR lancé. |
+| [1_4_extraction/rapport_typologie_texte_natif.pdf](1_4_extraction/rapport_typologie_texte_natif.pdf) | Rapport du 17/12/2026 : typologie du texte natif des PDF (natif ou scan), règles de routage natif / OCR et protocole de mesure de l'exactitude des champs. |

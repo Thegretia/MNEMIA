@@ -39,6 +39,36 @@ exclude = [
     "tests/test_couvertures_synthetiques.py",
     "tests/test_rendu_pages.py",
     "tests/test_valider_corpus.py",
+    # Passe 2 (branches poussées avant le gel du 17 décembre, 14 h)
+    "docs/1_2_classification/normalisation_gru.md",
+    "sous_axe_1_1_corpus/annotation/aligner_labels.py",
+    "sous_axe_1_1_corpus/annotation/check_yolo_export.py",
+    "sous_axe_1_1_corpus/annotation/fusionner_splits.py",
+    "sous_axe_1_1_corpus/annotation/rapport_accord.py",
+    "sous_axe_1_1_corpus/annotation/renommer_vers_doc_id.py",
+    "sous_axe_1_1_corpus/annotation/repartir_lots.py",
+    "sous_axe_1_1_corpus/generateurs/scans_synthetiques/controler_lot.py",
+    "sous_axe_1_1_corpus/generateurs/scans_synthetiques/generer_pdf_demo.py",
+    "sous_axe_1_1_corpus/generateurs/scans_synthetiques/simuler_scans.py",
+    "sous_axe_1_1_corpus/generateurs/scans_synthetiques/verifier_scans.py",
+    "sous_axe_1_2_classification/construire_index.py",
+    "sous_axe_1_2_classification/normalisation_gru.py",
+    "sous_axe_1_3_detection/repli/regression_zones.py",
+    "sous_axe_1_3_detection/yolo/common.py",
+    "sous_axe_1_3_detection/yolo/contract_to_yolo.py",
+    "sous_axe_1_3_detection/yolo/detecteur.py",
+    "sous_axe_1_3_detection/yolo/eval_map.py",
+    "sous_axe_1_3_detection/yolo/ls_to_contract.py",
+    "sous_axe_1_3_detection/yolo/make_toy_dataset.py",
+    "sous_axe_1_3_detection/yolo/pdf_to_pages.py",
+    "sous_axe_1_3_detection/yolo/predict.py",
+    "sous_axe_1_3_detection/yolo/train_yolo.py",
+    "sous_axe_1_4_extraction/analyse_texte_natif.py",
+    "sous_axe_1_4_extraction/mesure_exactitude.py",
+    "tests/test_detection_yolo.py",
+    "tests/test_normalisation_gru.py",
+    "tests/test_predict_yolo.py",
+    "tests/test_scans_synthetiques.py",
 ]
 
 [tool.ruff.lint]
@@ -55,7 +85,7 @@ ignore = ["RUF001", "RUF002", "RUF003"]
 # n'en ajouter aucune nouvelle : tout nouveau code respecte les règles ci-dessus.
 "notebooks/1_2_mobilenetv3_entrainement.ipynb" = ["B905", "E401", "E402", "E501", "E701", "E702", "I001", "SIM115"]
 "notebooks/1_3_preparation_formats_yolo.ipynb" = ["B905", "E402", "F811", "I001"]
-"sous_axe_1_1_corpus/annotation/controle.py" = ["E401", "E501", "E701", "E702", "E731", "E741", "I001"]
+"sous_axe_1_1_corpus/annotation/controle.py" = ["B904", "E401", "E501", "E701", "E702", "E731", "E741", "I001"]
 "sous_axe_1_1_corpus/annotation/lots.py" = ["E401", "E702", "I001", "SIM115"]
 "sous_axe_1_1_corpus/controles/valider_corpus.py" = ["B007", "RUF100"]
 "sous_axe_1_1_corpus/controles/verifier_labels.py" = ["E501", "SIM103", "W292"]
@@ -73,6 +103,31 @@ ignore = ["RUF001", "RUF002", "RUF003"]
 "tests/test_branche_image_mobilenetv3.py" = ["E702", "RUF005", "RUF059"]
 "tests/test_couvertures_synthetiques.py" = ["E702"]
 "tests/test_valider_corpus.py" = ["F541", "RUF059"]
+
+# Passe 2 de la restructuration (branches poussées avant le gel du 17 décembre, 14 h) : même règle.
+"sous_axe_1_1_corpus/annotation/check_yolo_export.py" = ["E741"]
+"sous_axe_1_1_corpus/annotation/fusionner_splits.py" = ["E402", "I001", "SIM115"]
+"sous_axe_1_1_corpus/annotation/rapport_accord.py" = ["E501", "E702"]
+"sous_axe_1_1_corpus/annotation/renommer_vers_doc_id.py" = ["E401", "E701", "E702", "I001", "SIM115"]
+"sous_axe_1_1_corpus/annotation/repartir_lots.py" = ["E501", "E741"]
+"sous_axe_1_1_corpus/generateurs/scans_synthetiques/controler_lot.py" = ["E501", "E702", "E741", "SIM300"]
+"sous_axe_1_1_corpus/generateurs/scans_synthetiques/simuler_scans.py" = ["E741", "RUF005", "UP017"]
+"sous_axe_1_1_corpus/generateurs/scans_synthetiques/verifier_scans.py" = ["E501", "E741", "RUF005"]
+"sous_axe_1_2_classification/construire_index.py" = ["E741"]
+"sous_axe_1_3_detection/repli/regression_zones.py" = ["E702", "RUF100"]
+"sous_axe_1_3_detection/yolo/common.py" = ["RUF046"]
+"sous_axe_1_3_detection/yolo/contract_to_yolo.py" = ["RUF100"]
+"sous_axe_1_3_detection/yolo/detecteur.py" = ["B905", "I001", "RUF046", "RUF100"]
+"sous_axe_1_3_detection/yolo/eval_map.py" = ["RUF046", "RUF100"]
+"sous_axe_1_3_detection/yolo/ls_to_contract.py" = ["RUF100"]
+"sous_axe_1_3_detection/yolo/make_toy_dataset.py" = ["E501", "E741", "RUF059", "RUF100"]
+"sous_axe_1_3_detection/yolo/predict.py" = ["I001", "RUF100"]
+"sous_axe_1_4_extraction/analyse_texte_natif.py" = ["B007", "E501", "E741", "RUF005", "SIM105", "W292"]
+"sous_axe_1_4_extraction/mesure_exactitude.py" = ["E741"]
+"tests/test_construire_index.py" = ["E741"]
+"tests/test_detection_yolo.py" = ["I001"]
+"tests/test_predict_yolo.py" = ["I001"]
+"tests/test_scans_synthetiques.py" = ["E741", "RUF100"]
 
 [tool.mypy]
 python_version = "3.13"
@@ -98,6 +153,22 @@ module = [
     "sous_axe_1_3_detection.format_yolo.verifier_export",
     "sous_axe_1_4_extraction.ocr_archivage.inventaire",
     "test_branche_image_mobilenetv3",
+    # Passe 2
+    "sous_axe_1_1_corpus.annotation.check_yolo_export",
+    "sous_axe_1_1_corpus.annotation.fusionner_splits",
+    "sous_axe_1_1_corpus.annotation.rapport_accord",
+    "sous_axe_1_1_corpus.annotation.repartir_lots",
+    "sous_axe_1_1_corpus.generateurs.scans_synthetiques.controler_lot",
+    "sous_axe_1_1_corpus.generateurs.scans_synthetiques.simuler_scans",
+    "sous_axe_1_2_classification.normalisation_gru",
+    "sous_axe_1_3_detection.repli.regression_zones",
+    "sous_axe_1_3_detection.yolo.detecteur",
+    "sous_axe_1_3_detection.yolo.eval_map",
+    "sous_axe_1_3_detection.yolo.ls_to_contract",
+    "sous_axe_1_3_detection.yolo.predict",
+    "sous_axe_1_3_detection.yolo.train_yolo",
+    "sous_axe_1_4_extraction.analyse_texte_natif",
+    "test_predict_yolo",
 ]
 ignore_errors = true
 

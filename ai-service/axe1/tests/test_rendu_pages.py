@@ -1,12 +1,9 @@
-"""Tests de scripts/rendu_pages.py sur des PDF synthétiques fabriqués à la volée."""
+"""Tests de sous_axe_1_1_corpus/generateurs/rendu_pages.py sur des PDF synthétiques fabriqués à la volée."""
 import csv
-import pathlib
-import sys
 
 import pymupdf
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
-import rendu_pages as rp  # noqa: E402
+from sous_axe_1_1_corpus.generateurs import rendu_pages as rp
 
 
 def fabriquer_pdf(chemin, largeur_pt=595, hauteur_pt=842):

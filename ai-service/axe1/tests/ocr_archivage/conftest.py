@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 from PIL import Image, ImageDraw, ImageFont
 
-from ocr_archivage.configuration import Configuration, charger_configuration
+from sous_axe_1_4_extraction.ocr_archivage.configuration import Configuration, charger_configuration
 
-RACINE = Path(__file__).resolve().parent.parent
+RACINE = Path(__file__).resolve().parents[2]  # ai-service/axe1
 
 LIGNES_SYNTHETIQUES = [
     "UNIVERSITE DE DOUALA",
@@ -20,7 +20,7 @@ LIGNES_SYNTHETIQUES = [
 
 @pytest.fixture(scope="session")
 def configuration() -> Configuration:
-    return charger_configuration(RACINE / "config" / "ocr.yaml")
+    return charger_configuration(RACINE / "configs" / "ocr_archivage.yaml")
 
 
 def dessiner_page(

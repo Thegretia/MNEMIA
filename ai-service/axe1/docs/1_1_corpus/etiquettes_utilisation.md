@@ -3,10 +3,10 @@
 Responsable : TSAGUE TIP Nydhelle
 
 ## Contenu
-- `scripts/preparer_apport_labels.py` : prépare `apport.csv` (source_kind et document_type) à partir du manifeste
-- `docs/dictionnaire_classes.md` : définition des classes et provenance synthétique
+- `sous_axe_1_1_corpus/manifeste/preparer_apport_labels.py` : prépare `apport.csv` (source_kind et document_type) à partir du manifeste
+- `docs/1_1_corpus/dictionnaire_classes.md` : définition des classes et provenance synthétique
 
-## Utilisation (dans un terminal, dossier scripts/manifeste)
+## Utilisation (dans un terminal, dossier ai-service/axe1/sous_axe_1_1_corpus/manifeste)
 1. Préparer `apport.csv`, soit par dossier (`memoire/` et `autre/`), soit avec un fichier `etiquettes.csv` (colonnes `chemin_relatif`, `document_type`) :
 
        python preparer_apport_labels.py --manifeste manifest.csv --sortie apport.csv --source-kind synthetic --etiquettes etiquettes.csv

@@ -3,13 +3,14 @@ from pathlib import Path
 
 from reportlab.pdfgen import canvas
 
-from conftest import dessiner_page
-from ocr_archivage.configuration import charger_configuration
-from ocr_archivage.inventaire import (
+from sous_axe_1_4_extraction.ocr_archivage.configuration import charger_configuration
+from sous_axe_1_4_extraction.ocr_archivage.inventaire import (
     ecrire_csv,
     empreinte_sha256,
     inventorier_dossier,
 )
+
+from .conftest import dessiner_page
 
 
 def _creer_pdf_texte(chemin: Path) -> None:
@@ -57,5 +58,5 @@ def test_empreinte_stable_et_csv_ecrit(tmp_path: Path, configuration) -> None:
 
 
 def test_configuration_de_depot_lisible() -> None:
-    racine = Path(__file__).resolve().parent.parent
-    assert charger_configuration(racine / "config" / "ocr.yaml").graine == 42
+    racine = Path(__file__).resolve().parents[2]  # ai-service/axe1
+    assert charger_configuration(racine / "configs" / "ocr_archivage.yaml").graine == 42

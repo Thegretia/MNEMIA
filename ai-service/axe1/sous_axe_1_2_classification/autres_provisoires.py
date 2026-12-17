@@ -1,14 +1,14 @@
 """Documents « autre » PROVISOIRES (fictifs) pour tester le code de la branche image.
 
 À utiliser seulement tant que les « autre » de Tsague Tip ne sont pas livrés. Ne pas s'en servir pour les
-résultats du rapport. Même disposition que synthetic_covers.py (images/ + index.csv).
+résultats du rapport. Même disposition que couvertures_synthetiques.py (images/ + index.csv).
 Gabarits : facture, lettre, page_de_livre, affiche, rapport_stage (négatif difficile : page de titre
 qui ressemble à une couverture mais n'est PAS un mémoire : pas de jury, pas de « soutenu le »).
 """
 import argparse, csv, random
 from pathlib import Path
 from PIL import Image, ImageDraw
-from synthetic_covers import W, H, load_font, wrap, PRENOMS, NOMS, ETABS
+from sous_axe_1_1_corpus.generateurs.couvertures_synthetiques import W, H, load_font, wrap, PRENOMS, NOMS, ETABS
 
 MOTS = ("le la les de des un une et pour avec dans sur par plus son ses notre votre cette ces service client projet "
         "mois année équipe travail rapport données système réseau paiement livraison commande contrat article date").split()

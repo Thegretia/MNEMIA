@@ -1,6 +1,6 @@
 # Branche image · MobileNetV3 (Axe 1 · 1.2)
 
-Responsable : NOU MEDEM Nerge · Code : `ai-service/classification/image_branch.py` · Notebook : `ai-service/classification/notebooks/02_mobilenetv3_entrainement.ipynb`
+Responsable : NOU MEDEM Nerge · Code : `ai-service/axe1/sous_axe_1_2_classification/branche_image_mobilenetv3.py` · Notebook : `ai-service/axe1/notebooks/1_2_mobilenetv3_entrainement.ipynb`
 
 ## Rôle
 Donner `score_cnn` ∈ [0, 1] = probabilité qu'une page soit une **couverture de mémoire** (1 = mémoire). Evengue le fusionne avec `score_texte` (Kpoumie).
@@ -22,10 +22,10 @@ Ne pas pousser les poids sur GitHub sans l'accord du responsable.
 
 ## Utilisation
 ```
-pip install -r ai-service/classification/requirements-image.txt
-python ai-service/classification/image_branch.py train --index CORPUS_MEM/index.csv --index CORPUS_AUTRE/index.csv --provisional-split --out ../poids_cnn_v0
-python ai-service/classification/image_branch.py train --index ... --train-ids train.txt --val-ids validation.txt --out ../poids_cnn_v0
-python ai-service/classification/image_branch.py predict page.png --weights ../poids_cnn_v0
+pip install -r ai-service/axe1/requirements.txt
+python ai-service/axe1/sous_axe_1_2_classification/branche_image_mobilenetv3.py train --index CORPUS_MEM/index.csv --index CORPUS_AUTRE/index.csv --provisional-split --out ../poids_cnn_v0
+python ai-service/axe1/sous_axe_1_2_classification/branche_image_mobilenetv3.py train --index ... --train-ids train.txt --val-ids validation.txt --out ../poids_cnn_v0
+python ai-service/axe1/sous_axe_1_2_classification/branche_image_mobilenetv3.py predict page.png --weights ../poids_cnn_v0
 ```
 En Python : `image_predict(path, weights_dir)` → float, ou `None` si l'image est absente ou corrompue (le wrapper de Djontu traite la modalité manquante). `predict_batch` ne s'arrête jamais sur une image illisible. `predict_dataset(rows, "score_cnn.csv", weights_dir)` écrit `doc_id,score_cnn`.
 
@@ -45,4 +45,4 @@ Inférence : environ 0,05 s par image, loin de la limite de 30 s par page. Perfo
 ## Limites et décisions à valider
 - `Resize((224, 224))` déforme la page A4 (portrait) en carré. À comparer à un redimensionnement avec marges si le rappel est insuffisant (Tchatchouang compare les variantes de prétraitement).
 - Un bon score sur des données synthétiques ne garantit pas le même score sur de vrais documents ; le dire dans le rapport.
-- Les « autre » doivent inclure des négatifs difficiles (rapports de stage, pages de titre). `provisional_others.py` n'en fournit qu'un gabarit, pour tester le code.
+- Les « autre » doivent inclure des négatifs difficiles (rapports de stage, pages de titre). `autres_provisoires.py` n'en fournit qu'un gabarit, pour tester le code.

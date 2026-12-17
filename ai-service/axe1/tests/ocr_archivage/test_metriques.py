@@ -1,4 +1,4 @@
-from ocr_archivage.metriques import (
+from sous_axe_1_4_extraction.ocr_archivage.metriques import (
     ErreurDocument,
     comparer_par_paires,
     distance_edition,

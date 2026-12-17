@@ -1,11 +1,11 @@
-"""Vérifie les annotations YOLO du lot témoin. Usage : python verifier.py"""
+"""Vérifie les annotations YOLO du lot témoin. Usage : python verifier_lot_temoin.py"""
 import math
 import sys
 from pathlib import Path
 
 import yaml
 
-DOSSIER = Path(__file__).resolve().parent  # dossier qui contient ce script
+DOSSIER = Path(__file__).resolve().parent / "lot_temoin"  # dossier du lot, à côté de ce script
 EXTENSIONS = {".png", ".jpg", ".jpeg"}
 TOLERANCE = 1e-6  # marge pour les arrondis
 CLASSES_REPETABLES = {"auteurs", "encadrants"}  # un rectangle par bloc

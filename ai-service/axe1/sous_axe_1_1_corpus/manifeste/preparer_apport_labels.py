@@ -1,6 +1,6 @@
 """Prépare apport.csv (source_kind + document_type) à partir du manifeste.
 
-À lancer dans scripts/manifeste, à côté de fusionner_colonnes.py.
+À lancer dans sous_axe_1_1_corpus/manifeste, à côté de fusionner_colonnes.py.
 
 Deux façons de dire quel document est un mémoire ou un autre :
 

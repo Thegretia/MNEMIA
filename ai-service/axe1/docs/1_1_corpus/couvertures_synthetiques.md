@@ -1,6 +1,6 @@
 # Couvertures synthétiques normalisées (Axe 1 · 1.1)
 
-Responsable : NOU MEDEM Nerge · Script : `ai-service/classification/synthetic_covers.py` · Tests : `tests/test_synthetic_covers.py`
+Responsable : NOU MEDEM Nerge · Script : `ai-service/axe1/sous_axe_1_1_corpus/generateurs/couvertures_synthetiques.py` · Tests : `ai-service/axe1/tests/test_couvertures_synthetiques.py`
 
 ## Ce que c'est
 Fausses pages de garde de mémoire. Noms, thèmes, établissements, logos, matricules et téléphones sont **inventés**.
@@ -25,9 +25,9 @@ Aucune donnée réelle, aucune image réelle. `source_kind = synthetic` dans `in
 ## Commandes
 ```
 pip install pillow pytest
-python ai-service/classification/synthetic_covers.py --n 60 --seed 42 --out ../data_synthetique
-python ai-service/classification/synthetic_covers.py --check ../data_synthetique
-pytest tests
+python ai-service/axe1/sous_axe_1_1_corpus/generateurs/couvertures_synthetiques.py --n 60 --seed 42 --out ../data_synthetique
+python ai-service/axe1/sous_axe_1_1_corpus/generateurs/couvertures_synthetiques.py --check ../data_synthetique
+cd ai-service/axe1 && python -m pytest tests/test_couvertures_synthetiques.py
 ```
 
 ## Sorties

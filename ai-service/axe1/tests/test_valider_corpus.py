@@ -1,14 +1,12 @@
-"""Tests de validate_corpus.py : chaque règle a son test (cahier : 1 test par module)."""
+"""Tests de valider_corpus.py : chaque règle a son test (cahier : 1 test par module)."""
 import hashlib
 import json
-import sys
 from pathlib import Path
 
 import pytest
 from PIL import Image
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import validate_corpus as vc  # noqa: E402
+from sous_axe_1_1_corpus.controles import valider_corpus as vc
 
 def _pdf_valide() -> bytes:
     """Vrai PDF d'une page, produit par Pillow (accepté aussi par pypdf)."""

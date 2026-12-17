@@ -1,4 +1,4 @@
-# README — `verifier_coherence_labels.py`
+# README — `verifier_labels.py`
 
 Audit automatisé du **corpus synthétique v1** (`manifest/documents.json`, `annotations.json`, `splits/`, `transcriptions/`) avant entraînement des modèles et scellement du jeu de test.
 
@@ -23,9 +23,9 @@ Audit automatisé du **corpus synthétique v1** (`manifest/documents.json`, `ann
 ## 4. Exécution
 
 ```powershell
-python verifier_coherence_labels.py
+python sous_axe_1_1_corpus/controles/verifier_labels.py
 
-from verifier_coherence_labels import verify_corpus_labels
+from sous_axe_1_1_corpus.controles.verifier_labels import verify_corpus_labels
 
 rapport = verify_corpus_labels(
     manifest_path="manifest/documents.json",

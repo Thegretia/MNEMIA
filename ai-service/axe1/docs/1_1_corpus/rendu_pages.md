@@ -21,7 +21,7 @@ pip install -r requirements.txt
 
 ## Utilisation
 ```bash
-python scripts/rendu_pages.py --src <dossier_des_PDF> --out <dossier_des_images> \
+python sous_axe_1_1_corpus/generateurs/rendu_pages.py --src <dossier_des_PDF> --out <dossier_des_images> \
        --manifest <manifest.csv> --ref <dossier_des_images_sources>
 ```
 - `--src` : dossier contenant les PDF (obligatoire)
@@ -44,7 +44,7 @@ Alertes possibles : `document_id_absent_du_manifeste`, `paysage`, `dimensions_Lx
 
 ## Tests
 ```bash
-pytest tests/test_rendu_pages.py
+python -m pytest tests/test_rendu_pages.py
 ```
 4 tests : page normale, page paysage, `document_id` absent du manifeste, fichier illisible isolé.
 

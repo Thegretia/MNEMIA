@@ -10,8 +10,8 @@ Sortie, pour chaque document :
 Classes YOLO : 0=THEME 1=AUTEURS 2=ENCADRANTS 3=ANNEE
 
 Usage :
-  python synthetic_covers.py --n 60 --seed 42 --out ../data_synthetique
-  python synthetic_covers.py --check ../data_synthetique
+  python couvertures_synthetiques.py --n 60 --seed 42 --out ../data_synthetique
+  python couvertures_synthetiques.py --check ../data_synthetique
 """
 import argparse, csv, json, random, sys
 from pathlib import Path

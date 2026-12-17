@@ -1,8 +1,8 @@
 """Enrichit le manifest.csv avec les colonnes d'étiquetage et valide les valeurs.
 
 Usage :
-    python scripts/enrich_manifest.py init  --in manifest.csv --out manifest_enrichi.csv
-    python scripts/enrich_manifest.py check --in manifest_enrichi.csv
+    python sous_axe_1_1_corpus/manifeste/enrichir_manifeste.py init  --in manifest.csv --out manifest_enrichi.csv
+    python sous_axe_1_1_corpus/manifeste/enrichir_manifeste.py check --in manifest_enrichi.csv
 
 `init` ajoute les colonnes manquantes sans toucher aux valeurs existantes.
 `check` contrôle les valeurs autorisées et signale les déficits de classe.

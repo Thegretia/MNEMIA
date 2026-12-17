@@ -1,8 +1,6 @@
-import sys
-from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ai-service" / "classification"))
-import synthetic_covers as sc
 from PIL import Image
+
+from sous_axe_1_1_corpus.generateurs import couvertures_synthetiques as sc
 
 
 def test_generation_et_controle(tmp_path):

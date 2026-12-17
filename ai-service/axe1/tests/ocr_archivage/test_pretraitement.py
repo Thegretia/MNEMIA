@@ -1,15 +1,16 @@
 import numpy as np
 from PIL import Image
 
-from conftest import LIGNES_SYNTHETIQUES, dessiner_page
-from ocr_archivage.metriques import erreur_caracteres
-from ocr_archivage.moteur_ocr import lire_page
-from ocr_archivage.pretraitement import (
+from sous_axe_1_4_extraction.ocr_archivage.metriques import erreur_caracteres
+from sous_axe_1_4_extraction.ocr_archivage.moteur_ocr import lire_page
+from sous_axe_1_4_extraction.ocr_archivage.pretraitement import (
     doit_inverser,
     estimer_inclinaison,
     pretraiter_page,
     redresser,
 )
+
+from .conftest import LIGNES_SYNTHETIQUES, dessiner_page
 
 REFERENCE = "\n".join(LIGNES_SYNTHETIQUES)
 

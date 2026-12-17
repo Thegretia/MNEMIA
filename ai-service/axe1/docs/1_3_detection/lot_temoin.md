@@ -7,7 +7,7 @@ Cinq pages de garde **fictives** et leurs annotations. Aucune donnée réelle.
 - labels/ : un fichier .txt par image, de même nom
 - apercus/ : les images avec leurs rectangles
 - classes.yaml : numéros et noms des classes
-- verifier.py : vérification automatique
+- verifier_lot_temoin.py (dans `sous_axe_1_3_detection/format_yolo/`) : vérification automatique
 - correspondance_noms.csv : anciens noms et doc_id
 
 ## Classes (ordre figé)
@@ -31,10 +31,10 @@ Valeurs séparées par des espaces, coordonnées entre 0 et 1.
   (_p1, etc. si plusieurs pages). Les fichiers du lot portent leur doc_id (DOC- + 16 premiers caractères du SHA-256 de l'image) ; l'ancienne numérotation page_00X est dans correspondance_noms.csv.
 
 ## Lancer la vérification
-Testé avec Python 3.13.18. Depuis le dossier lot_temoin :
+Testé avec Python 3.13.18. Depuis `ai-service/axe1` :
 
     pip install -r requirements.txt
-    python verifier.py
+    python sous_axe_1_3_detection/format_yolo/verifier_lot_temoin.py
 
 Résultat attendu :
 5 images, 19 annotations, 0 erreur(s), 0 avertissement(s)

@@ -1,8 +1,9 @@
 import numpy as np
 
-from conftest import LIGNES_SYNTHETIQUES
-from ocr_archivage.metriques import erreur_caracteres
-from ocr_archivage.moteur_ocr import lire_page, lire_zone, version_moteur
+from sous_axe_1_4_extraction.ocr_archivage.metriques import erreur_caracteres
+from sous_axe_1_4_extraction.ocr_archivage.moteur_ocr import lire_page, lire_zone, version_moteur
+
+from .conftest import LIGNES_SYNTHETIQUES
 
 
 def test_version_du_moteur_renseignee() -> None:

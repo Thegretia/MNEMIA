@@ -3,7 +3,7 @@
 
 Vérifie que les scans synthétiques sont exploitables pour l'OCR et que leur
 label est cohérent. Usage :
-    python verif_scans_ocr.py --corpus chemin/corpus --manifest documents.json \
+    python verifier_scans_ocr.py --corpus chemin/corpus --manifest documents.json \
         [--annotations annotations.json] [--out rapport_ocr]
 
 Le manifeste est une liste (ou {"documents": [...]}) d'objets avec au moins :

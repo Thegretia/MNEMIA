@@ -1,12 +1,11 @@
-import json, sys
-from pathlib import Path
+import json
+
 import pytest
 
 pytest.importorskip("torch")
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ai-service" / "classification"))
-import image_branch as ib
-import synthetic_covers as sc
-import provisional_others as po
+from sous_axe_1_1_corpus.generateurs import couvertures_synthetiques as sc
+from sous_axe_1_2_classification import autres_provisoires as po
+from sous_axe_1_2_classification import branche_image_mobilenetv3 as ib
 
 
 @pytest.fixture(scope="module")

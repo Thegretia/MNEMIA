@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""validate_corpus.py : contrôle automatique du corpus MNEMIA (sous-axe 1.1).
+"""valider_corpus.py : contrôle automatique du corpus MNEMIA (sous-axe 1.1).
 
 Vérifie, pour chaque document déclaré dans le manifeste :
   1. les champs obligatoires et leurs valeurs (doc_id, split, type, origine) ;
@@ -13,12 +13,12 @@ Sorties : un journal d'exécution (logs/*.log), un rapport JSON (logs/*.json)
 et un code de sortie (0 = corpus valide, 1 = erreurs, 2 = usage incorrect).
 
 Exemples :
-    python validate_corpus.py --racine data --manifeste data/documents.json
-    python validate_corpus.py --racine donnees --manifeste manifest.csv \
+    python valider_corpus.py --racine data --manifeste data/documents.json
+    python valider_corpus.py --racine donnees --manifeste manifest.csv \
         --phase inventaire --doc-id-regex "^DOC-[0-9a-f]{16}$"
-    python validate_corpus.py --racine data --manifeste data/documents.json \
+    python valider_corpus.py --racine data --manifeste data/documents.json \
         --ecrire-empreintes data/MANIFEST.sha256
-    python validate_corpus.py --racine data --manifeste data/documents.json \
+    python valider_corpus.py --racine data --manifeste data/documents.json \
         --empreintes data/MANIFEST.sha256
 """
 from __future__ import annotations

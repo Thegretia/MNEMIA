@@ -16,20 +16,20 @@ pip install -r requirements.txt
 
 | Fichier | Rôle |
 |---|---|
-| `config/ocr.yaml` | Tous les paramètres : langues, résolution de rendu, modes de segmentation, graine, seuils |
-| `src/ocr_archivage/inventaire.py` | Inventaire par page : couche de texte, résolution estimée, rotation du PDF, producteur, SHA-256 du fichier |
-| `src/ocr_archivage/pretraitement.py` | Rendu des pages, inversion du texte clair sur fond sombre, orientation par quarts de tour, inclinaison fine |
-| `src/ocr_archivage/moteur_ocr.py` | Lecture d'une page ou d'une zone avec Tesseract, confiance par mot, temps de lecture |
-| `src/ocr_archivage/metriques.py` | Taux d'erreur de caractères et de mots, intervalle de confiance par rééchantillonnage des documents, test de Wilcoxon apparié |
+| `configs/ocr_archivage.yaml` | Tous les paramètres : langues, résolution de rendu, modes de segmentation, graine, seuils |
+| `sous_axe_1_4_extraction/ocr_archivage/inventaire.py` | Inventaire par page : couche de texte, résolution estimée, rotation du PDF, producteur, SHA-256 du fichier |
+| `sous_axe_1_4_extraction/ocr_archivage/pretraitement.py` | Rendu des pages, inversion du texte clair sur fond sombre, orientation par quarts de tour, inclinaison fine |
+| `sous_axe_1_4_extraction/ocr_archivage/moteur_ocr.py` | Lecture d'une page ou d'une zone avec Tesseract, confiance par mot, temps de lecture |
+| `sous_axe_1_4_extraction/ocr_archivage/metriques.py` | Taux d'erreur de caractères et de mots, intervalle de confiance par rééchantillonnage des documents, test de Wilcoxon apparié |
 | `tests/` | Un fichier de tests par module, sur pages synthétiques |
 
 ## Utilisation
 
-Depuis ce dossier :
+Depuis `ai-service/axe1` :
 
 ```
-PYTHONPATH=src python -m ocr_archivage --configuration config/ocr.yaml inventaire <dossier> <sortie.csv>
-PYTHONPATH=src python -m ocr_archivage --configuration config/ocr.yaml lire <fichier> --page 1
+python -m sous_axe_1_4_extraction.ocr_archivage --configuration configs/ocr_archivage.yaml inventaire <dossier> <sortie.csv>
+python -m sous_axe_1_4_extraction.ocr_archivage --configuration configs/ocr_archivage.yaml lire <fichier> --page 1
 ```
 
 L'inventaire n'écrit pas les noms de fichiers par défaut, car certains contiennent des noms d'étudiants. Le paramètre `inventaire.inclure_noms_fichiers` le permet.
@@ -37,7 +37,7 @@ L'inventaire n'écrit pas les noms de fichiers par défaut, car certains contien
 ## Tests
 
 ```
-python -m pytest
+python -m pytest tests/ocr_archivage
 ```
 
 Les tests génèrent leurs propres pages synthétiques. Ils vérifient le comportement du code, pas la qualité de l'OCR sur le corpus.
@@ -50,4 +50,4 @@ Les tests génèrent leurs propres pages synthétiques. Ils vérifient le compor
 
 ## Données
 
-Aucun document du corpus ni aucun nom n'est versé dans ce dépôt. Les fichiers `.pdf`, `.jpg`, `.png` et `.csv` sont exclus par `.gitignore` dans ce dossier.
+Aucun document du corpus ni aucun nom n'est versé dans ce dépôt. Les fichiers `.pdf`, `.jpg`, `.png` et `.csv` sont exclus par le `.gitignore` de l'axe pour ce module et ses tests.

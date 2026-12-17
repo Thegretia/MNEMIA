@@ -1,0 +1,77 @@
+# Index de la documentation de l'axe 1
+
+Tous les documents de `ai-service/axe1/docs/`, regroupés par sous-axe. Chaque nouveau document ajoute ici sa ligne (voir `CONTRIBUTING.md`).
+Les rapports datés et les historiques décrivent l'état à une date donnée et ne sont pas tenus à jour.
+
+## Documents transverses de l'axe
+
+| Document | Contenu |
+|---|---|
+| [regles_decision.md](regles_decision.md) | Règles de décision préenregistrées avant les expériences : principes statistiques communs, seuils, critères et ordre de simplicité pour chaque choix technique. |
+| [journal_decisions.md](journal_decisions.md) | Historique daté des décisions techniques de l'axe 1 : options comparées, critères, résultats chiffrés avec incertitude, choix retenu et alternative écartée. |
+| [plan_evaluation_scellee.md](plan_evaluation_scellee.md) | Plan de l'évaluation scellée : conditions d'ouverture de l'archive de test, calendrier, mesures, critères de réussite et procédure d'exécution. |
+| [protocole_donnees_reelles.md](protocole_donnees_reelles.md) | Protocole daté pour tester la version figée sur les vrais mémoires du département : confidentialité, inventaire, annotation, mesures et règles de décision. |
+| [fiche_donnees.md](fiche_donnees.md) | Fiche du corpus synthétique v1 : nature, composition, processus de génération, dégradations simulées et limites d'usage des 572 documents générés. |
+| [licences.md](licences.md) | Tableau des licences, versions et dates de publication des outils et poids utilisés par l'axe 1, relevés le 16 décembre 2026. |
+| [registre_sources.md](registre_sources.md) | Registre des sources consultées pour l'axe 1, avec pour chacune le contenu lu et son statut de vérification. |
+| [feuille_de_route.md](feuille_de_route.md) | Décrit le contenu de la version livrée v1.0 de l'axe 1 et liste les travaux reportés, avec leur raison et une estimation en jours-personne. |
+| [rapport_axe1.pdf](rapport_axe1.pdf) | Rapport de l'axe 1 au format PDF. |
+
+## Fiches des modèles de la version figée v0.5.0 (`fiches_modeles/`)
+
+| Document | Contenu |
+|---|---|
+| [fiches_modeles/chaine_complete.md](fiches_modeles/chaine_complete.md) | Fiche de la chaîne complète v0.5.0 : temps de traitement sans GPU par page et par document, et liste des composants. |
+| [fiches_modeles/classification_pixels_lr.md](fiches_modeles/classification_pixels_lr.md) | Fiche du classifieur de secours sur pixels réduits : identité, usage prévu, données d'entraînement, performances, limites et précautions de sécurité. |
+| [fiches_modeles/classification_tfidf_lr.md](fiches_modeles/classification_tfidf_lr.md) | Fiche du classifieur principal TF-IDF et régression logistique : identité, usage, données d'entraînement, performances mesurées, limites et sécurité du fichier. |
+| [fiches_modeles/detection_heuristique.md](fiches_modeles/detection_heuristique.md) | Fiche du détecteur heuristique des zones de couverture : règles de mise en page, conception, performances par classe et limites. |
+| [fiches_modeles/extraction_tesseract.md](fiches_modeles/extraction_tesseract.md) | Fiche de l'extraction OCR par Tesseract : configuration, usage sur les scans, taux d'erreur, champs exacts, temps de calcul et limites. |
+
+## Figures (`figures/`)
+
+| Document | Contenu |
+|---|---|
+| [figures/figure_1_courbe_apprentissage.png](figures/figure_1_courbe_apprentissage.png) | Figure : courbe d'apprentissage de la classification. |
+| [figures/figure_2_pretraitement_cer.png](figures/figure_2_pretraitement_cer.png) | Figure : taux d'erreur de caractères selon le prétraitement OCR. |
+| [figures/figure_3_marge_recadrage.png](figures/figure_3_marge_recadrage.png) | Figure : effet de la marge de recadrage des zones sur l'extraction. |
+| [figures/figure_4_detection_map.png](figures/figure_4_detection_map.png) | Figure : mAP des détecteurs de zones comparés. |
+
+## Sous-axe `1.1` : corpus, manifeste, annotation (`1_1_corpus/`)
+
+| Document | Contenu |
+|---|---|
+| [1_1_corpus/annotation_decision_outil.md](1_1_corpus/annotation_decision_outil.md) | Compare CVAT et LabelImg sur une couverture test et donne le protocole de vérification de l'export YOLO qui motive le choix d'outil d'annotation. |
+| [1_1_corpus/annotation_passation.md](1_1_corpus/annotation_passation.md) | Note de passation datée du 16/12/2026 : état d'avancement des lots d'annotation, commandes des scripts de répartition et de contrôle, règles de vigilance. |
+| [1_1_corpus/annotation_rapport_controle.md](1_1_corpus/annotation_rapport_controle.md) | Gabarit de rapport de contrôle des annotations à remplir par lot, avec formule du taux de correction et exigence de double vérification. |
+| [1_1_corpus/couvertures_synthetiques.md](1_1_corpus/couvertures_synthetiques.md) | Décrit le générateur de fausses pages de garde de mémoire : gabarits disponibles, normalisation des images, quatre classes YOLO et options de boîtes. |
+| [1_1_corpus/dictionnaire_classes.md](1_1_corpus/dictionnaire_classes.md) | Définit les classes memoire, autre et incertain du manifeste, leur provenance synthétique et les règles d'étiquetage, avec les points restant à confirmer. |
+| [1_1_corpus/etiquettes.md](1_1_corpus/etiquettes.md) | Dictionnaire d'étiquettes v1 du 16/12/2026 : colonnes ajoutées au manifest.csv, valeurs autorisées et règles de décision pour le type de document. |
+| [1_1_corpus/etiquettes_utilisation.md](1_1_corpus/etiquettes_utilisation.md) | Explique pas à pas comment préparer, fusionner et vérifier les étiquettes du manifeste avec les scripts fournis, et rappelle les fichiers à ne pas publier. |
+| [1_1_corpus/guide_annotation.md](1_1_corpus/guide_annotation.md) | Guide d'annotation YOLO des pages de garde : définition des quatre classes, règles de cadrage, cas particuliers et exemple d'export validé. |
+| [1_1_corpus/manifeste.md](1_1_corpus/manifeste.md) | Décrit l'organisation du corpus MNEMIA, son arborescence et les scripts d'inventaire, de vérification et d'export du manifeste JSON. |
+| [1_1_corpus/rapport_rendu_couvertures.md](1_1_corpus/rapport_rendu_couvertures.md) | Rapport daté sur le rendu des pages de garde de dix PDF pilotes : détection, qualité d'image, alertes, paramètres et blocages. |
+| [1_1_corpus/rapport_rendu_pages.md](1_1_corpus/rapport_rendu_pages.md) | Rapport de tâche sur le rendu de soixante PDF synthétiques en images rattachées aux document_id, avec contrôles, résultats et tests. |
+| [1_1_corpus/regles_identifiants.md](1_1_corpus/regles_identifiants.md) | Règles de construction des document_id, gestion des doublons, nommage des fichiers dérivés, valeurs autorisées du manifeste et confidentialité. |
+| [1_1_corpus/rendu_pages.md](1_1_corpus/rendu_pages.md) | Explique comment installer et lancer le script de rendu des PDF synthétiques en images, avec ses options et le format de pages_index.csv. |
+| [1_1_corpus/verification_labels.md](1_1_corpus/verification_labels.md) | Mode d'emploi du script d'audit des labels du corpus synthétique : critères vérifiés, entrées attendues, exécution et détection des fuites entre splits. |
+
+## Sous-axe `1.2` : classification (`1_2_classification/`)
+
+| Document | Contenu |
+|---|---|
+| [1_2_classification/branche_image_mobilenetv3.md](1_2_classification/branche_image_mobilenetv3.md) | Décrit la branche image MobileNetV3 qui calcule le score de couverture de mémoire : principe d'entraînement, choix du checkpoint, du seuil et fichiers produits. |
+
+## Sous-axe `1.3` : détection (`1_3_detection/`)
+
+| Document | Contenu |
+|---|---|
+| [1_3_detection/annotation_boites.md](1_3_detection/annotation_boites.md) | Explique où trouver les classes YOLO figées, le vérificateur d'export et l'exemple synthétique pour annoter les champs des pages de garde. |
+| [1_3_detection/lot_temoin.md](1_3_detection/lot_temoin.md) | Présente le lot témoin de cinq pages de garde fictives annotées : contenu des dossiers, classes, format des lignes et règles d'annotation. |
+| [1_3_detection/protocole_annotation_boites.md](1_3_detection/protocole_annotation_boites.md) | Règles d'annotation des pages de garde en version 0 : classes figées, tracé des boîtes, cas particuliers, nommage des fichiers et contrôle d'export. |
+
+## Sous-axe `1.4` : OCR et extraction (`1_4_extraction/`)
+
+| Document | Contenu |
+|---|---|
+| [1_4_extraction/ocr_archivage.md](1_4_extraction/ocr_archivage.md) | Guide du module OCR du sous-axe `1.4` : prérequis Tesseract, rôle de chaque fichier, configuration, utilisation et mesures d'erreur de lecture. |
+| [1_4_extraction/rapport_preparation_ocr_jour1.md](1_4_extraction/rapport_preparation_ocr_jour1.md) | Rapport daté du 16/12/2026 sur la préparation OCR du lot synthétique lot60b : cohérence du lot et exploitabilité prévue, sans OCR lancé. |

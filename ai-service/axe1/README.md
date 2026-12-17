@@ -1,43 +1,98 @@
-# Axe 1 de MNEMIA : données et IA
+# Axe 1 de MNEMIA : données et IA
 
-Travail de l'axe 1 pour le sprint du 16 au 20 décembre 2026 : corpus synthétique, classification des documents, détection des zones de couverture, OCR et extraction, intégration et recette. Toutes les données sont synthétiques ; aucun document du corpus ni aucune donnée nominative n'est versionné.
+L'axe 1 transforme un PDF de mémoire en fiche de catalogue. Il classe le document (mémoire ou autre), repère les zones de la page de garde (THEME, AUTEURS, ENCADRANTS, ANNEE), puis lit ces zones par OCR.
+Tout le travail de développement repose sur un corpus synthétique. Aucun document réel ni aucune donnée nominative n'est versionné.
+Ce dossier contient le code, les tests, les résultats mesurés et la documentation de l'axe, sprint du 16 au 20 décembre 2026.
 
-Responsable de cette livraison : LINAMOU Guy Aristide, axe 1.
+Pour contribuer : [CONTRIBUTING.md](CONTRIBUTING.md). Historique des changements : [CHANGELOG.md](CHANGELOG.md). Index de la documentation : [docs/README.md](docs/README.md).
 
-## 1 Organisation par sous-axe
+## 1 Arborescence
 
-| Sous-axe du plan | Dossier | Contenu |
-|---|---|---|
-| `1.1` Corpus, annotations, découpages, test scellé | `sous_axe_1_1_corpus/` | génération des PDF numériques et des scans simulés, vérité terrain, détection des doublons, découpage groupé, scellement, lisibilité des scans |
-| `1.2` Classification MobileNetV3 + GRU et fusion | `sous_axe_1_2_classification/` | quatre modèles, validation croisée répétée, courbe d'apprentissage, découpage temporel, fusion, seuil, entraînement final |
-| `1.3` Détection des zones THEME, AUTEURS, ENCADRANTS, ANNEE | `sous_axe_1_3_detection/` | zones fixes, heuristique de mise en page, YOLOv8n, comparaison, lisibilité des recadrages |
-| `1.4` OCR et extraction | `sous_axe_1_4_extraction/` | Tesseract et EasyOCR, prétraitement, normalisation des champs, `extraction.json` et `catalogue.csv` |
-| Jour 5 Intégration et recette | `integration_recette/` | pipeline de bout en bout, mesure du temps CPU (O5), gel de version, évaluation scellée, boucle d'apprentissage contrôlée, contrôle de style |
-| Socle commun | `commun/` | configuration, graines, hachage, contrats JSON, métriques, statistiques, prétraitement d'image |
-| Contrats de données | `contrats/` | schémas de `documents.json`, `annotations.json`, `predictions.json`, `extraction.json` et contrat de `catalogue.csv` |
-| Résultats mesurés | `resultats/` | un dossier par sous-axe et `recette/` ; uniquement des agrégats et des prédictions sur données synthétiques |
-| Documentation | `docs/` | règles de décision préenregistrées, journal de décisions, fiches de modèles, fiche de données, licences, sources, plan d'évaluation scellée, feuille de route, rapport |
-| Tests | `tests/` | au moins un test par module |
+```text
+ai-service/axe1/
+├── README.md                      point d'entrée de l'axe (ce fichier)
+├── CHANGELOG.md                   journal des modifications
+├── CONTRIBUTING.md                règles de contribution
+├── pyproject.toml                 règles de qualité (ruff, mypy, pytest)
+├── requirements.txt               exécution CPU, versions figées
+├── requirements-colab.txt         notebooks Colab (GPU), versions figées
+├── configs/                       axe1.yaml (chaîne principale), ocr_archivage.yaml
+├── contrats/                      schémas JSON des fichiers d'échange
+├── commun/                        configuration, graines, hachage, contrats, métriques
+├── sous_axe_1_1_corpus/           corpus synthétique, doublons, découpage, scellement, lisibilité
+│   ├── generateurs/               couvertures synthétiques, rendu des couvertures et des pages
+│   ├── manifeste/                 inventaire, documents.json, vérification et enrichissement du manifeste
+│   ├── controles/                 validation du corpus, cohérence des labels, scans prêts pour l'OCR
+│   ├── annotation/                répartition en lots, contrôle des annotations, config/
+│   ├── exemples/couvertures/      6 exemples synthétiques (images, labels, fields, index.csv)
+│   └── scelle/                    empreinte du test scellé (ne pas modifier)
+├── sous_axe_1_2_classification/   données, modèles, expériences, analyse, entraînement final
+│   ├── branche_image_mobilenetv3.py
+│   └── autres_provisoires.py      documents « autre » provisoires, pour tester le code
+├── sous_axe_1_3_detection/        détecteurs, données, expériences, lisibilité des recadrages
+│   └── format_yolo/               classes, vérification des exports, lot témoin
+├── sous_axe_1_4_extraction/       OCR, extraction, normalisation, expériences
+│   └── ocr_archivage/             premier module OCR, en attente d'arbitrage (doublon partiel)
+├── integration_recette/           pipeline de bout en bout, gel de version, recette
+├── donnees_reelles/               traitement des vrais mémoires (agrégats anonymes seulement)
+├── modeles_publies/               poids publiés de la version figée
+├── notebooks/                     préfixés par le sous-axe : 1_2_…, 1_3_…
+├── resultats/                     sorties de scripts uniquement, un dossier par sous-axe
+├── docs/                          documentation, un dossier par sous-axe (index : docs/README.md)
+└── tests/                         tests, fixtures/ pour les petits fichiers factices
+```
 
-## 2 Installation
+## 2 Sous-axes et relecture
 
-Python `3.12` ou plus récent, Tesseract 5 avec le paquet de langue française.
+| Sous-axe du plan | Dossier | Contenu | Relecture |
+|---|---|---|---|
+| `1.1` Corpus, annotations, découpages, test scellé | `sous_axe_1_1_corpus/` | génération des PDF numériques et des scans simulés, vérité terrain, doublons, découpage groupé, scellement, lisibilité ; manifeste, contrôles, annotation | `aurelien-sema` et relecteurs du sous-axe dans `.github/CODEOWNERS` |
+| `1.2` Classification MobileNetV3 + GRU et fusion | `sous_axe_1_2_classification/` | quatre modèles, validation croisée répétée, courbe d'apprentissage, découpage temporel, fusion, seuil, entraînement final, branche image MobileNetV3 | `aurelien-sema` et relecteurs du sous-axe dans `.github/CODEOWNERS` |
+| `1.3` Détection des zones THEME, AUTEURS, ENCADRANTS, ANNEE | `sous_axe_1_3_detection/` | zones fixes, heuristique de mise en page, YOLOv8n, comparaison, lisibilité des recadrages, format YOLO | `aurelien-sema` |
+| `1.4` OCR et extraction | `sous_axe_1_4_extraction/` | Tesseract et EasyOCR, prétraitement, normalisation des champs, `extraction.json` et `catalogue.csv` | `aurelien-sema` et relecteurs du sous-axe dans `.github/CODEOWNERS` |
+| Intégration et recette | `integration_recette/` | pipeline de bout en bout, mesure du temps CPU (O5), gel de version, évaluation scellée, boucle d'apprentissage contrôlée, contrôle de style | `aurelien-sema` |
+| Socle commun | `commun/`, `contrats/`, `configs/` | configuration, graines, hachage, contrats JSON, métriques, statistiques, prétraitement d'image | `aurelien-sema` |
+
+Le test scellé (`sous_axe_1_1_corpus/scelle/`) n'est relu que par le responsable technique.
+
+## 3 Installation
+
+Python `3.12` ou plus récent (la CI utilise `3.13`), Tesseract 5 avec le paquet de langue française. Toutes les commandes suivantes se lancent depuis `ai-service/axe1`.
 
 ```bash
-python -m venv .venv
+sudo apt-get install -y tesseract-ocr tesseract-ocr-fra poppler-utils
 ```
 
 ```bash
-.venv/bin/pip install -r ai-service/axe1/requirements.txt
+python -m venv .venv && source .venv/bin/activate
 ```
 
 ```bash
-sudo apt-get install -y tesseract-ocr tesseract-ocr-fra
+pip install torch==2.14.1 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
 ```
 
-Les données sont écrites hors du dépôt, dans le dossier désigné par `MNEMIA_AXE1_DONNEES` (par défaut `data/axe1` à la racine du dépôt, exclu de Git). Toutes les commandes suivantes se lancent depuis `ai-service/axe1`.
+PyTorch CPU suffit. `poppler-utils` sert seulement à `controles/verifier_scans_ocr.py` (bibliothèque `pdf2image`).
 
-## 3 Reproduction, dans l'ordre
+## 4 Données
+
+Les données sont écrites hors du dépôt, dans le dossier désigné par la variable `MNEMIA_AXE1_DONNEES`. Par défaut : `data/axe1` à la racine du dépôt, exclu de Git.
+
+```bash
+export MNEMIA_AXE1_DONNEES=/chemin/prive/mnemia_axe1
+```
+
+Le registre des versions de modèles (`boucle_controlee`) vit aussi dans ce dossier.
+
+## 5 Commande unique : du dossier de PDF au catalogue
+
+```bash
+python -m integration_recette.pipeline --entree <dossier_pdf> --sortie <dossier_sorties>
+```
+
+La commande lit tous les `*.pdf` du dossier et écrit dans `<dossier_sorties>` : `extraction.json`, `catalogue.csv`, `predictions.json` et `temps.json`. Elle utilise la version active du registre, ou celle passée par `--version`. Prérequis : une version a été figée puis promue (étapes « Entraînement final et gel » et « Promotion humaine » du tableau ci-dessous). Sans registre, la commande s'arrête sur « aucune version active dans le registre ».
+
+## 6 Reproduction, dans l'ordre
 
 | Étape | Commande | Durée mesurée sur 4 cœurs CPU |
 |---|---|---|
@@ -54,26 +109,43 @@ Les données sont écrites hors du dépôt, dans le dossier désigné par `MNEMI
 | Vrais mémoires (Colab) | `notebooks/colab_donnees_reelles.ipynb`, protocole dans `docs/protocole_donnees_reelles.md` | agrégats anonymes seulement |
 | Évaluation scellée, le 20 décembre 2026 seulement | voir `docs/plan_evaluation_scellee.md` | sans objet |
 
-Pipeline sur des PDF quelconques :
+## 7 Scripts des contributions intégrées
+
+Ces scripts se lancent comme des fichiers (pas avec `-m`), depuis `ai-service/axe1` sauf mention contraire. Leur mode d'emploi détaillé est dans `docs/`.
+
+| Besoin | Commande | Documentation |
+|---|---|---|
+| Générer des couvertures synthétiques | `python sous_axe_1_1_corpus/generateurs/couvertures_synthetiques.py --n 60 --seed 42 --out <dossier>` | `docs/1_1_corpus/couvertures_synthetiques.md` |
+| Rendre les pages des PDF en images | `python sous_axe_1_1_corpus/generateurs/rendu_pages.py --src <pdf> --out <images> --manifest <manifest.csv> --ref <images_sources>` | `docs/1_1_corpus/rendu_pages.md` |
+| Inventorier un dossier (manifeste) | `python sous_axe_1_1_corpus/manifeste/inventaire.py --entree <dossier> --sortie manifest.csv` | `docs/1_1_corpus/manifeste.md` |
+| Vérifier un manifeste | `python sous_axe_1_1_corpus/manifeste/verifier_manifeste.py --entree <dossier> --manifeste manifest.csv` | `docs/1_1_corpus/manifeste.md` |
+| Valider le corpus | `python sous_axe_1_1_corpus/controles/valider_corpus.py --racine <dossier> --manifeste <documents.json>` | docstring du script |
+| Vérifier les scans avant OCR | `python sous_axe_1_1_corpus/controles/verifier_scans_ocr.py --corpus <dossier> --manifest <documents.json>` | docstring du script |
+| Contrôler un export YOLO | `python sous_axe_1_3_detection/format_yolo/verifier_export.py <images> <labels>` | `docs/1_3_detection/annotation_boites.md` |
+| Vérifier le lot témoin YOLO | `python sous_axe_1_3_detection/format_yolo/verifier_lot_temoin.py` | `docs/1_3_detection/lot_temoin.md` |
+| Entraîner ou appliquer la branche image | `python sous_axe_1_2_classification/branche_image_mobilenetv3.py train ...` | `docs/1_2_classification/branche_image_mobilenetv3.md` |
+| OCR d'archivage (premier module) | `python -m sous_axe_1_4_extraction.ocr_archivage --configuration configs/ocr_archivage.yaml lire <fichier> --page 1` | `docs/1_4_extraction/ocr_archivage.md` |
+
+## 8 Qualité
 
 ```bash
-python -m integration_recette.pipeline --entree dossier_pdf --sortie dossier_sorties
-```
-
-## 4 Qualité
-
-```bash
-ruff check . && ruff format --check . && mypy . && pytest -q
+ruff check . && ruff format --check . && mypy . && python -m pytest -q
 ```
 
 ```bash
 python -m integration_recette.controle_style .
 ```
 
-## 5 Points de vigilance
+La CI (`.github/workflows/axe1-ci.yml`) lance `ruff check .` et `python -m pytest -q` sur chaque pull request vers `axe1/integration` ou `main` qui touche `ai-service/axe1/`.
 
-1. Les règles de décision sont écrites dans `docs/regles_decision.md` avant les mesures ; leurs amendements sont datés et commités avant les mesures qu'ils concernent. L'historique Git en fait foi.
-2. Le test scellé n'a servi à aucune décision. Il s'ouvre une seule fois, le 20 décembre 2026, avec l'autorisation du responsable technique.
-3. Les résultats sur ce corpus synthétique ne garantissent rien sur des mémoires réels.
-4. YOLOv8n et ses poids sont sous AGPL-3.0 (voir `docs/licences.md`).
-5. Le recours à un assistant d'IA pour ce travail doit être déclaré selon la consigne de l'enseignante.
+Le code intégré lors de la restructuration garde son style d'origine. Il bénéficie d'exceptions ciblées, fichier par fichier, dans `pyproject.toml` (ruff et mypy). Ces exceptions sont à résorber par les auteurs ; aucune nouvelle ne doit être ajoutée. Les documents intégrés ne respectent pas encore tous `controle_style` : `python -m integration_recette.controle_style docs --corriger` ajoute les espaces insécables manquantes, le reste se corrige à la main.
+
+## 9 Règles de données et test scellé
+
+1. Aucune donnée réelle, aucun nom de personne, aucun secret dans Git. Les vrais mémoires restent dans `MNEMIA_AXE1_DONNEES` ou sur un Drive privé.
+2. Les règles de décision sont écrites dans `docs/regles_decision.md` avant les mesures ; leurs amendements sont datés et commités avant les mesures qu'ils concernent. L'historique Git en fait foi.
+3. Le test scellé n'a servi à aucune décision. Il s'ouvre une seule fois, le 20 décembre 2026, avec l'autorisation du responsable technique. Ne jamais modifier `sous_axe_1_1_corpus/scelle/`.
+4. Les poids et les métriques sont produits par script. Aucun fichier de plus de 5 Mo dans Git : les poids lourds se publient en Release avec leur empreinte SHA-256. Les empreintes des poids de v0.5.0 sont dans `resultats/poids_v0.5.0.sha256`.
+5. Les résultats sur ce corpus synthétique ne garantissent rien sur des mémoires réels.
+6. YOLOv8n et ses poids sont sous AGPL-3.0 (voir `docs/licences.md`).
+7. Le recours à un assistant d'IA pour ce travail doit être déclaré selon la consigne de l'enseignante.

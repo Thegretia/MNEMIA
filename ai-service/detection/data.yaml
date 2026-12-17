@@ -1,0 +1,9 @@
+# Modèle : contract_to_yolo.py régénère ce fichier avec le bon chemin absolu.
+path: ../../data/yolo          # dossier produit par contract_to_yolo.py
+train: images/train
+val: images/val
+names:
+  0: titre
+  1: auteurs
+  2: encadrants
+  3: annee

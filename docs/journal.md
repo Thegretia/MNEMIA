@@ -36,6 +36,15 @@ La spécification fixe des listes ; ces ajouts en sont des déclinaisons minimes
 ### Risques connus
 
 - **Élision et noms à apostrophe.** `normalize_text("N'Gassa")` donne `gassa` (l'élision `n'` est supprimée comme le prescrit la spécification). C'est cohérent des deux côtés tant que l'import écrit `people.normalized_name` avec la même fonction ; sinon le nom n'est pas retrouvé.
-- **Contrat d'import.** Aucun code n'écrit encore `people.normalized_name`. Il doit utiliser `backend.domain.text.normalize_text`.
+- **Contrat d'import.** `people.normalized_name` est écrit par `backend.db.repositories.get_or_create_person`, avec `normalize_text`. L'import doit passer par cette fonction.
 - **Termes courts.** La configuration française ignore certains termes (`C++` ne produit aucun lexème). Limite documentée, non contournée sans test.
 - **Colonne `search_vector`** : créée par la migration `0002_memory_search`, absente de l'ORM et de `backend/db/schema.sql` (généré depuis l'ORM). Ne pas régénérer `schema.sql` pour ce changement.
+
+## Sous-axe 2.2 — persistance du catalogue (17/12/2026)
+
+| # | Décision | Statut |
+|---|---|---|
+| P1 | `memories.theme` accepte `NULL` (migration `0003_catalog_missing_fields`) : sans cela, un import au thème illisible ne pouvait pas être enregistré sans inventer une valeur (RG06) | à valider |
+| P2 | Une fiche publiée a toujours un thème : contrôle à l'approbation et contrainte en base | à valider |
+| P3 | Une seule normalisation des noms, celle de la recherche. « Jean-Paul » était enregistré `jean-paul` mais recherché `jean paul`. La migration corrige les noms existants | à valider |
+| P4 | Deux homonymes parfaits partagent la même personne : le nom est la seule information lue sur la page de garde | à valider |

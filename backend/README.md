@@ -28,7 +28,8 @@ backend/
 │   └── routers/             # Routes regroupées par domaine/fonctionnalité
 ├── core/                    # Configuration, sécurité et éléments transversaux
 ├── db/                      # Connexion SQLAlchemy, modèles, seeder, export SQL
-│   └── models/              # Tables et relations ORM
+│   ├── models/              # Tables et relations ORM
+│   └── repositories/        # Accès aux données du catalogue
 ├── domain/                  # Vocabulaire métier partagé (énumérations, règles pures)
 ├── schemas/                 # Contrats JSON d’entrée et de sortie (Pydantic)
 ├── services/                # Cas d’usage et règles métier réutilisables
@@ -45,6 +46,7 @@ backend/
 | `core/` | Configuration globale et mécanismes transversaux qui ne dépendent pas d’un domaine particulier. | `config.py` lit `.env` et les variables d’environnement; `security.py` gère le hachage des mots de passe et les jetons. N’y placer ni routes ni modèles métier. |
 | `db/` | Tout ce qui concerne la persistance et les outils de base de données. | `base.py` définit la base ORM, les UUID et les horodatages; `session.py` crée les moteurs et sessions; `seed.py` initialise les rôles et le super administrateur; `export_schema.py` génère le snapshot SQL; `schema.sql` est le résultat généré, à ne pas modifier à la main. |
 | `db/models/` | Classes SQLAlchemy, colonnes, contraintes et relations persistées en base. | `identity.py` pour comptes/rôles, `catalog.py` pour mémoires/personnes/passages, `ingestion.py` pour documents/imports/traitements, `assistant.py` pour conversations, `audit.py` pour audit/notifications. Enregistrer chaque nouveau module modèle dans `models/__init__.py`. |
+| `db/repositories/` | Lecture et écriture des données, sans HTTP, sans droits et sans `commit`. | `memories.py`, `people.py` et `programs.py` pour le catalogue. Contrat et exemple d’import : `docs/contrat-donnees.md`. |
 | `domain/` | Types et règles métier indépendants de FastAPI et de SQLAlchemy. | `enums.py` définit les statuts et catégories partagés. Ajouter ici les règles pures qui n’ont pas besoin d’accéder à la base ou au réseau. |
 | `schemas/` | Modèles Pydantic utilisés pour valider les requêtes et façonner les réponses JSON. | `auth.py` contient les contrats d’authentification et de lecture utilisateur. Créer ou compléter un schéma plutôt que de renvoyer directement un objet SQLAlchemy. |
 | `services/` | Cas d’usage : orchestration des règles, contrôles métier et opérations réutilisables par plusieurs routes. | `roles.py` calcule les rôles effectifs par héritage; `accounts.py` porte les règles des comptes; `email.py` envoie les e-mails; `audit.py` écrit le journal des actions sensibles. Les opérations catalogue, import et traitement IA pourront être ajoutées dans des modules dédiés ici. |

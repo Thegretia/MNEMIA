@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import { RequireAuth, RequireRole } from "./components/Guards";
 import { EcranImport, EcranMemoires, VersModification } from "./pages/EcransGestion";
 import AccountLocked from "./pages/AccountLocked";
@@ -6,6 +6,7 @@ import AccountPending from "./pages/AccountPending";
 import { EcranOubli, EcranReinitialisation, VersOubli } from "./pages/EcransMotDePasse";
 import Backups from "./pages/Backups";
 import ConfirmEmail from "./pages/ConfirmEmail";
+import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import ModificationMemoire from "./pages/ModificationMemoire/ModificationMemoire";
 import Profile from "./pages/Profile";
@@ -21,7 +22,8 @@ const guarded = (title: string, task?: string) => (
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/catalogue" replace />} />
+      {/* Page d'accueil publique ; un utilisateur connecté est envoyé au catalogue */}
+      <Route path="/" element={<Landing />} />
 
       {/* Espace public : tâches 1 et 2 */}
       <Route path="/connexion" element={<Login />} />

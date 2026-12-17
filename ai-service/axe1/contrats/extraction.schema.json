@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "extraction.json",
+  "type": "object",
+  "required": [
+    "version_contrat",
+    "documents"
+  ],
+  "properties": {
+    "version_contrat": {
+      "const": "1.0"
+    },
+    "configuration": {
+      "type": "object"
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "doc_id",
+          "source",
+          "champs",
+          "temps_cpu_s",
+          "nb_pages"
+        ],
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "pattern": "^MNM-[0-9]{6}$"
+          },
+          "source": {
+            "enum": [
+              "natif",
+              "ocr_tesseract",
+              "ocr_easyocr"
+            ]
+          },
+          "nb_pages": {
+            "type": "integer"
+          },
+          "temps_cpu_s": {
+            "type": "number"
+          },
+          "champs": {
+            "type": "object",
+            "required": [
+              "theme",
+              "auteurs",
+              "encadrants",
+              "annee",
+              "resume"
+            ],
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "valeur",
+                "brut"
+              ],
+              "properties": {
+                "valeur": {
+                  "type": [
+                    "string",
+                    "array"
+                  ]
+                },
+                "brut": {
+                  "type": "string"
+                },
+                "confiance": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

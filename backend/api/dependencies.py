@@ -72,8 +72,8 @@ def get_current_user(
         if not csrf_cookie or not csrf_header:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Jeton CSRF manquant.")
         if not (
-            compare_digest(csrf_cookie, csrf_header)
-            and compare_digest(csrf_claim, csrf_header)
+            compare_digest(csrf_cookie.encode("utf-8"), csrf_header.encode("utf-8"))
+            and compare_digest(csrf_claim.encode("utf-8"), csrf_header.encode("utf-8"))
         ):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Jeton CSRF invalide.")
     return user

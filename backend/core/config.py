@@ -8,6 +8,7 @@ from sqlalchemy.engine import URL
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DEVELOPMENT_JWT_SECRET = "development-only-secret-change-this-before-deployment-2026"
 
 
 class Settings(BaseSettings):
@@ -27,9 +28,7 @@ class Settings(BaseSettings):
     database_user: str = "mnemia"
     database_password: SecretStr = SecretStr("mnemia")
     redis_url: str = "redis://localhost:6379/0"
-    jwt_secret_key: SecretStr = SecretStr(
-        "development-only-secret-change-this-before-deployment-2026"
-    )
+    jwt_secret_key: SecretStr = SecretStr(DEVELOPMENT_JWT_SECRET)
     jwt_algorithm: Literal["HS256"] = "HS256"
     jwt_access_minutes: int = 30
     auth_cookie_name: str = "mnemia_access"
@@ -47,7 +46,11 @@ class Settings(BaseSettings):
     def validate_production_security(self) -> "Settings":
         if self.app_env == "production":
             secret = self.jwt_secret_key.get_secret_value()
-            if len(secret) < 32 or "change_me" in secret.casefold():
+            if (
+                secret == DEVELOPMENT_JWT_SECRET
+                or len(secret) < 32
+                or "change_me" in secret.casefold()
+            ):
                 raise ValueError("En production, JWT_SECRET_KEY doit être une clé unique d’au moins 32 caractères.")
             if not self.auth_cookie_secure:
                 raise ValueError("En production, AUTH_COOKIE_SECURE doit être true (HTTPS requis).")

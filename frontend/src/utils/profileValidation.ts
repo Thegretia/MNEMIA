@@ -1,6 +1,6 @@
 import type { Profile } from "../api/auth";
 import type { PasswordChange } from "../api/profile";
-import { passwordProblem } from "./passwordRules";
+import { passwordProblem } from "./passwordRules.ts";
 
 export type ProfileValues = { full_name: string; identifier: string };
 export type ProfileErrors = Partial<Record<keyof ProfileValues, string>>;

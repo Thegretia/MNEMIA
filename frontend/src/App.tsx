@@ -3,12 +3,13 @@ import { RequireAuth, RequireRole } from "./components/Guards";
 import { EcranImport, EcranMemoires, VersModification } from "./pages/EcransGestion";
 import AccountLocked from "./pages/AccountLocked";
 import AccountPending from "./pages/AccountPending";
+import { EcranOubli, EcranReinitialisation, VersOubli } from "./pages/EcransMotDePasse";
 import Backups from "./pages/Backups";
 import ConfirmEmail from "./pages/ConfirmEmail";
 import Login from "./pages/Login";
 import ModificationMemoire from "./pages/ModificationMemoire/ModificationMemoire";
 import Profile from "./pages/Profile";
-import { ComingSoon, ComingSoonPublic, NotFound } from "./pages/Placeholders";
+import { ComingSoon, NotFound } from "./pages/Placeholders";
 import Register from "./pages/Register";
 import RegisterSent from "./pages/RegisterSent";
 import RevueFiche from "./pages/RevueFiche/RevueFiche";
@@ -29,7 +30,9 @@ export default function App() {
       <Route path="/confirmation" element={<ConfirmEmail />} />
       <Route path="/compte-en-attente" element={<AccountPending />} />
       <Route path="/compte-bloque" element={<AccountLocked />} />
-      <Route path="/mot-de-passe-oublie" element={<ComingSoonPublic title="Mot de passe oublié" task="tâche 4" />} />
+      <Route path="/mot-de-passe-oublie" element={<VersOubli />} />
+      <Route path="/forgot-password" element={<EcranOubli />} />
+      <Route path="/reset-password" element={<EcranReinitialisation />} />
 
       {/* Autres tâches : emplacements réservés */}
       <Route path="/catalogue" element={guarded("Catalogue", "tâche 6")} />

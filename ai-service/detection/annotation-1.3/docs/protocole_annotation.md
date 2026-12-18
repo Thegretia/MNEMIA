@@ -19,7 +19,7 @@ Au plus **une boîte par classe et par page**.
 6. Ne pas annoter les logos, signatures, tampons, noms d'établissement.
 
 ## Fichiers
-- Un fichier `<document_id>.txt` par image `<document_id>.png`. Plusieurs pages par document : `<document_id>_p1`, `_p2`.
+- Un fichier `SYN-MEM-NNNN.txt` par image `SYN-MEM-NNNN.png`. Plusieurs pages par document : `SYN-MEM-NNNN_p001`, `_p002`.
 - Page sans aucune zone (document « autre ») : `.txt` vide, pas de fichier manquant.
 - Ligne : `id xc yc w h`, valeurs entre 0 et 1, séparées par des espaces.
 - Contrôle : `python verifier_export.py dossier_images dossier_labels`

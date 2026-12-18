@@ -13,7 +13,7 @@ Les outils de `yolo/` lisent maintenant le corpus de la chaîne tel quel :
 | `eval_map.py` | les deux formats de prédictions, `decoupage.json` | mAP@0,5 et AP par classe, mémoires seulement |
 
 Un nom de fichier sans identifiant, ou un identifiant en double, est rejeté dans le rapport de `predict.py` ;
-il n'est plus renommé. `make_toy_dataset.py` numérote ses pages à partir de `MNM-450001`.
+il n'est plus renommé. `make_toy_dataset.py` numérote ses pages à partir de `MNM-350001`.
 
 Contrôle du 18/12 (`resultats/1_3_detection/yolo_depuis_corpus.json`) : `contract_to_yolo.py --corpus` produit
 181 pages d'entraînement et 45 de validation, et les 226 fichiers d'étiquettes sont identiques à ceux de

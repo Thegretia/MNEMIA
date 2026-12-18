@@ -14,8 +14,7 @@ et un code de sortie (0 = corpus valide, 1 = erreurs, 2 = usage incorrect).
 
 Exemples :
     python valider_corpus.py --racine data --manifeste data/documents.json
-    python valider_corpus.py --racine donnees --manifeste manifest.csv \
-        --phase inventaire --doc-id-regex "^DOC-[0-9a-f]{16}$"
+    python valider_corpus.py --racine donnees --manifeste manifest.csv --phase inventaire
     python valider_corpus.py --racine data --manifeste data/documents.json \
         --ecrire-empreintes data/MANIFEST.sha256
     python valider_corpus.py --racine data --manifeste data/documents.json \
@@ -45,8 +44,9 @@ SIGNATURES = [                                     # format lu dans les octets,
     (b"\x89PNG\r\n\x1a\n", "png"),
 ]
 EXTENSIONS = {".pdf": "pdf", ".jpg": "jpg", ".jpeg": "jpg", ".png": "png"}
-DOC_ID_CAHIER_RE = re.compile(r"^S[0-9]{2}_[MA]_[0-9]{4}_[0-9]{3}$")  # cahier v5.0 §6.4
-DOC_ID_RE = DOC_ID_CAHIER_RE            # regex active (modifiable avec --doc-id-regex)
+DOC_ID_CHAINE_RE = re.compile(r"^MNM-[0-9]{6}$")  # contrat de l'axe 1 (commun/contrats.py)
+DOC_ID_RE = DOC_ID_CHAINE_RE            # regex active (modifiable avec --doc-id-regex)
+PLAGE_REELLE = (400_001, 499_999)       # commun/corpus.py : documents réels (registre privé)
 SPLITS = {"train", "val", "test"}
 TYPES = {"memoire", "autre"}
 CHAMPS_COMPLETS = ("doc_id", "chemin", "split", "type_reel", "origine")
@@ -190,7 +190,7 @@ def valider_document(doc: dict, racine: Path, empreintes: dict[str, str],
         if doc.get(champ) in (None, ""):
             pb("ERREUR", "E_CHAMP_MANQUANT", f"champ obligatoire absent : {champ}")
     if doc.get("doc_id") and not DOC_ID_RE.match(did):
-        pb("ERREUR", "E_DOC_ID_FORMAT", "doc_id ne respecte pas S00_M_2026_001")
+        pb("ERREUR", "E_DOC_ID_FORMAT", "doc_id ne respecte pas le format MNM-XXXXXX")
     if doc.get("split") and doc["split"] not in SPLITS:
         pb("ERREUR", "E_SPLIT_INVALIDE", f"split « {doc['split']} » hors {sorted(SPLITS)}")
     if doc.get("type_reel") and doc["type_reel"] not in TYPES:
@@ -198,13 +198,11 @@ def valider_document(doc: dict, racine: Path, empreintes: dict[str, str],
     if doc.get("origine") and doc["origine"] != "synthetique":
         pb("ERREUR", "E_ORIGINE_NON_SYNTHETIQUE",
            "origine ≠ synthetique : interdit au dépôt (règle P0)")
-    if DOC_ID_CAHIER_RE.match(did) and doc.get("type_reel") in TYPES:
-        lettre = "M" if doc["type_reel"] == "memoire" else "A"
-        if did.split("_")[1] != lettre:
-            pb("ERREUR", "E_DOC_ID_INCOHERENT", f"doc_id annonce {did.split('_')[1]} "
-               f"mais type_reel = {doc['type_reel']}")
-        if did.startswith("S99") != (doc.get("origine") == "synthetique"):
-            pb("AVERT", "W_SOURCE_INCOHERENTE", "S99 est réservé aux sources synthétiques")
+    if DOC_ID_CHAINE_RE.match(did) and doc.get("origine"):
+        reel = PLAGE_REELLE[0] <= int(did[4:]) <= PLAGE_REELLE[1]
+        if reel != (doc["origine"] == "reel"):
+            pb("ERREUR", "E_DOC_ID_INCOHERENT", f"doc_id dans la plage {'réelle' if reel else 'synthétique'} "
+               f"mais origine = {doc['origine']}")
 
     etat = doc.get("etat_lecture")
     if etat and etat != "ok":
@@ -345,10 +343,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--logs", type=Path, default=Path("logs"), help="dossier du journal")
     ap.add_argument("--phase", choices=["inventaire", "complet"], default="complet",
                     help="inventaire : seuls doc_id et chemin sont exigés ; complet : tous les champs")
-    ap.add_argument("--doc-id-regex", help="regex du doc_id (défaut : format du cahier S99_M_2026_001)")
+    ap.add_argument("--doc-id-regex", help="regex du doc_id (défaut : contrat de l'axe 1, MNM-XXXXXX)")
     args = ap.parse_args(argv)
     global DOC_ID_RE, CHAMPS_OBLIGATOIRES
-    DOC_ID_RE = re.compile(args.doc_id_regex) if args.doc_id_regex else DOC_ID_CAHIER_RE
+    DOC_ID_RE = re.compile(args.doc_id_regex) if args.doc_id_regex else DOC_ID_CHAINE_RE
     CHAMPS_OBLIGATOIRES = CHAMPS_INVENTAIRE if args.phase == "inventaire" else CHAMPS_COMPLETS
 
     horodatage = datetime.now().strftime("%Y%m%d_%H%M%S")

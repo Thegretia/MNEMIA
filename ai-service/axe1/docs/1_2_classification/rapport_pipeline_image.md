@@ -13,7 +13,8 @@ L'identifiant `DOC-` + SHA-256 n'est plus calculé : il est lu dans le nom du fi
 est signalé (`doc_id_hors_contrat`) ; le manifeste facultatif est `documents.json` ou un CSV à colonne `doc_id`.
 
 Résultat du 18/12 sur le corpus synthétique : 490 pages en 320 x 224, 0 alerte, 7 s sur CPU
-(`resultats/1_2_classification/index_images_320x224.csv`).
+(`resultats/1_2_classification/index_images_320x224.csv`). Les index du lot60b ci-dessous
+(`index_images_224_lot60b_*.csv`) ont été convertis : colonne `doc_id` (`MNM-7020NN`) au lieu de `document_id` (`DOC-…`).
 
 
 **MNEMIA · Axe 1 · Sous-axe 1.2 Classification** · Auteure : MENEHENOUE Cyrielle Gladys

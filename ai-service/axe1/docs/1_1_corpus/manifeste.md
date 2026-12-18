@@ -205,7 +205,7 @@ Les améliorations prévues concernent notamment :
 ### Installation et utilisation
     # depuis ai-service/axe1/sous_axe_1_1_corpus/manifeste
     pip install -r ../../requirements.txt
-    python inventaire.py --entree ../../tests/fixtures/manifeste/donnees_test --sortie manifest.csv
+    python inventaire.py --entree ../../tests/fixtures/manifeste/donnees_test --sortie manifest.csv --registre registre_identifiants.json
     python verifier_manifeste.py --entree ../../tests/fixtures/manifeste/donnees_test --manifeste manifest.csv
 
 Pour d'autres documents, changer --entree et --sortie.
@@ -213,8 +213,10 @@ Attention : relancer l'inventaire remplace le CSV, y compris les colonnes
 remplies à la main.
 
 ### Règle du document_id
-- `DOC-` suivi des 16 premiers caractères du SHA-256 du contenu.
-- Le nom et le dossier du fichier ne changent pas l'identifiant.
+- Identifiant de la chaîne, `MNM-XXXXXX` (mise à jour du 18/12, voir `regles_identifiants.md`) :
+  document synthétique : lu dans le nom du fichier ; document réel : registre privé
+  (`--registre <privé>/registre_identifiants.json`), d'après le SHA-256 du contenu (`MNM-400001` et suivants).
+- Le nom et le dossier d'un fichier réel ne changent pas son identifiant.
 - Aucun nom de personne dans l'identifiant.
 
 ### Doublons

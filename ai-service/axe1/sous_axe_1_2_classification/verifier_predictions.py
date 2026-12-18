@@ -221,6 +221,7 @@ def verifier_appariement(nom, data, documents, rap, split=None, ids_attendus=Non
     orphelines = ids_pred - set(docs)
     if orphelines:
         par_casse = {_normaliser(i): i for i in docs}
+        # Ancien schéma DOC-<sha256[:16]> (abandonné le 18/12) : aide à la conversion vers MNM-XXXXXX.
         par_hash: dict[str, list[str]] = {}
         for i, d in docs.items():
             sha = d.get("sha256")

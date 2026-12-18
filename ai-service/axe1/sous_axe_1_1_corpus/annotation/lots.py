@@ -5,8 +5,9 @@ v2 (correctif) - même ligne de commande, mêmes colonnes de sortie, même grain
      donc le test scellé n'était plus réservé à 1.1 sans aucun message) ;
   2. exclut d'abord les fichiers illisibles (etat_lecture != ok) et les doublons de document_id (garde le 1er nom de fichier
      par ordre alphabétique) ; la liste est écrite dans <sortie>_exclus.csv avec le motif. Le contrôle du split ne porte
-     ensuite que sur les lignes retenues."""
-import csv, sys, random
+     ensuite que sur les lignes retenues.
+v3 (18/12) : un document_id hors contrat (autre que MNM-XXXXXX) est exclu avec le motif identifiant_hors_contrat."""
+import csv, re, sys, random
 A11 = ["HALIMATOU","MENEHENOUE","KWARISSA","TSAGUE","DASSI","KONO"]
 A13 = ["TCHAKOENG","TCHATCHOUANG","DILANGUE","DJONTU"]
 SPLITS_OK = ("train", "val", "test")
@@ -14,6 +15,8 @@ src, dst = sys.argv[1], sys.argv[2]
 tous = list(csv.DictReader(open(src, encoding="utf-8-sig")))
 exclus, vus, rows = [], set(), []
 for r in sorted(tous, key=lambda r: (r["document_id"], r.get("nom_fichier", ""))):
+    if not re.fullmatch(r"MNM-[0-9]{6}", r["document_id"]):
+        exclus.append([r["document_id"], r.get("nom_fichier", ""), "identifiant_hors_contrat"]); continue
     if r.get("etat_lecture", "ok") != "ok":
         exclus.append([r["document_id"], r.get("nom_fichier", ""), "illisible"]); continue
     if r["document_id"] in vus:

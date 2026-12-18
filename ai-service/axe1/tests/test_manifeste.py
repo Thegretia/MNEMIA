@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 from outils_corpus_reel import pdf_texte
 
+from commun.corpus import RegistreIdentifiants
 from sous_axe_1_1_corpus.manifeste.inventaire import COLONNES, bilan, ecrire_manifeste, inventorier
 from sous_axe_1_1_corpus.manifeste.verifier_manifeste import verifier
 
@@ -62,13 +63,37 @@ def test_etats_et_anomalies(corpus: Path) -> None:
     assert par_chemin["B/copie.pdf"]["document_id"] == par_chemin["A/memoire_01.pdf"]["document_id"]
 
 
-def test_identifiant_stable_au_renommage_et_au_deplacement(corpus: Path) -> None:
-    avant = {rec["chemin_relatif"]: rec["document_id"] for rec in inventorier(corpus)}
+def test_identifiant_stable_au_renommage_et_au_deplacement(corpus: Path, tmp_path: Path) -> None:
+    chemin_registre = tmp_path / "prive" / "registre_identifiants.json"
+    registre = RegistreIdentifiants(chemin_registre)
+    avant = {rec["chemin_relatif"]: rec["document_id"] for rec in inventorier(corpus, "real", registre)}
+    registre.enregistrer()
     (corpus / "C").mkdir()
     (corpus / "A" / "memoire_02.pdf").rename(corpus / "C" / "nouveau nom.pdf")
-    apres = {rec["chemin_relatif"]: rec["document_id"] for rec in inventorier(corpus)}
+    apres = {rec["chemin_relatif"]: rec["document_id"] for rec in inventorier(corpus, "real", RegistreIdentifiants(chemin_registre))}
     assert apres["C/nouveau nom.pdf"] == avant["A/memoire_02.pdf"]
-    assert all(i.startswith("DOC-") and len(i) == 20 for i in apres.values())
+    assert all(i.startswith("MNM-4") and len(i) == 10 for i in apres.values())
+
+
+def test_synthetique_identifie_par_le_nom(tmp_path: Path) -> None:
+    pdf_texte(tmp_path / "MNM-702001.pdf", graine=3)
+    pdf_texte(tmp_path / "SYN-MEM-0001_SCAN.pdf", graine=4)
+    lignes = {rec["nom_fichier"]: rec for rec in inventorier(tmp_path, "synthetic")}
+    assert lignes["MNM-702001.pdf"]["document_id"] == "MNM-702001"
+    assert lignes["SYN-MEM-0001_SCAN.pdf"]["document_id"] == ""
+    assert "identifiant_hors_contrat" in lignes["SYN-MEM-0001_SCAN.pdf"]["anomalie"]
+    ecrire_manifeste(list(lignes.values()), tmp_path / "m.csv")
+    erreurs, _ = verifier(tmp_path, tmp_path / "m.csv")
+    assert not [e for e in erreurs if "document_id" in e or "identifiant" in e]
+
+
+def test_verifier_contre_le_registre(corpus: Path, tmp_path: Path) -> None:
+    registre = RegistreIdentifiants(None)
+    ecrire_manifeste(inventorier(corpus, "real", registre), tmp_path / "manifest.csv")
+    assert verifier(corpus, tmp_path / "manifest.csv", registre)[0] == []
+    autre = RegistreIdentifiants(None)
+    autre.identifiant("0" * 64)  # registre décalé : les identifiants ne correspondent plus
+    assert any("registre" in e for e in verifier(corpus, tmp_path / "manifest.csv", autre)[0])
 
 
 def test_inventaire_deterministe(corpus: Path, tmp_path: Path) -> None:

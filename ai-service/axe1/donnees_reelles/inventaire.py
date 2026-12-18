@@ -23,6 +23,7 @@ import pdfplumber
 from rapidfuzz.distance import Indel
 
 from commun.config import RACINE_AXE1, Configuration, charger_configuration
+from commun.corpus import RegistreIdentifiants
 from commun.fichiers_json import ecrire_json
 from commun.hachage import sha256_fichier, sha256_texte
 from commun.journalisation import configurer_journal
@@ -48,9 +49,13 @@ class Fiche:
     erreur: str = ""
 
 
-def identifiant(sha256: str) -> str:
-    """Identifiant anonyme stable : il ne dépend que du contenu, jamais du nom du fichier."""
-    return "R" + sha256[:12]
+FICHIER_REGISTRE = "registre_identifiants.json"
+
+
+def identifiant(sha256: str, registre: RegistreIdentifiants) -> str:
+    """Identifiant de la chaîne (MNM-4xxxxx), attribué par le registre privé d'après le contenu :
+    il ne dépend jamais du nom du fichier, et deux copies exactes ont le même."""
+    return registre.identifiant(sha256)
 
 
 def texte_signature(chemin: Path, type_pdf: str, dpi: int) -> str:
@@ -63,9 +68,9 @@ def texte_signature(chemin: Path, type_pdf: str, dpi: int) -> str:
     return normaliser_signature_texte(MoteurTesseract("fra", psm=3).reconnaitre(normaliser_fond(image)).texte)
 
 
-def decrire(chemin: Path, racine: Path, dpi: int) -> Fiche:
+def decrire(chemin: Path, racine: Path, dpi: int, registre: RegistreIdentifiants) -> Fiche:
     sha = sha256_fichier(chemin)
-    fiche = Fiche(identifiant(sha), chemin.relative_to(racine).as_posix(), sha, chemin.stat().st_size)
+    fiche = Fiche(identifiant(sha, registre), chemin.relative_to(racine).as_posix(), sha, chemin.stat().st_size)
     try:
         fiche.nb_pages = compter_pages(chemin)
         fiche.type_pdf = detecter_type(chemin)
@@ -122,7 +127,9 @@ def empreinte_lot(sha_documents: list[str]) -> str:
 def inventorier(source: Path, prive: Path, config: Configuration) -> dict[str, Any]:
     parametres = config.section("donnees_reelles")
     chemins = sorted(p for p in source.rglob("*") if p.suffix.lower() == ".pdf")
-    fiches_brutes = [decrire(c, source, parametres["dpi_signature"]) for c in chemins]
+    registre = RegistreIdentifiants(prive / FICHIER_REGISTRE)
+    fiches_brutes = [decrire(c, source, parametres["dpi_signature"], registre) for c in chemins]
+    registre.enregistrer()
     journal.info("%d fichiers PDF décrits", len(fiches_brutes))
     copies_par_id: dict[str, list[Fiche]] = defaultdict(list)
     for fiche in fiches_brutes:

@@ -11,15 +11,23 @@ MobileNetV3, scans simulés, jeu YOLO) passent par ce module. Il garantit trois 
 
 Plages d'identifiants réservées (toutes au format du contrat) :
 
-* ``MNM-000001`` à ``MNM-399999`` : corpus principal (``construire_corpus``) ;
-* ``MNM-400001`` à ``MNM-449999`` : PDF de démonstration (``generer_pdf_demo``) ;
-* ``MNM-450001`` à ``MNM-499999`` : pages jouets du sous-axe 1.3 (``yolo/make_toy_dataset``) ;
-* ``MNM-500001`` à ``MNM-999999`` : scans simulés dérivés d'un document des deux
-  plages précédentes, identifiant source + 500000 (``simuler_scans``).
+* ``MNM-000001`` à ``MNM-199999`` : corpus principal (``construire_corpus``) ;
+* ``MNM-200001`` à ``MNM-299999`` : lots synthétiques nommés (exemples, lots d'annotation, générateurs
+  de couvertures) : lot ``LL`` (0 à 99), rang ``n`` (1 à 999) -> 200000 + 1000 x LL + n (``id_lot``) ;
+* ``MNM-300001`` à ``MNM-349999`` : PDF de démonstration (``generer_pdf_demo``) ;
+* ``MNM-350001`` à ``MNM-399999`` : pages jouets du sous-axe 1.3 (``yolo/make_toy_dataset``) ;
+* ``MNM-400001`` à ``MNM-499999`` : documents réels, numérotés par un registre privé (hors Git) qui
+  associe chaque SHA-256 à son identifiant (``RegistreIdentifiants``) ;
+* ``MNM-500001`` à ``MNM-899999`` : scans simulés d'un document synthétique, identifiant source + 500000
+  (``simuler_scans``). Un document réel n'a jamais de scan simulé.
+
+Lots nommés (``LOTS``) : 0 = couvertures d'exemple, 1 = lot60, 2 = lot60b, 3 = lot témoin 1.3,
+10 = couvertures générées (``couvertures_synthetiques``), 11 = documents « autre » provisoires.
 """
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -31,10 +39,13 @@ from commun.fichiers_json import lire_json
 
 MOTIF_DOC_ID = re.compile(r"^MNM-[0-9]{6}$")
 _MOTIF_DANS_NOM = re.compile(r"(MNM-[0-9]{6})")
-PLAGE_CORPUS = (1, 399_999)
-PLAGE_DEMO = (400_001, 449_999)
-PLAGE_JOUET = (450_001, 499_999)
+PLAGE_CORPUS = (1, 199_999)
+PLAGE_LOTS = (200_001, 299_999)
+PLAGE_DEMO = (300_001, 349_999)
+PLAGE_JOUET = (350_001, 399_999)
+PLAGE_REEL = (400_001, 499_999)
 DECALAGE_SCAN = 500_000
+LOTS = {"exemples": 0, "lot60": 1, "lot60b": 2, "lot_temoin": 3, "couvertures": 10, "autres_provisoires": 11}
 
 # Noms des classes en minuscules (cahier des charges, jeu YOLO) <-> classes du contrat.
 CLASSES_MINUSCULES = ["titre", "auteurs", "encadrants", "annee"]
@@ -67,12 +78,34 @@ def doc_id_depuis_nom(nom: str) -> str | None:
     return trouve.group(1) if trouve else None
 
 
+def id_lot(lot: int | str, rang: int) -> str:
+    """Identifiant du ``rang``-ième document (1 à 999) d'un lot nommé (numéro 0 à 99 ou nom de ``LOTS``)."""
+    numero_lot = LOTS[lot] if isinstance(lot, str) else int(lot)
+    if not 0 <= numero_lot <= 99 or not 1 <= rang <= 999:
+        raise ValueError(f"lot {lot!r} ou rang {rang} hors plage (lot 0 à 99, rang 1 à 999)")
+    return doc_id_de_numero(PLAGE_LOTS[0] - 1 + 1000 * numero_lot + rang)
+
+
+def plage_de(doc_id: str) -> str:
+    """Nom de la plage d'un identifiant : corpus, lots, demo, jouet, reel ou scan."""
+    n = numero(doc_id)
+    for nom, (debut, fin) in (
+        ("corpus", PLAGE_CORPUS),
+        ("lots", PLAGE_LOTS),
+        ("demo", PLAGE_DEMO),
+        ("jouet", PLAGE_JOUET),
+        ("reel", PLAGE_REEL),
+    ):
+        if debut <= n <= fin:
+            return nom
+    return "scan"
+
+
 def id_scan_simule(doc_id_source: str) -> str:
-    """Identifiant du scan simulé d'un document : numéro source + 500000."""
-    n = numero(doc_id_source)
-    if not PLAGE_CORPUS[0] <= n <= PLAGE_JOUET[1]:
-        raise ValueError(f"{doc_id_source} est déjà dans la plage des scans simulés")
-    return doc_id_de_numero(n + DECALAGE_SCAN)
+    """Identifiant du scan simulé d'un document synthétique : numéro source + 500000."""
+    if plage_de(doc_id_source) in ("reel", "scan"):
+        raise ValueError(f"{doc_id_source} : pas de scan simulé pour un document réel ou déjà scanné")
+    return doc_id_de_numero(numero(doc_id_source) + DECALAGE_SCAN)
 
 
 def id_source_du_scan(scan_id: str) -> str:
@@ -80,6 +113,50 @@ def id_source_du_scan(scan_id: str) -> str:
     if n <= DECALAGE_SCAN:
         raise ValueError(f"{scan_id} n'est pas un scan simulé")
     return doc_id_de_numero(n - DECALAGE_SCAN)
+
+
+class RegistreIdentifiants:
+    """Registre privé des documents réels : SHA-256 du contenu -> ``MNM-4xxxxx``.
+
+    Le premier contenu rencontré reçoit le premier numéro libre ; un contenu déjà vu garde son
+    identifiant (deux copies exactes ont donc le même). Le fichier JSON vit dans le dossier privé,
+    jamais dans Git : l'identifiant seul ne révèle ni le nom du fichier ni l'empreinte."""
+
+    def __init__(self, chemin: Path | None) -> None:
+        """``chemin`` None : registre en mémoire seulement (tests, inventaire jetable)."""
+        self.chemin = Path(chemin) if chemin is not None else None
+        self.par_sha: dict[str, str] = {}
+        if self.chemin is not None and self.chemin.exists():
+            contenu = json.loads(self.chemin.read_text(encoding="utf-8"))
+            self.par_sha = dict(contenu["identifiants"])
+        for doc_id in self.par_sha.values():
+            if plage_de(doc_id) != "reel":
+                raise ValueError(f"registre {self.chemin} : {doc_id} hors de la plage réelle")
+        if len(set(self.par_sha.values())) != len(self.par_sha):
+            raise ValueError(f"registre {self.chemin} : un identifiant est attribué à deux contenus")
+
+    def identifiant(self, sha256: str) -> str:
+        if not re.fullmatch(r"[0-9a-f]{64}", sha256):
+            raise ValueError("empreinte SHA-256 attendue (64 caractères hexadécimaux)")
+        if sha256 not in self.par_sha:
+            suivant = max((numero(i) for i in self.par_sha.values()), default=PLAGE_REEL[0] - 1) + 1
+            if suivant > PLAGE_REEL[1]:
+                raise ValueError("plage des documents réels épuisée")
+            self.par_sha[sha256] = doc_id_de_numero(suivant)
+        return self.par_sha[sha256]
+
+    def sha_de(self, doc_id: str) -> str | None:
+        return next((sha for sha, i in self.par_sha.items() if i == doc_id), None)
+
+    def enregistrer(self) -> None:
+        if self.chemin is None:
+            raise ValueError("registre en mémoire : aucun fichier où l'enregistrer")
+        self.chemin.parent.mkdir(parents=True, exist_ok=True)
+        contenu = {
+            "plage": [doc_id_de_numero(PLAGE_REEL[0]), doc_id_de_numero(PLAGE_REEL[1])],
+            "identifiants": dict(sorted(self.par_sha.items(), key=lambda kv: kv[1])),
+        }
+        self.chemin.write_text(json.dumps(contenu, indent=1) + "\n", encoding="utf-8")
 
 
 def boite_xywh(boite: dict[str, Any]) -> list[float]:

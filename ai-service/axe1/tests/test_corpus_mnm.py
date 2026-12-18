@@ -27,7 +27,7 @@ def test_identifiants_et_plages():
         with pytest.raises(ValueError):
             c.verifier_doc_id(faux)
     assert c.id_scan_simule("MNM-000123") == "MNM-500123"
-    assert c.id_scan_simule("MNM-400001") == "MNM-900001"
+    assert c.id_scan_simule("MNM-300001") == "MNM-800001"
     assert c.id_source_du_scan("MNM-500123") == "MNM-000123"
     with pytest.raises(ValueError):
         c.id_scan_simule("MNM-500123")
@@ -125,3 +125,52 @@ def test_validation_croisee_au_format_de_la_chaine(donnees, tmp_path):
     assert all(0 <= s <= 1 for s in hors_pli.values())
     assert resume["img_size"] == [320, 224] and resume["test_scelle_utilise"] is False
     assert set(resume["par_graine"]["11"]["auc_par_pli"]) == {"0", "1", "2", "3", "4"}
+
+
+def test_lots_nommes_et_plages():
+    assert c.id_lot("exemples", 1) == "MNM-200001" and c.id_lot("lot60b", 7) == "MNM-202007"
+    assert c.id_scan_simule(c.id_lot("lot60b", 7)) == "MNM-702007"
+    assert [c.plage_de(i) for i in ("MNM-000001", "MNM-202007", "MNM-300001", "MNM-350001", "MNM-400001", "MNM-702007")] == [
+        "corpus",
+        "lots",
+        "demo",
+        "jouet",
+        "reel",
+        "scan",
+    ]
+    for faux in ((100, 1), (0, 1000), ("inconnu", 1)):
+        with pytest.raises((ValueError, KeyError)):
+            c.id_lot(*faux)
+    with pytest.raises(ValueError):
+        c.id_scan_simule("MNM-400001")  # pas de scan simulé d'un document réel
+
+
+def test_registre_des_documents_reels(tmp_path):
+    chemin = tmp_path / "prive" / "registre_identifiants.json"
+    registre = c.RegistreIdentifiants(chemin)
+    a, b = registre.identifiant("a" * 64), registre.identifiant("b" * 64)
+    assert (a, b, registre.identifiant("a" * 64)) == ("MNM-400001", "MNM-400002", "MNM-400001")
+    registre.enregistrer()
+    relu = c.RegistreIdentifiants(chemin)
+    assert relu.identifiant("c" * 64) == "MNM-400003" and relu.sha_de("MNM-400002") == "b" * 64
+    with pytest.raises(ValueError):
+        relu.identifiant("pas une empreinte")
+    chemin.write_text(json.dumps({"identifiants": {"a" * 64: "MNM-000001"}}))
+    with pytest.raises(ValueError, match="plage"):
+        c.RegistreIdentifiants(chemin)
+
+
+def test_exemples_et_lot_temoin_aux_identifiants_de_la_chaine():
+    racine = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(racine / "sous_axe_1_1_corpus" / "generateurs" / "scans_synthetiques"))
+    import controler_lot
+
+    rapport = controler_lot.controler(racine / "sous_axe_1_1_corpus" / "exemples" / "couvertures", None)
+    assert rapport["nb_documents"] == 6 and rapport["nb_erreurs"] == 0
+    temoin = racine / "sous_axe_1_3_detection" / "format_yolo" / "lot_temoin"
+    assert sorted(p.stem for p in (temoin / "images").iterdir()) == [f"MNM-20300{i}" for i in range(1, 6)]
+    with open(racine / "resultats" / "1_1_corpus" / "correspondance_anciens_identifiants.csv", encoding="utf-8") as f:
+        lignes = list(csv.DictReader(f))
+    assert all(c.MOTIF_DOC_ID.match(ligne["doc_id"]) for ligne in lignes)
+    anciens = [ligne["ancien_identifiant"] for ligne in lignes]
+    assert len(anciens) == len(set(anciens))

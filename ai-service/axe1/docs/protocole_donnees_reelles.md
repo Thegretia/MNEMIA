@@ -11,7 +11,7 @@ Vérifier que la version figée v0.5.0, conçue et réglée sur le corpus synth�
 1. Les vrais mémoires portent des noms d'étudiants et d'encadrants. Ni PDF, ni nom de fichier, ni texte extrait n'entre dans le dépôt.
 2. Tout ce qui est nominatif reste dans le dossier privé du Drive : manifeste, prédictions, feuille d'annotation, file de vérification.
 3. Seuls les fichiers du sous-dossier `publiable` peuvent être commités : effectifs, temps, taux et intervalles.
-4. Les identifiants `R` suivis de 12 caractères hexadécimaux viennent du SHA-256 du contenu et ne révèlent pas le nom du fichier.
+4. Les identifiants des vrais mémoires sont ceux de la chaîne, `MNM-400001` à `MNM-499999`, attribués par le registre privé `<dossier privé>/registre_identifiants.json` d'après le SHA-256 du contenu : ils ne révèlent ni le nom du fichier ni l'empreinte, et le registre ne quitte pas le dossier privé (mise à jour du 18/12, avant : `R` suivi de 12 caractères hexadécimaux).
 5. Le traitement a lieu sur Colab, donc sur des serveurs de Google. L'enseignante a autorisé le travail sur ces données ; une confirmation écrite (un courriel suffit) doit couvrir le traitement sur Colab, l'indexation du texte intégral et la durée de conservation. Je ne suis pas juriste.
 
 ## 3 Inventaire et partage

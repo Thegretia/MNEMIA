@@ -40,7 +40,7 @@ def test_scan_sans_couche_texte(lot):
 
 def test_falsification_detectee(lot):
     src, out = lot
-    with open(out / "pdf" / "MNM-900002.pdf", "ab") as f:
+    with open(out / "pdf" / "MNM-800002.pdf", "ab") as f:
         f.write(b"%modif")
     r = verifier_scans.verifier(src, out)
     assert not r["conforme"]
@@ -49,8 +49,8 @@ def test_falsification_detectee(lot):
 
 def test_orphelins_detectes(lot):
     src, out = lot
-    shutil.copy(out / "pdf" / "MNM-900001.pdf", out / "pdf" / "INCONNU.pdf")
-    shutil.copy(src / "MNM-400001.pdf", src / "MNM-400099.pdf")
+    shutil.copy(out / "pdf" / "MNM-800001.pdf", out / "pdf" / "INCONNU.pdf")
+    shutil.copy(src / "MNM-300001.pdf", src / "MNM-300099.pdf")
     r = verifier_scans.verifier(src, out)
     assert any("hors manifeste" in g for g in r["erreurs_globales"])
     assert any("sans scan" in g for g in r["erreurs_globales"])
@@ -61,11 +61,11 @@ def test_garde_fou_n0(tmp_path):
     src.mkdir()
     d = fitz.open()
     d.new_page().insert_text((72, 72), "Mémoire réel quelconque")
-    d.save(src / "MNM-400001.pdf")
+    d.save(src / "MNM-300001.pdf")
     out = tmp_path / "scans"
     assert simuler_scans.main(["--sources", str(src), "--out", str(out)]) == 2
     man = json.loads((out / "scans_manifest.json").read_text(encoding="utf-8"))
-    assert man["nb_scans"] == 0 and man["refuses"][0]["doc_id"] == "MNM-400001"
+    assert man["nb_scans"] == 0 and man["refuses"][0]["doc_id"] == "MNM-300001"
     assert "N0" in man["refuses"][0]["erreur"]
 
 
@@ -115,7 +115,7 @@ def test_parametres_reproductibles():
 def test_boites_dans_la_page(lot):
     _, out = lot
     for a in json.loads((out / "annotations_scans.json").read_text(encoding="utf-8")):
-        assert a["doc_id"] == "MNM-9" + a["doc_id_source"][5:]
+        assert a["doc_id"] == "MNM-" + f"{int(a['doc_id_source'][4:]) + 500000:06d}"
         for b in a["boites"]:
             x, y, w, h = b["bbox"]
             assert x >= 0 and y >= 0 and w > 0 and h > 0

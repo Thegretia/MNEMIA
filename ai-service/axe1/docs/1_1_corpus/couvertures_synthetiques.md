@@ -20,7 +20,9 @@ Aucune donnée réelle, aucune image réelle. `source_kind = synthetic` dans `in
   `--box-mode label` inclut l'étiquette. À confirmer avec le guide de zones de Kono Tchoumba.
 - ENCADRANTS : une seule boîte englobe les deux colonnes (noms + fonctions). Matricule et option sont hors boîte.
 - ANNEE : le texte complet « Année académique : 2025-2026 ».
-- Identifiants : `SYN-MEM-0001` (mémoires), `SYN-AUT-0001` (autres, Tsague Tip). Option `--prefix`. À confirmer avec Halimatou.
+- Identifiants (depuis le 18/12) : ceux de la chaîne, par lot (`--lot`, défaut 10) : `MNM-210001`, `MNM-210002`… ;
+  les documents « autre » provisoires (`autres_provisoires.py`) sont au lot 11 (`MNM-211001`…) ; les 6 couvertures
+  d'exemple du dépôt sont au lot 0 (`MNM-200001` à `MNM-200006`). Voir `identifiants_chaine.md`.
 
 ## Commandes
 ```

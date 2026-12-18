@@ -108,13 +108,17 @@ def rapport_stage(rng):
 GABARITS = [facture, lettre, page_de_livre, affiche, rapport_stage]
 
 
-def generate_others(n, seed, out, prefix="PROV-AUT"):
+def generate_others(n, seed, out, lot=None):
+    """Documents « autre » provisoires, identifiants du lot 11 (MNM-211001…) ou du lot donné."""
+    from commun.corpus import LOTS, id_lot
+
+    lot = LOTS["autres_provisoires"] if lot is None else lot
     out = Path(out); (out / "images").mkdir(parents=True, exist_ok=True)
     rows = []
     for i in range(1, n + 1):
         rng = random.Random(seed * 100003 + i)
         g = GABARITS[(i - 1) % len(GABARITS)]
-        did = f"{prefix}-{i:04d}"
+        did = id_lot(lot, i)
         g(rng).save(out / "images" / f"{did}.png")
         rows.append([did, "synthetic", "autre", g.__name__, f"images/{did}.png", "true"])
     with open(out / "index.csv", "w", newline="", encoding="utf-8") as f:

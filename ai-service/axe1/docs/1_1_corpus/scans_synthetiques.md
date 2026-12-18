@@ -4,7 +4,7 @@
 
 * Le scan de `MNM-000123` s'appelle `MNM-500123` (numéro source + 500 000). Le suffixe `_SCAN` et les
   identifiants `SYN_M_` ne sont plus produits ; un fichier source dont le nom n'est pas un identifiant
-  `MNM-XXXXXX` est refusé. `generer_pdf_demo.py` numérote ses PDF à partir de `MNM-400001`.
+  `MNM-XXXXXX` est refusé. `generer_pdf_demo.py` numérote ses PDF à partir de `MNM-300001`.
 * Toutes les pages sont écrites en PNG au nommage de la chaîne (`pages/MNM-500123_p1.png`) ; le manifeste
   donne pour chaque page `image`, `largeur`, `hauteur` et `sha256`.
 * `--corpus` tire les PDF numériques du développement (jamais le test), au `dpi_rendu` de la chaîne, et écrit

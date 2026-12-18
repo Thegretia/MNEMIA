@@ -5,7 +5,7 @@ juste assez réaliste pour vérifier que conversion, entraînement, prédiction 
 
     python make_toy_dataset.py --out /tmp/toy --n 60
 Produit : <out>/pages/*.png, <out>/annotations.json, <out>/splits/{train,val}.json
-Identifiants : MNM-450001 et suivants (plage des jeux jouets, voir commun/corpus.py).
+Identifiants : MNM-350001 et suivants (plage des jeux jouets, voir commun/corpus.py).
 """
 from __future__ import annotations
 

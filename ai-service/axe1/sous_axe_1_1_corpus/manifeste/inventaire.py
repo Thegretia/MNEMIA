@@ -2,12 +2,17 @@
 
 Usage (depuis ai-service/axe1) :
     python -m sous_axe_1_1_corpus.manifeste.inventaire --entree <dossier> --sortie manifest.csv \
-        [--source-kind real|synthetic] [--bilan bilan_inventaire.json]
+        [--source-kind real|synthetic] [--registre <dossier privé>/registre_identifiants.json] [--bilan bilan.json]
 
 Règles (voir docs/1_1_corpus/regles_identifiants.md) :
 - tous les fichiers du dossier sont inventoriés, sauf les fichiers système
   (``.DS_Store``, ``Thumbs.db``, ``desktop.ini``, fichiers cachés) ;
-- ``document_id`` = ``DOC-`` + 16 premiers caractères du SHA-256 du contenu ;
+- ``document_id`` est l'identifiant de la chaîne, ``MNM-XXXXXX`` :
+  * document synthétique : lu dans le nom du fichier (``MNM-702001.pdf``) ; un nom sans identifiant
+    reçoit l'anomalie ``identifiant_hors_contrat`` et un ``document_id`` vide ;
+  * document réel (ou origine non précisée) : attribué par le registre privé, d'après le SHA-256 du
+    contenu (plage ``MNM-400001`` à ``MNM-499999``) ; deux copies exactes ont le même identifiant, un
+    renommage ou un déplacement ne le change pas. Le registre reste hors Git ;
 - les PDF et les images sont ouverts pour vérifier qu'ils se lisent ;
 - les autres formats sont gardés et signalés (Word à convertir, archive à extraire).
 """
@@ -16,10 +21,14 @@ import argparse
 import csv
 import hashlib
 import json
+import sys
 from collections import Counter
 from pathlib import Path
 
 import pymupdf
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from commun.corpus import RegistreIdentifiants, doc_id_depuis_nom
 
 COLONNES = ["document_id", "nom_fichier", "chemin_relatif", "taille_octets",
             "sha256", "etat_lecture", "source_kind", "document_type",
@@ -103,7 +112,9 @@ def lire_fichier(chemin):
     return "non_pris_en_charge", ["format_inconnu"]
 
 
-def inventorier(dossier, source_kind=""):
+def inventorier(dossier, source_kind="", registre=None):
+    """``registre`` : RegistreIdentifiants des documents réels (en mémoire si absent)."""
+    registre = registre if registre is not None else RegistreIdentifiants(None)
     lignes = []
     for chemin in lister_fichiers(dossier):
         ligne = dict.fromkeys(COLONNES, "")
@@ -113,8 +124,13 @@ def inventorier(dossier, source_kind=""):
         try:
             ligne["taille_octets"] = chemin.stat().st_size
             ligne["sha256"] = calculer_sha256(chemin)
-            ligne["document_id"] = "DOC-" + ligne["sha256"][:16]
             ligne["etat_lecture"], anomalies = lire_fichier(chemin)
+            if source_kind == "synthetic":
+                ligne["document_id"] = doc_id_depuis_nom(chemin.name) or ""
+                if not ligne["document_id"]:
+                    anomalies.append("identifiant_hors_contrat")
+            else:
+                ligne["document_id"] = registre.identifiant(ligne["sha256"])
         except OSError:
             ligne["etat_lecture"], anomalies = "inaccessible", ["acces_impossible"]
         ligne["anomalie"] = ";".join(anomalies)
@@ -158,14 +174,22 @@ def main():
     parser.add_argument("--source-kind", default="", choices=["", "real", "synthetic"],
                         help="valeur de la colonne source_kind")
     parser.add_argument("--bilan", help="fichier JSON des chiffres agrégés (sans noms)")
+    parser.add_argument("--registre", help="registre privé des documents réels (défaut : registre_identifiants.json "
+                                           "à côté du manifeste) ; à garder hors Git")
     args = parser.parse_args()
 
     dossier = Path(args.entree)
     if not dossier.is_dir():
         parser.error(f"dossier introuvable : {args.entree}")
 
-    lignes = inventorier(dossier, args.source_kind)
+    registre = None
+    if args.source_kind != "synthetic":
+        registre = RegistreIdentifiants(Path(args.registre) if args.registre
+                                        else Path(args.sortie).parent / "registre_identifiants.json")
+    lignes = inventorier(dossier, args.source_kind, registre)
     ecrire_manifeste(lignes, args.sortie)
+    if registre is not None:
+        registre.enregistrer()
     resume = bilan(lignes)
     if args.bilan:
         Path(args.bilan).parent.mkdir(parents=True, exist_ok=True)

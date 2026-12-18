@@ -6,7 +6,7 @@ tant que les PDF synthétiques de l'équipe ne sont pas disponibles. Chaque page
 
     python sous_axe_1_1_corpus/generateurs/scans_synthetiques/generer_pdf_demo.py --out data/synthetique/pdf --n 12
 Produit : <out>/<doc_id>.pdf et <out>/../annotations_sources.json (boîtes [x,y,w,h] à 200 dpi).
-Identifiants : MNM-400001 et suivants (plage réservée aux démonstrations, voir commun/corpus.py).
+Identifiants : MNM-300001 et suivants (plage réservée aux démonstrations, voir commun/corpus.py).
 """
 from __future__ import annotations
 
@@ -131,7 +131,7 @@ def main() -> None:
     ap.add_argument("--n", type=int, default=12)
     ap.add_argument("--seed", type=int, default=2026)
     ap.add_argument("--premier", type=int, default=PLAGE_DEMO[0],
-                    help="numéro du premier identifiant (plage MNM-400001 à MNM-499999 réservée aux démonstrations)")
+                    help="numéro du premier identifiant (plage MNM-300001 à MNM-349999 réservée aux démonstrations)")
     a = ap.parse_args()
     rng = random.Random(a.seed)
     a.out.mkdir(parents=True, exist_ok=True)

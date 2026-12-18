@@ -3,7 +3,8 @@
     python sous_axe_1_1_corpus/generateurs/scans_synthetiques/controler_lot.py --lot lot60b [--lot-precedent lot60] --out rapport_qualite_lot60b.md
 Contrôles : fichiers présents pour chaque doc_id ; source_kind=synthetic ; dimensions ; une boîte YOLO max par classe,
 dans l'image ; cohérence YOLO ↔ fields (IoU) ; règles du guide d'annotation (libellé « Thème : » ou « Année académique »
-inclus dans la boîte, année au format AAAA-AAAA) ; doc_id réutilisés avec un contenu différent d'un lot précédent.
+inclus dans la boîte, année au format AAAA-AAAA) ; doc_id réutilisés avec un contenu différent d'un lot précédent ;
+doc_id au format de la chaîne (MNM-XXXXXX).
 """
 from __future__ import annotations
 
@@ -17,6 +18,9 @@ from collections import Counter
 from pathlib import Path
 
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from commun.corpus import MOTIF_DOC_ID
 
 CLASSES = ["titre", "auteurs", "encadrants", "annee"]
 CHAMPS = {"THEME": 0, "TITRE": 0, "AUTEURS": 1, "ENCADRANTS": 2, "ANNEE": 3}
@@ -46,6 +50,8 @@ def controler(lot: Path, precedent: Path | None):
                 pb.append(f"fichier manquant : {p.relative_to(lot)}")
         if r.get("source_kind") != "synthetic":
             pb.append(f"source_kind={r.get('source_kind')!r} (N0 exige synthetic)")
+        if not MOTIF_DOC_ID.match(d or ""):
+            pb.append(f"identifiant hors contrat : {d!r} (attendu MNM-XXXXXX)")
         if pb:
             lignes.append({"doc_id": d, "erreurs": pb, "avertissements": avert}); continue
         W, H = Image.open(img).size
@@ -111,7 +117,7 @@ def en_markdown(r: dict, precedent: str | None) -> str:
     if precedent:
         n = len(r["doc_id_reutilises_contenu_different"])
         md.append(f"- doc_id identiques à {precedent} mais contenu différent : **{n}**"
-                  + (" → identifiants non stables entre versions : versionner (ex. SYN-MEM-v2-0001) ou figer v1." if n else ""))
+                  + (" → identifiants non stables entre versions : générer la nouvelle version dans un autre lot (--lot, plage MNM-2LLNNN, voir commun/corpus.py) ou figer v1." if n else ""))
     err = [d for d in r["documents"] if d["erreurs"]]
     if err:
         md += ["", "## Erreurs bloquantes", ""] + [f"- {d['doc_id']} : " + " ; ".join(d["erreurs"]) for d in err]

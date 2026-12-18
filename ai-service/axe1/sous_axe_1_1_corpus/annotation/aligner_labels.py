@@ -2,8 +2,9 @@
 """Copie des labels YOLO en les renommant pour qu'ils portent le MÊME nom que l'image (exigé par YOLO,
 LabelImg, CVAT et rapport_accord.py).
 
-Cas du lot60b : images SYN-MEM-0001_SCAN_p001.jpg  /  labels SYN-MEM-0001_SCAN.txt
-  python aligner_labels.py --images pages/ --labels labels/ --out labels_alignes/ --strip-suffix _p001
+Cas général (nommage de la chaîne) : images MNM-702001_p1.png  /  labels MNM-702001.txt
+  python aligner_labels.py --images pages/ --labels labels/ --out labels_alignes/ --strip-suffix _p1
+Fichiers à l'ancien nom (SYN-MEM-…, DOC-…) : les renommer d'abord avec renommer_vers_doc_id.py.
 """
 import argparse
 import shutil
@@ -13,7 +14,7 @@ ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDe
 ap.add_argument("--images", required=True)
 ap.add_argument("--labels", required=True)
 ap.add_argument("--out", required=True)
-ap.add_argument("--strip-suffix", default="_p001", help="suffixe de l'image absent du nom du label")
+ap.add_argument("--strip-suffix", default="_p1", help="suffixe de l'image absent du nom du label")
 a = ap.parse_args()
 
 out = Path(a.out)

@@ -1,4 +1,10 @@
 # Rapport de préparation OCR - Sous-axe 1.1, jour 1 (16/12/2026)
+
+> Note du 18/12/2026 : les identifiants cités ici (`SYN-MEM-…`, `DOC-…`, `_SCAN`) sont ceux de l'époque. Ils ont été
+> remplacés par ceux de la chaîne (`MNM-XXXXXX`) ; la correspondance est dans
+> `resultats/1_1_corpus/correspondance_anciens_identifiants.csv` (lot60b : `SYN-MEM-0007` -> `MNM-202007`,
+> `SYN-MEM-0007_SCAN` -> `MNM-702007`).
+
 Auteure : MATOUKAM CHOMSEM Mary · Lot examiné : **lot60b** (60 scans synthétiques N0, 150 dpi, 1240×1754)
 
 > **Périmètre et limite.** Ce rapport repose sur les fichiers de métadonnées (manifeste, annotations, rapports de vérification et de qualité). Les PDF/JPG des scans n'étaient pas disponibles : **aucun OCR n'a encore été lancé**. Les verdicts d'exploitabilité sont donc des *prévisions* issues des paramètres de dégradation, à confirmer par l'exécution de `verif_scans_ocr.py` sur les images.

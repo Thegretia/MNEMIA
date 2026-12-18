@@ -85,3 +85,16 @@ def test_lot_continue_apres_un_pdf_corrompu(tmp_path: Path) -> None:
     assert [e["doc_id"] for e in erreurs] == ["MNM-000002", "MNM-000004"]
     assert all(e["erreur"] and e["fichier"].endswith(".pdf") for e in erreurs)
     assert len(messages) == 2
+
+
+def test_lot_identifiants_de_la_chaine(tmp_path: Path) -> None:
+    """Un nom sans identifiant est rejeté, sauf si un registre de documents réels le numérote."""
+    from commun.corpus import RegistreIdentifiants
+
+    sans_id = _pdf_valide(tmp_path / "memoire depose.pdf")
+    avec_id = _pdf_valide(tmp_path / "MNM-000001.pdf")
+    resultats, erreurs = traiter_lot([sans_id, avec_id], lambda doc_id, chemin: {"doc_id": doc_id})
+    assert [r["doc_id"] for r in resultats] == ["MNM-000001"]
+    assert erreurs[0]["fichier"] == "memoire depose.pdf" and erreurs[0]["erreur"] == "IdentifiantHorsContrat"
+    resultats, erreurs = traiter_lot([sans_id, avec_id], lambda doc_id, chemin: {"doc_id": doc_id}, registre=RegistreIdentifiants(None))
+    assert sorted(r["doc_id"] for r in resultats) == ["MNM-000001", "MNM-400001"] and not erreurs

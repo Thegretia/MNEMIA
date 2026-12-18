@@ -87,7 +87,7 @@ def test_decoupage_sans_fuite_et_scellement(corpus: tuple[Path, Path, Path]) -> 
     assert dr.verifier(arg_verif) == []
     with tarfile.open(sortie / dr.NOM_ARCHIVE) as archive:
         noms = archive.getnames()
-    assert noms and all(n.startswith("DOC-") for n in noms), "les membres de l'archive sont anonymes"
+    assert noms and all(n.startswith("MNM-4") for n in noms), "les membres de l'archive sont anonymes"
 
 
 def test_archive_deterministe(corpus: tuple[Path, Path, Path], tmp_path: Path) -> None:

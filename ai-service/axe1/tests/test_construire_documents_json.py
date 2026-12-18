@@ -25,14 +25,14 @@ def test_identifiant_du_manifeste_et_support(tmp_path: Path) -> None:
     entree = manifeste(
         tmp_path / "m.csv",
         [
-            ["DOC-0000000000000001", "Mémoire DUPONT Jean.pdf", "a\\Mémoire DUPONT Jean.pdf", "synthetic", "memoire", "train", "scanne"],
-            ["DOC-0000000000000002", "b.pdf", "b.pdf", "synthetic", "autre", "validation", "numerique"],
-            ["DOC-0000000000000003", "c.jpg", "c.jpg", "synthetic", "autre", "test", ""],
-            ["DOC-0000000000000001", "copie.pdf", "copie.pdf", "synthetic", "memoire", "train", "scanne"],
+            ["MNM-202001", "Mémoire DUPONT Jean.pdf", "a\\Mémoire DUPONT Jean.pdf", "synthetic", "memoire", "train", "scanne"],
+            ["MNM-202002", "b.pdf", "b.pdf", "synthetic", "autre", "validation", "numerique"],
+            ["MNM-202003", "c.jpg", "c.jpg", "synthetic", "autre", "test", ""],
+            ["MNM-202001", "copie.pdf", "copie.pdf", "synthetic", "memoire", "train", "scanne"],
         ],
     )
     documents = construire_json(entree, tmp_path / "documents.json")
-    assert [d["doc_id"] for d in documents] == ["DOC-0000000000000001", "DOC-0000000000000002", "DOC-0000000000000003"]
+    assert [d["doc_id"] for d in documents] == ["MNM-202001", "MNM-202002", "MNM-202003"]
     assert "DUPONT" not in json.dumps([d["doc_id"] for d in documents]), "aucun nom de personne dans l'identifiant"
     assert [d["support"] for d in documents] == ["pdf_scanne", "pdf_numerique", "photo"]
     assert documents[0]["chemin"] == "a/Mémoire DUPONT Jean.pdf"
@@ -43,10 +43,11 @@ def test_identifiant_du_manifeste_et_support(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("ligne", "message"),
     [
-        (["DOC-0000000000000001", "a.pdf", "a.pdf", "synthetic", "incertain", "train", ""], "Type de document invalide"),
-        (["DOC-0000000000000001", "a.pdf", "a.pdf", "synthetic", "memoire", "", ""], "Split invalide"),
+        (["MNM-202001", "a.pdf", "a.pdf", "synthetic", "incertain", "train", ""], "Type de document invalide"),
+        (["MNM-202001", "a.pdf", "a.pdf", "synthetic", "memoire", "", ""], "Split invalide"),
         (["", "a.pdf", "a.pdf", "synthetic", "memoire", "train", ""], "document_id vide"),
-        (["DOC-0000000000000001", "a.docx", "a.docx", "synthetic", "memoire", "train", ""], "Extension non supportée"),
+        (["MNM-202001", "a.docx", "a.docx", "synthetic", "memoire", "train", ""], "Extension non supportée"),
+        (["DOC-0000000000000001", "a.pdf", "a.pdf", "synthetic", "memoire", "train", ""], "hors contrat"),
     ],
 )
 def test_lignes_refusees(tmp_path: Path, ligne: list[str], message: str) -> None:
@@ -58,8 +59,8 @@ def test_copies_dans_deux_splits_refusees(tmp_path: Path) -> None:
     entree = manifeste(
         tmp_path / "m.csv",
         [
-            ["DOC-0000000000000001", "a.pdf", "a.pdf", "synthetic", "memoire", "train", ""],
-            ["DOC-0000000000000001", "b.pdf", "b.pdf", "synthetic", "memoire", "test", ""],
+            ["MNM-202001", "a.pdf", "a.pdf", "synthetic", "memoire", "train", ""],
+            ["MNM-202001", "b.pdf", "b.pdf", "synthetic", "memoire", "test", ""],
         ],
     )
     with pytest.raises(ValueError, match="fuite"):

@@ -28,7 +28,7 @@ Valeurs séparées par des espaces, coordonnées entre 0 et 1.
 - Zone absente : aucune ligne.
 - Document « autre » : fichier .txt vide.
 - Noms de fichiers : doc_id du manifeste, identique pour l'image et le .txt
-  (_p1, etc. si plusieurs pages). Les fichiers du lot portent leur doc_id (DOC- + 16 premiers caractères du SHA-256 de l'image) ; l'ancienne numérotation page_00X est dans correspondance_noms.csv.
+  (_p1, etc. si plusieurs pages). Les fichiers du lot portent leur doc_id de la chaîne, lot 3 : MNM-203001 à MNM-203005 (depuis le 18/12) ; l'ancienne numérotation page_00X et l'ancien identifiant DOC-… sont dans correspondance_noms.csv.
 
 ## Lancer la vérification
 Testé avec Python 3.13.18. Depuis `ai-service/axe1` :

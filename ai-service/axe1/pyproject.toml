@@ -1,9 +1,6 @@
 [tool.ruff]
 line-length = 140
 target-version = "py312"
-# Export de notebook Colab (code commenté et commandes « ! ») : n'est pas du Python valide.
-# À convertir en script par son auteur ; exclu du lint en attendant.
-extend-exclude = ["sous_axe_1_1_corpus/generateurs/rendu_couvertures.py"]
 
 [tool.ruff.format]
 # Code intégré par la restructuration de décembre 2026 : mise en forme d'origine conservée.
@@ -14,11 +11,9 @@ exclude = [
     "sous_axe_1_1_corpus/annotation/controle.py",
     "sous_axe_1_1_corpus/annotation/lots.py",
     "sous_axe_1_1_corpus/controles/valider_corpus.py",
-    "sous_axe_1_1_corpus/controles/verifier_labels.py",
     "sous_axe_1_1_corpus/controles/verifier_scans_ocr.py",
     "sous_axe_1_1_corpus/generateurs/couvertures_synthetiques.py",
     "sous_axe_1_1_corpus/generateurs/rendu_pages.py",
-    "sous_axe_1_1_corpus/manifeste/construire_documents_json.py",
     "sous_axe_1_1_corpus/manifeste/enrichir_manifeste.py",
     "sous_axe_1_1_corpus/manifeste/fusionner_colonnes.py",
     "sous_axe_1_1_corpus/manifeste/inventaire.py",
@@ -134,8 +129,6 @@ python_version = "3.13"
 ignore_missing_imports = true
 warn_unused_ignores = true
 check_untyped_defs = true
-# Export de notebook Colab, pas du Python valide (voir [tool.ruff]).
-exclude = ["sous_axe_1_1_corpus/generateurs/rendu_couvertures\\.py"]
 
 # Code intégré par la restructuration de décembre 2026 : contenu conservé tel quel.
 # Exceptions à résorber par les auteurs ; n'en ajouter aucune nouvelle.

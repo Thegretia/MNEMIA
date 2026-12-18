@@ -15,6 +15,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 
 from commun.config import charger_configuration
+from commun.contrats import cible_label
 from commun.fichiers_json import ecrire_json, lire_json
 from commun.journalisation import configurer_journal
 from commun.metriques import choisir_seuil, metriques_binaires
@@ -100,7 +101,7 @@ def main() -> None:
     decoupage = lire_json(config.chemin("decoupages") / "decoupage.json")
     documents = {d["doc_id"]: d for d in lire_json(config.chemin("manifeste"))["documents"]}
     plis = {d: int(p) for d, p in decoupage["plis"].items()}
-    y = {d: int(documents[d]["label"] == "memoire") for d in plis}
+    y = {d: cible_label(documents[d]["label"]) for d in plis}
     modeles = sorted({e["modele"] for e in executions})
     synthese: dict[str, Any] = {"n_documents": len(y), "n_memoires": int(sum(y.values())), "modeles": {}, "comparaisons": {}}
 

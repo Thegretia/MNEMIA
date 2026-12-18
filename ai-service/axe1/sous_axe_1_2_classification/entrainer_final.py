@@ -14,7 +14,7 @@ from typing import Any
 import torch
 
 from commun.config import charger_configuration
-from commun.contrats import VERSION_CONTRAT
+from commun.contrats import VERSION_CONTRAT, label_predit
 from commun.fichiers_json import ecrire_json, lire_json
 from commun.journalisation import configurer_journal
 from sous_axe_1_2_classification.donnees import charger_jeu
@@ -39,7 +39,7 @@ def predictions_validation(bloc: dict[str, Any], hors_pli: dict[str, Any], grain
                     "score_texte": round(score_texte, 6),
                     "score_fusion": round(fusion, 6),
                     "seuil": round(bloc["seuil"], 6),
-                    "label_predit": "memoire" if fusion >= bloc["seuil"] else "autre",
+                    "label_predit": label_predit(fusion, bloc["seuil"]),
                     "modalites": ["image", "texte"],
                 },
             }

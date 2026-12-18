@@ -20,7 +20,7 @@ import pdfplumber
 import torch
 
 from commun.config import Configuration, charger_configuration
-from commun.contrats import COLONNES_CATALOGUE, SEPARATEUR_PERSONNES, VERSION_CONTRAT
+from commun.contrats import COLONNES_CATALOGUE, SEPARATEUR_PERSONNES, VERSION_CONTRAT, label_predit
 from commun.fichiers_json import ecrire_json
 from commun.hachage import sha256_fichier
 from commun.journalisation import configurer_journal
@@ -131,7 +131,7 @@ def traiter_document(
         seuil = modeles.seuil
     else:
         fusion, seuil = score_image, modeles.seuil_image_seule
-    label = "memoire" if fusion >= seuil else "autre"
+    label = label_predit(fusion, seuil)
     prediction: dict[str, Any] = {
         "doc_id": doc_id,
         "classification": {

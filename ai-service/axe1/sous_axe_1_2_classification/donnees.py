@@ -18,6 +18,7 @@ import pdfplumber
 from PIL import Image
 
 from commun.config import RACINE_AXE1, Configuration, charger_configuration
+from commun.contrats import cible_label
 from commun.fichiers_json import ecrire_json, lire_json
 from commun.journalisation import configurer_journal
 from commun.pretraitement_image import VARIANTES
@@ -107,7 +108,7 @@ def charger_jeu(config: Configuration | None = None) -> JeuClassification:
     journal.info("%d documents de développement chargés", len(ids))
     return JeuClassification(
         doc_ids=ids,
-        y=np.array([1 if d["label"] == "memoire" else 0 for d in documents]),
+        y=np.array([cible_label(d["label"]) for d in documents]),
         images=archive["images"][[position[i] for i in ids]],
         textes=[textes[i] for i in ids],
         plis=np.array([decoupage["plis"][i] for i in ids]),

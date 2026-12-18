@@ -11,6 +11,7 @@ from __future__ import annotations
 import io
 import math
 import random
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -101,6 +102,9 @@ def tourner_boite(boite: list[float], angle_deg: float, largeur: int, hauteur: i
     return [max(0.0, min(xs)), max(0.0, min(ys)), min(float(largeur), max(xs)), min(float(hauteur), max(ys))]
 
 
+DATE_FIGEE = time.strptime("2026-12-16", "%Y-%m-%d")
+
+
 def construire_pdf_scan(
     chemin_numerique: Path,
     chemin_scan: Path,
@@ -111,5 +115,15 @@ def construire_pdf_scan(
     """Écrit un PDF image dégradé à partir du PDF numérique et renvoie les pages dégradées."""
     pages = [degrader(p, parametres, graine + i) for i, p in enumerate(rendre_pages(chemin_numerique, dpi))]
     chemin_scan.parent.mkdir(parents=True, exist_ok=True)
-    pages[0].save(chemin_scan, format="PDF", save_all=True, append_images=pages[1:], resolution=float(dpi))
+    # Dates figées : sans elles, Pillow écrit l'heure courante dans le PDF et deux générations
+    # du même corpus n'ont pas la même empreinte (constaté le 18/12 : même sélection, autre SHA-256).
+    pages[0].save(
+        chemin_scan,
+        format="PDF",
+        save_all=True,
+        append_images=pages[1:],
+        resolution=float(dpi),
+        creationDate=DATE_FIGEE,
+        modDate=DATE_FIGEE,
+    )
     return pages

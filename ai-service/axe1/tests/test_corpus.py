@@ -77,3 +77,24 @@ def test_test_scelle_ne_coupe_pas_un_groupe() -> None:
 def test_fuite_detectee() -> None:
     with pytest.raises(RuntimeError):
         verifier_absence_fuite({"a": "G1", "b": "G1"}, {"a": "test", "b": "dev"})
+
+
+def test_pdf_scan_identique_a_chaque_generation(tmp_path: Path) -> None:
+    """Deux générations du même scan donnent les mêmes octets (dates du PDF figées)."""
+    import hashlib
+    import time
+
+    from reportlab.pdfgen.canvas import Canvas
+
+    from sous_axe_1_1_corpus.scan import ParametresDegradation, construire_pdf_scan
+
+    source = tmp_path / "num.pdf"
+    toile = Canvas(str(source), invariant=1)
+    toile.drawString(100, 700, "Page de test")
+    toile.save()
+    parametres = ParametresDegradation.tirer(random.Random(3))
+    construire_pdf_scan(source, tmp_path / "a" / "MNM-000001.pdf", 100, parametres, 7)
+    time.sleep(1.1)  # l'heure courante changerait l'empreinte si les dates n'étaient pas figées
+    construire_pdf_scan(source, tmp_path / "b" / "MNM-000001.pdf", 100, parametres, 7)
+    empreintes = {hashlib.sha256((tmp_path / n / "MNM-000001.pdf").read_bytes()).hexdigest() for n in ("a", "b")}
+    assert len(empreintes) == 1

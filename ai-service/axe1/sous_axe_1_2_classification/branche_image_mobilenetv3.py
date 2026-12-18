@@ -193,12 +193,21 @@ def selection_key(m05, val_loss, min_precision=0.7):
     return (m05["precision"] >= min_precision, round(m05["recall"], 6), round(m05["precision"], 6), -val_loss)
 
 
+def selection_key_auc(auc, val_loss):
+    """Choix du checkpoint indépendant du seuil : meilleure AUC de validation, puis plus petite perte.
+    Un modèle qui répond « memoire » à tout a une AUC de 0,5 : il ne peut plus gagner, quelle que soit
+    la précision atteinte (sur le corpus MNEMIA, aucune époque n'atteint la précision 0,7 de l'ancienne règle).
+    Le seuil se choisit ensuite sur cette même validation (choose_threshold, rappel cible)."""
+    a = -1.0 if auc is None or auc != auc else round(float(auc), 4)
+    return (a, -val_loss)
+
+
 def _fingerprint(rows):
     return hashlib.sha256("\n".join(sorted(r["doc_id"] for r in rows)).encode()).hexdigest()[:16]
 
 
 def train(train_rows, val_rows, out_dir, epochs=12, batch_size=16, lr=1e-3, seed=42, pretrained=True,
-          unfreeze_last=0, target_recall=0.90, min_precision=0.7, num_workers=0, device=None, split_source="inconnu", log_fn=print) -> dict:
+          unfreeze_last=0, target_recall=0.90, min_precision=0.7, selection="auc", num_workers=0, device=None, split_source="inconnu", log_fn=print) -> dict:
     """Entraîne la tête, garde le checkpoint au MEILLEUR RAPPEL de validation
     (égalité : meilleure précision, puis plus petite perte). Écrit poids, config.json, courbes, scores de validation."""
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
@@ -238,7 +247,7 @@ def train(train_rows, val_rows, out_dir, epochs=12, batch_size=16, lr=1e-3, seed
                "val_precision": m05["precision"], "val_f1": m05["f1"], "val_auc": auc_score(y_v, s_v), "seconds": round(time.time() - t0, 1)}
         hist.append(row)
         log_fn("ép {epoch:02d} | perte train {train_loss:.4f} val {val_loss:.4f} | rappel {val_recall:.3f} précision {val_precision:.3f} AUC {val_auc:.3f} | {seconds}s".format(**row))
-        key = selection_key(m05, vloss, min_precision)
+        key = selection_key_auc(row["val_auc"], vloss) if selection == "auc" else selection_key(m05, vloss, min_precision)
         if best_key is None or key > best_key:
             best_key, best = key, ep
             torch.save(model.state_dict(), out / WEIGHTS_FILE)
@@ -266,7 +275,7 @@ def train(train_rows, val_rows, out_dir, epochs=12, batch_size=16, lr=1e-3, seed
         "head": "classifier[3] = Linear(1280, 1)", "unfreeze_last_blocks": unfreeze_last,
         "img_size": IMG_SIZE, "mean": MEAN, "std": STD, "classes": CLASSES, "positive_class": "memoire",
         "score": "sigmoid(logit) = P(memoire)", "seed": seed, "epochs": epochs, "batch_size": batch_size, "lr": lr,
-        "pos_weight": float(pos_weight), "best_epoch": best, "selection_rule": f"précision val >= {min_precision}, puis meilleur rappel val, puis précision, puis perte", "min_precision": min_precision,
+        "pos_weight": float(pos_weight), "best_epoch": best, "selection_rule": ("meilleure AUC de validation, puis plus petite perte" if selection == "auc" else f"précision val >= {min_precision}, puis meilleur rappel val, puis précision, puis perte"), "selection": selection, "min_precision": min_precision,
         "threshold_val": thr, "threshold_target_recall": target_recall, "threshold_target_reached": reached,
         "metrics_val_at_0.5": binary_metrics(y_v, s_v, 0.5), "metrics_val_at_threshold": binary_metrics(y_v, s_v, thr), "auc_val": auc_score(y_v, s_v),
         "n_train": len(train_rows), "n_val": len(val_rows), "train_fingerprint": _fingerprint(train_rows), "val_fingerprint": _fingerprint(val_rows),

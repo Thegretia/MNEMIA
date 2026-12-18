@@ -20,7 +20,7 @@ ai-service/axe1/
 ├── contrats/                      schémas JSON des fichiers d'échange
 ├── commun/                        configuration, graines, hachage, contrats, métriques
 ├── sous_axe_1_1_corpus/           corpus synthétique, doublons, découpage, scellement, lisibilité
-│   ├── generateurs/               couvertures synthétiques, rendu des pages (rendu_couvertures.py : export de notebook, à convertir)
+│   ├── generateurs/               couvertures synthétiques, rendu des pages et des pages de garde
 │   ├── manifeste/                 inventaire, documents.json, vérification et enrichissement du manifeste
 │   ├── controles/                 validation du corpus, cohérence des labels, scans prêts pour l'OCR
 │   ├── annotation/                répartition en lots, contrôle des annotations, config/
@@ -111,7 +111,7 @@ La commande lit tous les `*.pdf` du dossier et écrit dans `<dossier_sorties>` :
 
 ## 7 Scripts des contributions intégrées
 
-Ces scripts se lancent depuis `ai-service/axe1`, comme des fichiers sauf quand la commande indique `python -m`. Leur mode d'emploi détaillé est dans `docs/`. `generateurs/rendu_couvertures.py` est un export de notebook Colab (lignes `!pip`) : il ne s'exécute pas tel quel et reste à convertir par son auteur.
+Ces scripts se lancent depuis `ai-service/axe1`, comme des fichiers sauf quand la commande indique `python -m`. Leur mode d'emploi détaillé est dans `docs/`.
 
 | Besoin | Commande | Documentation |
 |---|---|---|

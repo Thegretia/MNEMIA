@@ -1,4 +1,5 @@
 import csv
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 import pytest
@@ -12,7 +13,7 @@ def test_statut_page_aux_bornes() -> None:
     assert statut_page(None, 0.10) == "non_evalue"
 
 
-def _ecrire(chemin: Path, lignes: list[dict[str, object]]) -> None:
+def _ecrire(chemin: Path, lignes: Sequence[Mapping[str, object]]) -> None:
     with chemin.open("w", newline="", encoding="utf-8") as flux:
         ecrivain = csv.DictWriter(flux, fieldnames=list(lignes[0]))
         ecrivain.writeheader()

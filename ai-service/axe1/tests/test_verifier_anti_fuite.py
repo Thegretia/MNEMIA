@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 from pathlib import Path
+from typing import Any
 
 from sous_axe_1_1_corpus.controles.verifier_anti_fuite import (
     Rapport,
@@ -14,7 +15,7 @@ from sous_axe_1_1_corpus.controles.verifier_anti_fuite import (
 
 DEV = [f"MNM-00000{i}" for i in range(1, 9)]
 TEST = {"MNM-000009", "MNM-000010"}
-DECOUPAGE = {
+DECOUPAGE: dict[str, Any] = {
     "developpement": DEV,
     "plis": {i: k % 4 for k, i in enumerate(DEV)},
     "validation_pli": 0,

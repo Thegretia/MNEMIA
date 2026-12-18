@@ -1,34 +1,62 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { authApi, type Role, type User } from "../api/auth";
+import { type SessionUser, cookieSession, sessionUser, v1 } from "../api/v1";
+import { useToast } from "../components/Toast";
+import { ApiError } from "../api/client";
+import { authApi, type Role } from "../api/auth";
 import { setUnauthorizedHandler, tokenStore } from "../api/client";
 
 type Ctx = {
-  user: User | null;
+  user: SessionUser | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<User>;
-  logout: () => void;
+  login: (email: string, password: string) => Promise<SessionUser>;
+  logout: () => Promise<boolean>;
   hasRole: (...roles: Role[]) => boolean;
 };
 
 const AuthCtx = createContext<Ctx | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState<boolean>(!!tokenStore.get());
+  const [user, setUser] = useState<SessionUser | null>(null);
+  const [loading, setLoading] = useState<boolean>(cookieSession || !!tokenStore.get());
 
-  const logout = useCallback(() => { tokenStore.clear(); setUser(null); }, []);
+  const toast = useToast();
+  const clear = useCallback(() => { if (!cookieSession) tokenStore.clear(); setUser(null); }, []);
+  const logout = useCallback(async () => {
+    if (cookieSession) {
+      try { await v1("/auth/logout", "POST"); }
+      catch (error) {
+        if (!(error instanceof ApiError && error.status === 401)) {
+          toast("Déconnexion impossible. Réessayez.", "error");
+          return false;
+        }
+      }
+    }
+    clear();
+    return true;
+  }, [clear, toast]);
 
   useEffect(() => {
-    setUnauthorizedHandler(logout);
+    setUnauthorizedHandler(clear);
     return () => setUnauthorizedHandler(null);
-  }, [logout]);
+  }, [clear]);
 
   useEffect(() => {
-    if (!tokenStore.get()) return;
-    authApi.me().then(setUser).catch(() => tokenStore.clear()).finally(() => setLoading(false));
-  }, []);
+    if (!cookieSession && !tokenStore.get()) return;
+    let active = true;
+
+    (cookieSession ? sessionUser() : authApi.me())
+      .then(data => { if (active) setUser(data); })
+      .catch(() => { if (active) clear(); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [clear]);
 
   const login = useCallback(async (email: string, password: string) => {
+    if (cookieSession) {
+      const current = await sessionUser({ email, password });
+      setUser(current);
+      return current;
+    }
     const res = await authApi.login(email, password);
     tokenStore.set(res.access_token);
     setUser(res.user);

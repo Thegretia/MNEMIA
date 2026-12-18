@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import type { User } from "../api/auth";
+import type { SessionUser } from "../api/v1";
 import { useAuth } from "../auth/AuthContext";
 import { useBadges } from "../hooks/useBadges";
 import { Sidebar } from "../pages/navigation/naviagation.jsx";
@@ -43,7 +43,7 @@ function entreeActive(chemin: string): string | undefined {
 }
 
 /** Le menu attend nom et prénom séparés : le dernier mot du nom complet sert de prénom (« Ngo Bassa Line » → NL). */
-function versUtilisateurMenu(user: User | null): UtilisateurMenu | undefined {
+function versUtilisateurMenu(user: SessionUser | null): UtilisateurMenu | undefined {
   if (!user) return undefined;
   const mots = user.full_name.trim().split(/\s+/);
   const prenom = mots.length > 1 ? mots.pop() ?? "" : "";
@@ -63,7 +63,7 @@ export function MenuLateral({ ouvert, onFermer }: { ouvert?: boolean; onFermer?:
       actif={entreeActive(pathname)}
       onNavigate={(id) => navigate(CHEMINS[id] ?? "/catalogue")}
       onProfil={() => navigate("/profil")}
-      onLogout={() => { logout(); navigate("/connexion", { replace: true }); }}
+      onLogout={async () => { if (await logout()) navigate("/connexion", { replace: true }); }}
       ouvert={ouvert}
       onFermer={onFermer}
     />

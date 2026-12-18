@@ -1,3 +1,5 @@
+import Journal from "./pages/administration/Journal";
+import References from "./pages/administration/References";
 import { Route, Routes } from "react-router-dom";
 import { RequireAuth, RequireRole } from "./components/Guards";
 import { EcranImport, EcranMemoires, VersModification } from "./pages/EcransGestion";
@@ -74,8 +76,8 @@ export default function App() {
       } />
       <Route path="/statistiques" element={guarded("Statistiques", "tâche 17")} />
       <Route path="/comptes" element={guarded("Comptes et rôles", "tâche 18")} />
-      <Route path="/references" element={guarded("Listes de référence", "tâche 19")} />
-      <Route path="/journal" element={guarded("Journal", "tâche 20")} />
+      <Route path="/references" element={<References />} />
+      <Route path="/journal" element={<Journal />} />
       {/* Tâche 21 : Sauvegardes et restauration (administrateur seulement ; le backend doit refaire ce contrôle) */}
       <Route path="/sauvegardes" element={
         <RequireAuth>

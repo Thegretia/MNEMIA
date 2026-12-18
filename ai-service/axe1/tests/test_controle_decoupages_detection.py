@@ -197,3 +197,15 @@ def test_sortie_de_l_exporteur_du_depot_est_valide(tmp_path: Path) -> None:
     rapport = _controler(sortie)
     assert rapport.verdict == "VALIDE", rapport.erreurs
     assert rapport.mesures["images_val"] == len(VALIDATION)
+
+
+def test_noms_de_classes_canoniques_acceptes(tmp_path: Path) -> None:
+    """``titre, auteurs…`` (export de contract_to_yolo.py) est la même liste que ``THEME, AUTEURS…``."""
+    _ecrire_export(tmp_path)
+    contenu = yaml.safe_load((tmp_path / "data.yaml").read_text(encoding="utf-8"))
+    contenu["names"] = {0: "titre", 1: "auteurs", 2: "encadrants", 3: "annee"}
+    (tmp_path / "data.yaml").write_text(yaml.safe_dump(contenu), encoding="utf-8")
+    assert _controler(tmp_path).verdict == "VALIDE"
+    contenu["names"] = {0: "auteurs", 1: "titre", 2: "encadrants", 3: "annee"}
+    (tmp_path / "data.yaml").write_text(yaml.safe_dump(contenu), encoding="utf-8")
+    assert any("classes" in e for e in _controler(tmp_path).erreurs)

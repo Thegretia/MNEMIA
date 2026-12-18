@@ -44,6 +44,25 @@ python -m integration_recette.evaluer_test_scelle --autorise-par "Nom du respons
 4. `journal_ouverture.json` est écrit avant toute lecture ; les résultats arrivent dans `resultats/recette/test_scelle_resultats.json` et sont publiés tels quels, même si un objectif n'est pas atteint.
 5. Relancer le contrôle : le journal d'ouverture doit alors apparaître et bloquer toute seconde évaluation.
 
+## État au 18 décembre 2026
+
+Référence régénérée le 18/12 (branche `axe1/1.1-dassi-reprise-j3-j5`) : les preuves de validation de la
+classification ont été recalculées le jour même avec la variante image retenue. Contrôle du 18/12
+(`resultats/recette/controle_avant_ouverture.json`) : **NON PRET**, comme attendu à cette date.
+
+| Contrôle | Statut | Raison |
+|---|---|---|
+| Référence figée | ok | |
+| Archive scellée | ko | l'archive locale est une régénération (`b05e72a4…`), pas l'archive d'origine (`055aa314…`) |
+| Journal d'ouverture | ok | |
+| Promotion de la version | ko | aucune promotion nominative de v0.5.0 dans le registre |
+| Poids de la version | avertissement | poids hors dépôt, absents de l'environnement de contrôle |
+| Contrôle anti-fuite | ok | VALIDE |
+| Date d'ouverture | attente | avant le 20/12 |
+
+Restent à faire avant le 20/12 : retrouver l'archive d'origine (ou resceller sur décision du responsable), puis
+promouvoir nominativement la version évaluée.
+
 ## Points que le contrôle ne tranche pas
 
 La promotion de v0.5.0 par une personne nommée n'est pas faite tant que le registre n'a pas d'entrée de promotion : le contrôle l'affiche en échec. L'archive régénérée sur une autre machine n'a pas l'empreinte publiée (voir `1_1_corpus/controle_anti_fuite.md`) : seule l'archive d'origine est évaluable.

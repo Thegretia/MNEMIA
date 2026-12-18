@@ -29,7 +29,7 @@ Sans `--yolo`, le dossier est celui de la clé `chemins.yolo` de `configs/axe1.y
 | Fonds | les images `bg_*` (documents « autre » sans boîte) sont admises en `train` seulement et ne portent l'identifiant d'aucun document du test ou de la validation |
 | Étiquettes | une étiquette par image et inversement ; cinq champs par ligne, classe de 0 à 3, coordonnées dans [0 ; 1], largeur et hauteur positives ; une boîte au plus par classe |
 | Annotations | chaque étiquette égale, à 0,002 près, la conversion de la boîte de `annotations.json` |
-| data.yaml | classes dans l'ordre du contrat (THEME, AUTEURS, ENCADRANTS, ANNEE), parties `images/train` et `images/val`, aucune partie `test` |
+| data.yaml | classes dans l'ordre du contrat (THEME, AUTEURS, ENCADRANTS, ANNEE), comparées sous leur forme canonique (`THEME` et `titre` sont la classe 0), parties `images/train` et `images/val`, aucune partie `test` |
 
 ## Configuration figée
 
@@ -37,6 +37,19 @@ Sans `--yolo`, le dossier est celui de la clé `chemins.yolo` de `configs/axe1.y
 
 ## État au 18 décembre 2026
 
-Le contrôle est validé par 15 tests, dont un qui passe par `exporter_yolo` du dépôt (liens symboliques, `data.yaml` réel). Il n'a pas encore été exécuté sur l'export du corpus complet : cette exécution demande le dossier de données de l'axe et produit `configuration_detection_figee.json`. Tant que ce fichier n'est pas commité, la tâche n'est pas close.
+Le contrôle est validé par 16 tests, dont un qui passe par `exporter_yolo` du dépôt (liens symboliques, `data.yaml` réel).
 
-Limites : l'export produit par `contract_to_yolo.py` (annotations au format Label Studio) est contrôlé pour les parties, les doublons, les étiquettes et `data.yaml`, mais la comparaison aux coordonnées de `annotations.json` suppose le format du contrat de l'axe (`classe`, `x0`, `y0`, `x1`, `y1`).
+Exécution sur le corpus synthétique complet (18/12, branche `axe1/1.1-dassi-reprise-j3-j5`) :
+
+| Export contrôlé | Verdict | train | val | Étiquettes |
+|---|---|---|---|---|
+| `donnees_detection.exporter_yolo` (chaîne) | VALIDE | 181 | 45 | 226 |
+| `yolo/contract_to_yolo.py --corpus` | VALIDE | 181 | 45 | 226 |
+
+La configuration est figée dans `resultats/1_3_detection/configuration_detection_figee.json`. Les fichiers
+d'entrée qui la déterminent (`annotations.json`, `decoupage.json`, `doublons.json`) ont la même empreinte sur le PC
+du responsable et dans l'environnement de travail : le fichier figé vaut pour les deux. Avant chaque entraînement
+de YOLOv8n ou réglage du repli : `--verifier-figee`.
+
+Les deux exports écrivent les classes sous deux orthographes (`THEME` pour la chaîne, `titre` pour
+`contract_to_yolo.py`) ; le contrôle les compare sous leur forme canonique, comme `tests/test_regles_boites.py`.

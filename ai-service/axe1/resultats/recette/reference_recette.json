@@ -27,8 +27,8 @@
   },
   "preuves_validation_sha256": {
     "recette/mesure_o5_validation.json": "2162c06612bf35f4d2f4c004fd56259a6d691edac25cc38f6f1688f28937d488",
-    "1_2_classification/rapport_classification.json": "1d21f811bd728fdeb5de72672bb34e1b20690b8526b38c29b31a1f6a8df3c523",
-    "1_2_classification/fusion_calibree.json": "97a330bd9a64d5a13011eb1a5c0e097ab8ea5ec25e118964ea96f5c88ddfd87f",
+    "1_2_classification/rapport_classification.json": "44290c11c2428ff8864a39676570ffb5d7485b674021e42eadf474a3f9266127",
+    "1_2_classification/fusion_calibree.json": "3c4501fdc32515ca478381b95567950d4493cc916c6fd31de9358f9cfae24f1c",
     "1_3_detection/comparaison_detecteurs.json": "3a7866a1211a4cd8c78bf586c05f0b1062ff3c2bfd7c867d7132bf7c9474097e",
     "1_4_extraction/bout_en_bout_validation.json": "ee1db7d6743f61cb065214072be5145b3b0194cd91f0ee57da91baaa762759a9"
   },

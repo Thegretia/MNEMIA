@@ -42,6 +42,7 @@ from commun.contrats import CLASSES_ZONES
 from commun.fichiers_json import ecrire_json, lire_json
 from sous_axe_1_1_corpus.controles.verifier_anti_fuite import Rapport
 from sous_axe_1_3_detection.donnees_detection import ligne_yolo
+from sous_axe_1_3_detection.format_yolo.regles_boites import nom_canonique
 
 MOTIF_DOC_ID = re.compile(r"MNM-[0-9]{6}")
 PARTIES = ("train", "val")
@@ -67,8 +68,15 @@ class ExportYolo:
 
 
 def _normaliser_data_yaml(contenu: Mapping[str, Any]) -> dict[str, Any]:
-    """Retire le chemin absolu, propre à chaque machine, avant comparaison ou empreinte."""
-    return {k: v for k, v in contenu.items() if k != "path"}
+    """Retire le chemin absolu, propre à chaque machine, et ramène les noms de classes à leur forme canonique
+    avant comparaison ou empreinte (``THEME`` et ``titre`` donnent la même empreinte)."""
+    normalise = {k: v for k, v in contenu.items() if k != "path"}
+    noms = normalise.get("names")
+    if isinstance(noms, dict):
+        normalise["names"] = {int(k): nom_canonique(str(v)) for k, v in noms.items()}
+    elif isinstance(noms, list):
+        normalise["names"] = {i: nom_canonique(str(v)) for i, v in enumerate(noms)}
+    return normalise
 
 
 def lire_export(dossier: Path) -> ExportYolo:
@@ -209,14 +217,17 @@ def verifier_etiquettes(export: ExportYolo, annotations: Mapping[str, Mapping[st
 
 
 def verifier_data_yaml(export: ExportYolo, rapport: Rapport) -> None:
-    """Classes dans l'ordre du contrat, parties ``images/train`` et ``images/val``, aucune partie de test."""
+    """Classes dans l'ordre du contrat, parties ``images/train`` et ``images/val``, aucune partie de test.
+
+    Les noms sont comparés sous leur forme canonique (``format_yolo/regles_boites.nom_canonique``) : ``THEME``
+    (``donnees_detection``) et ``titre`` (``yolo/contract_to_yolo``) désignent la même classe 0."""
     contenu = export.data_yaml
     if not contenu:
         rapport.erreurs.append("data.yaml absent ou vide")
         return
     noms = contenu.get("names")
     liste = [noms[k] for k in sorted(noms)] if isinstance(noms, dict) else list(noms or [])
-    if liste != CLASSES_ZONES:
+    if [nom_canonique(str(n)) for n in liste] != [nom_canonique(n) for n in CLASSES_ZONES]:
         rapport.erreurs.append(f"data.yaml : classes {liste} différentes du contrat {CLASSES_ZONES}")
     if contenu.get("train") != "images/train" or contenu.get("val") != "images/val":
         rapport.erreurs.append("data.yaml : les parties doivent être images/train et images/val")

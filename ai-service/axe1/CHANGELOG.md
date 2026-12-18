@@ -50,6 +50,7 @@ Reprise des tâches J3 à J5 de DASSI (branche `axe1/1.1-dassi-reprise-j3-j5`) :
 
 - `sous_axe_1_3_detection/controle_decoupages_detection.py` (sous-axe `1.3`) : contrôle des découpages du jeu de détection (parties disjointes, absence de document du test, doublons, étiquettes, `data.yaml`) et gel de la configuration par empreintes, avec sa documentation et ses tests.
 - `integration_recette/reference_recette.py` (recette) : référence figée de la recette (`resultats/recette/reference_recette.json`) et contrôle des conditions d'ouverture du test scellé sans l'ouvrir, avec sa documentation et ses tests.
+- Intégration (auteur `aurelien-sema`) : noms de classes comparés sous leur forme canonique (`THEME` = `titre`) dans le contrôle et dans `yolo/detecteur.py`, qui refusait les poids entraînés sur l'export de la chaîne ; configuration de détection figée et contrôle exécutés sur le corpus (VALIDE, 181 + 45) ; référence de recette régénérée ; contrôle avant ouverture du 18/12 : NON PRET (archive d'origine, promotion).
 
 Outillage et documentation :
 

@@ -98,6 +98,17 @@ def test_poids_absents_ou_mauvaises_classes(tmp_path):
         Detecteur(modele=mauvais)
 
 
+def test_poids_entraines_par_la_chaine_acceptes():
+    """Les poids entraînés sur l'export de la chaîne portent THEME, AUTEURS… : même classes, autre orthographe."""
+    chaine = ModeleFactice([])
+    chaine.names = {0: "THEME", 1: "AUTEURS", 2: "ENCADRANTS", 3: "ANNEE"}
+    Detecteur(modele=chaine)
+    desordre = ModeleFactice([])
+    desordre.names = {0: "AUTEURS", 1: "THEME", 2: "ENCADRANTS", 3: "ANNEE"}
+    with pytest.raises(ModeleInvalide):
+        Detecteur(modele=desordre)
+
+
 def test_image_numpy_invalide():
     det = Detecteur(modele=ModeleFactice([]))
     with pytest.raises(EntreeInvalide):

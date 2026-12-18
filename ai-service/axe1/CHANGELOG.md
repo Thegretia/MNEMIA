@@ -9,6 +9,7 @@ Chaque pull request de l'axe ajoute au moins une ligne dans la section « Non pu
 ### Ajouté
 
 Branches intégrées le 17 décembre 2026 par `git merge --no-ff`, dans cet ordre. Les commits et leurs auteurs d'origine sont conservés dans l'historique Git : `git log --no-merges origin/axe1/integration..<branche>` les liste. Un auteur n'est cité ici que par son login GitHub, et seulement quand l'identifiant Git des commits est ce login ; sinon, consulter `git log`.
+
 - `nerge-mobilenet-entrainement` (sous-axe `1.2`, auteur : voir `git log`) : branche image MobileNetV3 (`branche_image_mobilenetv3.py`), générateur de documents « autre » provisoires (`autres_provisoires.py`), notebook d'entraînement Colab, documentation et tests.
 - `feature/axe1-texte-natif-prudencia` (sous-axes `1.1` à `1.4` et recette, 22 commits dont 21 signés `Claude` ; auteur : voir `git log`) : paquet `ai-service/axe1/` complet, du corpus synthétique à la version figée v0.5.0 (137 fichiers).
 - `tchatchouang-aelle-regles-identifiants` (sous-axe `1.3`, auteur : voir `git log`) : règles de construction des `document_id` (`docs/1_1_corpus/regles_identifiants.md`).

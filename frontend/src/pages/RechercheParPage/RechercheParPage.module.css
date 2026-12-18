@@ -1,0 +1,214 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  color: var(--couleur-primaire);
+}
+
+.intro {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--couleur-muet);
+}
+
+.colonnes {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.depot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 16px;
+  text-align: center;
+  background: var(--couleur-surface);
+  border: 1px dashed var(--couleur-bordure);
+  border-radius: var(--rayon, 8px);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.depotActif {
+  border-color: var(--couleur-accent);
+  background: var(--couleur-fond);
+}
+
+.icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: var(--couleur-fond);
+  border: 1px solid var(--couleur-bordure-douce);
+  border-radius: var(--rayon, 8px);
+}
+
+.titreDepot {
+  margin: 4px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.secondaire,
+.note,
+.meta {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--couleur-muet);
+}
+
+.fichierCharge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.apercu {
+  max-width: 180px;
+  height: auto;
+  border: 1px solid var(--couleur-bordure-douce);
+  border-radius: var(--rayon, 8px);
+}
+
+.nomFichier {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.bouton,
+.boutonPrincipal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--couleur-primaire);
+  background: var(--couleur-surface);
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon, 8px);
+  cursor: pointer;
+}
+
+.boutonPrincipal {
+  background: var(--couleur-accent);
+  border-color: var(--couleur-accent);
+}
+
+.masque {
+  display: none;
+}
+
+.resultat {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.vide,
+.squelette {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--couleur-muet);
+  border: 1px dashed var(--couleur-bordure);
+  border-radius: var(--rayon, 8px);
+}
+
+.squelette {
+  min-height: 120px;
+  justify-content: center;
+  background: var(--couleur-surface);
+}
+
+.vide p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.carte,
+.ligneProche {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  background: var(--couleur-surface);
+  border: 1px solid var(--couleur-bordure-douce);
+  border-radius: var(--rayon, 8px);
+}
+
+.theme {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  color: var(--couleur-primaire);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.titreSection {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.liste {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lienProche {
+  align-self: flex-start;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--couleur-primaire);
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .colonnes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .depot {
+    transition: none;
+  }
+}

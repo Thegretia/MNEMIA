@@ -80,7 +80,7 @@ describe("Interface 12 : Mes encadrements", () => {
     const link = await screen.findByRole("link", { name: new RegExp(theses[2].theme.replace(/[()]/g, "\\$&")) });
     expect(link).toHaveAttribute("href", "/memoires/13");
     await userEvent.click(link);
-    expect(await screen.findByRole("heading", { name: "Fiche mémoire", level: 2 })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Fiche mémoire", level: 1 })).toBeInTheDocument();
   });
 
   it("export CSV : exactement la liste affichée, avec le filtre annuel", async () => {

@@ -26,12 +26,14 @@ Exemple :
   python verifier_predictions.py --predictions resultats/1_2_classification/predictions_validation_regle.json \\
       --documents data/documents.json --ids-attendus data/ids_validation.txt
 """
+
 import argparse
 import json
 import re
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import TypeGuard
 
 from jsonschema import Draft202012Validator
 
@@ -41,8 +43,12 @@ SCHEMA_PAR_DEFAUT = RACINE_AXE1 / "contrats" / "predictions.schema.json"
 DOCUMENTS_PAR_DEFAUT = RACINE_DEPOT / "data" / "documents.json"
 # Vocabulaires de split rencontrés : CDC/README « val », règles d'identifiants « validation »
 SPLITS = {
-    "train": "train", "entrainement": "train", "apprentissage": "train",
-    "val": "val", "valid": "val", "validation": "val",
+    "train": "train",
+    "entrainement": "train",
+    "apprentissage": "train",
+    "val": "val",
+    "valid": "val",
+    "validation": "val",
     "test": "test",
 }
 
@@ -64,7 +70,7 @@ class Rapport:
         return not self.erreurs
 
 
-def _nombre(v):
+def _nombre(v: object) -> TypeGuard[int | float]:
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
@@ -215,7 +221,7 @@ def verifier_appariement(nom, data, documents, rap, split=None, ids_attendus=Non
     orphelines = ids_pred - set(docs)
     if orphelines:
         par_casse = {_normaliser(i): i for i in docs}
-        par_hash = {}
+        par_hash: dict[str, list[str]] = {}
         for i, d in docs.items():
             sha = d.get("sha256")
             if isinstance(sha, str) and len(sha) >= 16:
@@ -263,10 +269,14 @@ def verifier_appariement(nom, data, documents, rap, split=None, ids_attendus=Non
         rap.avert(f"[appariement] {len(hors)} prédiction(s) hors du jeu attendu : {_echantillon(hors)}")
 
     rap.stats.update(
-        fichier=nom, jeu=data.get("jeu") if isinstance(data, dict) else None,
+        fichier=nom,
+        jeu=data.get("jeu") if isinstance(data, dict) else None,
         modeles=data.get("modeles") if isinstance(data, dict) else None,
-        predictions=len(ids_pred), documents=len(docs), apparies=len(ids_pred & set(docs)),
-        orphelines=len(orphelines), jeu_attendu=len(cible) if strict else None,
+        predictions=len(ids_pred),
+        documents=len(docs),
+        apparies=len(ids_pred & set(docs)),
+        orphelines=len(orphelines),
+        jeu_attendu=len(cible) if strict else None,
         couverts=len(cible & ids_pred) if strict else None,
     )
 
@@ -286,7 +296,7 @@ def afficher(rap, max_details=10):
         if not msgs:
             continue
         print(f"\n{titre} ({len(msgs)})")
-        groupes = {}
+        groupes: dict[str, list[str]] = {}
         for m in msgs:
             groupes.setdefault(m.split("]")[0] + "]", []).append(m)
         for liste in groupes.values():
@@ -321,8 +331,11 @@ def main(argv=None):
     afficher(rap, args.max_details)
     if args.rapport_json:
         args.rapport_json.write_text(
-            json.dumps({"ok": rap.ok, "erreurs": rap.erreurs, "avertissements": rap.avertissements, "stats": rap.stats},
-                       ensure_ascii=False, indent=2),
+            json.dumps(
+                {"ok": rap.ok, "erreurs": rap.erreurs, "avertissements": rap.avertissements, "stats": rap.stats},
+                ensure_ascii=False,
+                indent=2,
+            ),
             encoding="utf-8",
         )
     return 0 if rap.ok else 1

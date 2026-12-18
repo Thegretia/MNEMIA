@@ -73,6 +73,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_2_classification/index_classifieur.md](1_2_classification/index_classifieur.md) | Construction de l'index d'entrée du classifieur (doc_id, label, image, texte, empreinte). |
 | [1_2_classification/rapport_index_classifieur.md](1_2_classification/rapport_index_classifieur.md) | Rapport de tâche du 17/12/2026 sur le manifeste et l'index du classifieur (chemins d'origine, avant restructuration). |
 | [1_2_classification/rapport_pipeline_image.md](1_2_classification/rapport_pipeline_image.md) | Pipeline image pour MobileNetV3 : étapes, choix de 224 x 224 et de la normalisation ImageNet, mode stretch aligné sur l'entraînement, mesures sur le lot60b et limites. |
+| [1_2_classification/validation_predictions.md](1_2_classification/validation_predictions.md) | Contrôle d'un `predictions.json` de classification : schéma, règles du cahier des charges non encodées dans le schéma, appariement par `doc_id`. |
 
 ## Sous-axe `1.3` : détection (`1_3_detection/`)
 

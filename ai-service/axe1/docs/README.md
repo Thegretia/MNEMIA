@@ -64,6 +64,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_1_corpus/decoupage_reel.md](1_1_corpus/decoupage_reel.md) | Chaîne complète des vrais mémoires, du Drive au lot scellé : groupes, exclusions, tirage stratifié, contrôles anti-fuite, archive déterministe et son SHA-256. |
 | [1_1_corpus/transcriptions.md](1_1_corpus/transcriptions.md) | Schéma des transcriptions de référence et génération de textes synthétiques reliés aux doc_id, avec les contrôles de cohérence. |
 | [1_1_corpus/annotation_j2/](1_1_corpus/annotation_j2/) | Livrables J2 de l'annotation (lot60b) : compte rendu, fiche d'échantillon de contrôle, anomalies remontées au sous-axe 1.3, mode d'emploi des scripts, modèle de registre des lots. |
+| [1_1_corpus/controle_anti_fuite.md](1_1_corpus/controle_anti_fuite.md) | Contrôle anti-fuite du découpage et du test scellé : règles vérifiées, fuite trouvée dans les caches le 18/12 et sa correction, résultat sur le corpus régénéré. |
 
 ## Sous-axe `1.2` : classification (`1_2_classification/`)
 

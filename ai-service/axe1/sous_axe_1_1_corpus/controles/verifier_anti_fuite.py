@@ -17,7 +17,7 @@ Les identifiants du test sont déduits de ``doublons.json`` (tous les documents)
 moins le développement : la liste du test n'est jamais lue dans l'archive.
 
 Usage, depuis ``ai-service/axe1`` (variable MNEMIA_AXE1_DONNEES positionnée) :
-    python -m sous_axe_1_1_corpus.controles.verifier_anti_fuite [--sortie rapport.json]
+    python -m sous_axe_1_1_corpus.controles.verifier_anti_fuite [--sortie rapport.json] [--purger-caches]
 Code de sortie : 0 si aucune erreur, 1 sinon.
 """
 
@@ -186,8 +186,16 @@ def verifier_tout(config: Configuration) -> Rapport:
 def main(argv: list[str] | None = None) -> int:
     analyseur = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     analyseur.add_argument("--sortie", type=Path, help="rapport JSON")
+    analyseur.add_argument("--purger-caches", action="store_true", help="retirer d'abord du dossier de caches les entrées du test")
     arguments = analyseur.parse_args(argv)
-    rapport = verifier_tout(charger_configuration())
+    config = charger_configuration()
+    if arguments.purger_caches:
+        from sous_axe_1_1_corpus.decoupage import purger_caches
+
+        groupes = lire_json(config.chemin("doublons"))["groupes"]
+        ids_test = set(groupes) - set(lire_json(config.chemin("decoupages") / "decoupage.json")["developpement"])
+        print(f"Caches purgés : {purger_caches(config, ids_test)}")
+    rapport = verifier_tout(config)
     resume = {"verdict": rapport.verdict, "erreurs": rapport.erreurs, "avertissements": rapport.avertissements, "mesures": rapport.mesures}
     if arguments.sortie:
         ecrire_json(arguments.sortie, resume)

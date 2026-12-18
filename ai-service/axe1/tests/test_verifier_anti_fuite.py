@@ -66,3 +66,25 @@ def test_identifiant_du_test_dans_un_artefact(tmp_path: Path) -> None:
     (tmp_path / "fuite.json").write_text('{"doc_id": "MNM-000010"}', encoding="utf-8")
     verifier_artefacts_publies([tmp_path], TEST, rapport)
     assert any("fuite.json" in e and "MNM-000010" in e for e in rapport.erreurs)
+
+
+def test_purge_des_caches_du_test(tmp_path: Path) -> None:
+    from commun.config import Configuration
+    from commun.fichiers_json import ecrire_json, lire_json
+    from sous_axe_1_1_corpus.decoupage import purger_caches
+
+    config = Configuration(brute={"chemins": {"caches": "caches"}}, racine_donnees=tmp_path)
+    caches = tmp_path / "caches"
+    caches.mkdir()
+    ecrire_json(caches / "signatures_texte_couverture.json", {"MNM-000001": "memoire dev", "MNM-000010": "memoire test"})
+    ecrire_json(caches / "complements_generation.json", {"MNM-000009": {}, "MNM-000002": {}})
+    ecrire_json(
+        caches / "doublons_injectes_verite.json",
+        [{"doc_id": "MNM-000010", "source": "MNM-000009"}, {"doc_id": "MNM-000006", "source": "MNM-000002"}],
+    )
+    retirees = purger_caches(config, TEST)
+    assert retirees == {"complements_generation.json": 1, "signatures_texte_couverture.json": 1, "doublons_injectes_verite.json": 1}
+    assert list(lire_json(caches / "signatures_texte_couverture.json")) == ["MNM-000001"]
+    rapport = Rapport()
+    verifier_artefacts_publies([caches], TEST, rapport)
+    assert rapport.verdict == "VALIDE"

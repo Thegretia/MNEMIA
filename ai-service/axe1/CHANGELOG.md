@@ -10,6 +10,8 @@ Chaque pull request de l'axe ajoute au moins une ligne dans la section « Non pu
 
 - `sous_axe_1_3_detection/yolo/entrainement_reproductible.py` et `docs/1_3_detection/environnement_yolo.md` : entraînement de YOLOv8n avec environnement décrit, journal et reprise automatique, avec ses tests.
 - `sous_axe_1_4_extraction/benchmark_ocr.py` et `docs/1_4_extraction/benchmark_ocr.md` : benchmark reproductible du temps CPU de Tesseract et d'EasyOCR, avec ses tests. Aucune mesure du projet n'est encore produite.
+- Branche image retenue de la classification : `ModeleMobileNetStandardiseAugmente` (`mobilenetv3_std_aug`, vignettes standardisées, augmentation, 40 époques), désignée dans `configs/axe1.yaml` (`classification.branche_image`) ; `analyse.py`, `fusion.py` et `rapport_classification.py` la lisent ; relance complète : AUC 0,867 en validation croisée (le 18/12, branche `axe1/j3-cloture`, auteur `aurelien-sema`).
+- `docs/validation_j3.md` : état des tâches du jour 3.
 
 Branches intégrées le 17 décembre 2026 par `git merge --no-ff`, dans cet ordre. Les commits et leurs auteurs d'origine sont conservés dans l'historique Git : `git log --no-merges origin/axe1/integration..<branche>` les liste. Un auteur n'est cité ici que par son login GitHub, et seulement quand l'identifiant Git des commits est ce login ; sinon, consulter `git log`.
 

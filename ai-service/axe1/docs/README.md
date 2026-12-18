@@ -18,6 +18,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [rapport_axe1.pdf](rapport_axe1.pdf) | Rapport de l'axe 1 au format PDF. |
 | [validation_j1.md](validation_j1.md) | Bilan de validation des dix-sept tâches du jour 1 : livrable, preuve (tests et mesures), statut, avec la régénération du corpus et la mesure de lisibilité de toutes les pages scannées. |
 | [validation_j2.md](validation_j2.md) | Bilan de la reprise des onze tâches du jour 2 non faites à l'audit : livrable, preuve, constat principal par personne, et ce qui reste hors de portée. |
+| [validation_j3.md](validation_j3.md) | État des dix-neuf tâches du jour 3 (détection) au 18/12 à 13 h 30 : faites, anticipées, partielles, à faire, et travaux qui avancent les jours suivants. |
 | [environnement_reproductibilite.md](environnement_reproductibilite.md) | Contrôle des versions installées, des conflits entre les dépendances de la racine et de l'axe, du matériel et de la reproductibilité à graine fixe. |
 | [guide_integration_axes_2_3.md](guide_integration_axes_2_3.md) | Guide d'intégration du pipeline pour les axes 2 et 3 : installation, appel, sorties et correspondance avec la base, performances mesurées, limites et licences. |
 | [etat_livraison_v0.5.0.md](etat_livraison_v0.5.0.md) | État de l'axe 1 au 17 décembre 2026 : travaux terminés, étapes restantes, protocole des étapes finales et limites connues. |

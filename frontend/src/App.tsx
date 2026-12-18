@@ -5,6 +5,7 @@ import AccountLocked from "./pages/AccountLocked";
 import AccountPending from "./pages/AccountPending";
 import { EcranOubli, EcranReinitialisation, VersOubli } from "./pages/EcransMotDePasse";
 import Backups from "./pages/Backups";
+import Supervisions from "./pages/Supervisions";
 import ConfirmEmail from "./pages/ConfirmEmail";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
@@ -63,7 +64,14 @@ export default function App() {
       <Route path="/administration" element={guarded("Administration")} />
       {/* Tâche 11 : Mon profil (tout utilisateur connecté) */}
       <Route path="/profil" element={<RequireAuth><Profile /></RequireAuth>} />
-      <Route path="/encadrements" element={guarded("Mes encadrements", "tâche 12")} />
+      {/* Tâche 12 : Mes encadrements (rôle Enseignant ; le backend doit refaire ce contrôle) */}
+      <Route path="/encadrements" element={
+        <RequireAuth>
+          <RequireRole roles={["enseignant"]} action="consulter les encadrements" reserved="aux enseignants">
+            <Supervisions />
+          </RequireRole>
+        </RequireAuth>
+      } />
       <Route path="/statistiques" element={guarded("Statistiques", "tâche 17")} />
       <Route path="/comptes" element={guarded("Comptes et rôles", "tâche 18")} />
       <Route path="/references" element={guarded("Listes de référence", "tâche 19")} />

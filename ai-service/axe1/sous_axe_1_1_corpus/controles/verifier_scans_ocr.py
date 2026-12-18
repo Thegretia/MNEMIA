@@ -43,8 +43,15 @@ def sans_accents(texte):
     return " ".join("".join(c for c in texte if not unicodedata.combining(c)).split())
 
 
+# « Directeur de mémoire » figure aussi sur des couvertures « autre » (projet tutoré, rapport de stage) :
+# c'est un rôle, pas le type du document. Exécution du 18/12 : 11 « autre » signalés à tort pour cette raison.
+ROLES_NEUTRES = ["directeur de memoire", "directrice de memoire"]
+
+
 def predit_memoire(texte):
     simple = sans_accents(texte)
+    for role in ROLES_NEUTRES:
+        simple = simple.replace(role, " ")
     return any(mot in simple for mot in MOTS_MEMOIRE)
 
 def pick(d, key):

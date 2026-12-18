@@ -36,6 +36,12 @@ def test_mentions_du_memoire() -> None:
     assert not predit_memoire("Projet tutoré, Licence 3. École nationale, thème : réseaux")
 
 
+def test_directeur_de_memoire_ne_fait_pas_un_memoire() -> None:
+    assert not predit_memoire("PROJET TUTORÉ, Licence Physique\nDirecteur de mémoire :\nPr MÉWA")
+    assert not predit_memoire("Rapport de stage\nDirectrice de mémoire : Dr X")
+    assert predit_memoire("Mémoire de fin d'études\nDirecteur de mémoire : Pr Y")
+
+
 def test_quality_et_champs() -> None:
     gris = np.full((1200, 900), 255, dtype=np.uint8)
     gris[200:220, 100:800] = 0

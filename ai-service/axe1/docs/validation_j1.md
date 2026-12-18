@@ -23,7 +23,7 @@ Contrôle global sur `axe1/integration` après fusion : voir la dernière ligne 
 | 13 | DJONTU MOAFO Géraud-René | Scans simulés rattachés aux doc_id | `generateurs/scans_synthetiques/` | `tests/test_scans_synthetiques.py` (7) ; 60 scans du lot60b rattachés | Validée |
 | 14 | FOUODJI TAKO Prudencia | Texte natif sélectionnable, existence des champs | `sous_axe_1_4_extraction/analyse_texte_natif.py`, rapport | `tests/test_analyse_texte_natif.py` (3) | Validée ; seuls des agrégats de son analyse des vrais mémoires sont dans le dépôt (protocole des données réelles) |
 | 15 | LINAMOU Guy Aristide | Lisibilité des scans, prétraitement minimal | `lot_lisible.py`, `lot_scanne_lisible.csv`, `parametres_pretraitement.yaml` | `tests/test_lot_lisible.py` (5) ; CER mesuré sur toutes les pages scannées (voir plus bas) | Validée |
-| 16 | MATOUKAM CHOMSEM Mary | Pages scannées exploitables par l'OCR et classées correctement | `controles/verifier_scans_ocr.py`, rapport du jour 1 | `tests/test_verifier_scans_ocr.py` (3) ; OCR lancé le 18/12 sur les scans du développement (voir plus bas) | Validée |
+| 16 | MATOUKAM CHOMSEM Mary | Pages scannées exploitables par l'OCR et classées correctement | `controles/verifier_scans_ocr.py`, rapport du jour 1 | `tests/test_verifier_scans_ocr.py` (5) ; 203 scans du développement : 202 exploitables, labels cohérents après correction de la règle (voir plus bas) | Validée |
 | 17 | BEBEY DOUALA Loic | Arborescence du corpus, documents.json | `manifeste/construire_documents_json.py` (identifiant `document_id`), `manifeste.md` | `tests/test_construire_documents_json.py` (6) | Validée |
 
 ## Mesures du 18/12
@@ -48,3 +48,6 @@ Audit sur les 490 documents du développement régénéré : VALIDE, 0 erreur ; 
 
 ### Lisibilité des pages scannées (LINAMOU, MATOUKAM)
 CER de Tesseract mesuré sur les 831 pages scannées du développement (698 de plus qu'avant) : 813 exploitables (97,8 %), 18 non exploitables, 0 non évaluée ; CER moyen 0,7 % avec le prétraitement « fond », 12,5 % sans. Détail : `docs/1_1_corpus/lot_scanne_lisible.md` §4.
+
+### Contrôle OCR des scans (MATOUKAM)
+Exécution sur les 203 scans du développement (`resultats/1_1_corpus/controle_ocr_scans_20261218.csv`) : 202 exploitables, 1 non (MNM-000400 : la segmentation automatique de Tesseract ne lit rien, alors que `--psm 6` lit la page sans erreur) ; confiance médiane 94 %. 11 documents « autre » signalés à tort parce que leur couverture porte « Directeur de mémoire » : la règle du contrôle est corrigée et vérifiée sur les 490 couvertures de vérité. Détail : `docs/1_4_extraction/rapport_preparation_ocr_jour1.md` §6.

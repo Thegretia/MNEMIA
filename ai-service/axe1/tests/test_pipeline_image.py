@@ -12,10 +12,7 @@ from PIL import Image
 
 def _charger_module():
     """Charge pipeline_image.py par son chemin (indépendant du rangement des paquets)."""
-    chemin = (
-        pathlib.Path(__file__).resolve().parents[1]
-    
-    )
+    chemin = pathlib.Path(__file__).resolve().parents[1]
     spec = importlib.util.spec_from_file_location("pipeline_image", chemin)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

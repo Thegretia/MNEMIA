@@ -48,9 +48,7 @@ def charger_page(chemin, page: int = 1, dpi: int = 150) -> Image.Image:
         with pymupdf.open(chemin) as doc:
             if not 1 <= page <= len(doc):
                 raise ValueError(f"page {page} absente ({len(doc)} pages)")
-            pix = doc[page - 1].get_pixmap(
-                matrix=pymupdf.Matrix(dpi / 72, dpi / 72), alpha=False
-            )
+            pix = doc[page - 1].get_pixmap(matrix=pymupdf.Matrix(dpi / 72, dpi / 72), alpha=False)
             return Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
     if chemin.suffix.lower() in EXTENSIONS_IMAGES:
         with Image.open(chemin) as im:
@@ -61,18 +59,14 @@ def charger_page(chemin, page: int = 1, dpi: int = 150) -> Image.Image:
 
 def en_rvb(image: Image.Image) -> Image.Image:
     """Convertit en RVB ; une transparence est posée sur fond blanc."""
-    if image.mode in ("RGBA", "LA") or (
-        image.mode == "P" and "transparency" in image.info
-    ):
+    if image.mode in ("RGBA", "LA") or (image.mode == "P" and "transparency" in image.info):
         rgba = image.convert("RGBA")
         fond = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
         return Image.alpha_composite(fond, rgba).convert("RGB")
     return image.convert("RGB")
 
 
-def redimensionner(
-    image: Image.Image, taille: int = TAILLE, mode: str = "letterbox"
-) -> Image.Image:
+def redimensionner(image: Image.Image, taille: int = TAILLE, mode: str = "letterbox") -> Image.Image:
     """Redimensionne en carré `taille` x `taille`.
 
     letterbox : ratio conservé, centré sur fond blanc (pas de déformation).
@@ -98,9 +92,7 @@ def normaliser(image: Image.Image) -> np.ndarray:
     return np.ascontiguousarray(pixels.transpose(2, 0, 1), dtype=np.float32)
 
 
-def preparer_image(
-    chemin, page: int = 1, dpi: int = 150, taille: int = TAILLE, mode: str = "letterbox"
-) -> np.ndarray:
+def preparer_image(chemin, page: int = 1, dpi: int = 150, taille: int = TAILLE, mode: str = "letterbox") -> np.ndarray:
     """Chaîne complète : fichier -> tableau (3, taille, taille) prêt pour MobileNetV3."""
     image = en_rvb(charger_page(chemin, page=page, dpi=dpi))
     return normaliser(redimensionner(image, taille=taille, mode=mode))
@@ -146,9 +138,7 @@ def traiter_dossier(src, out, manifest=None, mode="letterbox", dpi=150, apercus=
             if col is None:
                 raise SystemExit("colonne document_id introuvable dans le manifeste")
             ids = {r[col] for r in lecteur}
-    fichiers = sorted(
-        p for p in src.iterdir() if p.suffix.lower() in EXTENSIONS_IMAGES | {".pdf"}
-    )
+    fichiers = sorted(p for p in src.iterdir() if p.suffix.lower() in EXTENSIONS_IMAGES | {".pdf"})
     lignes = []
     for chemin in fichiers:
         doc_id = document_id(chemin)
@@ -174,7 +164,7 @@ def traiter_dossier(src, out, manifest=None, mode="letterbox", dpi=150, apercus=
                 duree_ms=round((time.perf_counter() - debut) * 1000),
                 alertes=";".join(alertes) or "ok",
             )
-        except Exception as erreur:  # noqa: BLE001 - isoler le fichier fautif
+        except Exception as erreur:
             ligne["alertes"] = f"ERREUR: {erreur}"
         lignes.append(ligne)
     champs = [

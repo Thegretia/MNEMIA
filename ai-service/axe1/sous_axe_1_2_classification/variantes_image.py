@@ -41,7 +41,7 @@ from commun.graines import fixer_graines
 from commun.statistiques import resumer, t_corrige_nadeau_bengio
 from sous_axe_1_2_classification.donnees import charger_jeu
 from sous_axe_1_2_classification.experiences import DOSSIER
-from sous_axe_1_2_classification.modeles import MobileNetBinaire, ModelePixels, _inferer
+from sous_axe_1_2_classification.modeles import MobileNetBinaire, ModelePixels, _inferer, augmenter_lot, standardiser_images
 
 FICHIER_VARIANTES = DOSSIER / "variantes_image.json"
 
@@ -51,26 +51,14 @@ def tenseur(images: np.ndarray) -> torch.Tensor:
     return t.unsqueeze(1).expand(-1, 3, -1, -1).contiguous()
 
 
-def standardiser(images: np.ndarray) -> np.ndarray:
-    x = images.astype(np.float32)
-    moyenne = x.mean(axis=(1, 2), keepdims=True)
-    ecart = x.std(axis=(1, 2), keepdims=True) + 1e-6
-    return np.clip(128 + 32 * (x - moyenne) / ecart, 0, 255).astype(np.uint8)
+standardiser = standardiser_images
 
 
 def binariser(images: np.ndarray) -> np.ndarray:
     return np.stack([cv2.threshold(i, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[1] for i in images])
 
 
-def augmenter(lot: torch.Tensor, generateur: torch.Generator) -> torch.Tensor:
-    """Décalage entier, contraste, luminosité et bruit : transformations qui gardent le texte lisible."""
-    n = lot.shape[0]
-    dx, dy = (int(v) for v in torch.randint(-4, 5, (2,), generator=generateur))
-    lot = torch.roll(lot, shifts=(dy, dx), dims=(2, 3))
-    contraste = 1 + (torch.rand(n, 1, 1, 1, generator=generateur) - 0.5) * 0.3
-    luminosite = (torch.rand(n, 1, 1, 1, generator=generateur) - 0.5) * 0.3
-    bruit = torch.randn(lot.shape, generator=generateur) * 0.05
-    return lot * contraste + luminosite + bruit
+augmenter = augmenter_lot
 
 
 @dataclass

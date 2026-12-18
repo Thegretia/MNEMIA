@@ -11,6 +11,7 @@ import json
 import re
 import unicodedata
 from collections import Counter
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -97,7 +98,19 @@ class ReseauGRU(nn.Module):
         return self.sortie(etats.max(dim=1).values).squeeze(-1)
 
 
-def _boucle(reseau: nn.Module, entrees: torch.Tensor, y: np.ndarray, epoques: int, lot: int, taux: float, graine: int) -> None:
+Transformation = Callable[[torch.Tensor, torch.Generator], torch.Tensor]
+
+
+def _boucle(
+    reseau: nn.Module,
+    entrees: torch.Tensor,
+    y: np.ndarray,
+    epoques: int,
+    lot: int,
+    taux: float,
+    graine: int,
+    transformer: Transformation | None = None,
+) -> None:
     generateur = torch.Generator().manual_seed(graine)
     optimiseur = torch.optim.AdamW(reseau.parameters(), lr=taux, weight_decay=1e-4)
     perte = nn.BCEWithLogitsLoss()
@@ -109,8 +122,9 @@ def _boucle(reseau: nn.Module, entrees: torch.Tensor, y: np.ndarray, epoques: in
             indices = ordre[debut : debut + lot]
             if len(indices) < 2:
                 continue
+            entree = entrees[indices] if transformer is None else transformer(entrees[indices], generateur)
             optimiseur.zero_grad()
-            valeur = perte(reseau(entrees[indices]), cibles[indices])
+            valeur = perte(reseau(entree), cibles[indices])
             valeur.backward()
             optimiseur.step()
 
@@ -159,6 +173,25 @@ def _tenseur_images(images: np.ndarray) -> torch.Tensor:
     return t.unsqueeze(1).expand(-1, 3, -1, -1).contiguous()
 
 
+def standardiser_images(images: np.ndarray) -> np.ndarray:
+    """Chaque vignette ramenée à une moyenne de 128 et un écart-type de 32 (variante retenue le 18/12, variantes_image.md)."""
+    x = images.astype(np.float32)
+    moyenne = x.mean(axis=(1, 2), keepdims=True)
+    ecart = x.std(axis=(1, 2), keepdims=True) + 1e-6
+    return np.clip(128 + 32 * (x - moyenne) / ecart, 0, 255).astype(np.uint8)
+
+
+def augmenter_lot(lot: torch.Tensor, generateur: torch.Generator) -> torch.Tensor:
+    """Décalage de ± 4 pixels, contraste et luminosité ± 15 %, bruit gaussien : le texte reste lisible."""
+    n = lot.shape[0]
+    dx, dy = (int(v) for v in torch.randint(-4, 5, (2,), generator=generateur))
+    lot = torch.roll(lot, shifts=(dy, dx), dims=(2, 3))
+    contraste = 1 + (torch.rand(n, 1, 1, 1, generator=generateur) - 0.5) * 0.3
+    luminosite = (torch.rand(n, 1, 1, 1, generator=generateur) - 0.5) * 0.3
+    bruit = torch.randn(lot.shape, generator=generateur) * 0.05
+    return lot * contraste + luminosite + bruit
+
+
 class MobileNetBinaire(nn.Module):
     """MobileNetV3-Small à une sortie (logit de la classe mémoire)."""
 
@@ -198,6 +231,26 @@ class ModeleMobileNet:
         poids = dossier / "mobilenetv3_small.pt"
         torch.save(self.reseau.state_dict(), poids)
         return [poids]
+
+
+class ModeleMobileNetStandardiseAugmente(ModeleMobileNet):
+    """MobileNetV3-Small, vignettes standardisées, augmentation à l'entraînement, ``epoques_cnn_variante`` époques.
+
+    Variante retenue le 18/12 sur cinq plis (AUC 0,851 contre 0,536 pour le réglage d'origine).
+    """
+
+    nom = "mobilenetv3_std_aug"
+
+    def entrainer(self, images: np.ndarray, textes: list[str], y: np.ndarray) -> None:
+        fixer_graines(self.graine)
+        self.reseau = MobileNetBinaire()
+        entrees = _tenseur_images(standardiser_images(images))
+        epoques = self.p.get("epoques_cnn_variante", 40)
+        _boucle(self.reseau, entrees, y, epoques, self.p["lot"], self.p["taux_apprentissage_cnn"], self.graine, augmenter_lot)
+
+    def predire(self, images: np.ndarray, textes: list[str]) -> np.ndarray:
+        assert self.reseau is not None
+        return _inferer(self.reseau, _tenseur_images(standardiser_images(images)))
 
 
 class ModeleTfidf:
@@ -245,6 +298,7 @@ FABRIQUES: dict[str, type] = {
     "pixels_lr": ModelePixels,
     "gru": ModeleGRU,
     "mobilenetv3": ModeleMobileNet,
+    "mobilenetv3_std_aug": ModeleMobileNetStandardiseAugmente,
 }
 
 

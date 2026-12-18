@@ -43,6 +43,10 @@ decoupage:
 classification:
   taille_image: 192
   epoques_cnn: 14
+  # Branche image de la paire du plan (MobileNetV3 + GRU). Depuis le 18/12 : vignettes standardisées et
+  # augmentation, 40 époques (docs/1_2_classification/variantes_image.md) ; « mobilenetv3 » = réglage d'origine.
+  branche_image: "mobilenetv3_std_aug"
+  epoques_cnn_variante: 40
   epoques_gru: 12
   lot: 32
   taux_apprentissage_cnn: 0.002

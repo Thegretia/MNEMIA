@@ -20,6 +20,7 @@ from sous_axe_1_2_classification.modeles import (
     Modele,
     ModeleGRU,
     ModeleMobileNet,
+    ModeleMobileNetStandardiseAugmente,
     ModelePixels,
     ModeleTfidf,
     ReseauGRU,
@@ -58,8 +59,8 @@ def charger(nom: str, parametres: dict[str, Any], dossier: Path, empreintes: dic
         gru.reseau = ReseauGRU(parametres["taille_vocabulaire"], parametres["dimension_plongement"], parametres["dimension_cachee"])
         gru.reseau.load_state_dict(torch.load(dossier / "gru.pt", weights_only=True))
         return gru
-    if nom == "mobilenetv3":
-        cnn = ModeleMobileNet(parametres, 0)
+    if nom in ("mobilenetv3", "mobilenetv3_std_aug"):
+        cnn = ModeleMobileNet(parametres, 0) if nom == "mobilenetv3" else ModeleMobileNetStandardiseAugmente(parametres, 0)
         cnn.reseau = MobileNetBinaire()
         cnn.reseau.load_state_dict(torch.load(dossier / "mobilenetv3_small.pt", weights_only=True))
         return cnn

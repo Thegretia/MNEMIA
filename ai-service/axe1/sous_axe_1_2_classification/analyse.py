@@ -120,7 +120,9 @@ def main() -> None:
             "temps_inference_ms_par_doc": resumer(list(valeurs(executions, "cv", m, "temps_inference_ms_par_doc").values())).__dict__,
         }
     synthese["comparaisons"]["gru_contre_tfidf_lr"] = comparer(auc["gru"], auc["tfidf_lr"])
-    synthese["comparaisons"]["mobilenetv3_contre_pixels_lr"] = comparer(auc["mobilenetv3"], auc["pixels_lr"])
+    image_plan = parametres.get("branche_image", "mobilenetv3") if parametres.get("branche_image") in auc else "mobilenetv3"
+    for modele_image in sorted(m for m in auc if m.startswith("mobilenetv3")):
+        synthese["comparaisons"][f"{modele_image}_contre_pixels_lr"] = comparer(auc[modele_image], auc["pixels_lr"])
     branche_texte = (
         "gru"
         if synthese["comparaisons"]["gru_contre_tfidf_lr"]["p"] < 0.05
@@ -128,15 +130,15 @@ def main() -> None:
         else "tfidf_lr"
     )
     branche_image = (
-        "mobilenetv3"
-        if synthese["comparaisons"]["mobilenetv3_contre_pixels_lr"]["p"] < 0.05
-        and synthese["comparaisons"]["mobilenetv3_contre_pixels_lr"]["difference_moyenne"] > 0
+        image_plan
+        if synthese["comparaisons"][f"{image_plan}_contre_pixels_lr"]["p"] < 0.05
+        and synthese["comparaisons"][f"{image_plan}_contre_pixels_lr"]["difference_moyenne"] > 0
         else "pixels_lr"
     )
     synthese["branches_retenues"] = {"texte": branche_texte, "image": branche_image}
 
     # Fusion : évaluée pour la paire imposée par le plan et pour la paire retenue par la règle.
-    paires = {"plan": ("mobilenetv3", "gru"), "regle": (branche_image, branche_texte)}
+    paires = {"plan": (image_plan, "gru"), "regle": (branche_image, branche_texte)}
     synthese["fusion"] = {}
     for nom_paire, (image, texte) in paires.items():
         auc_fusion: dict[str, dict[tuple[str, str], float]] = defaultdict(dict)

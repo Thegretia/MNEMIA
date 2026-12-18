@@ -7,7 +7,6 @@ Chaque pull request de l'axe ajoute au moins une ligne dans la section « Non pu
 ## [Non publié]
 
 ### Ajouté
-- feat(1.3): correspondance zones/champs (THEME, AUTEURS, ENCADRANTS, ANNEE) et tests
 
 Branches intégrées le 17 décembre 2026 par `git merge --no-ff`, dans cet ordre. Les commits et leurs auteurs d'origine sont conservés dans l'historique Git : `git log --no-merges origin/axe1/integration..<branche>` les liste. Un auteur n'est cité ici que par son login GitHub, et seulement quand l'identifiant Git des commits est ce login ; sinon, consulter `git log`.
 
@@ -46,6 +45,13 @@ Tâches J1 (16/12) reprises le 18 décembre 2026 sur la branche `aurelien-struct
 - DASSI Riostelle, découpage et scellement : `sous_axe_1_1_corpus/decoupage_reel.py` (groupes avec pièces séparées d'un même mémoire, exclusions motivées, tirage stratifié du protocole des vrais mémoires, contrôles anti-fuite, archive tar déterministe anonymisée et SHA-256, commande `verifier`), `docs/1_1_corpus/decoupage_reel.md`, 7 tests.
 - KPOUMIE Amza, transcriptions : schéma `transcriptions` dans `commun/contrats.py` et `contrats/transcriptions.schema.json`, générateur et vérificateur `sous_axe_1_1_corpus/transcriptions.py`, `docs/1_1_corpus/transcriptions.md`, 5 tests.
 - TCHAKOENG DANDE Sosthène, classes et boîtes : protocole 1.1 et contrôle de LOT01 repris de sa branche, règles de coordonnées `sous_axe_1_3_detection/format_yolo/regles_boites.py`, contrôle d'une boîte par classe dans `verifier_export.py`, test de concordance des cinq fichiers de classes, 11 tests.
+
+Intégrées le 18 décembre 2026 (`git merge --no-ff`, auteurs conservés), avec une correction en commit séparé quand il en fallait une :
+
+- `axe1/1.1-linamou-lot-lisible` (sous-axe `1.1`, auteur : voir `git log`) : classement des pages scannées par lisibilité (`lot_lisible.py`), fichiers `lot_scanne_lisible.csv` et `parametres_pretraitement.yaml`, constante `SIGMA_FOND`, document `docs/1_1_corpus/lot_scanne_lisible.md`.
+- `axe1/docs-linamou-guide-integration` (transverse, auteur : voir `git log`) : guide d'intégration pour les axes 2 et 3 et état de livraison de la version v0.5.0.
+- `axe1/1.3-dongtsague-correspondance-zones-champs` (PR #52, sous-axe `1.3`, auteur `miguelrony88-cmd`) : correspondance entre les quatre zones et les champs de métadonnées, documentation et tests. Correction : fichiers rangés sous `ai-service/axe1/` et renommés sans espaces (le test ne pouvait pas importer le module), année en texte comme le contrat `extraction.json`, alias `titre` accepté.
+- `axe1/1.2-menehenoue-pipeline-image` (PR #51, sous-axe `1.2`, autrice Cyrielle Mene) : pipeline image pour MobileNetV3 (rendu, 224 x 224, normalisation ImageNet, contrôle, traitement par lot), index du lot60b, rapport, tests. Correction : import du module dans le test (erreur à la collecte), mode par défaut `stretch` bilinéaire identique à l'entraînement de `branche_image_mobilenetv3.py`, test de concordance, rapport renommé en minuscules.
 
 ### Modifié
 

@@ -11,6 +11,8 @@ import cv2
 import numpy as np
 
 ANGLES_REDRESSEMENT = np.arange(-3.0, 3.01, 0.25)
+# Écart-type du flou gaussien qui estime le fond, en pixels du rendu à la résolution du corpus.
+SIGMA_FOND = 25.0
 
 
 def estimer_inclinaison(gris: np.ndarray) -> float:
@@ -49,7 +51,7 @@ def median(gris: np.ndarray) -> np.ndarray:
 
 def normaliser_fond(gris: np.ndarray) -> np.ndarray:
     """Divise par le fond estimé (flou gaussien large) pour supprimer ombres et faible contraste."""
-    fond = cv2.GaussianBlur(gris, (0, 0), 25)
+    fond = cv2.GaussianBlur(gris, (0, 0), SIGMA_FOND)
     return cv2.divide(gris, fond, scale=255)
 
 

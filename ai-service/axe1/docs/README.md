@@ -16,6 +16,8 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [registre_sources.md](registre_sources.md) | Registre des sources consultées pour l'axe 1, avec pour chacune le contenu lu et son statut de vérification. |
 | [feuille_de_route.md](feuille_de_route.md) | Décrit le contenu de la version livrée v1.0 de l'axe 1 et liste les travaux reportés, avec leur raison et une estimation en jours-personne. |
 | [rapport_axe1.pdf](rapport_axe1.pdf) | Rapport de l'axe 1 au format PDF. |
+| [guide_integration_axes_2_3.md](guide_integration_axes_2_3.md) | Guide d'intégration du pipeline pour les axes 2 et 3 : installation, appel, sorties et correspondance avec la base, performances mesurées, limites et licences. |
+| [etat_livraison_v0.5.0.md](etat_livraison_v0.5.0.md) | État de l'axe 1 au 17 décembre 2026 : travaux terminés, étapes restantes, protocole des étapes finales et limites connues. |
 
 ## Fiches des modèles de la version figée v0.5.0 (`fiches_modeles/`)
 
@@ -50,6 +52,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_1_corpus/guide_annotation.md](1_1_corpus/guide_annotation.md) | Guide d'annotation YOLO des pages de garde : définition des quatre classes, règles de cadrage, cas particuliers et exemple d'export validé. |
 | [1_1_corpus/manifeste.md](1_1_corpus/manifeste.md) | Décrit l'organisation du corpus MNEMIA, son arborescence et les scripts d'inventaire, de vérification et d'export du manifeste JSON. |
 | [1_1_corpus/rapport_rendu_couvertures.md](1_1_corpus/rapport_rendu_couvertures.md) | Rapport daté sur le rendu des pages de garde de dix PDF pilotes : détection, qualité d'image, alertes, paramètres et blocages. |
+| [1_1_corpus/lot_scanne_lisible.md](1_1_corpus/lot_scanne_lisible.md) | Définition de la lisibilité d'une page scannée, source des mesures, exécution du script de classement du lot et paramètres du prétraitement retenu. |
 | [1_1_corpus/rapport_rendu_pages.md](1_1_corpus/rapport_rendu_pages.md) | Rapport de tâche sur le rendu de soixante PDF synthétiques en images rattachées aux document_id, avec contrôles, résultats et tests. |
 | [1_1_corpus/regles_identifiants.md](1_1_corpus/regles_identifiants.md) | Règles de construction des document_id, gestion des doublons, nommage des fichiers dérivés, valeurs autorisées du manifeste et confidentialité. |
 | [1_1_corpus/rendu_pages.md](1_1_corpus/rendu_pages.md) | Explique comment installer et lancer le script de rendu des PDF synthétiques en images, avec ses options et le format de pages_index.csv. |
@@ -68,6 +71,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_2_classification/normalisation_gru.md](1_2_classification/normalisation_gru.md) | Règles de normalisation conservatrice du texte d'entrée du GRU et contrôle anti-perte des mots discriminants. |
 | [1_2_classification/index_classifieur.md](1_2_classification/index_classifieur.md) | Construction de l'index d'entrée du classifieur (doc_id, label, image, texte, empreinte). |
 | [1_2_classification/rapport_index_classifieur.md](1_2_classification/rapport_index_classifieur.md) | Rapport de tâche du 17/12/2026 sur le manifeste et l'index du classifieur (chemins d'origine, avant restructuration). |
+| [1_2_classification/rapport_pipeline_image.md](1_2_classification/rapport_pipeline_image.md) | Pipeline image pour MobileNetV3 : étapes, choix de 224 x 224 et de la normalisation ImageNet, mode stretch aligné sur l'entraînement, mesures sur le lot60b et limites. |
 
 ## Sous-axe `1.3` : détection (`1_3_detection/`)
 
@@ -77,6 +81,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_3_detection/lot_temoin.md](1_3_detection/lot_temoin.md) | Présente le lot témoin de cinq pages de garde fictives annotées : contenu des dossiers, classes, format des lignes et règles d'annotation. |
 | [1_3_detection/protocole_annotation_boites.md](1_3_detection/protocole_annotation_boites.md) | Règles d'annotation des pages de garde en version 1.1 : classes figées et leur source unique, une boîte par classe, règles de coordonnées YOLO, nommage des fichiers et contrôle d'export. |
 | [1_3_detection/controle_lot01.md](1_3_detection/controle_lot01.md) | Résultat du contrôle de format du lot d'annotation LOT01 du 17/12 et contrôle à refaire avec la règle outillée. |
+| [1_3_detection/correspondance_zones_champs.md](1_3_detection/correspondance_zones_champs.md) | Table entre les quatre zones détectées et les champs de métadonnées, règle du champ vide et contrôle des noms de classes des datasets. |
 | [1_3_detection/yolo.md](1_3_detection/yolo.md) | Mode d'emploi de la chaîne YOLOv8n : conversion du contrat, entraînement, prédiction, mAP et repli. |
 | [1_3_detection/colab_yolo.md](1_3_detection/colab_yolo.md) | Entraînement de YOLOv8n sur Colab, pas à pas. |
 | [1_3_detection/guide_annotation_zones.md](1_3_detection/guide_annotation_zones.md) | Règles de tracé des quatre zones pour la détection. |

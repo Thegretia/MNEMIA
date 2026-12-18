@@ -81,6 +81,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_2_classification/rapport_classification.md](1_2_classification/rapport_classification.md) | Rapport de classification hors pli : rappel, précision, matrices de confusion par configuration et par type de PDF, analyse des erreurs. |
 | [1_2_classification/branche_gru.md](1_2_classification/branche_gru.md) | Branche texte GRU : chaîne du texte au score, entraînement v0.6.0 sur l'entraînement du développement, résultats de validation, empreintes des poids hors dépôt. |
 | [1_2_classification/robustesse_texte.md](1_2_classification/robustesse_texte.md) | Robustesse du nettoyage et de la tokenisation (défauts corrigés le 18/12) et stabilité du score GRU sous bruit d'OCR, mots supprimés et texte tronqué. |
+| [1_2_classification/controle_transcriptions.md](1_2_classification/controle_transcriptions.md) | Contrôle des transcriptions d'entrée du GRU contre la vérité du générateur : règles, résultat sur les 490 documents, cas MNM-000400 (page de garde perdue en psm 3), échantillon de relecture. |
 
 ## Sous-axe `1.3` : détection (`1_3_detection/`)
 

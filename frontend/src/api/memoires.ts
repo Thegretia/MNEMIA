@@ -85,8 +85,16 @@ export type Memoire = AccesMemoire & {
   pdf: DocumentPdf;
 };
 
+/**
+ * Résultat de la recherche par page (interface 7).
+ * CONTRAT À VALIDER avec le backend : route, nom du champ de fichier et forme de la réponse.
+ * `memoire` est null quand aucun mémoire ne correspond à la page.
+ */
+export type ResultatRecherchePage = { memoire: MemoireProche | null; travaux_proches: MemoireProche[] };
+
 export const MEMOIRES_ENDPOINTS = {
   references: "/references",
+  recherchePage: "/memoires/recherche-page",
   revue: (id: string) => `/memoires/${id}/revue`,
   publier: (id: string) => `/memoires/${id}/publier`,
   refuser: (id: string) => `/memoires/${id}/refuser`,
@@ -109,6 +117,7 @@ export type MemoiresService = {
   remplacerPdf: (id: string, pdf: File) => Promise<Memoire>;
   modifierAcces: (id: string, acces: AccesMemoire) => Promise<Memoire>;
   changerStatut: (id: string, action: ActionStatut) => Promise<Memoire>;
+  rechercherParPage: (page: File) => Promise<ResultatRecherchePage>;
 };
 
 export const NOT_IMPLEMENTED = "not_implemented";
@@ -165,4 +174,5 @@ export const memoiresApi: MemoiresService = {
   remplacerPdf: (id, pdf) => guarded(() => api<Memoire>(MEMOIRES_ENDPOINTS.pdf(id), { method: "PUT", body: formulaire({ pdf }) })),
   modifierAcces: (id, acces) => guarded(() => api<Memoire>(MEMOIRES_ENDPOINTS.acces(id), { method: "PUT", json: acces })),
   changerStatut: (id, action) => guarded(() => api<Memoire>(MEMOIRES_ENDPOINTS.statut(id, action), { method: "POST" })),
+  rechercherParPage: (page) => guarded(() => api<ResultatRecherchePage>(MEMOIRES_ENDPOINTS.recherchePage, { method: "POST", body: formulaire({ page }) })),
 };

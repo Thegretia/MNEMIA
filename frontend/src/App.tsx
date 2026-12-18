@@ -17,6 +17,8 @@ import { ComingSoon, NotFound } from "./pages/Placeholders";
 import Register from "./pages/Register";
 import RegisterSent from "./pages/RegisterSent";
 import RevueFiche from "./pages/RevueFiche/RevueFiche";
+import RechercheParPage from "./pages/RechercheParPage/RechercheParPage";
+import FicheMemoire from "./pages/FicheMemoire/FicheMemoire";
 
 const guarded = (title: string, task?: string) => (
   <RequireAuth><ComingSoon title={title} task={task} /></RequireAuth>
@@ -41,10 +43,10 @@ export default function App() {
 
       {/* Autres tâches : emplacements réservés */}
       <Route path="/catalogue" element={guarded("Catalogue", "tâche 6")} />
-      <Route path="/recherche-par-page" element={guarded("Recherche par page", "tâche 7")} />
+      <Route path="/recherche-par-page" element={<RequireAuth><RechercheParPage /></RequireAuth>} />
       <Route path="/memoires" element={<EcranMemoires />} />
       <Route path="/memoires/:id/modifier" element={<VersModification />} />
-      <Route path="/memoires/:id" element={guarded("Fiche mémoire", "tâche 8")} />
+      <Route path="/memoires/:id" element={<RequireAuth><FicheMemoire /></RequireAuth>} />
       {/* Tâche 16 : Modification d'un mémoire (personnel et administrateur ; le backend doit refaire ce contrôle) */}
       <Route path="/memoires/:id/modification" element={
         <RequireAuth>

@@ -369,7 +369,7 @@ def main(argv: list[str] | None = None) -> int:
     duree = round(time.perf_counter() - debut, 2)
     rapport = {
         "script_version": VERSION_SCRIPT, "date": datetime.now().astimezone().isoformat(),
-        "racine": str(args.racine), "manifeste": str(args.manifeste),
+        "racine": Path(args.racine).name, "manifeste": Path(args.manifeste).name,
         "sha256_manifeste": sha256_fichier(args.manifeste),
         "documents_declares": len(docs), "documents_lus": len(lus),
         "erreurs": len(erreurs), "avertissements": len(avert), "duree_s": duree,

@@ -486,10 +486,7 @@ def verify_corpus_labels(
             "ratios": balance_ratios,
             "missing_classes": missing_classes,
         },
-        "split_distribution": {
-            sp_name: dict(sorted(c_counter.items()))
-            for sp_name, c_counter in sorted(split_class_counts.items())
-        },
+        "split_distribution": {sp_name: dict(sorted(c_counter.items())) for sp_name, c_counter in sorted(split_class_counts.items())},
         "pdf_modality_distribution": dict(sorted(pdf_kind_counts.items())),
         "zone_label_counts": dict(sorted(zone_label_counts.items())),
         "errors": errors,
@@ -497,9 +494,7 @@ def verify_corpus_labels(
     }
 
     # Sauvegarde JSON
-    Path(report_json_path).write_text(
-        json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
-    )
+    Path(report_json_path).write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
 
     # Génération et sauvegarde du rapport texte lisible ("Rapport de cohérence des labels")
     lines = [
@@ -558,5 +553,95 @@ def verify_corpus_labels(
     return report
 
 
+# ---------------------------------------------------------------------------
+# Lecture des fichiers du corpus au format des contrats (ajout du 18/12/2026)
+# ---------------------------------------------------------------------------
+# Le corpus produit par construire_corpus.py suit commun/contrats.py : `doc_id`,
+# boîtes en pixels (x0, y0, x1, y1) en capitales, champs dans `champs`, découpage
+# dans splits/decoupage.json. Ces fonctions le traduisent dans le format lu par
+# verify_corpus_labels, sans changer une seule règle de l'audit.
+
+
+def boite_normalisee(boite: dict[str, Any], largeur: int, hauteur: int) -> list[float]:
+    """Boîte du contrat (pixels, coins) vers [xc, yc, w, h] normalisé."""
+    x0, y0, x1, y1 = (float(boite[k]) for k in ("x0", "y0", "x1", "y1"))
+    return [
+        round((x0 + x1) / 2 / largeur, 6),
+        round((y0 + y1) / 2 / hauteur, 6),
+        round((x1 - x0) / largeur, 6),
+        round((y1 - y0) / hauteur, 6),
+    ]
+
+
+def convertir_contrats(
+    documents: dict[str, Any], annotations: dict[str, Any], decoupage: dict[str, Any] | None = None
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, list[str]]]:
+    """Traduit documents.json, annotations.json et decoupage.json pour l'audit."""
+    synthetique = documents.get("synthetique") is True
+    manifeste = [
+        {
+            "document_id": d["doc_id"],
+            "label": d["label"],
+            "pdf_type": d.get("type_pdf", ""),
+            "group_id": d.get("groupe", ""),
+            "source_kind": "synthetic" if synthetique else "real",
+        }
+        for d in documents["documents"]
+    ]
+    par_doc: dict[str, dict[str, Any]] = {}
+    for a in annotations["annotations"]:
+        entree = par_doc.setdefault(a["doc_id"], {"document_id": a["doc_id"], "label": a["label"], "zones": [], "fields": a["champs"]})
+        entree["zones"] += [{"label": b["classe"].lower(), "bbox": boite_normalisee(b, a["largeur"], a["hauteur"])} for b in a["boites"]]
+    splits: dict[str, list[str]] = {}
+    if decoupage:
+        splits = {"train": decoupage.get("entrainement", []), "validation": decoupage.get("validation", [])}
+    return manifeste, list(par_doc.values()), splits
+
+
+def verifier_depuis_contrats(
+    documents_path: str | Path,
+    annotations_path: str | Path,
+    decoupage_path: str | Path | None,
+    sortie: str | Path,
+    transcriptions_dir: str | Path | None = None,
+) -> dict[str, Any]:
+    """Audit complet sur un corpus au format des contrats ; rapports écrits dans `sortie`."""
+    sortie = Path(sortie)
+    travail = sortie / "entrees_converties"
+    (travail / "splits").mkdir(parents=True, exist_ok=True)
+    decoupage = json.loads(Path(decoupage_path).read_text(encoding="utf-8")) if decoupage_path else None
+    manifeste, annotations, splits = convertir_contrats(
+        json.loads(Path(documents_path).read_text(encoding="utf-8")),
+        json.loads(Path(annotations_path).read_text(encoding="utf-8")),
+        decoupage,
+    )
+    (travail / "documents.json").write_text(json.dumps(manifeste, ensure_ascii=False), encoding="utf-8")
+    (travail / "annotations.json").write_text(json.dumps(annotations, ensure_ascii=False), encoding="utf-8")
+    for nom, ids in splits.items():
+        (travail / "splits" / f"{nom}.txt").write_text("\n".join(ids) + "\n", encoding="utf-8")
+    return verify_corpus_labels(
+        travail / "documents.json",
+        travail / "annotations.json",
+        travail / "splits",
+        transcriptions_dir,
+        sortie / "rapport_coherence_labels.json",
+        sortie / "rapport_coherence_labels.txt",
+    )
+
+
+def main() -> None:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Audit de cohérence des labels du corpus synthétique")
+    parser.add_argument("--documents", required=True, help="documents.json (contrat) du corpus")
+    parser.add_argument("--annotations", required=True, help="annotations.json (contrat)")
+    parser.add_argument("--decoupage", help="splits/decoupage.json")
+    parser.add_argument("--transcriptions", help="dossier des transcriptions")
+    parser.add_argument("--sortie", required=True, help="dossier des rapports")
+    args = parser.parse_args()
+    rapport = verifier_depuis_contrats(args.documents, args.annotations, args.decoupage, args.sortie, args.transcriptions)
+    raise SystemExit(0 if rapport["status"] == "VALIDE" else 1)
+
+
 if __name__ == "__main__":
-    verify_corpus_labels()
+    main()

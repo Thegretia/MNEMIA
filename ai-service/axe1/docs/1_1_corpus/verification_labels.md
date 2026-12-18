@@ -51,3 +51,30 @@ rapport = verify_corpus_labels(
 | `INVALID_ZONE_LABEL` / `INVALID_BBOX` / `MISSING_MEMOIRE_ZONES` | Erreur | Label inconnu, `bbox` non normalisée/nulle ou zone manquante sur un mémoire. |
 | `DATA_LEAKAGE_ACROSS_SPLITS` / `GROUP_LEAKAGE_ACROSS_SPLITS` | Erreur | Chevauchement d'identifiants ou de groupes sources entre splits. |
 | `CLASS_IMBALANCE` / `MISSING_CLASS_IN_SPLIT` / `MISSING_TRANSCRIPTION` | Avertissement | Déséquilibre (< 20 %), classe absente d'un split ou transcription manquante. |
+## 7. Corpus au format des contrats (ajout du 18/12/2026)
+
+Le corpus produit par `construire_corpus.py` suit `commun/contrats.py` : `doc_id` au lieu de `document_id`, boîtes en pixels (`x0, y0, x1, y1`, classes en capitales) et découpage dans `corpus/splits/decoupage.json`. `convertir_contrats` traduit ces fichiers vers le format ci-dessus sans changer une seule règle de l'audit, et une commande les lit directement (depuis `ai-service/axe1`, avec `D=$MNEMIA_AXE1_DONNEES`) :
+
+```
+python -m sous_axe_1_1_corpus.controles.verifier_labels --documents $D/corpus/manifest/documents.json \
+    --annotations $D/corpus/manifest/annotations.json --decoupage $D/corpus/splits/decoupage.json \
+    --transcriptions $D/corpus/transcriptions --sortie <dossier des rapports>
+```
+
+Code de sortie 0 si le statut est `VALIDE`, 1 sinon. Tests : `tests/test_verifier_labels.py`.
+
+### Résultat sur le corpus régénéré le 18/12
+
+Corpus de 572 documents régénéré par `construire_corpus.py`, audit sur les 490 documents du développement (le test scellé est retiré du corpus de travail) : **statut VALIDE, 0 erreur**.
+
+| Contrôle | Résultat |
+|---|---|
+| Documents du manifeste, annotations, documents labellisés | 490, 490, 490 |
+| Classes | `autre` 264 (53,9 %), `memoire` 226 (46,1 %) : les deux présentes, aucune sous 20 % |
+| Splits | entraînement 392 (211 autre, 181 mémoire), validation 98 (53 autre, 45 mémoire) ; aucune fuite d'identifiant ni de groupe |
+| Modalités | 287 numériques, 203 scans |
+| Zones | 226 de chaque classe, soit les quatre zones sur chacun des 226 mémoires |
+| Transcriptions | une par document |
+| Avertissements | 264, tous `INCOMPLETE_AUTRE_ZONES` : un document « autre » n'a pas de page de garde de mémoire, donc pas de zone, ce qui est attendu |
+
+Rapport complet : `resultats/1_1_corpus/coherence_labels_20261218.json`.

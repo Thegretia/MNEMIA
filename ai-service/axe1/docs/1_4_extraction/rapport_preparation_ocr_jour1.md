@@ -48,3 +48,19 @@ Score de risque (flou ≥ 0,8, bruit ≥ 7, JPEG ≤ 45, rotation ≥ 1,5°, pli
 ## 5. Suite
 - Exécuter `verif_scans_ocr.py` sur les images dès réception du dossier `pages/` ou `pdf/` et compléter ce rapport (confiance OCR réelle, liste confirmée des pages inexploitables).
 - Transmettre aux équipes 1.1 les points 2, 3, 5 et 6 ci-dessus.
+
+## 6. Exécution du 18/12/2026 sur les scans du développement
+
+Ajouté lors de la validation J1, auteur `aurelien-sema`. `controles/verifier_scans_ocr.py`, corrigé le 18/12 (contrôle du label, inclinaison), a tourné sur les **203 scans** du développement du corpus régénéré. Le test scellé n'est pas lu. Exécution sur l'ordinateur du responsable : 29 min avec 2 processus, ralentie par une protection thermique. Résultat par document : `resultats/1_1_corpus/controle_ocr_scans_20261218.csv`.
+
+| Mesure | Résultat |
+|---|---|
+| Exploitables pour l'OCR | **202 OUI**, 0 LIMITE, 1 NON |
+| Confiance Tesseract (médiane, sans et avec prétraitement) | 94,3 et 94,1 ; prétraitement utile sur 10 pages seulement |
+| Mots lus sur la couverture (médiane) | 46 |
+| Labels | 92 mémoires sur 92 cohérents ; 100 « autre » sur 111 cohérents ; 11 « autre » signalés (voir ci-dessous) |
+| Inclinaison | 196 pages entre −2° et +2° ; 7 à la borne de recherche (± 3°), où l'estimateur échoue (même constat dans `docs/1_1_corpus/audit_images_entree.md`) |
+
+- **Le document non exploitable, MNM-000400** (« autre »), donne 0 mot avec la segmentation automatique de Tesseract. La même page lue en `--psm 6` a un CER de 0 (`cer_scans_developpement.csv`). La page est donc lisible et c'est le mode de segmentation qui échoue. Le contrôle des transcriptions du J2 (KONO) trouve le même document.
+- **Les 11 « autre » signalés** sont des projets tutorés et des rapports de stage dont la couverture porte « Directeur de mémoire ». Leur label est juste (vérité du générateur), et c'est la règle du contrôle qui les prenait pour des mémoires. Correction du 18/12 : `ROLES_NEUTRES` retire « directeur ou directrice de mémoire » avant de chercher les mentions de mémoire (test `test_directeur_de_memoire_ne_fait_pas_un_memoire`). Avec cette règle, les 490 couvertures de vérité du développement sont toutes classées comme leur label.
+- Alertes « contraste faible » (203) et « flou » (136) : les seuils d'origine (contraste < 40, netteté < 100) ne disent rien de la lisibilité. Les pages signalées ont une confiance médiane de 94 %, et la netteté n'est pas corrélée au CER (`audit_images_entree.md`). Ces alertes restent informatives et n'entrent pas dans le verdict, car la confiance OCR décide.

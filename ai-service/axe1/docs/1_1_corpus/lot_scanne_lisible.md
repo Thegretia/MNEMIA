@@ -8,7 +8,7 @@ Une page scannée est exploitable quand le taux d'erreur de caractères de Tesse
 
 ## 2 Source des mesures
 
-Le taux d'erreur n'existe que pour les pages des deux échantillons de l'expérience de prétraitement (exploration et confirmation, 133 pages). Les autres pages scannées du développement ont leurs indicateurs de netteté, de contraste et d'inclinaison dans `resultats/1_1_corpus/lisibilite_scans.csv`, mais aucune mesure d'erreur. Elles reçoivent le statut `non_evalue` : elles ne sont pas déclarées lisibles faute de preuve.
+Les deux échantillons de l'expérience de prétraitement (exploration et confirmation) mesurent 133 pages. Depuis le 18/12, `python -m sous_axe_1_1_corpus.mesure_cer_scans --processus 7` mesure toutes les autres pages scannées du développement avec le même protocole (rendu au dpi OCR, Tesseract `fra`, psm 6, variantes « aucun » et retenue) et écrit `resultats/1_1_corpus/cer_scans_developpement.csv`. `lot_lisible.py` prend la mesure des échantillons quand elle existe, sinon celle de ce fichier (colonne `echantillon` : `exploration`, `confirmation` ou `complet`). Une page sans aucune mesure reste `non_evalue`. Le test scellé n'est jamais mesuré.
 
 ## 3 Exécution
 
@@ -27,8 +27,10 @@ Une page mesurée dans les deux échantillons fait échouer le script.
 
 ## 4 Résultat
 
-Sur 831 pages scannées du développement : 126 exploitables, 7 non exploitables, 698 non évaluées. Les 126 et 7 pages évaluées font les 133 pages de la synthèse `lisibilite_synthese.json`, soit 94,7 % de pages exploitables.
+Avant le 18/12, sur 831 pages scannées du développement : 126 exploitables, 7 non exploitables, 698 non évaluées (94,7 % d'exploitables parmi les 133 pages mesurées).
+
+Après la mesure complète du 18/12 (corpus régénéré par `construire_corpus.py`, même sélection ; 14 min sur 7 processus) : **831 pages mesurées sur 831, 813 exploitables (97,8 %), 18 non exploitables, 0 non évaluée**. Erreur de caractères moyenne 0,7 % avec le prétraitement « fond », 12,5 % sans ; 86,6 % des pages seraient exploitables sans prétraitement. Ces chiffres prolongent ceux des échantillons (94,7 % et 86,5 %) et confirment le choix du prétraitement « fond ».
 
 ## 5 Limites
 
-Les 698 pages non évaluées demandent une exécution de Tesseract sur les images, qui ne sont pas dans le dépôt. La netteté n'est pas significativement corrélée à l'erreur sur 133 pages (p = 0,07) : ce résultat n'établit pas l'absence d'effet. Le corpus est synthétique, les résultats ne garantissent rien sur de vrais scans.
+La mesure complète porte sur un corpus régénéré : mêmes documents et mêmes pages que celui des échantillons (voir `docs/validation_j1.md`), mais pas les mêmes octets pour les PDF scannés. La netteté n'est pas significativement corrélée à l'erreur sur 133 pages (p = 0,07) : ce résultat n'établit pas l'absence d'effet. Le corpus est synthétique, les résultats ne garantissent rien sur de vrais scans.

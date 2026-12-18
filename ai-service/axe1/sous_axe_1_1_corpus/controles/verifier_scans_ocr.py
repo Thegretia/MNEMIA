@@ -11,10 +11,17 @@ doc_id, et si possible path/chemin, document_type/label, split, scanned/type.
 Les noms de champs sont devinés ; adaptez FIELDS si besoin. Test scellé : les
 documents du split "test" sont IGNORÉS (règle du projet).
 """
-import argparse, csv, json, re, sys
+import argparse, csv, json, re, sys, unicodedata
+from multiprocessing import Pool
 from pathlib import Path
 import cv2, numpy as np, pytesseract
 from pdf2image import convert_from_path
+
+try:  # python -m sous_axe_1_1_corpus.controles.verifier_scans_ocr
+    from commun.pretraitement_image import estimer_inclinaison
+except ImportError:  # lancement comme fichier depuis ai-service/axe1
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from commun.pretraitement_image import estimer_inclinaison
 from pypdf import PdfReader
 
 FIELDS = {
@@ -25,6 +32,20 @@ FIELDS = {
     "kind": ["scanned", "scan", "variant", "pdf_type", "type"],
 }
 KEYWORDS = ["memoire", "mémoire", "master", "encadr", "soutenu", "universit", "ecole", "école", "theme", "thème"]
+# Contrôle du label (révision du 18/12) : les mots ci-dessus figurent aussi sur les couvertures
+# « autre » du même établissement (rapport de stage, projet tutoré...) et signalaient 110 « autre »
+# sur 111 du corpus. Seules les mentions propres au mémoire décident ; texte comparé sans accents.
+MOTS_MEMOIRE = ["memoire", "en vue de l'obtention", "obtention du diplome", "fin d'etudes"]
+
+
+def sans_accents(texte):
+    texte = unicodedata.normalize("NFKD", texte.lower().replace("’", "'"))
+    return " ".join("".join(c for c in texte if not unicodedata.combining(c)).split())
+
+
+def predit_memoire(texte):
+    simple = sans_accents(texte)
+    return any(mot in simple for mot in MOTS_MEMOIRE)
 
 def pick(d, key):
     for k in FIELDS[key]:
@@ -56,12 +77,9 @@ def quality(gray):
     contrast = float(gray.std())
     _, b = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
     ink = float((b > 0).mean())
-    skew = 0.0
-    pts = cv2.findNonZero(b)
-    if pts is not None and len(pts) > 100:
-        a = cv2.minAreaRect(pts)[-1]
-        skew = a - 90 if a > 45 else a
-        skew = float(-skew if abs(skew) < 45 else 0)
+    # Inclinaison (révision du 18/12) : l'ancien calcul par minAreaRect suivait la convention
+    # d'angle d'avant OpenCV 4.5 et donnait jusqu'à 40° sur des pages tournées de moins de 2°.
+    skew = float(estimer_inclinaison(gray))
     return dict(w=w, h=h, sharp=round(sharp, 1), contrast=round(contrast, 1),
                 ink=round(ink, 4), skew=round(skew, 2))
 
@@ -90,11 +108,37 @@ def verdict(q, conf, nwords):
     ok = "NON" if (nwords < 10 or conf < 50) else ("LIMITE" if pb else "OUI")
     return ok, pb
 
+def examiner(tache):
+    d, corpus, lang, ann = tache
+    did, split = pick(d, "id"), str(pick(d, "split") or "")
+    rel = pick(d, "path"); p = Path(corpus) / rel if rel else None
+    r = dict(doc_id=did, split=split, label=pick(d, "label"), path=rel, statut="", problemes="")
+    if not p or not p.exists():
+        r.update(statut="FICHIER MANQUANT"); return r
+    try:
+        img, native = first_page(p)
+        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+        q = quality(gray)
+        t_raw, c_raw, n_raw = ocr(gray, lang)
+        t_pre, c_pre, n_pre = ocr(preprocess(gray), lang)
+        text, conf, n = (t_pre, c_pre, n_pre) if c_pre > c_raw else (t_raw, c_raw, n_raw)
+        ok, pb = verdict(q, conf, n)
+        lab = str(r["label"] or "").lower()
+        coh = "" if not lab else ("OK" if (("memoire" in lab or "mémoire" in lab) == predit_memoire(text)) else "A VERIFIER")
+        r.update(q, texte_natif=bool(native), ocr_brut_conf=c_raw, ocr_prep_conf=c_pre,
+                 mots=n, exploitable=ok, prepro_utile=c_pre > c_raw + 3,
+                 coherence_label=coh, statut="OK", problemes="; ".join(pb),
+                 zones_annotees=len(ann.get(did, {}).get("zones", ann.get(did, {}).get("boxes", []))) if ann else "")
+    except Exception as e:
+        r.update(statut=f"ERREUR: {e}")
+    return r
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--corpus", required=True); ap.add_argument("--manifest", required=True)
     ap.add_argument("--annotations"); ap.add_argument("--out", default="rapport_ocr")
     ap.add_argument("--lang", default="fra+eng")
+    ap.add_argument("--processus", type=int, default=1, help="documents traités en parallèle")
     a = ap.parse_args()
     langs = pytesseract.get_languages()
     lang = a.lang if all(l in langs for l in a.lang.split("+")) else "eng"
@@ -104,33 +148,17 @@ def main():
         raw = json.loads(Path(a.annotations).read_text(encoding="utf-8"))
         raw = raw.get("annotations", raw) if isinstance(raw, dict) else raw
         ann = {pick(x, "id"): x for x in raw} if isinstance(raw, list) else raw
-    rows, skipped = [], 0
+    docs, skipped = [], 0
     for d in load_manifest(a.manifest):
-        did, split = pick(d, "id"), str(pick(d, "split") or "")
-        if split.lower() == "test":
+        if str(pick(d, "split") or "").lower() == "test":
             skipped += 1; continue
-        rel = pick(d, "path"); p = Path(a.corpus) / rel if rel else None
-        r = dict(doc_id=did, split=split, label=pick(d, "label"), path=rel, statut="", problemes="")
-        if not p or not p.exists():
-            r.update(statut="FICHIER MANQUANT"); rows.append(r); continue
-        try:
-            img, native = first_page(p)
-            gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-            q = quality(gray)
-            t_raw, c_raw, n_raw = ocr(gray, lang)
-            t_pre, c_pre, n_pre = ocr(preprocess(gray), lang)
-            text, conf, n = (t_pre, c_pre, n_pre) if c_pre > c_raw else (t_raw, c_raw, n_raw)
-            ok, pb = verdict(q, conf, n)
-            has_kw = any(k in text.lower() for k in KEYWORDS)
-            lab = str(r["label"] or "").lower()
-            coh = "" if not lab else ("OK" if (("memoire" in lab or "mémoire" in lab) == has_kw) else "A VERIFIER")
-            r.update(q, texte_natif=bool(native), ocr_brut_conf=c_raw, ocr_prep_conf=c_pre,
-                     mots=n, exploitable=ok, prepro_utile=c_pre > c_raw + 3,
-                     coherence_label=coh, statut="OK", problemes="; ".join(pb),
-                     zones_annotees=len(ann.get(did, {}).get("zones", ann.get(did, {}).get("boxes", []))) if ann else "")
-        except Exception as e:
-            r.update(statut=f"ERREUR: {e}")
-        rows.append(r)
+        docs.append(d)
+    taches = [(d, a.corpus, lang, ann) for d in docs]
+    if a.processus > 1:
+        with Pool(a.processus) as pool:
+            rows = pool.map(examiner, taches)
+    else:
+        rows = [examiner(t) for t in taches]
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     cols = sorted({k for r in rows for k in r}, key=lambda k: list(rows[0]).index(k) if k in rows[0] else 99)
     with open(out / "scans_ocr.csv", "w", newline="", encoding="utf-8") as f:

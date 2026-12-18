@@ -14,7 +14,7 @@ import pymupdf
 import pytest
 from PIL import Image, ImageDraw, ImageFont
 
-from sous_axe_1_1_corpus.controles.verifier_scans_ocr import pick, quality, verdict
+from sous_axe_1_1_corpus.controles.verifier_scans_ocr import pick, predit_memoire, quality, verdict
 
 SCRIPT = Path(__file__).resolve().parents[1] / "sous_axe_1_1_corpus/controles/verifier_scans_ocr.py"
 
@@ -29,11 +29,19 @@ def test_verdict() -> None:
     assert verdict({**bonne, "sharp": 10.0}, 90.0, 50)[0] == "OUI", "OCR fiable : alertes image seulement informatives"
 
 
+def test_mentions_du_memoire() -> None:
+    assert predit_memoire("MÉMOIRE présenté en vue de l'obtention du diplôme de Master")
+    assert predit_memoire("Travail présenté en vue de l’obtention du Master en génie civil")
+    assert not predit_memoire("Rapport de stage, Master Informatique. Université de Démonstration, encadré par Dr X")
+    assert not predit_memoire("Projet tutoré, Licence 3. École nationale, thème : réseaux")
+
+
 def test_quality_et_champs() -> None:
     gris = np.full((1200, 900), 255, dtype=np.uint8)
     gris[200:220, 100:800] = 0
     q = quality(gris)
     assert (q["w"], q["h"]) == (900, 1200) and q["ink"] > 0 and q["sharp"] > 0
+    assert abs(q["skew"]) <= 0.5, "une page droite n'est pas déclarée inclinée"
     assert pick({"chemin_relatif": "a.pdf", "label": "memoire"}, "path") == "a.pdf"
     assert pick({"doc_id": "MNM-000001"}, "id") == "MNM-000001"
 

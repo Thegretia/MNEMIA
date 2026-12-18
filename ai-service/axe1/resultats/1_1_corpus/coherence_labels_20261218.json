@@ -1,0 +1,1370 @@
+{
+  "corpus_version": "v1",
+  "source_kind_expected": "synthetic",
+  "status": "VALIDE",
+  "summary": {
+    "manifest_documents_count": 490,
+    "annotations_count": 490,
+    "labeled_documents_count": 490,
+    "splits_detected": [
+      "train",
+      "validation"
+    ],
+    "errors_count": 0,
+    "warnings_count": 264
+  },
+  "class_distribution": {
+    "counts": {
+      "autre": 264,
+      "memoire": 226
+    },
+    "ratios": {
+      "autre": 0.5388,
+      "memoire": 0.4612
+    },
+    "missing_classes": []
+  },
+  "split_distribution": {
+    "train": {
+      "autre": 211,
+      "memoire": 181
+    },
+    "validation": {
+      "autre": 53,
+      "memoire": 45
+    }
+  },
+  "pdf_modality_distribution": {
+    "numerique": 287,
+    "scan": 203
+  },
+  "zone_label_counts": {
+    "annee": 226,
+    "auteurs": 226,
+    "encadrants": 226,
+    "theme": 226
+  },
+  "errors": [],
+  "warnings": [
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000002",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000003",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000014",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000015",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000018",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000019",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000022",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000029",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000032",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000033",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000034",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000035",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000036",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000037",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000039",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000040",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000043",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000044",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000045",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000046",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000049",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000050",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000052",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000056",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000061",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000064",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000065",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000066",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000067",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000072",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000073",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000077",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000078",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000080",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000082",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000083",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000085",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000086",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000088",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000091",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000092",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000093",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000095",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000098",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000100",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000102",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000103",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000106",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000108",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000110",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000115",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000117",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000118",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000124",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000125",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000127",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000129",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000133",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000136",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000137",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000138",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000139",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000142",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000143",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000147",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000151",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000152",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000153",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000154",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000155",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000156",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000157",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000159",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000160",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000162",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000165",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000171",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000172",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000174",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000177",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000179",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000181",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000182",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000184",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000186",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000187",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000189",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000190",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000193",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000194",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000195",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000196",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000200",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000201",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000205",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000207",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000209",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000210",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000211",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000213",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000215",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000216",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000217",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000220",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000221",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000224",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000226",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000227",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000233",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000234",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000235",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000237",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000239",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000243",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000247",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000250",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000255",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000256",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000260",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000261",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000263",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000265",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000267",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000269",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000274",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000275",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000276",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000277",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000280",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000287",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000289",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000290",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000293",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000295",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000296",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000300",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000301",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000304",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000305",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000306",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000309",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000312",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000313",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000315",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000316",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000320",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000322",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000323",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000324",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000325",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000326",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000328",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000329",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000330",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000332",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000334",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000337",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000339",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000348",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000349",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000350",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000351",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000352",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000353",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000354",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000355",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000356",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000357",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000358",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000359",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000361",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000366",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000368",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000369",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000370",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000375",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000382",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000388",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000389",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000391",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000398",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000400",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000401",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000402",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000404",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000405",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000410",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000415",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000418",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000424",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000426",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000428",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000429",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000430",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000431",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000432",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000433",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000434",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000436",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000439",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000442",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000445",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000446",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000447",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000448",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000449",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000451",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000455",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000458",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000459",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000462",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000463",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000464",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000466",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000468",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000469",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000474",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000476",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000478",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000480",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000481",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000482",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000487",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000488",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000494",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000497",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000499",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000502",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000504",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000505",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000506",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000508",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000510",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000513",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000515",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000516",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000518",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000520",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000521",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000523",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000526",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000529",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000530",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000533",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000534",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000538",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000540",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000541",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000543",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000544",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000545",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000547",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000549",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000552",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000555",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000557",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000558",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000560",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000562",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000563",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000564",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000567",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000568",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    },
+    {
+      "code": "INCOMPLETE_AUTRE_ZONES",
+      "document_id": "MNM-000571",
+      "message": "Zones absentes sur un document 'autre' : ['annee', 'auteurs', 'encadrants', 'theme']."
+    }
+  ]
+}

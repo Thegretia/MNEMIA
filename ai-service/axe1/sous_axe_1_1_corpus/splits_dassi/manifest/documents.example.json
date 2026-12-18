@@ -1,0 +1,18 @@
+[
+  {
+    "doc_id": "DOC_EXEMPLE_0001",
+    "label": "memoire",
+    "group_id": "FAMILLE_EXEMPLE_001",
+    "files": [
+      "corpus_exemple/document_0001.pdf"
+    ]
+  },
+  {
+    "doc_id": "DOC_EXEMPLE_0002",
+    "label": "autre",
+    "group_id": "FAMILLE_EXEMPLE_002",
+    "files": [
+      "corpus_exemple/document_0002.pdf"
+    ]
+  }
+]

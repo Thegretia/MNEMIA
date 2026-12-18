@@ -93,3 +93,16 @@ def test_tokeniseur_deterministe_et_restaurable() -> None:
     assert a.index == b.index
     c = Tokeniseur.depuis_etat(a.etat())
     assert (c.encoder(ENTRAINEMENT, 20) == a.encoder(ENTRAINEMENT, 20)).all()
+
+
+def test_perturbations_de_mesure() -> None:
+    from sous_axe_1_2_classification.robustesse_gru import sans_accents_majuscules, substituer, supprimer_mots, tronquer
+
+    generateur = np.random.default_rng(0)
+    texte = "Mémoire de fin d'études présenté par Awa Ngo"
+    assert substituer(texte, 0.0, generateur) == texte
+    abime = substituer(texte, 1.0, generateur)
+    assert len(abime) == len(texte) and abime.count(" ") == texte.count(" ") and abime != texte
+    assert supprimer_mots(texte, 0.0, generateur) == texte and supprimer_mots(texte, 1.0, generateur) == ""
+    assert tronquer(texte, 0.5) == "Mémoire de fin d'études"
+    assert sans_accents_majuscules(texte) == "MEMOIRE DE FIN D'ETUDES PRESENTE PAR AWA NGO"

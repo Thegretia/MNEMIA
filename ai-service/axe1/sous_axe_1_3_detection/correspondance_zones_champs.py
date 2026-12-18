@@ -1,25 +1,33 @@
 """Correspondance entre les quatre zones détectées et les champs de métadonnées
-(Axe 1, sous-axe 1.3, J3).
+(Axe 1, sous-axe 1.3, J3). Auteur : DONGTSAGUE AYMLE Miguel.
 
 Règle du plan : tout champ absent ou inconnu reste VIDE, sans invention.
 
-DÉPENDANCES (voir README_correspondance_zones_champs.md) :
-  - Noms exacts des quatre classes : TCHAKOENG (protocole de classes, J1/J3).
-  - YAML du dataset de détection : KPOUMIE (J3), pour le contrôle des noms.
-  - Guide d'annotation THEME/AUTEURS/ENCADRANTS/ANNEE : KONO TCHOUMBA.
-  - Le nom du champ « resume » : pas de zone, il vient de l'extraction native.
+Sources : noms des classes dans commun/contrats.py (CLASSES_ZONES) et
+sous_axe_1_3_detection/format_yolo/config/classes.yaml (alias « titre » de la chaîne
+YOLO historique résolu par regles_boites.nom_canonique) ; types des champs dans le
+contrat extraction.json, où toutes les valeurs sont des textes ou des listes de textes.
+Le champ « resume » n'a pas de zone : il vient de l'extraction native.
+
+Usage (depuis ai-service/axe1) :
+    python -m sous_axe_1_3_detection.correspondance_zones_champs sous_axe_1_3_detection/yolo/data.yaml
 """
 
 import json
 import sys
 
-# zone (nom de classe YOLO) -> champ du catalogue
+from commun.contrats import CLASSES_ZONES
+from sous_axe_1_3_detection.format_yolo.regles_boites import nom_canonique
+
+# zone (nom de classe YOLO) -> champ du catalogue. L'année reste un texte : le contrat
+# extraction.json n'accepte que des textes ou des listes de textes (valeur vide : "").
 ZONE_VERS_CHAMP = {
     "THEME": {"champ": "theme", "type": "texte"},
     "AUTEURS": {"champ": "auteurs", "type": "liste_de_textes"},
     "ENCADRANTS": {"champ": "encadrants", "type": "liste_de_textes"},
-    "ANNEE": {"champ": "annee", "type": "entier"},
+    "ANNEE": {"champ": "annee", "type": "texte"},
 }
+assert list(ZONE_VERS_CHAMP) == CLASSES_ZONES, "ordre des zones différent du contrat"
 
 # Champs qui n'ont PAS de zone : alimentés par l'extraction native.
 CHAMPS_SANS_ZONE = {
@@ -27,11 +35,12 @@ CHAMPS_SANS_ZONE = {
 }
 
 # Valeur « vide » de chaque type (jamais de valeur inventée).
-_VIDE = {"texte": "", "liste_de_textes": [], "entier": None}
+_VIDE = {"texte": "", "liste_de_textes": []}
 
 
 def _normaliser_zone(nom):
-    return str(nom).strip().upper()
+    """Casse et espaces ignorés ; « titre » (chaîne YOLO historique) vaut THEME."""
+    return nom_canonique(str(nom)).upper()
 
 
 def champ_pour_zone(zone):
@@ -85,7 +94,6 @@ def lire_noms_yaml(chemin):
 
 
 if __name__ == "__main__":
-    # Usage : python correspondance_zones_champs.py dataset.yaml
     if len(sys.argv) != 2:
-        sys.exit("Usage : python correspondance_zones_champs.py dataset.yaml")
+        sys.exit("Usage : python -m sous_axe_1_3_detection.correspondance_zones_champs dataset.yaml")
     print(json.dumps(verifier_noms_classes(lire_noms_yaml(sys.argv[1])), ensure_ascii=False, indent=2))

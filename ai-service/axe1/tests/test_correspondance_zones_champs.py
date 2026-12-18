@@ -1,14 +1,18 @@
 """Tests de la correspondance zones/champs (exemples synthétiques)."""
 
 import unittest
+from pathlib import Path
 
-from correspondance_zones_champs import (
+from sous_axe_1_3_detection.correspondance_zones_champs import (
     ZONE_VERS_CHAMP,
     appliquer_correspondance,
     champ_pour_zone,
     champs_vides,
+    lire_noms_yaml,
     verifier_noms_classes,
 )
+
+RACINE = Path(__file__).resolve().parents[1]
 
 
 class TestCorrespondance(unittest.TestCase):
@@ -28,7 +32,7 @@ class TestCorrespondance(unittest.TestCase):
     def test_champs_vides(self):
         self.assertEqual(
             champs_vides(),
-            {"theme": "", "auteurs": [], "encadrants": [], "annee": None, "resume": ""},
+            {"theme": "", "auteurs": [], "encadrants": [], "annee": "", "resume": ""},
         )
 
     def test_champs_vides_independants(self):
@@ -41,7 +45,7 @@ class TestCorrespondance(unittest.TestCase):
         self.assertEqual(champs["theme"], "Reconnaissance de sons")
         self.assertEqual(champs["auteurs"], [])
         self.assertEqual(champs["encadrants"], [])
-        self.assertIsNone(champs["annee"])
+        self.assertEqual(champs["annee"], "")
         self.assertEqual(champs["resume"], "")
 
     def test_texte_brut_non_modifie(self):
@@ -60,6 +64,18 @@ class TestCorrespondance(unittest.TestCase):
         self.assertFalse(rapport["ok"])
         self.assertEqual(rapport["manquantes"], ["AUTEURS"])
         self.assertEqual(rapport["inconnues"], ["AUTEUR"])
+
+    def test_alias_titre_de_la_chaine_yolo(self):
+        self.assertEqual(champ_pour_zone("titre"), "theme")
+
+    def test_noms_des_fichiers_de_classes_du_depot(self):
+        for chemin in (
+            "sous_axe_1_3_detection/format_yolo/config/classes.yaml",
+            "sous_axe_1_3_detection/yolo/data.yaml",
+            "sous_axe_1_1_corpus/annotation/config/data.yaml",
+        ):
+            with self.subTest(chemin=chemin):
+                self.assertTrue(verifier_noms_classes(lire_noms_yaml(RACINE / chemin))["ok"])
 
 
 if __name__ == "__main__":

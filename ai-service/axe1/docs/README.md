@@ -17,6 +17,8 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [feuille_de_route.md](feuille_de_route.md) | Décrit le contenu de la version livrée v1.0 de l'axe 1 et liste les travaux reportés, avec leur raison et une estimation en jours-personne. |
 | [rapport_axe1.pdf](rapport_axe1.pdf) | Rapport de l'axe 1 au format PDF. |
 | [validation_j1.md](validation_j1.md) | Bilan de validation des dix-sept tâches du jour 1 : livrable, preuve (tests et mesures), statut, avec la régénération du corpus et la mesure de lisibilité de toutes les pages scannées. |
+| [validation_j2.md](validation_j2.md) | Bilan de la reprise des onze tâches du jour 2 non faites à l'audit : livrable, preuve, constat principal par personne, et ce qui reste hors de portée. |
+| [environnement_reproductibilite.md](environnement_reproductibilite.md) | Contrôle des versions installées, des conflits entre les dépendances de la racine et de l'axe, du matériel et de la reproductibilité à graine fixe. |
 | [guide_integration_axes_2_3.md](guide_integration_axes_2_3.md) | Guide d'intégration du pipeline pour les axes 2 et 3 : installation, appel, sorties et correspondance avec la base, performances mesurées, limites et licences. |
 | [etat_livraison_v0.5.0.md](etat_livraison_v0.5.0.md) | État de l'axe 1 au 17 décembre 2026 : travaux terminés, étapes restantes, protocole des étapes finales et limites connues. |
 
@@ -63,6 +65,8 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_1_corpus/decoupage_reel.md](1_1_corpus/decoupage_reel.md) | Chaîne complète des vrais mémoires, du Drive au lot scellé : groupes, exclusions, tirage stratifié, contrôles anti-fuite, archive déterministe et son SHA-256. |
 | [1_1_corpus/transcriptions.md](1_1_corpus/transcriptions.md) | Schéma des transcriptions de référence et génération de textes synthétiques reliés aux doc_id, avec les contrôles de cohérence. |
 | [1_1_corpus/annotation_j2/](1_1_corpus/annotation_j2/) | Livrables J2 de l'annotation (lot60b) : compte rendu, fiche d'échantillon de contrôle, anomalies remontées au sous-axe 1.3, mode d'emploi des scripts, modèle de registre des lots. |
+| [1_1_corpus/controle_anti_fuite.md](1_1_corpus/controle_anti_fuite.md) | Contrôle anti-fuite du découpage et du test scellé : règles vérifiées, fuite trouvée dans les caches le 18/12 et sa correction, résultat sur le corpus régénéré. |
+| [1_1_corpus/audit_images_entree.md](1_1_corpus/audit_images_entree.md) | Audit des couvertures d'entrée du classifieur (flou, cadrage, format, valeurs atypiques) : règles, résultat du 18/12 et limites de l'estimateur d'inclinaison. |
 
 ## Sous-axe `1.2` : classification (`1_2_classification/`)
 
@@ -73,6 +77,14 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_2_classification/index_classifieur.md](1_2_classification/index_classifieur.md) | Construction de l'index d'entrée du classifieur (doc_id, label, image, texte, empreinte). |
 | [1_2_classification/rapport_index_classifieur.md](1_2_classification/rapport_index_classifieur.md) | Rapport de tâche du 17/12/2026 sur le manifeste et l'index du classifieur (chemins d'origine, avant restructuration). |
 | [1_2_classification/rapport_pipeline_image.md](1_2_classification/rapport_pipeline_image.md) | Pipeline image pour MobileNetV3 : étapes, choix de 224 x 224 et de la normalisation ImageNet, mode stretch aligné sur l'entraînement, mesures sur le lot60b et limites. |
+| [1_2_classification/validation_predictions.md](1_2_classification/validation_predictions.md) | Contrôle d'un `predictions.json` de classification : schéma, règles du cahier des charges non encodées dans le schéma, appariement par `doc_id`. |
+| [1_2_classification/fusion_calibree.md](1_2_classification/fusion_calibree.md) | Fusion calibrée MobileNetV3 + GRU : calibration de Platt hors pli, poids par perte logarithmique, seuils de fusion et de repli, résultat du 18/12 (poids de l'image nul). |
+| [1_2_classification/rapport_classification.md](1_2_classification/rapport_classification.md) | Rapport de classification hors pli : rappel, précision, matrices de confusion par configuration et par type de PDF, analyse des erreurs. |
+| [1_2_classification/branche_gru.md](1_2_classification/branche_gru.md) | Branche texte GRU : chaîne du texte au score, entraînement v0.6.0 sur l'entraînement du développement, résultats de validation, empreintes des poids hors dépôt. |
+| [1_2_classification/robustesse_texte.md](1_2_classification/robustesse_texte.md) | Robustesse du nettoyage et de la tokenisation (défauts corrigés le 18/12) et stabilité du score GRU sous bruit d'OCR, mots supprimés et texte tronqué. |
+| [1_2_classification/controle_transcriptions.md](1_2_classification/controle_transcriptions.md) | Contrôle des transcriptions d'entrée du GRU contre la vérité du générateur : règles, résultat sur les 490 documents, cas MNM-000400 (page de garde perdue en psm 3), échantillon de relecture. |
+| [1_2_classification/variantes_image.md](1_2_classification/variantes_image.md) | Comparaison de six variantes de prétraitement et d'augmentation pour MobileNetV3 sur cinq plis : la standardisation par image plus l'augmentation atteignent la ligne de base sur pixels. |
+| [1_2_classification/augmentation_aelle.md](1_2_classification/augmentation_aelle.md) | Comparaison de trois augmentations d'image (backbone ImageNet gelé, un pli de validation) par TCHATCHOUANG, PR #55. |
 
 ## Sous-axe `1.3` : détection (`1_3_detection/`)
 

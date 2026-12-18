@@ -16,6 +16,24 @@ import jsonschema
 VERSION_CONTRAT = "1.0"
 CLASSES_ZONES = ["THEME", "AUTEURS", "ENCADRANTS", "ANNEE"]
 LABELS = ["memoire", "autre"]
+# Correspondance unique label <-> cible des modèles de classification (tâche J2 de TCHAKOENG) :
+# chaque modèle rend P(memoire), donc memoire = 1 et autre = 0, quel que soit l'ordre de LABELS.
+LABEL_POSITIF = "memoire"
+INDICE_LABEL = {"autre": 0, "memoire": 1}
+
+
+def cible_label(label: str) -> int:
+    """Cible binaire d'un label du contrat ; refuse tout autre label (« incertain », casse différente...)."""
+    if label not in INDICE_LABEL:
+        raise ValueError(f"label hors contrat : {label!r} (attendu : {sorted(INDICE_LABEL)})")
+    return INDICE_LABEL[label]
+
+
+def label_predit(score: float, seuil: float) -> str:
+    """Décision du contrat predictions.json : memoire si le score atteint le seuil."""
+    return LABEL_POSITIF if score >= seuil else "autre"
+
+
 COLONNES_CATALOGUE = [
     "doc_id",
     "theme",

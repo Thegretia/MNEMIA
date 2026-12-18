@@ -102,6 +102,29 @@ def sceller(config: Configuration, documents_test: list[dict[str, Any]], annotat
     return chemin
 
 
+def purger_caches(config: Configuration, ids_test: set[str]) -> dict[str, int]:
+    """Retire du dossier de caches tout ce qui concerne le test : compléments de génération,
+    signatures de doublons (texte des couvertures) et vérité des doublons injectés.
+    Avant le 18/12, les signatures gardaient le texte des 82 couvertures du test (contrôle anti-fuite, J2 DASSI).
+    Renvoie le nombre d'entrées retirées par fichier.
+    """
+    retirees: dict[str, int] = {}
+    caches = config.chemin("caches")
+    for chemin in [caches / "complements_generation.json", *sorted(caches.glob("signatures_*.json"))]:
+        if chemin.is_file():
+            contenu = lire_json(chemin)
+            gardees = {k: v for k, v in contenu.items() if k not in ids_test}
+            retirees[chemin.name] = len(contenu) - len(gardees)
+            ecrire_json(chemin, gardees)
+    verite = caches / "doublons_injectes_verite.json"
+    if verite.is_file():
+        lignes = lire_json(verite)
+        gardees_v = [ligne for ligne in lignes if ligne["doc_id"] not in ids_test and ligne["source"] not in ids_test]
+        retirees[verite.name] = len(lignes) - len(gardees_v)
+        ecrire_json(verite, gardees_v)
+    return retirees
+
+
 def main() -> None:
     config = charger_configuration()
     parametres = config.section("decoupage")
@@ -152,9 +175,7 @@ def main() -> None:
             (racine / p["image"]).unlink()
         (config.chemin("transcriptions") / f"{d['doc_id']}.json").unlink()
         (config.chemin("caches") / "numerique" / f"{d['doc_id']}.pdf").unlink(missing_ok=True)
-    chemin_complements = config.chemin("caches") / "complements_generation.json"
-    complements = lire_json(chemin_complements)
-    ecrire_json(chemin_complements, {k: v for k, v in complements.items() if k not in ids_test})
+    purger_caches(config, ids_test)
     ecrire_json(
         config.chemin("manifeste"),
         {"version_contrat": VERSION_CONTRAT, "corpus": NOM_CORPUS, "synthetique": True, "documents": documents_dev},

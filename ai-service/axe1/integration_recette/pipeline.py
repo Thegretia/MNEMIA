@@ -20,7 +20,7 @@ import pdfplumber
 import torch
 
 from commun.config import Configuration, charger_configuration
-from commun.contrats import COLONNES_CATALOGUE, SEPARATEUR_PERSONNES, VERSION_CONTRAT, label_predit
+from commun.contrats import COLONNES_CATALOGUE, SEPARATEUR_PERSONNES, VERSION_CONTRAT
 from commun.fichiers_json import ecrire_json
 from commun.hachage import sha256_fichier
 from commun.journalisation import configurer_journal
@@ -28,6 +28,7 @@ from integration_recette.boucle_controlee.promotion import ajouter_a_la_file
 from integration_recette.boucle_controlee.registre import lire, version_active
 from sous_axe_1_1_corpus.scan import compter_pages, rendre_pages
 from sous_axe_1_2_classification.donnees import image_couverture, texte_document
+from sous_axe_1_2_classification.inference_classification import ParametresDecision, decider, texte_exploitable, traiter_lot
 from sous_axe_1_2_classification.modeles import Modele
 from sous_axe_1_2_classification.persistance import charger
 from sous_axe_1_3_detection.detecteurs import DetecteurYOLO, HeuristiqueMiseEnPage, ZonesFixes, meilleure_par_classe
@@ -54,6 +55,10 @@ class ModelesCharges:
     detecteur: Any
     moteur: MoteurOCR
     extraction: ParametresExtraction
+    seuil_texte_seul: float | None = None
+
+    def decision(self) -> ParametresDecision:
+        return ParametresDecision(self.poids_image, self.seuil, self.seuil_image_seule, self.seuil_texte_seul)
 
 
 def charger_version(config: Configuration, version: str | None = None) -> ModelesCharges:
@@ -84,7 +89,16 @@ def charger_version(config: Configuration, version: str | None = None) -> Modele
         config.section("corpus")["dpi_rendu"], ex["dpi_ocr"], e["marge"], e["pretraitement"], ex["pages_max_resume"]
     )
     return ModelesCharges(
-        entree["version"], image, texte, c["poids_image"], c["seuil"], c["seuil_image_seule"], detecteur, moteur, parametres_extraction
+        entree["version"],
+        image,
+        texte,
+        c["poids_image"],
+        c["seuil"],
+        c["seuil_image_seule"],
+        detecteur,
+        moteur,
+        parametres_extraction,
+        c.get("seuil_texte_seul"),
     )
 
 
@@ -119,30 +133,23 @@ def traiter_document(
     etapes["ingestion"] = temps_cpu() - debut
     repere = temps_cpu()
     variante = modeles.extraction.variante_pretraitement
-    texte = texte_document(document, Path("/"), variante)
-    vignette = image_couverture(chemins_pages[0])[None, ...]
-    score_image = float(modeles.image.predire(vignette, [texte])[0])
-    modalites = ["image"]
+    # Chaque modalité est lue à part : l'échec de l'une laisse l'autre décider (wrapper commun, J2 DJONTU).
+    try:
+        texte = texte_document(document, Path("/"), variante)
+    except Exception as erreur:  # lecture du texte en échec : la décision passe à l'image seule
+        journal.warning("%s : texte illisible (%s), image seule", doc_id, erreur)
+        texte = ""
+    vignette = None
+    score_image: float | None = None
+    if chemins_pages:
+        vignette = image_couverture(chemins_pages[0])[None, ...]
+        score_image = float(modeles.image.predire(vignette, [texte])[0])
     score_texte: float | None = None
-    if len(texte.strip()) >= LONGUEUR_MIN_TEXTE:
-        score_texte = float(modeles.texte.predire(vignette, [texte])[0])
-        modalites.append("texte")
-        fusion = modeles.poids_image * score_image + (1 - modeles.poids_image) * score_texte
-        seuil = modeles.seuil
-    else:
-        fusion, seuil = score_image, modeles.seuil_image_seule
-    label = label_predit(fusion, seuil)
-    prediction: dict[str, Any] = {
-        "doc_id": doc_id,
-        "classification": {
-            "score_cnn": round(score_image, 6),
-            "score_texte": None if score_texte is None else round(score_texte, 6),
-            "score_fusion": round(fusion, 6),
-            "seuil": round(seuil, 6),
-            "label_predit": label,
-            "modalites": modalites,
-        },
-    }
+    if texte_exploitable(texte, LONGUEUR_MIN_TEXTE):
+        score_texte = float(modeles.texte.predire(vignette if vignette is not None else np.zeros((1, 1, 1)), [texte])[0])
+    classification = decider(score_image, score_texte, modeles.decision())
+    label, fusion, seuil = classification["label_predit"], classification["score_fusion"], classification["seuil"]
+    prediction: dict[str, Any] = {"doc_id": doc_id, "classification": classification}
     if file is not None and abs(fusion - seuil) < MARGE_INCERTITUDE:
         ajouter_a_la_file(file, doc_id, 1, "classification proche du seuil", label, fusion)
     etapes["classification"] = temps_cpu() - repere
@@ -193,12 +200,15 @@ def executer(
     file = config.chemin_boucle("file_verification") if alimenter_file else None
     modeles = charger_version(config, version)
     sortie.mkdir(parents=True, exist_ok=True)
-    resultats = []
     with tempfile.TemporaryDirectory() as dossier:
-        for chemin in sorted(chemins):
-            doc_id = chemin.stem
-            resultats.append(traiter_document(doc_id, chemin, modeles, config, Path(dossier), file))
-            journal.info("%s traité en %.2f s CPU", doc_id, resultats[-1]["temps_cpu_s"])
+
+        def traiter(doc_id: str, chemin: Path) -> dict[str, Any]:
+            resultat = traiter_document(doc_id, chemin, modeles, config, Path(dossier), file)
+            journal.info("%s traité en %.2f s CPU", doc_id, resultat["temps_cpu_s"])
+            return resultat
+
+        resultats, erreurs = traiter_lot(chemins, traiter, journal.error)
+    ecrire_json(sortie / "erreurs.json", {"documents_en_erreur": len(erreurs), "erreurs": erreurs})
     predictions = {
         "version_contrat": VERSION_CONTRAT,
         "modeles": {"version": modeles.version},
@@ -229,7 +239,7 @@ def executer(
         for r in resultats
     ]
     ecrire_json(sortie / "temps.json", temps)
-    return {"documents": len(resultats), "temps": temps}
+    return {"documents": len(resultats), "erreurs": len(erreurs), "temps": temps}
 
 
 def main() -> None:

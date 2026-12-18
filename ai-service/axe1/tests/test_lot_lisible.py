@@ -58,3 +58,19 @@ def test_lire_cer_ignore_les_autres_variantes(tmp_path: Path) -> None:
     chemin = tmp_path / "x.csv"
     _ecrire(chemin, [{"doc_id": "MNM-000001", "page": 1, "variante": "otsu", "cer": 0.9}])
     assert lire_cer(chemin, "fond") == {}
+
+
+def test_mesure_complete_ne_remplace_pas_les_echantillons(tmp_path: Path) -> None:
+    d11, d14 = _dossiers(tmp_path)
+    _ecrire(
+        d11 / "cer_scans_developpement.csv",
+        [
+            {"doc_id": "MNM-000001", "page": 1, "variante": "fond", "cer": 0.9},
+            {"doc_id": "MNM-000003", "page": 1, "variante": "aucun", "cer": 0.2},
+            {"doc_id": "MNM-000003", "page": 1, "variante": "fond", "cer": 0.05},
+        ],
+    )
+    lignes, _ = construire_lot(d11, d14, 0.10)
+    par_doc = {ligne["doc_id"]: ligne for ligne in lignes}
+    assert par_doc["MNM-000001"]["statut"] == "exploitable" and par_doc["MNM-000001"]["echantillon"] == "exploration"
+    assert par_doc["MNM-000003"]["statut"] == "exploitable" and par_doc["MNM-000003"]["echantillon"] == "complet"

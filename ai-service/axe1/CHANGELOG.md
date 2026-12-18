@@ -52,6 +52,7 @@ Intégrées le 18 décembre 2026 (`git merge --no-ff`, auteurs conservés), avec
 - `axe1/docs-linamou-guide-integration` (transverse, auteur : voir `git log`) : guide d'intégration pour les axes 2 et 3 et état de livraison de la version v0.5.0.
 - `axe1/1.3-dongtsague-correspondance-zones-champs` (PR #52, sous-axe `1.3`, auteur `miguelrony88-cmd`) : correspondance entre les quatre zones et les champs de métadonnées, documentation et tests. Correction : fichiers rangés sous `ai-service/axe1/` et renommés sans espaces (le test ne pouvait pas importer le module), année en texte comme le contrat `extraction.json`, alias `titre` accepté.
 - `axe1/1.2-menehenoue-pipeline-image` (PR #51, sous-axe `1.2`, autrice Cyrielle Mene) : pipeline image pour MobileNetV3 (rendu, 224 x 224, normalisation ImageNet, contrôle, traitement par lot), index du lot60b, rapport, tests. Correction : import du module dans le test (erreur à la collecte), mode par défaut `stretch` bilinéaire identique à l'entraînement de `branche_image_mobilenetv3.py`, test de concordance, rapport renommé en minuscules.
+- `axe1/1.1-tchatchouang-tests-manifeste` (sous-axe `1.1`, tâche J1 de HALIMATOU, auteure : voir `git log`) : tests complémentaires du manifeste (images valides, corrompues et vides, fuite entre splits, valeurs interdites, fichier supprimé après l'inventaire).
 
 ### Modifié
 

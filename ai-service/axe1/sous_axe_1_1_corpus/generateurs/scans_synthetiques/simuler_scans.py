@@ -5,15 +5,23 @@ Chaîne par page : rendu à 200 dpi -> teinte papier -> rotation légère + déc
 -> bruit -> compression JPEG -> ré-emballage en PDF sans couche texte.
 Les paramètres sont tirés d'un générateur seedé par (seed, doc_id) : le même lot se régénère à l'identique.
 
+    # PDF numériques du corpus de la chaîne (identifiants MNM-), au dpi de rendu de la chaîne :
+    python sous_axe_1_1_corpus/generateurs/scans_synthetiques/simuler_scans.py --corpus --out <dossier> [--n 60]
+    # dossier de PDF nommés MNM-XXXXXX.pdf (par exemple ceux de generer_pdf_demo.py) :
     python sous_axe_1_1_corpus/generateurs/scans_synthetiques/simuler_scans.py \
         --sources data/synthetique/pdf --out data/synthetique/scans \
         [--annotations data/synthetique/annotations_sources.json] [--seed 2026]
 
+Identifiants : le scan de MNM-000123 est MNM-500123 (numéro source + 500000, voir commun/corpus.py).
+Un fichier source dont le nom n'est pas un identifiant MNM-XXXXXX est refusé.
+
 Produit dans <out> :
   pdf/<scan_id>.pdf               PDF image (un scan simulé par doc_id source)
-  pages/<scan_id>_p001.jpg        page de garde scannée, 200 dpi (pour 1.3 détection et 1.4 OCR)
+  pages/<scan_id>_p<k>.png        pages scannées (nommage de la chaîne : MNM-500123_p1.png)
   scans_manifest.json             doc_id source, scan_id, empreintes SHA-256, paramètres de dégradation
   annotations_scans.json          (si --annotations) boîtes recalculées après rotation/décalage
+  manifest/documents.json         (si --corpus) manifeste au contrat de la chaîne, même groupe que la source
+  manifest/annotations.json       (si --corpus) boîtes au contrat (x0, y0, x1, y1 ; THEME…), champs de vérité
 Garde-fou N0 : une source dont la couche texte ne contient pas « SYNTHÉTIQUE » est refusée,
 sauf --sans-controle-n0 (à n'utiliser que pour des PDF synthétiques d'une autre source).
 """
@@ -34,8 +42,10 @@ import numpy as np
 import pymupdf as fitz  # PyMuPDF (AGPL-3.0)
 from PIL import Image, ImageFilter
 
-VERSION = "1.0"
-SUFFIXE_SCAN = "_SCAN"
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from commun.corpus import MOTIF_DOC_ID, boite_contrat, boite_xywh, id_scan_simule
+
+VERSION = "1.1"
 
 
 def sha256(path: Path) -> str:
@@ -203,22 +213,26 @@ def controle_n0_ok(src: Path, doc_id: str, index: dict) -> bool:
 
 
 def simuler(src: Path, doc_id: str, out: Path, dpi: int, p: dict, controle_n0: bool, index: dict | None = None) -> dict:
-    scan_id = doc_id + SUFFIXE_SCAN
+    if not MOTIF_DOC_ID.match(doc_id):
+        raise ValueError(f"identifiant hors contrat : {doc_id!r} (attendu MNM-XXXXXX)")
+    scan_id = id_scan_simule(doc_id)
     if controle_n0 and not controle_n0_ok(src, doc_id, index or {}):
         raise ValueError(f"{src.name} : non reconnu comme synthétique (index source_kind != synthetic "
                          "ou mention « SYNTHÉTIQUE » absente), source refusée (règle N0)")
     scan = fitz.open()
     pages_info = []
+    (out / "pages").mkdir(parents=True, exist_ok=True)
     for i, (img, wpt, hpt) in enumerate(pages_source(src, dpi), start=1):
         img = degrader(img, p)
         buf = io.BytesIO()
         img.save(buf, format="JPEG", quality=p["jpeg_qualite"])
-        if i == 1:
-            (out / "pages").mkdir(parents=True, exist_ok=True)
-            (out / "pages" / f"{scan_id}_p001.jpg").write_bytes(buf.getvalue())
+        page_png = out / "pages" / f"{scan_id}_p{i}.png"
+        with Image.open(io.BytesIO(buf.getvalue())) as vue:  # la page telle que le PDF la contient
+            vue.convert("RGB").save(page_png)
         np_ = scan.new_page(width=wpt, height=hpt)
         np_.insert_image(np_.rect, stream=buf.getvalue())
-        pages_info.append({"page": i, "largeur_px": img.width, "hauteur_px": img.height})
+        pages_info.append({"page": i, "image": f"pages/{page_png.name}", "largeur": img.width,
+                           "hauteur": img.height, "sha256": sha256(page_png)})
     scan.set_metadata({
         "title": scan_id,
         "subject": "Scan simulé - corpus synthétique N0 (MNEMIA axe 1)",
@@ -232,15 +246,13 @@ def simuler(src: Path, doc_id: str, out: Path, dpi: int, p: dict, controle_n0: b
     return {
         "scan_id": scan_id,
         "doc_id": doc_id,
-        "type_pdf": "scan_simule",
+        "type_pdf": "scan",
         "synthetique": True,
         "niveau": "N0",
         "source_fichier": src.name,
         "source_sha256": sha256(src),
         "scan_pdf": f"pdf/{scan_id}.pdf",
         "scan_sha256": sha256(dest),
-        "page_garde_jpg": f"pages/{scan_id}_p001.jpg",
-        "page_garde_sha256": sha256(out / "pages" / f"{scan_id}_p001.jpg"),
         "nb_pages": len(pages_info),
         "dpi": dpi,
         "pages": pages_info,
@@ -248,10 +260,66 @@ def simuler(src: Path, doc_id: str, out: Path, dpi: int, p: dict, controle_n0: b
     }
 
 
+def _transformateur(e: dict):
+    w, h = e["pages"][0]["largeur"], e["pages"][0]["hauteur"]
+    p = e["degradations"]
+    return matrice_affine(w, h, p["angle_deg"], *p["decalage_px"]), w, h
+
+
+def contrats_corpus(entrees: list[dict], sources: dict, out: Path, seed: int) -> tuple[dict, dict]:
+    """documents.json et annotations.json du lot, au contrat de la chaîne.
+
+    ``sources`` : {doc_id: DocumentCorpus}. Le scan garde le groupe de sa source (anti-fuite :
+    une source et son scan ne sont jamais de part et d'autre d'un découpage)."""
+    documents, annotations = [], []
+    for e in entrees:
+        d = sources[e["doc_id"]]
+        f, w, h = _transformateur(e)
+        documents.append({
+            "doc_id": e["scan_id"], "fichier": e["scan_pdf"], "sha256": e["scan_sha256"], "type_pdf": "scan",
+            "label": d.label, "sous_type": d.sous_type, "annee": d.annee, "nb_pages": e["nb_pages"],
+            "groupe": d.groupe, "pages": e["pages"],
+            "provenance": f"synthétique : scan simulé de {d.doc_id} (simuler_scans v{VERSION}, graine {seed}), "
+                          "aucune donnée réelle",
+        })
+        echelle_x, echelle_y = w / d.largeur, h / d.hauteur
+        boites = []
+        for b in d.boites:
+            x, y, bw, bh = boite_xywh(b)
+            xywh = transformer_bbox([x * echelle_x, y * echelle_y, bw * echelle_x, bh * echelle_y], f, w, h)
+            boites.append(boite_contrat(b["classe"], xywh))
+        annotations.append({"doc_id": e["scan_id"], "label": d.label, "page": 1, "largeur": w, "hauteur": h,
+                            "boites": boites, "champs": d.champs, "page_resume": None})
+    doc_json = {"version_contrat": "1.0", "corpus": "mnemia-scans-simules-v1", "synthetique": True,
+                "documents": documents}
+    ann_json = {"version_contrat": "1.0", "classes": ["THEME", "AUTEURS", "ENCADRANTS", "ANNEE"],
+                "repere": "pixels de la page 1 du scan simulé, origine en haut à gauche",
+                "annotations": annotations}
+    from commun.fichiers_json import ecrire_json
+
+    ecrire_json(out / "manifest" / "documents.json", doc_json, schema="documents")
+    ecrire_json(out / "manifest" / "annotations.json", ann_json, schema="annotations")
+    return doc_json, ann_json
+
+
+def sources_du_corpus(n: int | None, seed: int) -> list[tuple[Path, str, object]]:
+    """PDF numériques du développement (jamais le test), tirés de façon reproductible si ``n`` est donné."""
+    from commun.corpus import charger_corpus
+
+    docs = [d for d in charger_corpus() if d.type_pdf == "numerique"]
+    if n is not None and n < len(docs):
+        docs = sorted(random.Random(seed).sample(docs, n), key=lambda d: d.doc_id)
+    return [(d.pdf, d.doc_id, d) for d in docs]
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--sources", type=Path, required=True,
-                    help="dossier des sources <doc_id>.pdf ou <doc_id>.png (pages de garde rendues à 200 dpi)")
+    origine = ap.add_mutually_exclusive_group(required=True)
+    origine.add_argument("--sources", type=Path,
+                         help="dossier des sources MNM-XXXXXX.pdf ou .png (pages de garde rendues à 200 dpi)")
+    origine.add_argument("--corpus", action="store_true",
+                         help="PDF numériques du développement (MNEMIA_AXE1_DONNEES), au dpi de rendu de la chaîne")
+    ap.add_argument("--n", type=int, help="avec --corpus : nombre de sources tirées (toutes par défaut)")
     ap.add_argument("--index", type=Path, help="index.csv du lot 1.1 (contrôle N0 par source_kind=synthetic)")
     ap.add_argument("--fields", type=Path, help="dossier fields/<doc_id>.json (box_px [x0,y0,x1,y1]) à recalculer")
     ap.add_argument("--labels-yolo", type=Path, help="dossier <doc_id>.txt au format YOLO, à recalculer pour les scans")
@@ -259,23 +327,34 @@ def main(argv=None) -> int:
     ap.add_argument("--annotations", type=Path, help="annotations.json des sources (boîtes à 200 dpi)")
     ap.add_argument("--seed", type=int, default=2026)
     ap.add_argument("--lot", default="", help="nom/version du lot source (ex. lot60b), écrit au manifeste")
-    ap.add_argument("--dpi", type=int, default=200)
+    ap.add_argument("--dpi", type=int, help="200 par défaut ; avec --corpus, dpi_rendu de la chaîne (150)")
     ap.add_argument("--sans-controle-n0", action="store_true")
     a = ap.parse_args(argv)
 
-    sources = sorted(p for p in a.sources.iterdir() if p.suffix.lower() in (".pdf",) + EXT_IMAGES)
+    corpus: dict = {}
+    if a.corpus:
+        if a.dpi is None:
+            from commun.config import charger_configuration
+
+            a.dpi = int(charger_configuration().section("corpus")["dpi_rendu"])
+        liste = sources_du_corpus(a.n, a.seed)
+        corpus = {doc_id: d for _, doc_id, d in liste}
+        paires = [(src, doc_id) for src, doc_id, _ in liste]
+        controle = False  # le manifeste de la chaîne garantit synthetique=true
+    else:
+        a.dpi = a.dpi or 200
+        paires = [(p, p.stem) for p in sorted(a.sources.iterdir()) if p.suffix.lower() in (".pdf",) + EXT_IMAGES]
+        controle = not a.sans_controle_n0
     index = lire_index(a.index)
-    if not sources:
-        print(f"Aucun PDF dans {a.sources}", file=sys.stderr)
+    if not paires:
+        print("Aucune source à simuler", file=sys.stderr)
         return 1
     a.out.mkdir(parents=True, exist_ok=True)
     entrees, erreurs = [], []
-    for src in sources:
-        doc_id = src.stem
+    for src, doc_id in paires:
         try:
-            entrees.append(simuler(src, doc_id, a.out, a.dpi, tirer_parametres(a.seed, doc_id),
-                                   not a.sans_controle_n0, index))
-            print(f"ok  {doc_id} -> {doc_id}{SUFFIXE_SCAN}")
+            entrees.append(simuler(src, doc_id, a.out, a.dpi, tirer_parametres(a.seed, doc_id), controle, index))
+            print(f"ok  {doc_id} -> {entrees[-1]['scan_id']}")
         except Exception as e:  # un document refusé n'arrête pas le lot
             erreurs.append({"doc_id": doc_id, "erreur": str(e)})
             print(f"ERR {doc_id} : {e}", file=sys.stderr)
@@ -290,12 +369,16 @@ def main(argv=None) -> int:
         "repartition_niveaux": {n: sum(e["degradations"]["niveau"] == n for e in entrees) for n in NIVEAUX},
         "dpi": a.dpi,
         "outil": "sous_axe_1_1_corpus/generateurs/scans_synthetiques/simuler_scans.py",
+        "origine": "corpus de la chaîne (développement)" if a.corpus else str(a.sources),
         "nb_scans": len(entrees),
         "scans": entrees,
         "refuses": erreurs,
     }
     with open(a.out / "scans_manifest.json", "w", encoding="utf-8") as f:
         json.dump(manifeste, f, ensure_ascii=False, indent=2)
+
+    if a.corpus:
+        contrats_corpus(entrees, corpus, a.out, a.seed)
 
     if a.annotations:
         ann = json.loads(a.annotations.read_text(encoding="utf-8"))
@@ -307,9 +390,7 @@ def main(argv=None) -> int:
             d = par_id.get(e["doc_id"])
             if d is None:
                 continue
-            w, h = e["pages"][0]["largeur_px"], e["pages"][0]["hauteur_px"]
-            p = e["degradations"]
-            f = matrice_affine(w, h, p["angle_deg"], *p["decalage_px"])
+            f, w, h = _transformateur(e)
             sortie.append({"doc_id": e["scan_id"], "doc_id_source": e["doc_id"], "largeur": w, "hauteur": h,
                            "boites": [{"label": b["label"], "bbox": transformer_bbox(b["bbox"], f, w, h)}
                                       for b in d.get("boites", [])]})
@@ -322,9 +403,7 @@ def main(argv=None) -> int:
             lab = a.labels_yolo / f"{e['doc_id']}.txt"
             if not lab.exists():
                 continue
-            w, h = e["pages"][0]["largeur_px"], e["pages"][0]["hauteur_px"]
-            p = e["degradations"]
-            f = matrice_affine(w, h, p["angle_deg"], *p["decalage_px"])
+            f, w, h = _transformateur(e)
             lignes = []
             for l in lab.read_text(encoding="utf-8").split("\n"):
                 v = l.split()
@@ -347,9 +426,7 @@ def main(argv=None) -> int:
             if not fj.exists():
                 continue
             d = json.loads(fj.read_text(encoding="utf-8"))
-            w, h = e["pages"][0]["largeur_px"], e["pages"][0]["hauteur_px"]
-            p = e["degradations"]
-            f = matrice_affine(w, h, p["angle_deg"], *p["decalage_px"])
+            f, w, h = _transformateur(e)
             boites = []
             for nom, z in (d.get("fields") or {}).items():
                 if "box_px" in z:

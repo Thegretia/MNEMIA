@@ -19,7 +19,9 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import CLASSES, load_json, save_json  # noqa: E402
+from common import CLASSES, doc_id_du_fichier, load_json, save_json  # noqa: E402
+
+from commun.corpus import MOTIF_DOC_ID  # noqa: E402
 
 
 def doc_id_of(task: dict) -> str:
@@ -27,14 +29,16 @@ def doc_id_of(task: dict) -> str:
     if data.get("doc_id"):
         return data["doc_id"]
     # sinon, nom de fichier de l'image sans extension (Label Studio peut préfixer un hash « abcd1234-… »)
-    name = Path(str(data.get("image", "")).split("?d=")[-1]).stem
-    return re.sub(r"^[0-9a-f]{8}-", "", name)
+    chemin = str(data.get("image", "")).split("?d=")[-1]
+    return doc_id_du_fichier(chemin) or re.sub(r"^[0-9a-f]{8}-", "", Path(chemin).stem)
 
 
 def convert(export: list[dict]) -> tuple[list[dict], list[str]]:
     out, warnings = [], []
     for task in export:
         doc_id = doc_id_of(task)
+        if not MOTIF_DOC_ID.match(doc_id):
+            warnings.append(f"{doc_id} : identifiant hors contrat (attendu MNM-XXXXXX)")
         anns = [a for a in task.get("annotations", []) if not a.get("was_cancelled")]
         if not anns:
             warnings.append(f"{doc_id} : pas encore annoté")

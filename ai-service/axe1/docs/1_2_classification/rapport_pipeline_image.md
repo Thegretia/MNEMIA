@@ -1,5 +1,21 @@
 # Rapport — Jour 2  : pipeline image pour MobileNetV3
 
+## Mise à jour du 18/12 : identifiants de la chaîne
+
+| | Valeur |
+|---|---|
+| Entrée | `--corpus` : page 1 des documents du développement ; `--src` : dossier de fichiers nommés `MNM-XXXXXX` (`MNM-000012.pdf`, `MNM-000012_p1.png`) |
+| Sortie | `index_images_224.csv` ou `index_images_320x224.csv` : `doc_id, fichier, split, largeur_source, hauteur_source, forme, moyenne, ecart_type, min, max, duree_ms, alertes` ; aperçus PNG avec `--apercus` |
+| Formes | 224 x 224 (défaut) ou portrait 320 x 224 (`--portrait`), le réglage retenu par NOUMEDEM |
+| Commande | `python -m sous_axe_1_2_classification.pipeline_image --corpus --portrait --out <dossier privé>` |
+
+L'identifiant `DOC-` + SHA-256 n'est plus calculé : il est lu dans le nom du fichier. Un nom sans identifiant
+est signalé (`doc_id_hors_contrat`) ; le manifeste facultatif est `documents.json` ou un CSV à colonne `doc_id`.
+
+Résultat du 18/12 sur le corpus synthétique : 490 pages en 320 x 224, 0 alerte, 7 s sur CPU
+(`resultats/1_2_classification/index_images_320x224.csv`).
+
+
 **MNEMIA · Axe 1 · Sous-axe 1.2 Classification** · Auteure : MENEHENOUE Cyrielle Gladys
 **Tâche du plan collectif :** préparer les images de couvertures (rendu, redimensionnement, normalisation).
 **Livrable attendu :** pipeline image prêt pour MobileNetV3.

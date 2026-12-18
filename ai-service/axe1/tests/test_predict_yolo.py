@@ -189,24 +189,53 @@ def test_predict_cli_lot_mixte(tmp_path, monkeypatch):
 
     docs = tmp_path / "docs"
     docs.mkdir()
-    page_png(docs, "A.png")
-    page_png(docs, "B.jpg")
-    (docs / "C.png").write_bytes(b"")                 # illisible
-    page_png(docs, "A.jpg")                           # doc_id en double
+    page_png(docs, "MNM-000001_p1.png")
+    page_png(docs, "MNM-000002.jpg")
+    (docs / "MNM-000003.png").write_bytes(b"")        # illisible
+    page_png(docs, "MNM-000001.jpg")                  # doc_id en double : rejeté, jamais renommé
+    page_png(docs, "SANS_ID.png")                     # nom hors contrat : rejeté
     (docs / "notes.txt").write_text("ignoré")
     seuils = tmp_path / "seuils.json"
     seuils.write_text(json.dumps({"annee": 0.5}))
     out = tmp_path / "pred.json"
     code = predict.main(["--weights", "x.pt", "--inputs", str(docs), "--thresholds", str(seuils),
                          "--out", str(out), "--strict"])
-    preds = json.loads(out.read_text())
+    sortie = json.loads(out.read_text())
     rapport = json.loads(out.with_suffix(".rapport.json").read_text())
     assert code == 1
-    assert {p["doc_id"] for p in preds} == {"A", "A__png2", "B"} or len(preds) == 3
-    assert all([b["label"] for b in p["boites"]] == ["titre"] for p in preds)  # annee sous son seuil
-    assert all(p["methode_detection"] == "yolo" and "detecteur" in p["versions"] for p in preds)
-    assert rapport["documents_en_erreur"] == 1 and rapport["erreurs"][0]["doc_id"] == "C"
-    assert rapport["classes_absentes"]["annee"] == 3
+    from commun.contrats import valider
+    valider(sortie, "predictions")
+    docs_lus = sortie["documents"]
+    assert [d["doc_id"] for d in docs_lus] == ["MNM-000001", "MNM-000002"]
+    assert all([b["classe"] for b in d["detection"]["boites"]] == ["THEME"] for d in docs_lus)  # annee sous son seuil
+    assert all(d["detection"]["methode"] == "yolo" for d in docs_lus)
+    assert rapport["documents_en_erreur"] == 3
+    erreurs = {e["erreur"].split(" :")[0] for e in rapport["erreurs"]}
+    assert {"doc_id en double, fichier ignoré", "nom hors contrat (attendu MNM-XXXXXX)"} <= erreurs
+    assert rapport["classes_absentes"]["annee"] == 2
+
+
+def test_predict_liste_et_eval_au_contrat(tmp_path, monkeypatch):
+    """L'ancien format liste reste disponible ; eval_map lit les deux formats."""
+    import detecteur
+    import eval_map
+    import predict
+    m = ModeleFactice([((10, 10, 100, 50), 0, 0.9)])
+    vrai_init = detecteur.Detecteur.__init__
+    monkeypatch.setattr(predict.Detecteur, "__init__", lambda self, poids=None, **kw: vrai_init(self, modele=m, **kw))
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    page_png(docs, "MNM-000001_p1.png")
+    ann = tmp_path / "ann.json"
+    ann.write_text(json.dumps({"version_contrat": "1.0", "classes": ["THEME", "AUTEURS", "ENCADRANTS", "ANNEE"],
+                               "repere": "page 1", "annotations": [
+        {"doc_id": "MNM-000001", "label": "memoire", "page": 1, "largeur": 300, "hauteur": 400,
+         "boites": [{"classe": "THEME", "x0": 10, "y0": 10, "x1": 100, "y1": 50}],
+         "champs": {"theme": "t", "auteurs": [], "encadrants": [], "annee": "2020", "resume": ""}}]}))
+    for fmt in ("contrat", "liste"):
+        out = tmp_path / f"{fmt}.json"
+        assert predict.main(["--weights", "x.pt", "--inputs", str(docs), "--out", str(out), "--format", fmt]) == 0
+        assert eval_map.evaluate(ann, out, None)["par_classe"]["titre"]["ap"] > 0.99
 
 
 def test_predict_modele_inutilisable(tmp_path):

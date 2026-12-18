@@ -21,7 +21,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "yolo"))
-from common import CLASSES, find_image, load_annotations, load_split_ids, save_json  # noqa: E402
+from common import CLASSES, doc_id_du_fichier, find_image, load_annotations, load_split_ids, save_json  # noqa: E402
 
 
 class Descripteur:
@@ -93,7 +93,7 @@ def predict(a) -> None:
     with open(a.model, "rb") as f:
         mdl = pickle.load(f)
     desc = Descripteur(pretrained=mdl["pretrained"])
-    ids = load_split_ids(a.split) if a.split else [p.stem for p in sorted(a.images_dir.iterdir())]
+    ids = load_split_ids(a.split) if a.split else [doc_id_du_fichier(p) or p.stem for p in sorted(a.images_dir.iterdir())]
     out = []
     for doc_id in ids:
         p = find_image(a.images_dir, doc_id)

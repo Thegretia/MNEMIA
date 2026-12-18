@@ -97,12 +97,37 @@ def rapport_mots_frequents(corpus, top=30):
     return rapport
 
 
+def corpus_entrainement(config=None):
+    """Textes que lit la branche texte de la chaîne, pour les documents d'entraînement (plis 1 à 4).
+
+    Source : le cache ``textes_classification.json`` (texte natif ou OCR des deux premières pages),
+    identifiants MNM-XXXXXX et labels du manifeste. Le test scellé n'est jamais lu."""
+    from commun.config import charger_configuration
+    from commun.corpus import charger_corpus, du_split
+    from commun.fichiers_json import lire_json
+
+    config = config or charger_configuration()
+    textes = lire_json(config.chemin("caches") / "textes_classification.json")["textes"]
+    return [{"doc_id": d.doc_id, "texte": textes.get(d.doc_id, ""), "label": d.label}
+            for d in du_split(charger_corpus(config), "entrainement")]
+
+
 if __name__ == "__main__":
-    # Usage : python normalisation_gru.py transcriptions_train.json
-    # Format attendu (À CONFIRMER avec KPOUMIE) :
-    #   [{"doc_id": "...", "texte": "...", "label": "memoire|autre"}, ...]
-    if len(sys.argv) != 2:
-        sys.exit("Usage : python normalisation_gru.py transcriptions_train.json")
-    with open(sys.argv[1], encoding="utf-8") as f:
-        donnees = json.load(f)
-    print(json.dumps(rapport_mots_frequents(donnees), ensure_ascii=False, indent=2))
+    # Usage :
+    #   python -m sous_axe_1_2_classification.normalisation_gru --corpus [sortie.json]
+    #       textes d'entraînement de la chaîne (MNEMIA_AXE1_DONNEES défini, caches construits)
+    #   python -m sous_axe_1_2_classification.normalisation_gru fichier.json
+    #       liste [{"doc_id": "MNM-XXXXXX", "texte": "...", "label": "memoire|autre"}, ...]
+    if len(sys.argv) not in (2, 3):
+        sys.exit("Usage : python -m sous_axe_1_2_classification.normalisation_gru (--corpus [sortie.json] | fichier.json)")
+    if sys.argv[1] == "--corpus":
+        donnees = corpus_entrainement()
+    else:
+        with open(sys.argv[1], encoding="utf-8") as f:
+            donnees = json.load(f)
+    rapport = {"n_documents": len(donnees), "par_label": rapport_mots_frequents(donnees)}
+    sortie = json.dumps(rapport, ensure_ascii=False, indent=2)
+    if len(sys.argv) == 3:
+        with open(sys.argv[2], "w", encoding="utf-8") as f:
+            f.write(sortie + "\n")
+    print(sortie)

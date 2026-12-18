@@ -1,13 +1,22 @@
 """Outils partagés du sous-axe 1.3 : classes, lecture du contrat, conversions de boîtes.
 
-Le contrat (cahier des charges v5.0, §8) exprime les boîtes en pixels sous la forme
-[x, y, w, h] (coin haut-gauche, largeur, hauteur) sur la page rendue à 200 dpi.
+Deux formats d'annotations sont lus, et ramenés au même format interne
+({doc_id, largeur, hauteur, boites: [{label, bbox: [x, y, w, h]}]}) :
+
+* le contrat de la chaîne (``annotations.json`` de ``construire_corpus``, identifiants MNM-XXXXXX) :
+  coins x0, y0, x1, y1 et classes THEME, AUTEURS, ENCADRANTS, ANNEE, page 1 rendue au dpi_rendu ;
+* le format du cahier des charges v5.0 (§8) : [x, y, w, h] et classes titre, auteurs, encadrants, annee.
+
 YOLO attend des coordonnées normalisées [cx, cy, w, h] dans [0, 1].
 """
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from commun.corpus import VERS_MINUSCULES, boite_xywh, doc_id_depuis_nom
 
 # L'ordre fixe l'indice de classe YOLO : ne pas le changer après le premier entraînement.
 CLASSES = ["titre", "auteurs", "encadrants", "annee"]
@@ -27,33 +36,60 @@ def save_json(obj, path: str | Path) -> None:
         json.dump(obj, f, ensure_ascii=False, indent=2)
 
 
-def load_annotations(path: str | Path) -> dict[str, dict]:
-    """Charge annotations.json et renvoie {doc_id: entrée}.
+def depuis_contrat_chaine(entree: dict) -> dict:
+    """Entrée du contrat de la chaîne -> format interne ([x, y, w, h], classes en minuscules)."""
+    return {
+        "doc_id": entree["doc_id"],
+        "label": entree.get("label"),
+        "largeur": entree["largeur"],
+        "hauteur": entree["hauteur"],
+        "boites": [{"label": VERS_MINUSCULES[b["classe"]], "bbox": boite_xywh(b)} for b in entree["boites"]],
+    }
 
-    Accepte une liste d'entrées ou un objet {"documents": [...]}, pour suivre
-    le schéma gelé du sous-axe 1.1 sans dépendre de son enveloppe exacte.
-    """
+
+def load_annotations(path: str | Path) -> dict[str, dict]:
+    """Charge annotations.json (contrat de la chaîne ou cahier des charges) et renvoie {doc_id: entrée}."""
     data = load_json(path)
     if isinstance(data, dict):
         data = data.get("documents") or data.get("annotations") or list(data.values())
-    return {d["doc_id"]: d for d in data}
+    entrees = [depuis_contrat_chaine(d) if any("classe" in b for b in d.get("boites", [])) else d for d in data]
+    return {d["doc_id"]: d for d in entrees}
 
 
-def load_split_ids(path: str | Path) -> list[str]:
-    """Lit splits/<split>.json : liste d'identifiants, liste d'objets, ou {"doc_ids": [...]}."""
+SPLITS_DECOUPAGE = {"train": "entrainement", "val": "validation"}
+
+
+def load_split_ids(path: str | Path, split: str | None = None) -> list[str]:
+    """Identifiants d'un split.
+
+    * ``decoupage.json`` de la chaîne : ``split`` = train / entrainement ou val / validation (défaut) ;
+    * splits/<split>.json : liste d'identifiants, liste d'objets, ou {"doc_ids": [...]}.
+    """
     data = load_json(path)
+    if isinstance(data, dict) and "plis" in data:
+        cle = SPLITS_DECOUPAGE.get(split or "val", split or "validation")
+        if "test" in cle:
+            raise ValueError("le test scellé n'est pas lu ici")
+        return list(data[cle])
     if isinstance(data, dict):
         data = data.get("doc_ids") or data.get("documents") or []
     return [d["doc_id"] if isinstance(d, dict) else str(d) for d in data]
 
 
 def find_image(images_dir: str | Path, doc_id: str) -> Path | None:
+    """<doc_id>.<ext>, ou la page 1 au nommage de la chaîne (<doc_id>_p1.<ext>)."""
     images_dir = Path(images_dir)
-    for ext in IMAGE_EXTS:
-        for cand in (images_dir / f"{doc_id}{ext}", images_dir / f"{doc_id}{ext.upper()}"):
-            if cand.exists():
-                return cand
+    for nom in (doc_id, f"{doc_id}_p1"):
+        for ext in IMAGE_EXTS:
+            for cand in (images_dir / f"{nom}{ext}", images_dir / f"{nom}{ext.upper()}"):
+                if cand.exists():
+                    return cand
     return None
+
+
+def doc_id_du_fichier(chemin: str | Path) -> str | None:
+    """Identifiant MNM-XXXXXX lu dans un nom de fichier (``MNM-000012_p1.png``), sinon None."""
+    return doc_id_depuis_nom(Path(chemin).name)
 
 
 def xywh_to_yolo(bbox, img_w: int, img_h: int) -> tuple[float, float, float, float]:

@@ -85,6 +85,7 @@ Reprise des tâches J2 non faites à l'audit du 17/12, le 18 décembre 2026 (aut
 
 ### Modifié
 
+- `sous_axe_1_4_extraction/ocr.py` : `OMP_THREAD_LIMIT=1` n'est plus posé à l'import mais seulement autour de l'appel à Tesseract (`fils_tesseract_limites`) ; posé à l'import, il bloquait indéfiniment l'entraînement PyTorch quand torch était importé après ce module (suite de tests bloquée dès l'ajout de `test_benchmark_ocr.py`, test de régression `tests/test_ocr_fils.py`).
 - `modeles.normaliser_texte` passe d'abord par `normalisation_gru.nettoyer_texte_gru` : la ligature « ﬁ » et le trait d'union conditionnel ne font plus perdre de mots (effet aussi sur le TF-IDF publié en v0.5.0, dont le prétraitement est cette fonction).
 - `donnees.charger_jeu` et `analyse.py` refusent un label hors contrat au lieu de le ranger dans « autre ».
 - `integration_recette/pipeline.py` : un PDF en erreur ne stoppe plus le lot (`erreurs.json`), une modalité illisible laisse l'autre décider, scores arrondis à 4 décimales, document classé sur l'image seule envoyé en vérification.

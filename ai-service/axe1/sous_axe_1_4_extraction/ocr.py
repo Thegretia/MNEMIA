@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import itertools
 import os
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Any, Protocol
@@ -16,8 +18,24 @@ from typing import Any, Protocol
 import numpy as np
 import pytesseract
 
-# Tesseract lance ses propres fils ; on les limite pour paralléliser par processus.
-os.environ.setdefault("OMP_THREAD_LIMIT", "1")
+
+@contextmanager
+def fils_tesseract_limites() -> Iterator[None]:
+    """Tesseract lance ses propres fils ; on les limite à un pour paralléliser par processus.
+
+    La variable n'est posée que le temps de l'appel au sous-processus Tesseract. Posée à
+    l'import (avant le 18/12), elle s'imposait aussi à l'OpenMP de PyTorch quand torch était
+    importé après ce module : l'entraînement de MobileNetV3 se bloquait alors indéfiniment
+    (constaté en lançant la suite de tests dans l'ordre alphabétique).
+    """
+    if "OMP_THREAD_LIMIT" in os.environ:
+        yield
+        return
+    os.environ["OMP_THREAD_LIMIT"] = "1"
+    try:
+        yield
+    finally:
+        os.environ.pop("OMP_THREAD_LIMIT", None)
 
 
 @dataclass
@@ -58,9 +76,10 @@ class MoteurTesseract:
         self.psm = psm
 
     def reconnaitre(self, image: np.ndarray) -> ResultatOCR:
-        donnees: dict[str, list[Any]] = pytesseract.image_to_data(
-            image, lang=self.langue, config=f"--oem 1 --psm {self.psm}", output_type=pytesseract.Output.DICT
-        )
+        with fils_tesseract_limites():
+            donnees: dict[str, list[Any]] = pytesseract.image_to_data(
+                image, lang=self.langue, config=f"--oem 1 --psm {self.psm}", output_type=pytesseract.Output.DICT
+            )
         par_ligne: dict[tuple[int, int, int], list[int]] = {}
         for i, mot in enumerate(donnees["text"]):
             if str(mot).strip() and float(donnees["conf"][i]) >= 0:

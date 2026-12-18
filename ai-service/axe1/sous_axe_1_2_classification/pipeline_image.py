@@ -7,7 +7,8 @@ normalisé avec les statistiques ImageNet, prêt à être donné à MobileNetV3
 Étapes :
 1. chargement  : PDF -> page rendue à `dpi` ; image -> ouverte telle quelle ;
 2. RVB         : conversion en 3 canaux (gris, RGBA, palette acceptés) ;
-3. taille      : `letterbox` (ratio conservé, marges blanches) ou `stretch` ;
+3. taille      : `stretch` (étirement bilinéaire, par défaut) ou `letterbox` (ratio
+   conservé, marges blanches) ;
 4. normalisation : (pixel / 255 - moyenne) / écart-type, par canal ;
 5. contrôle    : tableau fini, bonne forme, page non blanche.
 
@@ -29,6 +30,10 @@ TAILLE = 224
 MOYENNE = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 ECART_TYPE = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 MODES = ("letterbox", "stretch")
+# Le modèle de branche_image_mobilenetv3 est entraîné avec transforms.Resize((224, 224)),
+# un étirement bilinéaire : c'est le mode par défaut pour que l'inférence voie les mêmes
+# pixels que l'entraînement. « letterbox » reste disponible pour un réentraînement comparé.
+MODE_DEFAUT = "stretch"
 EXTENSIONS_IMAGES = {".png", ".jpg", ".jpeg", ".tif", ".tiff"}
 
 
@@ -71,17 +76,17 @@ def en_rvb(image: Image.Image) -> Image.Image:
 
 
 def redimensionner(
-    image: Image.Image, taille: int = TAILLE, mode: str = "letterbox"
+    image: Image.Image, taille: int = TAILLE, mode: str = MODE_DEFAUT
 ) -> Image.Image:
     """Redimensionne en carré `taille` x `taille`.
 
     letterbox : ratio conservé, centré sur fond blanc (pas de déformation).
-    stretch   : étirement sur tout le carré (utilise tous les pixels).
+    stretch   : étirement bilinéaire sur tout le carré, comme torchvision Resize.
     """
     if mode not in MODES:
         raise ValueError(f"mode inconnu : {mode} (attendu : {', '.join(MODES)})")
     if mode == "stretch":
-        return image.resize((taille, taille), Image.Resampling.BICUBIC)
+        return image.resize((taille, taille), Image.Resampling.BILINEAR)
     echelle = taille / max(image.size)
     largeur = max(1, round(image.width * echelle))
     hauteur = max(1, round(image.height * echelle))
@@ -99,7 +104,7 @@ def normaliser(image: Image.Image) -> np.ndarray:
 
 
 def preparer_image(
-    chemin, page: int = 1, dpi: int = 150, taille: int = TAILLE, mode: str = "letterbox"
+    chemin, page: int = 1, dpi: int = 150, taille: int = TAILLE, mode: str = MODE_DEFAUT
 ) -> np.ndarray:
     """Chaîne complète : fichier -> tableau (3, taille, taille) prêt pour MobileNetV3."""
     image = en_rvb(charger_page(chemin, page=page, dpi=dpi))
@@ -127,7 +132,7 @@ def to_tensor(tableau: np.ndarray):
     return torch.from_numpy(tableau)
 
 
-def traiter_dossier(src, out, manifest=None, mode="letterbox", dpi=150, apercus=True):
+def traiter_dossier(src, out, manifest=None, mode=MODE_DEFAUT, dpi=150, apercus=True):
     """Traite tous les fichiers d'un dossier et écrit `index_images_224.csv`.
 
     Un fichier illisible est isolé (alerte ERREUR) sans arrêter le lot.
@@ -204,7 +209,7 @@ if __name__ == "__main__":
     ap.add_argument("--src", required=True, help="dossier des PDF / images")
     ap.add_argument("--out", required=True, help="dossier de sortie (privé)")
     ap.add_argument("--manifest", help="manifeste CSV (colonne document_id)")
-    ap.add_argument("--mode", choices=MODES, default="letterbox")
+    ap.add_argument("--mode", choices=MODES, default=MODE_DEFAUT)
     ap.add_argument("--dpi", type=int, default=150)
     ap.add_argument("--sans-apercus", action="store_true")
     a = ap.parse_args()

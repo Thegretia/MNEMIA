@@ -1,28 +1,13 @@
 """Tests de sous_axe_1_2_classification/pipeline_image.py"""
 
 import csv
-import importlib.util
-import pathlib
 
 import numpy as np
 import pymupdf
 import pytest
 from PIL import Image
 
-
-def _charger_module():
-    """Charge pipeline_image.py par son chemin (indépendant du rangement des paquets)."""
-    chemin = (
-        pathlib.Path(__file__).resolve().parents[1]
-    
-    )
-    spec = importlib.util.spec_from_file_location("pipeline_image", chemin)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-pi = _charger_module()
+from sous_axe_1_2_classification import pipeline_image as pi
 
 
 def fabriquer_png(chemin, taille=(620, 877), couleur=(255, 255, 255)):
@@ -126,3 +111,14 @@ def test_document_id_absent_du_manifeste(tmp_path):
     pi.traiter_dossier(src, out, manifest=manifeste)
     with open(out / "index_images_224.csv", newline="", encoding="utf-8") as f:
         assert "document_id_absent_du_manifeste" in next(csv.DictReader(f))["alertes"]
+
+
+def test_stretch_identique_a_la_branche_entrainee(tmp_path):
+    """Le mode par défaut reproduit la transformation d'évaluation de branche_image_mobilenetv3."""
+    pytest.importorskip("torchvision")
+    from sous_axe_1_2_classification.branche_image_mobilenetv3 import make_transforms
+
+    image = pi.en_rvb(Image.open(fabriquer_png(tmp_path / "a.png")))
+    attendu = make_transforms(False)(image).numpy()
+    assert pi.MODE_DEFAUT == "stretch"
+    assert np.allclose(pi.normaliser(pi.redimensionner(image)), attendu, atol=1e-4)

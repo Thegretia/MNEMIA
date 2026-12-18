@@ -1,8 +1,9 @@
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
-from pydantic import SecretStr, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
@@ -10,14 +11,42 @@ from sqlalchemy.engine import URL
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
-class Settings(BaseSettings):
+class CelerySettings(BaseSettings):
+    """Le worker ne charge que la configuration de ses transports Redis."""
+
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
+        hide_input_in_errors=True,
     )
 
+    redis_url: str = Field(default="redis://localhost:6379/0", repr=False)
+    celery_result_backend: str = Field(default="redis://localhost:6379/1", repr=False)
+
+    @field_validator("redis_url", "celery_result_backend")
+    @classmethod
+    def validate_redis_url(cls, value: str) -> str:
+        message = "Une URL redis:// ou rediss:// avec hôte et base numérique est requise."
+        try:
+            parsed = urlsplit(value)
+            if (
+                value != value.strip()
+                or parsed.scheme not in {"redis", "rediss"}
+                or not parsed.hostname
+                or parsed.fragment
+                or parsed.port == 0
+                or (parsed.path not in {"", "/"} and not parsed.path[1:].isascii())
+                or (parsed.path not in {"", "/"} and not parsed.path[1:].isdigit())
+            ):
+                raise ValueError(message)
+        except ValueError:
+            raise ValueError(message) from None
+        return value
+
+
+class Settings(CelerySettings):
     app_name: str = "MNEMIA API"
     app_env: Literal["development", "test", "production"] = "development"
     database_url: str | None = None
@@ -26,7 +55,6 @@ class Settings(BaseSettings):
     database_name: str = "mnemia"
     database_user: str = "mnemia"
     database_password: SecretStr = SecretStr("mnemia")
-    redis_url: str = "redis://localhost:6379/0"
     jwt_secret_key: SecretStr = SecretStr(
         "development-only-secret-change-this-before-deployment-2026"
     )
@@ -69,6 +97,11 @@ class Settings(BaseSettings):
             port=self.database_port,
             database=self.database_name,
         ).render_as_string(hide_password=False)
+
+
+@lru_cache
+def get_celery_settings() -> CelerySettings:
+    return CelerySettings()
 
 
 @lru_cache

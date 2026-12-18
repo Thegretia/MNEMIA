@@ -1,22 +1,9 @@
-# Corpus et données synthétiques
-data/
-corpus/
-corpus_synthetique/
-*.pdf
-*.png
-*.jpg
-*.jpeg
-
-# Manifeste réel et listes contenant les identifiants du test
-manifest/documents.json
+# Garde-fou : listes et archive du test, si elles étaient produites ici par erreur
+# (le script refuse déjà un dossier de sortie dans le dépôt).
+entrainement.txt
+validation.txt
 test.txt
-TEST_SCELLE.zip
-artefacts_splits/
-SHA256SUMS.txt
-
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-.env
+splits.json
+test_scelle.tar
+test_scelle.sha256
+audit_splits.json

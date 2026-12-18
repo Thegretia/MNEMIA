@@ -24,6 +24,7 @@ from torch import nn
 from torchvision.models import mobilenet_v3_small
 
 from commun.graines import fixer_graines
+from sous_axe_1_2_classification.normalisation_gru import nettoyer_texte_gru
 
 JETON_VIDE = 0
 JETON_INCONNU = 1
@@ -38,9 +39,14 @@ class Modele(Protocol):
     def predire(self, images: np.ndarray, textes: list[str]) -> np.ndarray: ...
 
 
-def normaliser_texte(texte: str) -> str:
-    """Nettoyage conservateur : NFC, minuscules, ponctuation retirée ; les accents et les mots sont conservés."""
-    texte = unicodedata.normalize("NFC", texte).lower()
+def normaliser_texte(texte: str | None) -> str:
+    """Nettoyage conservateur : NFC, minuscules, ponctuation retirée ; les accents et les mots sont conservés.
+
+    Passe d'abord par ``nettoyer_texte_gru`` (règles de DONTSAGUE) : sans elle, la ligature « ﬁ »
+    disparaissait (« ﬁn » devenait « n ») et un trait d'union conditionnel coupait « mé­moire » en
+    deux mots (tests de robustesse du 18/12, tâche J2 de MATOUKAM).
+    """
+    texte = unicodedata.normalize("NFC", nettoyer_texte_gru(texte)).lower()
     return " ".join(re.findall(r"[0-9a-zà-öø-ÿœæ]+", texte))
 
 

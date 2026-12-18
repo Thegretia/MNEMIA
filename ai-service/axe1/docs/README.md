@@ -16,6 +16,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [registre_sources.md](registre_sources.md) | Registre des sources consultées pour l'axe 1, avec pour chacune le contenu lu et son statut de vérification. |
 | [feuille_de_route.md](feuille_de_route.md) | Décrit le contenu de la version livrée v1.0 de l'axe 1 et liste les travaux reportés, avec leur raison et une estimation en jours-personne. |
 | [rapport_axe1.pdf](rapport_axe1.pdf) | Rapport de l'axe 1 au format PDF. |
+| [validation_j1.md](validation_j1.md) | Bilan de validation des dix-sept tâches du jour 1 : livrable, preuve (tests et mesures), statut, avec la régénération du corpus et la mesure de lisibilité de toutes les pages scannées. |
 | [guide_integration_axes_2_3.md](guide_integration_axes_2_3.md) | Guide d'intégration du pipeline pour les axes 2 et 3 : installation, appel, sorties et correspondance avec la base, performances mesurées, limites et licences. |
 | [etat_livraison_v0.5.0.md](etat_livraison_v0.5.0.md) | État de l'axe 1 au 17 décembre 2026 : travaux terminés, étapes restantes, protocole des étapes finales et limites connues. |
 

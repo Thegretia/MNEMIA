@@ -155,7 +155,9 @@ def main():
         docs.append(d)
     taches = [(d, a.corpus, lang, ann) for d in docs]
     if a.processus > 1:
-        with Pool(a.processus) as pool:
+        # Un fil OpenCV par processus : sinon chaque débruitage occupe tous les cœurs
+        # et N processus se disputent N x cœurs fils (mesuré le 18/12 : run plus lent qu'en série).
+        with Pool(a.processus, initializer=cv2.setNumThreads, initargs=(1,)) as pool:
             rows = pool.map(examiner, taches)
     else:
         rows = [examiner(t) for t in taches]

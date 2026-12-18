@@ -53,8 +53,19 @@ Intégrées le 18 décembre 2026 (`git merge --no-ff`, auteurs conservés), avec
 - `axe1/1.3-dongtsague-correspondance-zones-champs` (PR #52, sous-axe `1.3`, auteur `miguelrony88-cmd`) : correspondance entre les quatre zones et les champs de métadonnées, documentation et tests. Correction : fichiers rangés sous `ai-service/axe1/` et renommés sans espaces (le test ne pouvait pas importer le module), année en texte comme le contrat `extraction.json`, alias `titre` accepté.
 - `axe1/1.2-menehenoue-pipeline-image` (PR #51, sous-axe `1.2`, autrice Cyrielle Mene) : pipeline image pour MobileNetV3 (rendu, 224 x 224, normalisation ImageNet, contrôle, traitement par lot), index du lot60b, rapport, tests. Correction : import du module dans le test (erreur à la collecte), mode par défaut `stretch` bilinéaire identique à l'entraînement de `branche_image_mobilenetv3.py`, test de concordance, rapport renommé en minuscules.
 
+Validation des tâches J1 le 18 décembre 2026 (auteur `aurelien-sema`, branche `validation-j1`), bilan dans `docs/validation_j1.md` :
+
+- tests automatiques ajoutés pour les livrables J1 qui n'en avaient pas : étiquettes (TSAGUE), kit d'annotation (KONO), lot témoin (TCHATCHOUANG), préparation OCR (MATOUKAM), typologie texte natif (FOUODJI), rendu des pages de garde (MENEHENOUE), export documents.json (BEBEY), audit des labels (EVENGUE) ;
+- `sous_axe_1_1_corpus/mesure_cer_scans.py` : erreur de caractères mesurée sur toutes les pages scannées du développement ; `lot_lisible.py` l'utilise pour les pages hors échantillons ;
+- `controles/verifier_labels.py` : lecture du corpus au format des contrats et commande en ligne ; rapport du corpus régénéré `resultats/1_1_corpus/coherence_labels_20261218.json` ;
+- `docs/1_1_corpus/dictionnaire_classes.md` v1.0 : points « à confirmer » tranchés avec leur source.
+
 ### Modifié
 
+- `manifeste/construire_documents_json.py` : `doc_id` pris dans `document_id` du manifeste (et non dans le nom du fichier), support déduit de la typologie, copies dans deux splits refusées.
+- `generateurs/rendu_couvertures.py` : export de notebook converti en module exécutable, retiré des exclusions ruff et mypy.
+- `scan.py` : dates des PDF scannés figées ; deux générations du corpus donnent les mêmes octets.
+- `controles/valider_corpus.py` et `resultats/1_1_corpus/validation_corpus_20261217.json` : plus de chemin local absolu (nominatif) dans le journal.
 - `verifier_lot_temoin.py` et `docs/1_3_detection/lot_temoin.md` : une seule boîte par classe et par page, comme le guide d'annotation 1.1 (les encadrants en deux blocs ne donnent plus deux boîtes).
 
 - Restructuration : tout le code et toute la documentation de l'axe sont rangés sous `ai-service/axe1/`, par sous-axe, avec `git mv` dans des commits qui ne contiennent que des déplacements (`git log --follow` retrouve l'historique). Anciens emplacements : `ai-service/classification/`, `ai-service/detection/`, `ai-service/pipeline/`, `ai-service/annotation-1.1/`, `axe1/ocr/`, `scripts/`, `docs/`, `tests/`, `test_corpus/` et la racine du dépôt.

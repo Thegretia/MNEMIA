@@ -34,3 +34,15 @@ AUC par graine : GRU 1,0 pour les graines 11, 22 et 33 ; MobileNetV3 0,514, 0,51
 
 1. La décision repose sur le GRU. La branche image ne sert que de repli, et ce repli envoie désormais le document en vérification humaine (`integration_recette/pipeline.py`).
 2. Priorité pour la branche image : obtenir un MobileNetV3 qui fasse au moins aussi bien que la ligne de base sur pixels (voir `variantes_image.md`).
+
+## Mise à jour du 18/12 après-midi : branche image retenue (`mobilenetv3_std_aug`)
+
+Rapport régénéré avec la branche image retenue. La fusion et le texte seul restent sans erreur. L'image seule devient :
+
+| Configuration | Rappel | Précision | F1 | Exactitude | VP | FP | FN | VN |
+|---|---|---|---|---|---|---|---|---|
+| Image seule, réglage d'origine (ci-dessus) | 0,796 | 0,459 | 0,583 | 0,473 | 180 | 212 | 46 | 52 |
+| **Image seule, variante retenue** | **0,894** | **0,618** | 0,731 | 0,696 | 202 | 125 | 24 | 139 |
+
+Par type de PDF : numériques, rappel 0,910 et précision 0,595 ; scans, rappel 0,870 et précision 0,656. Le repli « image seule » passe donc l'objectif O1 de rappel hors pli. Sa précision limite toujours son usage à un tri avant vérification humaine.
+

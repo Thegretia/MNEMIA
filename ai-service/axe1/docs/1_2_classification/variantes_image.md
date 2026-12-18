@@ -36,6 +36,16 @@ AUC par pli de la meilleure variante : 0,849, 0,872, 0,910, 0,766 et 0,858.
 - **Combinées, elles portent MobileNetV3 au niveau de la ligne de base sur pixels** : 0,851 contre 0,855, sans différence mesurable (écart −0,005, p = 0,93). Le gain sur la référence est significatif (p = 0,015).
 - Sur ce corpus, aucune variante entraînée depuis zéro ne dépasse la ligne de base. La variante « extracteur ImageNet gelé » est prête dans le code (`--poids-imagenet <fichier>`), mais les poids torchvision ne se téléchargent pas depuis l'espace de travail de Claude : elle reste à lancer sur Colab ou sur un PC qui a ces poids.
 
+## Relance complète du 18/12 après-midi (`experiences.py`, modèle `mobilenetv3_std_aug`)
+
+| Protocole | AUC |
+|---|---|
+| Validation croisée, 5 plis × 3 graines | 0,867 (précision moyenne 0,862) |
+| Découpage temporel (entraînement avant 2021, validation après) | 0,825 |
+| Courbe d'apprentissage, 25 % puis 50 % de l'entraînement | 0,500 puis 0,508 |
+
+Contre la ligne de base sur pixels (15 paires) : +0,012, p = 0,62 ; contre l'ancien réglage : +0,28. La règle de choix de `analyse.py`, qui exige un gain significatif sur la ligne de base, retient donc toujours `pixels_lr` pour la paire « règle ». La paire du plan utilise `mobilenetv3_std_aug`. Il faut tout l'entraînement : avec 25 % ou 50 % des données, le réseau reste au niveau du hasard en 40 époques. Temps : 244 s d'entraînement par pli sur 2 cœurs, 2,7 ms d'inférence par document.
+
 ## Concordance avec la PR #55 (TCHATCHOUANG)
 
 La comparaison d'Aelle (`augmentation_aelle.md`) porte sur une autre configuration : MobileNetV3-Large au **backbone ImageNet gelé**, en 224 × 224, sur un seul pli (98 documents de validation), graine 42 et 12 époques. Ses trois variantes ont des AUC proches (0,711 pour le redimensionnement seul, 0,721 avec rotation, luminosité et contraste, 0,698 pour l'augmentation de la branche de NOUMEDEM). Elle conclut qu'aucun gain de l'augmentation n'est établi, et que l'entraînement n'est pas terminé à 12 époques.
@@ -50,7 +60,7 @@ Ses remarques sont reprises : la règle de sélection du checkpoint (précision 
 
 ## Variante retenue et suite
 
-Variante retenue pour la branche image : **standardisation + augmentation, 40 époques**. Pour qu'elle entre dans la chaîne, il faut trois étapes (J3) :
+Variante retenue pour la branche image : **standardisation + augmentation, 40 époques**. Les trois étapes ci-dessous sont faites depuis le 18/12 après-midi (`ModeleMobileNetStandardiseAugmente`, modèle `mobilenetv3_std_aug`) ; résultats dans `fusion_calibree.md` et `rapport_classification.md`. La chaîne figée (registre, v0.5.0) reste à mettre à jour lors du prochain gel de version.
 
 1. intégrer la standardisation et l'augmentation dans `ModeleMobileNet` (`modeles.py`) ;
 2. relancer `experiences.py` pour MobileNetV3 (5 plis × 3 graines), afin d'obtenir des probabilités hors pli comparables à celles du GRU ;

@@ -7,6 +7,7 @@ Chaque pull request de l'axe ajoute au moins une ligne dans la section « Non pu
 ## [Non publié]
 
 ### Ajouté
+- feat(1.3): correspondance zones/champs (THEME, AUTEURS, ENCADRANTS, ANNEE) et tests
 
 Branches intégrées le 17 décembre 2026 par `git merge --no-ff`, dans cet ordre. Les commits et leurs auteurs d'origine sont conservés dans l'historique Git : `git log --no-merges origin/axe1/integration..<branche>` les liste. Un auteur n'est cité ici que par son login GitHub, et seulement quand l'identifiant Git des commits est ce login ; sinon, consulter `git log`.
 

@@ -1,0 +1,78 @@
+name: Backend Celery
+
+on:
+  push:
+    branches: [main, fix/security-audit-20261217161114]
+  pull_request:
+    paths:
+      - backend/**
+      - docker-compose.yml
+      - .env.example
+      - .github/workflows/backend-celery.yml
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      TEST_REDIS_URL: redis://127.0.0.1:6379/15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: python -m pip install -r backend/requirements-dev.txt
+      - run: python -m pytest backend/tests -q
+      - run: python -m compileall -q backend
+
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      COMPOSE_PROJECT_NAME: mnemia-celery-ci
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configuration jetable pour les conteneurs
+        run: |
+          cat > /tmp/mnemia-celery-ci.env <<'ENV'
+          POSTGRES_DB=mnemia_test
+          POSTGRES_USER=mnemia
+          POSTGRES_PASSWORD=ci-only-database-password
+          POSTGRES_PORT=55432
+          REDIS_PORT=56379
+          API_PORT=58000
+          APP_ENV=test
+          JWT_SECRET_KEY=ci-only-jwt-secret-for-disposable-containers
+          SEED_SUPERADMIN_EMAIL=admin@mnemia.org
+          SEED_SUPERADMIN_PASSWORD=ci-only-superadmin-password-for-tests
+          ENV
+      - name: Valider Compose et démarrer les services
+        run: |
+          docker compose --env-file /tmp/mnemia-celery-ci.env config --quiet
+          docker compose --env-file /tmp/mnemia-celery-ci.env up --build -d --wait --wait-timeout 180
+      - name: Vérifier une tâche réelle et le redémarrage du worker
+        run: |
+          docker compose --env-file /tmp/mnemia-celery-ci.env exec -T api python -m backend.worker_check
+          docker compose --env-file /tmp/mnemia-celery-ci.env restart worker
+          docker compose --env-file /tmp/mnemia-celery-ci.env up -d --wait --wait-timeout 90 worker
+          docker compose --env-file /tmp/mnemia-celery-ci.env exec -T api python -m backend.worker_check
+      - name: Journaux des services
+        if: always()
+        run: docker compose --env-file /tmp/mnemia-celery-ci.env logs --no-color --tail=100 api worker redis
+      - name: Supprimer les conteneurs et volumes de ce test
+        if: always()
+        run: docker compose --env-file /tmp/mnemia-celery-ci.env down --volumes --remove-orphans

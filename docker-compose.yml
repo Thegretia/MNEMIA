@@ -18,6 +18,9 @@ services:
 
   redis:
     image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
     ports:
       - "127.0.0.1:${REDIS_PORT:-6379}:6379"
     healthcheck:
@@ -28,7 +31,7 @@ services:
     restart: unless-stopped
 
   api:
-    build:
+    build: &backend-build
       context: ./backend
       dockerfile: Dockerfile
     environment:
@@ -39,7 +42,8 @@ services:
       DATABASE_NAME: ${POSTGRES_DB}
       DATABASE_USER: ${POSTGRES_USER}
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
-      REDIS_URL: redis://redis:6379/0
+      REDIS_URL: ${REDIS_CONTAINER_URL:-redis://redis:6379/0}
+      CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND_CONTAINER_URL:-redis://redis:6379/1}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Configure JWT_SECRET_KEY dans .env}
       JWT_ACCESS_MINUTES: ${JWT_ACCESS_MINUTES:-30}
       AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
@@ -66,6 +70,39 @@ services:
       start_period: 20s
     restart: unless-stopped
 
+  worker:
+    build: *backend-build
+    # L'entrypoint de l'API migre et initialise la base. Le worker démarre
+    # directement Celery et attend que l'API ait terminé cette initialisation.
+    entrypoint: ["celery"]
+    command:
+      - --app=backend.celery_app:celery_app
+      - worker
+      - --loglevel=INFO
+      - --hostname=worker@%h
+      - --concurrency=${CELERY_WORKER_CONCURRENCY:-2}
+    environment:
+      REDIS_URL: ${REDIS_CONTAINER_URL:-redis://redis:6379/0}
+      CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND_CONTAINER_URL:-redis://redis:6379/1}
+    volumes:
+      - document-files:/app/backend/var/documents
+    depends_on:
+      api:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - celery --app=backend.celery_app:celery_app inspect ping --destination "worker@$$HOSTNAME" --timeout=5
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    stop_grace_period: 60s
+    restart: unless-stopped
+
 volumes:
   db-data:
   document-files:
+  redis-data:

@@ -11,7 +11,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEVELOPMENT_JWT_SECRET = "development-only-secret-change-this-before-deployment-2026"
 
 
-class Settings(BaseSettings):
+class CelerySettings(BaseSettings):
+    """Le worker ne charge que la configuration de ses transports Redis."""
+
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",
         env_file_encoding="utf-8",
@@ -19,6 +21,11 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    redis_url: str = "redis://localhost:6379/0"
+    celery_result_backend: str = "redis://localhost:6379/1"
+
+
+class Settings(CelerySettings):
     app_name: str = "MNEMIA API"
     app_env: Literal["development", "test", "production"] = "development"
     database_url: str | None = None
@@ -27,7 +34,6 @@ class Settings(BaseSettings):
     database_name: str = "mnemia"
     database_user: str = "mnemia"
     database_password: SecretStr = SecretStr("mnemia")
-    redis_url: str = "redis://localhost:6379/0"
     jwt_secret_key: SecretStr = SecretStr(DEVELOPMENT_JWT_SECRET)
     jwt_algorithm: Literal["HS256"] = "HS256"
     jwt_access_minutes: int = 30
@@ -72,6 +78,11 @@ class Settings(BaseSettings):
             port=self.database_port,
             database=self.database_name,
         ).render_as_string(hide_password=False)
+
+
+@lru_cache
+def get_celery_settings() -> CelerySettings:
+    return CelerySettings()
 
 
 @lru_cache

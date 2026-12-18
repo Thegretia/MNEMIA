@@ -11,10 +11,10 @@ frontend React / Vite
 FastAPI (Uvicorn)
    ├── PostgreSQL + pgvector : comptes, rôles, catalogue, états, audit
    ├── stockage privé       : PDF et images, référencés par storage_key
-   └── Redis → Celery        : traitements longs, worker IA à raccorder
+   └── Redis → worker Celery : transport asynchrone, tâches IA à raccorder
 ```
 
-Le worker IA restera un processus distinct. L’API enregistre un traitement et le délègue à Celery; PostgreSQL conserve l’état durable du traitement. Les embeddings sont séparés des passages et stockent leur nom de modèle et leur dimension. L’index vectoriel spécialisé sera ajouté après le choix du modèle d’embedding, afin de ne pas figer prématurément sa dimension.
+Le worker Celery est un processus distinct de l’API. Le socle fournit l’application Celery, Redis et une tâche de diagnostic. Les traitements d’import/OCR/IA et la mise à jour de `ProcessingJob` restent à raccorder par leurs lots respectifs : publier une tâche ne crée ni ne publie un mémoire. PostgreSQL conserve l’état métier durable ; les résultats Celery sont temporaires. Les embeddings sont séparés des passages et stockent leur nom de modèle et leur dimension. L’index vectoriel spécialisé sera ajouté après le choix du modèle d’embedding.
 
 ## Organisation des dossiers : où travailler
 
@@ -33,6 +33,9 @@ backend/
 ├── schemas/                 # Contrats JSON d’entrée et de sortie (Pydantic)
 ├── services/                # Cas d’usage et règles métier réutilisables
 ├── storage/                 # Adaptateurs de stockage de fichiers à implémenter
+├── tasks/                   # Points d'entrée des tâches Celery
+├── celery_app.py            # Application partagée producteurs / worker
+├── worker_check.py          # Diagnostic réel via Redis et le worker
 └── tests/                   # Tests du backend et de ses migrations
 ```
 
@@ -103,7 +106,7 @@ Un utilisateur peut cumuler plusieurs rôles. L’héritage est parcouru par le 
 - Python 3.12 (ou une version compatible avec les dépendances épinglées).
 - PostgreSQL 16 ou 17 avec l’extension serveur **pgvector** installée.
 - Docker Compose v2 pour le lancement conteneurisé.
-- Redis sera utilisé lorsque les tâches Celery seront raccordées; le service est déjà présent dans Compose.
+- Redis 7 pour le broker Celery et les résultats temporaires; le service et le worker sont fournis dans Compose.
 
 Le dépôt fournit deux modes de lancement. Docker Compose est le moyen le plus reproductible, notamment parce que son image PostgreSQL contient pgvector. Le mode local peut utiliser ton serveur PostgreSQL Desktop sur Ubuntu.
 
@@ -177,7 +180,7 @@ uvicorn backend.api.main:app --reload --host 127.0.0.1 --port 8000
 
 ## Lancement avec Docker Compose
 
-Le Compose racine lance PostgreSQL/pgvector, Redis et l’API. L’API attend que les services soient prêts, applique les migrations et lance le seeder avant de démarrer Uvicorn.
+Le Compose racine lance PostgreSQL/pgvector, Redis, l’API et le worker Celery. L’API applique les migrations et le seeder. Le worker attend que l’API et Redis soient prêts, puis démarre directement Celery avec le Dockerfile du backend ; il ne relance ni les migrations ni le seeder.
 
 ```bash
 cp .env.example .env
@@ -188,7 +191,56 @@ docker compose logs -f api
 
 Swagger reste disponible sur <http://127.0.0.1:8000/docs>. Si PostgreSQL Desktop utilise déjà le port hôte 5432, définis `POSTGRES_PORT=5433` dans `.env`. L’API dans Docker continuera à joindre le service `db` sur son port interne 5432.
 
-Les données persistent dans les volumes Docker `db-data` et `document-files`. Le mot de passe du super admin vient de `SEED_SUPERADMIN_PASSWORD`; remplace la valeur exemple avant le premier lancement. Aucun identifiant de connexion par défaut n’est inscrit dans le code.
+Les données persistent dans les volumes Docker `db-data`, `document-files` et `redis-data`. Redis utilise AOF pour conserver les messages lors des redémarrages habituels. Le mot de passe du super admin vient de `SEED_SUPERADMIN_PASSWORD`; remplace la valeur exemple avant le premier lancement. Aucun identifiant de connexion par défaut n’est inscrit dans le code.
+
+## Celery / Redis — lot FOSSOUO WATO Martial
+
+Depuis la racine du dépôt, avec `.env` configuré :
+
+```bash
+docker compose up --build -d --wait
+docker compose ps
+docker compose exec -T api python -m backend.worker_check
+docker compose logs --tail=100 worker
+```
+
+Le diagnostic publie `mnemia.ping` dans `mnemia.backend` et attend au plus 20 secondes sa réponse `pong`. Il échoue si le broker, le worker ou le backend de résultats ne permettent pas cet aller-retour. Le healthcheck du conteneur vérifie séparément que le worker nommé répond au contrôle Celery.
+
+| Paramètre | Exécution locale | Docker Compose |
+|---|---|---|
+| Broker | `REDIS_URL=redis://localhost:6379/0` | `REDIS_CONTAINER_URL`, défaut `redis://redis:6379/0` |
+| Résultats temporaires | `CELERY_RESULT_BACKEND=redis://localhost:6379/1` | `CELERY_RESULT_BACKEND_CONTAINER_URL`, défaut `redis://redis:6379/1` |
+| Processus worker | argument CLI `--concurrency` | `CELERY_WORKER_CONCURRENCY`, défaut `2` |
+
+Si le port hôte `REDIS_PORT` change, adapter les URL locales ; les conteneurs continuent d'utiliser le port interne 6379. Les bases Redis 0 et 1 séparent les usages, sans constituer une frontière d'autorisation.
+
+Pour travailler sans conteneur API, activer l'environnement Python du backend, démarrer Redis puis lancer dans deux terminaux :
+
+```bash
+celery --app=backend.celery_app:celery_app worker --loglevel=INFO --concurrency=2
+```
+
+```bash
+python -m backend.worker_check
+```
+
+### Contrat pour les futurs traitements backend
+
+- Déclarer les tâches dans `backend/tasks/` et ajouter leurs modules à `include` dans `celery_app.py`.
+- Publier avec l'application commune : `celery_app.send_task("nom.enregistre", args=[identifiant])`. Transmettre des identifiants JSON, pas des sessions SQLAlchemy, PDF, images ou secrets.
+- Confirmer d'abord la transaction PostgreSQL qui crée le traitement avant de publier son identifiant. La publication et cette transaction ne sont pas atomiques : la reprise des traitements doit être traitée par le lot métier.
+- Chaque tâche ouvre ses propres ressources et applique les règles métier existantes. Concevoir les traitements idempotents avant d'activer des accusés tardifs ou des reprises automatiques.
+- Le code HTTP ne doit pas attendre `.get()` : cette attente est réservée ici au programme de diagnostic.
+
+### Sécurité et limites du socle
+
+Le worker s'exécute avec l'utilisateur non privilégié du Dockerfile, n'expose aucun port et ne reçoit ni clé JWT, ni identifiants du super administrateur, ni configuration SMTP. `CelerySettings` charge uniquement les deux URL de transport. Les messages et résultats sont limités à JSON : pickle est refusé. Les résultats sont ignorés par défaut, sauf opt-in explicite comme le diagnostic, et expirent après une heure.
+
+Les ports Redis et PostgreSQL du Compose de développement restent liés à `127.0.0.1`. Redis local n'est pas authentifié : ce Compose n'est pas une configuration de production validée. Pour un déploiement distant, utiliser un Redis privé avec authentification et TLS, par des URL `rediss://` adaptées dans les variables de transport. La configuration réseau et les certificats doivent être vérifiés dans l'environnement de déploiement. La persistance AOF ne garantit ni absence de perte lors d'une panne brutale ni exécution unique d'une tâche.
+
+La même PR backend conserve les corrections JWT/CSRF : la clé JWT de développement est refusée en production et un jeton CSRF non ASCII est rejeté sans erreur serveur. Les droits de publication métier ne sont pas modifiés.
+
+Références : [Redis avec Celery](https://docs.celeryq.dev/en/stable/getting-started/backends-and-brokers/redis.html), [configuration Celery](https://docs.celeryq.dev/en/stable/userguide/configuration.html).
 
 ## Seeder du super administrateur
 
@@ -277,5 +329,13 @@ pg_dump --schema-only --no-owner --no-privileges \
 pytest backend/tests -q
 python -m compileall -q backend
 ```
+
+Les tests Celery démarrent un véritable worker avec un transport mémoire, sans mode eager, et vérifient aussi le refus d'un message pickle. Pour vérifier le transport Redis réel sur une instance de test :
+
+```bash
+TEST_REDIS_URL=redis://localhost:6379/15 pytest backend/tests/test_celery_worker.py -q
+```
+
+Sans `TEST_REDIS_URL`, le test Redis est explicitement ignoré : le transport réel n'est alors pas validé. Les tests utilisent une file unique et ne purgent aucune base Redis.
 
 Les tests utilisent un fichier SQLite temporaire pour tester rapidement le seeder, les relations, le login, l’héritage des rôles, le verrouillage après cinq échecs et la protection CSRF. PostgreSQL avec pgvector reste la base d’exécution réelle; les migrations doivent aussi être appliquées et vérifiées sur une base PostgreSQL de développement avant partage.

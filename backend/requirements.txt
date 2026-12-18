@@ -11,4 +11,5 @@ psycopg[binary]==3.3.10
 pgvector==0.5.1
 pwdlib[argon2]==0.4.2
 PyJWT==2.15.1
+celery[redis]==5.7.0
 

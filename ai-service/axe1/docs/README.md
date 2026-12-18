@@ -83,6 +83,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_3_detection/controle_lot01.md](1_3_detection/controle_lot01.md) | Résultat du contrôle de format du lot d'annotation LOT01 du 17/12 et contrôle à refaire avec la règle outillée. |
 | [1_3_detection/correspondance_zones_champs.md](1_3_detection/correspondance_zones_champs.md) | Table entre les quatre zones détectées et les champs de métadonnées, règle du champ vide et contrôle des noms de classes des datasets. |
 | [1_3_detection/yolo.md](1_3_detection/yolo.md) | Mode d'emploi de la chaîne YOLOv8n : conversion du contrat, entraînement, prédiction, mAP et repli. |
+| [1_3_detection/environnement_yolo.md](1_3_detection/environnement_yolo.md) | Entraînement reproductible de YOLOv8n : installation, lancement, journal, points de contrôle, reprise et essai de fumée. |
 | [1_3_detection/colab_yolo.md](1_3_detection/colab_yolo.md) | Entraînement de YOLOv8n sur Colab, pas à pas. |
 | [1_3_detection/guide_annotation_zones.md](1_3_detection/guide_annotation_zones.md) | Règles de tracé des quatre zones pour la détection. |
 | [1_3_detection/fiche_modele_detecteur.md](1_3_detection/fiche_modele_detecteur.md) | Fiche modèle du détecteur YOLOv8n. |

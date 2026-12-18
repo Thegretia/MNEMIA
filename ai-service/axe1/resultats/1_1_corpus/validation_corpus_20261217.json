@@ -1,8 +1,8 @@
 {
   "script_version": "1.2",
   "date": "2026-12-17T01:36:03.912044+01:00",
-  "racine": "c:\\Users\\JOUVENCE SARL\\Desktop\\Ivana\\projet_cnn_rnn\\lot60b_scans",
-  "manifeste": "c:\\Users\\JOUVENCE SARL\\Desktop\\Ivana\\projet_cnn_rnn\\manifest_lot60b.csv",
+  "racine": "lot60b_scans",
+  "manifeste": "manifest_lot60b.csv",
   "sha256_manifeste": "dd971276e71226d794e7cbd2e92c11f3804c4e0627ee9dd4264afbadc73ae663",
   "documents_declares": 120,
   "documents_lus": 120,

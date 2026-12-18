@@ -2,8 +2,9 @@
 
 Classe chaque page scannée du développement selon l'erreur de caractères de
 Tesseract mesurée par les deux échantillons de l'expérience de prétraitement
-(1.4), et écrit les paramètres du prétraitement retenu. Une page sans mesure
-d'erreur reste « non évaluée » : elle n'est pas déclarée lisible faute de preuve.
+(1.4), complétée pour les autres pages par ``mesure_cer_scans.py`` (même protocole),
+et écrit les paramètres du prétraitement retenu. Une page sans mesure d'erreur
+reste « non évaluée » : elle n'est pas déclarée lisible faute de preuve.
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ from sous_axe_1_1_corpus.lisibilite import SEUIL_CER_EXPLOITABLE
 DOSSIER_11 = RACINE_AXE1 / "resultats" / "1_1_corpus"
 DOSSIER_14 = RACINE_AXE1 / "resultats" / "1_4_extraction"
 ECHANTILLONS = ("exploration", "confirmation")
+FICHIER_COMPLET = "cer_scans_developpement.csv"
 CLES_PAGE = ("doc_id", "page")
 journal = configurer_journal("lot_lisible")
 
@@ -53,6 +55,12 @@ def construire_lot(dossier_11: Path, dossier_14: Path, seuil: float) -> tuple[li
             if cle in mesures:
                 raise ValueError(f"page mesurée dans deux échantillons : {cle}")
             mesures[cle] = (echantillon, valeurs)
+    # Mesure complète (mesure_cer_scans.py) : seulement pour les pages hors échantillons,
+    # pour ne jamais remplacer une mesure de l'expérience de prétraitement.
+    complet = dossier_11 / FICHIER_COMPLET
+    if complet.exists():
+        for cle, valeurs in lire_cer(complet, retenue).items():
+            mesures.setdefault(cle, ("complet", valeurs))
     lignes: list[dict[str, object]] = []
     with (dossier_11 / "lisibilite_scans.csv").open(encoding="utf-8") as flux:
         for ligne in csv.DictReader(flux):
@@ -90,7 +98,8 @@ def main() -> None:
         "seuil_erreur_caracteres_exploitable": SEUIL_CER_EXPLOITABLE,
         "pages_scannees_developpement": len(lignes),
         "pages_par_statut": comptes,
-        "sources": ["pretraitement_decision.json", "pretraitement_exploration_par_page.csv", "pretraitement_confirmation_par_page.csv"],
+        "sources": ["pretraitement_decision.json", "pretraitement_exploration_par_page.csv", "pretraitement_confirmation_par_page.csv"]
+        + ([FICHIER_COMPLET] if (DOSSIER_11 / FICHIER_COMPLET).exists() else []),
         "version_opencv": cv2.__version__,
     }
     with (DOSSIER_11 / "parametres_pretraitement.yaml").open("w", encoding="utf-8") as flux:

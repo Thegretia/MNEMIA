@@ -1,0 +1,72 @@
+{
+  "tous": {
+    "documents": 490,
+    "conformes": 489,
+    "cer_moyen": 0.012534897959183671,
+    "cer_median": 0.0,
+    "cer_p90": 0.04265000000000001,
+    "mots_retrouves_moyen": 0.998408775510204,
+    "motifs": {
+      "ordre de lecture différent (information)": 39,
+      "mots retrouvés": 1,
+      "mots discriminants perdus": 1,
+      "texte tronqué": 1
+    }
+  },
+  "par_type": {
+    "numerique": {
+      "documents": 287,
+      "conformes": 287,
+      "cer_moyen": 0.00920487804878049,
+      "cer_median": 0.0,
+      "cer_p90": 0.0339,
+      "mots_retrouves_moyen": 1.0,
+      "motifs": {
+        "ordre de lecture différent (information)": 17
+      }
+    },
+    "scan": {
+      "documents": 203,
+      "conformes": 202,
+      "cer_moyen": 0.017242857142857143,
+      "cer_median": 0.001,
+      "cer_p90": 0.053700000000000005,
+      "mots_retrouves_moyen": 0.9961591133004927,
+      "motifs": {
+        "ordre de lecture différent (information)": 22,
+        "mots retrouvés": 1,
+        "mots discriminants perdus": 1,
+        "texte tronqué": 1
+      }
+    }
+  },
+  "mots_discriminants_perdus": {
+    "année": 1,
+    "licence": 1,
+    "mémoire": 1,
+    "université": 1
+  },
+  "regles": {
+    "cer_max_ordre": 0.05,
+    "mots_retrouves_min": 0.95,
+    "longueur_min_relative": 0.8,
+    "mots_discriminants": [
+      "année",
+      "encadrant",
+      "encadreur",
+      "licence",
+      "master",
+      "mémoire",
+      "présenté",
+      "résumé",
+      "soutenu",
+      "thèse",
+      "université"
+    ]
+  },
+  "echantillon": {
+    "par_strate": 12,
+    "graine": 20261217,
+    "documents": 48
+  }
+}

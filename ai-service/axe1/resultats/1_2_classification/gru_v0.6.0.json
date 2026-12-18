@@ -1,0 +1,59 @@
+{
+  "version": "v0.6.0",
+  "graine": 11,
+  "entrainement": {
+    "documents": 392,
+    "memoires": 181,
+    "duree_s": 10.42
+  },
+  "validation": {
+    "documents": 98,
+    "memoires": 45,
+    "auc": 1.0,
+    "precision_moyenne": 1.0,
+    "au_seuil_0_5": {
+      "rappel": 1.0,
+      "precision": 1.0,
+      "f1": 1.0,
+      "exactitude": 1.0,
+      "vp": 45,
+      "fp": 0,
+      "fn": 0,
+      "vn": 53
+    },
+    "inference_ms_par_document": 0.603
+  },
+  "sequences_entrainement": {
+    "vocabulaire": 708,
+    "longueur_sequence": 160,
+    "longueur_utile_moyenne": 132.65816326530611,
+    "part_sequences_tronquees": 0.2423469387755102,
+    "part_jetons_inconnus": 0.025114418676204762,
+    "textes_vides": 0
+  },
+  "sequences_validation": {
+    "vocabulaire": 708,
+    "longueur_sequence": 160,
+    "longueur_utile_moyenne": 129.96938775510205,
+    "part_sequences_tronquees": 0.21428571428571427,
+    "part_jetons_inconnus": 0.03430949203109052,
+    "textes_vides": 0
+  },
+  "hyperparametres": {
+    "taille_vocabulaire": 6000,
+    "dimension_plongement": 64,
+    "dimension_cachee": 64,
+    "longueur_sequence": 160,
+    "epoques_gru": 12,
+    "lot": 32,
+    "taux_apprentissage_gru": 0.003
+  },
+  "fichiers_hors_depot": {
+    "dossier": "<données>/modeles/v0.6.0/classification/gru",
+    "sha256": {
+      "gru.pt": "de977557ed2338117e9555c9b588e2f66d955750c7693de1f18d9a63ec09aeaa",
+      "gru_tokeniseur.json": "8b0b036be0086c3c084db08a375927df42dc91eedead3c56dba88a53678bfce1"
+    }
+  },
+  "rechargement_identique": true
+}

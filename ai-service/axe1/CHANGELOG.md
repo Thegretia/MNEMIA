@@ -53,9 +53,43 @@ Intégrées le 18 décembre 2026 (`git merge --no-ff`, auteurs conservés), avec
 - `axe1/1.3-dongtsague-correspondance-zones-champs` (PR #52, sous-axe `1.3`, auteur `miguelrony88-cmd`) : correspondance entre les quatre zones et les champs de métadonnées, documentation et tests. Correction : fichiers rangés sous `ai-service/axe1/` et renommés sans espaces (le test ne pouvait pas importer le module), année en texte comme le contrat `extraction.json`, alias `titre` accepté.
 - `axe1/1.2-menehenoue-pipeline-image` (PR #51, sous-axe `1.2`, autrice Cyrielle Mene) : pipeline image pour MobileNetV3 (rendu, 224 x 224, normalisation ImageNet, contrôle, traitement par lot), index du lot60b, rapport, tests. Correction : import du module dans le test (erreur à la collecte), mode par défaut `stretch` bilinéaire identique à l'entraînement de `branche_image_mobilenetv3.py`, test de concordance, rapport renommé en minuscules.
 - `axe1/1.1-tchatchouang-tests-manifeste` (sous-axe `1.1`, tâche J1 de HALIMATOU, auteure : voir `git log`) : tests complémentaires du manifeste (images valides, corrompues et vides, fuite entre splits, valeurs interdites, fichier supprimé après l'inventaire).
+- `axe1/1.2-aelle-augmentation` (sous-axe `1.2`, auteure : voir `git log`) : comparaison de trois augmentations d'image (A, B, C) sur la validation, avec notebook, tableau et README (PR #55, intégrée le 18/12 dans `axe1/j2-reprise`). Rangement : `notebooks/1_2_augmentation_aelle.ipynb`, `resultats/1_2_classification/augmentation_aelle_comparatif.csv`, `docs/1_2_classification/augmentation_aelle.md`, chemins de sortie du notebook mis à jour ; `requirements-colab.txt` complété (`reportlab`, `pymupdf`, `pypdf`), comme signalé dans la PR.
+
+Validation des tâches J1 le 18 décembre 2026 (auteur `aurelien-sema`, branche `validation-j1`), bilan dans `docs/validation_j1.md` :
+
+- tests automatiques ajoutés pour les livrables J1 qui n'en avaient pas : étiquettes (TSAGUE), kit d'annotation (KONO), lot témoin (TCHATCHOUANG), préparation OCR (MATOUKAM), typologie texte natif (FOUODJI), rendu des pages de garde (MENEHENOUE), export documents.json (BEBEY), audit des labels (EVENGUE) ;
+- `sous_axe_1_1_corpus/mesure_cer_scans.py` : erreur de caractères mesurée sur toutes les pages scannées du développement ; `lot_lisible.py` l'utilise pour les pages hors échantillons ;
+- `controles/verifier_labels.py` : lecture du corpus au format des contrats et commande en ligne ; rapport du corpus régénéré `resultats/1_1_corpus/coherence_labels_20261218.json` ;
+- `docs/1_1_corpus/dictionnaire_classes.md` v1.0 : points « à confirmer » tranchés avec leur source.
+
+Reprise des tâches J2 non faites à l'audit du 17/12, le 18 décembre 2026 (auteur `aurelien-sema`, branche `axe1/j2-reprise`, un commit par tâche), bilan dans `docs/validation_j2.md` :
+
+- `axe1/1.2-bebey-predictionjson` (sous-axe `1.2`, auteur `loicedgerunner`) intégrée : `verifier_predictions.py` ; suite : style de l'axe, test pytest, doc renommée `validation_predictions.md` ;
+- `axe1/tchakoueng-franky-classes-protocole-boites-yolo` (dernier commit de TCHAKOENG) enregistrée comme fusionnée : son contenu était déjà sous `ai-service/axe1/` ;
+- KWARISSA : `controles/audit_images.py`, audit des 490 couvertures d'entrée ;
+- DASSI : `controles/verifier_anti_fuite.py`, rapport `resultats/1_1_corpus/anti_fuite_20261218.json` ;
+- KONO : `controle_transcriptions.py`, contrôle des 490 textes d'entrée du GRU et échantillon de relecture ;
+- KPOUMIE : `entrainer_gru.py`, GRU v0.6.0 entraîné et rechargé à l'identique, `score_texte` de validation ;
+- EVENGUE : `fusion.py`, fusion calibrée MobileNetV3 + GRU et seuils de fusion et de repli ;
+- NGETCHOU : `integration_recette/verifier_environnement.py`, `docs/environnement_reproductibilite.md` ;
+- TCHAKOENG : correspondance unique des classes (`commun.contrats.INDICE_LABEL`, `cible_label`, `label_predit`) ;
+- TCHATCHOUANG : `variantes_image.py`, comparaison des prétraitements et augmentations de la branche image ;
+- DILANGUE : `rapport_classification.py`, rapport hors pli ;
+- DJONTU : `inference_classification.py`, décision commune et `traiter_lot` ;
+- MATOUKAM : `tests/test_robustesse_texte.py`, `robustesse_gru.py`.
 
 ### Modifié
 
+- `modeles.normaliser_texte` passe d'abord par `normalisation_gru.nettoyer_texte_gru` : la ligature « ﬁ » et le trait d'union conditionnel ne font plus perdre de mots (effet aussi sur le TF-IDF publié en v0.5.0, dont le prétraitement est cette fonction).
+- `donnees.charger_jeu` et `analyse.py` refusent un label hors contrat au lieu de le ranger dans « autre ».
+- `integration_recette/pipeline.py` : un PDF en erreur ne stoppe plus le lot (`erreurs.json`), une modalité illisible laisse l'autre décider, scores arrondis à 4 décimales, document classé sur l'image seule envoyé en vérification.
+- `decoupage.py` : purge, au scellement, des caches du test (signatures de doublons qui gardaient le texte des 82 couvertures du test, vérité des doublons injectés).
+- `requirements.txt` : `pypdf` 7.4.0, aligné sur la racine du dépôt.
+- `resultats/1_2_classification/index_classifieur.csv` : chemins des images mis à jour après la restructuration.
+- `manifeste/construire_documents_json.py` : `doc_id` pris dans `document_id` du manifeste (et non dans le nom du fichier), support déduit de la typologie, copies dans deux splits refusées.
+- `generateurs/rendu_couvertures.py` : export de notebook converti en module exécutable, retiré des exclusions ruff et mypy.
+- `scan.py` : dates des PDF scannés figées ; deux générations du corpus donnent les mêmes octets.
+- `controles/valider_corpus.py` et `resultats/1_1_corpus/validation_corpus_20261217.json` : plus de chemin local absolu (nominatif) dans le journal.
 - `verifier_lot_temoin.py` et `docs/1_3_detection/lot_temoin.md` : une seule boîte par classe et par page, comme le guide d'annotation 1.1 (les encadrants en deux blocs ne donnent plus deux boîtes).
 
 - Restructuration : tout le code et toute la documentation de l'axe sont rangés sous `ai-service/axe1/`, par sous-axe, avec `git mv` dans des commits qui ne contiennent que des déplacements (`git log --follow` retrouve l'historique). Anciens emplacements : `ai-service/classification/`, `ai-service/detection/`, `ai-service/pipeline/`, `ai-service/annotation-1.1/`, `axe1/ocr/`, `scripts/`, `docs/`, `tests/`, `test_corpus/` et la racine du dépôt.

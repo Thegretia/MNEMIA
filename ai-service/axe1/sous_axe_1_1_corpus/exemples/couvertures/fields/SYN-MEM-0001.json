@@ -1,0 +1,51 @@
+{
+  "doc_id": "SYN-MEM-0001",
+  "source_kind": "synthetic",
+  "style": "enspd",
+  "label": "memoire",
+  "width": 1240,
+  "height": 1754,
+  "fields": {
+    "THEME": {
+      "text": "Application de l'apprentissage automatique à la reconnaissance de plantes médicinales",
+      "box_px": [
+        199.21875,
+        784,
+        1042.21875,
+        982
+      ]
+    },
+    "AUTEURS": {
+      "text": [
+        "YANNICK BELLA"
+      ],
+      "box_px": [
+        439.546875,
+        1168,
+        800.546875,
+        1210
+      ]
+    },
+    "ENCADRANTS": {
+      "text": [
+        "Mme Ruth TCHINDA",
+        "Dr. Prisca BIYONG"
+      ],
+      "box_px": [
+        199.4375,
+        1420,
+        1023.1171875,
+        1498
+      ]
+    },
+    "ANNEE": {
+      "text": "Année académique : 2018-2019",
+      "box_px": [
+        329.7890625,
+        1574,
+        910.2109375,
+        1630
+      ]
+    }
+  }
+}

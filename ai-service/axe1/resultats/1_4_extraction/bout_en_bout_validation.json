@@ -1,0 +1,31 @@
+{
+  "detecteur": "heuristique",
+  "moteur": "tesseract",
+  "marge": 0.005,
+  "n_documents": 45,
+  "n_champs": 225,
+  "exactitude_globale": 0.9511111111111111,
+  "ic95_bootstrap_documents": [
+    0.9155555555555556,
+    0.9822222222222222
+  ],
+  "exactitude_par_champ": {
+    "theme": 0.9333333333333333,
+    "auteurs": 0.9777777777777777,
+    "encadrants": 0.9555555555555556,
+    "annee": 0.9555555555555556,
+    "resume": 0.9333333333333333
+  },
+  "exactitude_par_source": {
+    "natif": 0.9851851851851852,
+    "ocr_tesseract": 0.9
+  },
+  "temps_cpu_s_par_page": {
+    "n": 45,
+    "moyenne": 0.17149592592592594,
+    "ecart_type": 0.20868298289618376,
+    "ic_bas": 0.10880061712208751,
+    "ic_haut": 0.23419123472976439
+  },
+  "temps_cpu_s_par_page_max": 0.609
+}

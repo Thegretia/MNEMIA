@@ -1,0 +1,53 @@
+{
+  "doc_id": "SYN-MEM-0003",
+  "source_kind": "synthetic",
+  "style": "enspd",
+  "label": "memoire",
+  "width": 1240,
+  "height": 1754,
+  "fields": {
+    "THEME": {
+      "text": "Conception et réalisation d'une application web de gestion des inscriptions d'un lycée",
+      "box_px": [
+        301.40625,
+        778,
+        1042.6875,
+        934
+      ]
+    },
+    "AUTEURS": {
+      "text": [
+        "YANNICK TALLA",
+        "YANNICK NKENG"
+      ],
+      "box_px": [
+        430.109375,
+        1089,
+        809.109375,
+        1177
+      ]
+    },
+    "ENCADRANTS": {
+      "text": [
+        "M. Brice NGASSA",
+        "Pr. Joël ABENA",
+        "Dr. Landry BIYONG"
+      ],
+      "box_px": [
+        225.53125,
+        1377,
+        1040.0234375,
+        1545
+      ]
+    },
+    "ANNEE": {
+      "text": "Année académique : 2023-2024",
+      "box_px": [
+        329.7890625,
+        1613,
+        910.2109375,
+        1669
+      ]
+    }
+  }
+}

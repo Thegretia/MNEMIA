@@ -1,0 +1,58 @@
+# Fichiers ignorés propres à l'axe 1 (s'ajoutent au .gitignore racine).
+
+# Journaux d'exécution générés par les scripts (ex. valider_corpus.py --logs logs).
+logs/
+*.log
+
+# Caches d'outils (ex-axe1/ocr/.gitignore).
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Module ocr_archivage (ex-axe1/ocr/.gitignore) : données du corpus et sorties de mesure,
+# jamais versées. Les motifs sont limités au module et à ses tests pour ne pas masquer
+# les figures et les résultats légitimes du reste de l'axe.
+sous_axe_1_4_extraction/ocr_archivage/**/*.pdf
+sous_axe_1_4_extraction/ocr_archivage/**/*.jpg
+sous_axe_1_4_extraction/ocr_archivage/**/*.jpeg
+sous_axe_1_4_extraction/ocr_archivage/**/*.png
+sous_axe_1_4_extraction/ocr_archivage/**/*.csv
+tests/ocr_archivage/**/*.pdf
+tests/ocr_archivage/**/*.jpg
+tests/ocr_archivage/**/*.jpeg
+tests/ocr_archivage/**/*.png
+tests/ocr_archivage/**/*.csv
+/textes/
+/mesures/
+/inventaire*/
+# Sorties posées à la racine de l'axe (ex. « inventaire <dossier> <sortie.csv> » lancé depuis
+# ai-service/axe1) : jamais versées. Les résultats légitimes vont dans resultats/.
+/*.csv
+/*.pdf
+/*.png
+/*.jpg
+/*.jpeg
+
+# Manifeste réel et dossiers privés (ex-scripts/manifeste/.gitignore).
+manifest_reel.csv
+PRIVE_manifeste/
+sous_axe_1_1_corpus/manifeste/*.zip
+
+# Détection YOLO (ex-ai-service/detection/.gitignore) : sorties d'entraînement et poids,
+# jamais versés (poids publiés en Release avec leur SHA-256).
+sous_axe_1_3_detection/yolo/runs/
+sous_axe_1_3_detection/yolo/weights/
+*.pt
+*.pkl
+*.cache
+
+# Sorties de l'analyse du texte natif lancée depuis la racine de l'axe (sous-axe 1.4).
+/DONNEES/
+/resultats_v*/
+
+# Corpus réel (sous-axe 1.1) : tableaux nominatifs et lot scellé, toujours dans le dossier privé.
+typologie.csv
+anomalies.csv
+splits.csv
+test_scelle_reel_*.tar
+test_scelle_reel_*.tar.sha256

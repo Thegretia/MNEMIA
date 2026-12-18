@@ -1,0 +1,27 @@
+graine: 42
+
+rendu:
+  # Résolution de rendu des pages de PDF, en points par pouce.
+  dpi: 200
+
+ocr:
+  langues: "fra+eng"
+  # Mode 3 : page entière, segmentation automatique. Mode 6 : un bloc de texte uniforme.
+  mode_segmentation_page: 3
+  mode_segmentation_zone: 6
+  marge_zone_pixels: 8
+
+pretraitement:
+  largeur_estimation_pixels: 800
+  inclinaison_maximale_degres: 10.0
+  pas_inclinaison_degres: 0.5
+  confiance_orientation_minimale: 1.0
+
+inventaire:
+  seuil_caracteres_couche_texte: 20
+  # Les noms de fichiers peuvent contenir des noms d'étudiants : ils restent hors des sorties par défaut.
+  inclure_noms_fichiers: false
+
+evaluation:
+  repetitions_bootstrap: 2000
+  niveau_confiance: 0.95

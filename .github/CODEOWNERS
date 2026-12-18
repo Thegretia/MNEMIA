@@ -1,0 +1,14 @@
+# Axe 1 : données et IA (ai-service/)
+# La dernière règle qui correspond l'emporte : la règle du test scellé reste en dernier.
+/ai-service/                                        @aurelien-sema
+# logins à compléter : axe 1 (ensemble de ai-service/)
+/ai-service/axe1/sous_axe_1_1_corpus/               @aurelien-sema @KonoTJ @tsaguenydhelle-ctrl
+# logins à compléter : sous-axe 1.1
+/ai-service/axe1/sous_axe_1_2_classification/       @aurelien-sema @nergenoumedem-pixel @KpoumieAmza @evengue-philomene @IvanaNie
+# logins à compléter : sous-axe 1.2
+/ai-service/axe1/sous_axe_1_3_detection/            @aurelien-sema
+# logins à compléter : sous-axe 1.3
+/ai-service/axe1/sous_axe_1_4_extraction/           @aurelien-sema @albane614 @loicedgerunner
+# logins à compléter : sous-axe 1.4
+/ai-service/axe1/sous_axe_1_1_corpus/scelle/        @aurelien-sema
+# logins à compléter : sous-axe 1.1 (test scellé : relecture par le responsable technique uniquement)

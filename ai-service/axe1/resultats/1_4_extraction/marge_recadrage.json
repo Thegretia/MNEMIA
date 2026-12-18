@@ -1,0 +1,24 @@
+{
+  "n_documents": 226,
+  "marges": {
+    "0.0": {
+      "exactitude": 0.9247787610619469,
+      "n_champs": 904
+    },
+    "0.005": {
+      "exactitude": 0.9789823008849557,
+      "n_champs": 904
+    },
+    "0.01": {
+      "exactitude": 0.952433628318584,
+      "n_champs": 904
+    }
+  },
+  "mcnemar_meilleure_contre_0": {
+    "meilleure": 0.005,
+    "seule_meilleure": 56,
+    "seule_0": 7,
+    "p": 1.363671398024735e-10
+  },
+  "retenue": 0.005
+}

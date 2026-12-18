@@ -9,8 +9,6 @@ Chaque pull request de l'axe ajoute au moins une ligne dans la section « Non pu
 ### Ajouté
 
 Branches intégrées le 17 décembre 2026 par `git merge --no-ff`, dans cet ordre. Les commits et leurs auteurs d'origine sont conservés dans l'historique Git : `git log --no-merges origin/axe1/integration..<branche>` les liste. Un auteur n'est cité ici que par son login GitHub, et seulement quand l'identifiant Git des commits est ce login ; sinon, consulter `git log`.
-- `axe1/1.2-aelle-augmentation` (sous-axe `1.2`, auteure : voir `git log`) : comparaison de trois augmentations d'image (A, B, C) sur la validation, avec notebook, tableau et README dans `sous_axe_1_2_classification/augmentation_aelle/`.s
-
 - `nerge-mobilenet-entrainement` (sous-axe `1.2`, auteur : voir `git log`) : branche image MobileNetV3 (`branche_image_mobilenetv3.py`), générateur de documents « autre » provisoires (`autres_provisoires.py`), notebook d'entraînement Colab, documentation et tests.
 - `feature/axe1-texte-natif-prudencia` (sous-axes `1.1` à `1.4` et recette, 22 commits dont 21 signés `Claude` ; auteur : voir `git log`) : paquet `ai-service/axe1/` complet, du corpus synthétique à la version figée v0.5.0 (137 fichiers).
 - `tchatchouang-aelle-regles-identifiants` (sous-axe `1.3`, auteur : voir `git log`) : règles de construction des `document_id` (`docs/1_1_corpus/regles_identifiants.md`).
@@ -53,6 +51,7 @@ Intégrées le 18 décembre 2026 (`git merge --no-ff`, auteurs conservés), avec
 - `axe1/docs-linamou-guide-integration` (transverse, auteur : voir `git log`) : guide d'intégration pour les axes 2 et 3 et état de livraison de la version v0.5.0.
 - `axe1/1.3-dongtsague-correspondance-zones-champs` (PR #52, sous-axe `1.3`, auteur `miguelrony88-cmd`) : correspondance entre les quatre zones et les champs de métadonnées, documentation et tests. Correction : fichiers rangés sous `ai-service/axe1/` et renommés sans espaces (le test ne pouvait pas importer le module), année en texte comme le contrat `extraction.json`, alias `titre` accepté.
 - `axe1/1.2-menehenoue-pipeline-image` (PR #51, sous-axe `1.2`, autrice Cyrielle Mene) : pipeline image pour MobileNetV3 (rendu, 224 x 224, normalisation ImageNet, contrôle, traitement par lot), index du lot60b, rapport, tests. Correction : import du module dans le test (erreur à la collecte), mode par défaut `stretch` bilinéaire identique à l'entraînement de `branche_image_mobilenetv3.py`, test de concordance, rapport renommé en minuscules.
+- `axe1/1.2-aelle-augmentation` (sous-axe `1.2`, auteure : voir `git log`) : comparaison de trois augmentations d'image (A, B, C) sur la validation, avec notebook, tableau et README dans `sous_axe_1_2_classification/augmentation_aelle/`.
 
 ### Modifié
 

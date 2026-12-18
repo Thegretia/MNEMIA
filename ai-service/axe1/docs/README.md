@@ -76,6 +76,8 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_2_classification/rapport_index_classifieur.md](1_2_classification/rapport_index_classifieur.md) | Rapport de tâche du 17/12/2026 sur le manifeste et l'index du classifieur (chemins d'origine, avant restructuration). |
 | [1_2_classification/rapport_pipeline_image.md](1_2_classification/rapport_pipeline_image.md) | Pipeline image pour MobileNetV3 : étapes, choix de 224 x 224 et de la normalisation ImageNet, mode stretch aligné sur l'entraînement, mesures sur le lot60b et limites. |
 | [1_2_classification/validation_predictions.md](1_2_classification/validation_predictions.md) | Contrôle d'un `predictions.json` de classification : schéma, règles du cahier des charges non encodées dans le schéma, appariement par `doc_id`. |
+| [1_2_classification/fusion_calibree.md](1_2_classification/fusion_calibree.md) | Fusion calibrée MobileNetV3 + GRU : calibration de Platt hors pli, poids par perte logarithmique, seuils de fusion et de repli, résultat du 18/12 (poids de l'image nul). |
+| [1_2_classification/rapport_classification.md](1_2_classification/rapport_classification.md) | Rapport de classification hors pli : rappel, précision, matrices de confusion par configuration et par type de PDF, analyse des erreurs. |
 
 ## Sous-axe `1.3` : détection (`1_3_detection/`)
 

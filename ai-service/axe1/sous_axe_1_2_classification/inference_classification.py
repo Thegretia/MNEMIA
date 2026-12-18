@@ -13,6 +13,7 @@ et le lot continue.
 
 from __future__ import annotations
 
+import math
 import traceback
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
@@ -35,6 +36,16 @@ class ParametresDecision:
     seuil: float
     seuil_image_seule: float
     seuil_texte_seul: float | None = None
+    # Calibration de Platt (a, b) de chaque branche, appliquée avant la fusion ; (1, 0) = score brut.
+    platt_image: tuple[float, float] = (1.0, 0.0)
+    platt_texte: tuple[float, float] = (1.0, 0.0)
+
+
+def calibrer(score: float, platt: tuple[float, float]) -> float:
+    if platt == (1.0, 0.0):
+        return score
+    p = min(max(score, 1e-6), 1 - 1e-6)
+    return 1.0 / (1.0 + math.exp(-(platt[0] * math.log(p / (1 - p)) + platt[1])))
 
 
 def texte_exploitable(texte: str | None, longueur_min: int = LONGUEUR_MIN_TEXTE) -> bool:
@@ -44,6 +55,10 @@ def texte_exploitable(texte: str | None, longueur_min: int = LONGUEUR_MIN_TEXTE)
 def decider(score_image: float | None, score_texte: float | None, p: ParametresDecision) -> dict[str, Any]:
     """Bloc ``classification`` du contrat predictions.json pour les modalités disponibles."""
     modalites = [nom for nom, score in (("image", score_image), ("texte", score_texte)) if score is not None]
+    if score_image is not None:
+        score_image = calibrer(score_image, p.platt_image)
+    if score_texte is not None:
+        score_texte = calibrer(score_texte, p.platt_texte)
     if score_image is not None and score_texte is not None:
         fusion, seuil = p.poids_image * score_image + (1 - p.poids_image) * score_texte, p.seuil
     elif score_image is not None:

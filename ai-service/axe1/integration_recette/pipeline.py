@@ -150,7 +150,10 @@ def traiter_document(
     classification = decider(score_image, score_texte, modeles.decision())
     label, fusion, seuil = classification["label_predit"], classification["score_fusion"], classification["seuil"]
     prediction: dict[str, Any] = {"doc_id": doc_id, "classification": classification}
-    if file is not None and abs(fusion - seuil) < MARGE_INCERTITUDE:
+    if file is not None and classification["modalites"] == ["image"]:
+        # Branche image seule peu fiable sur le corpus actuel (docs/1_2_classification/fusion_calibree.md).
+        ajouter_a_la_file(file, doc_id, 1, "texte illisible : décision sur l'image seule", label, fusion)
+    elif file is not None and abs(fusion - seuil) < MARGE_INCERTITUDE:
         ajouter_a_la_file(file, doc_id, 1, "classification proche du seuil", label, fusion)
     etapes["classification"] = temps_cpu() - repere
     extraction = None

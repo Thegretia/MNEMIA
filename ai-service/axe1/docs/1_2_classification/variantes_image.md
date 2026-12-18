@@ -36,6 +36,18 @@ AUC par pli de la meilleure variante : 0,849, 0,872, 0,910, 0,766 et 0,858.
 - **Combinées, elles portent MobileNetV3 au niveau de la ligne de base sur pixels** : 0,851 contre 0,855, sans différence mesurable (écart −0,005, p = 0,93). Le gain sur la référence est significatif (p = 0,015).
 - Sur ce corpus, aucune variante entraînée depuis zéro ne dépasse la ligne de base. La variante « extracteur ImageNet gelé » est prête dans le code (`--poids-imagenet <fichier>`), mais les poids torchvision ne se téléchargent pas depuis l'espace de travail de Claude : elle reste à lancer sur Colab ou sur un PC qui a ces poids.
 
+## Concordance avec la PR #55 (TCHATCHOUANG)
+
+La comparaison d'Aelle (`augmentation_aelle.md`) porte sur une autre configuration : MobileNetV3-Large au **backbone ImageNet gelé**, en 224 × 224, sur un seul pli (98 documents de validation), graine 42 et 12 époques. Ses trois variantes ont des AUC proches (0,711 pour le redimensionnement seul, 0,721 avec rotation, luminosité et contraste, 0,698 pour l'augmentation de la branche de NOUMEDEM). Elle conclut qu'aucun gain de l'augmentation n'est établi, et que l'entraînement n'est pas terminé à 12 époques.
+
+Les deux études concordent :
+
+- les extracteurs entraînés tels quels plafonnent autour de 0,7 ;
+- une augmentation photométrique légère ne suffit pas seule ;
+- le gain décisif vient ici de la **standardisation par image combinée à l'augmentation**, sur 40 époques.
+
+Ses remarques sont reprises : la règle de sélection du checkpoint (précision ≥ 0,7) n'est jamais satisfaite et retient l'époque 1, qui classe presque tout en « mémoire » ; `requirements-colab.txt` manquait de dépendances.
+
 ## Variante retenue et suite
 
 Variante retenue pour la branche image : **standardisation + augmentation, 40 époques**. Pour qu'elle entre dans la chaîne, il faut trois étapes (J3) :

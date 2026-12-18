@@ -1,6 +1,6 @@
 # Comparaison des augmentations d'image (MNEMIA, sous-axe 1.2)
 
-Auteure : TCHATCHOUANG DJUICHI Aelle
+Auteure : TCHATCHOUANG DJUICHI Aelle (PR #55). Tableau : `resultats/1_2_classification/augmentation_aelle_comparatif.csv`. Comparaison complémentaire sur les cinq plis : `variantes_image.md`.
 
 ## Objet
 Comparer trois augmentations appliquées à l'entraînement de la branche image MobileNetV3.
@@ -50,7 +50,7 @@ Durée moyenne d'une époque (cpu) : A : 36 s, B : 52 s, C : 77 s.
 - Données synthétiques : rien n'est démontré sur de vrais mémoires.
 
 ## Reproduire
-Exécuter `augmentation_aelle.ipynb` du début à la fin (Google Colab, ou machine
+Exécuter `notebooks/1_2_augmentation_aelle.ipynb` du début à la fin (Google Colab, ou machine
 Linux/Windows avec Git et Tesseract français). Dépendances : `requirements-colab.txt`
 (ou `requirements.txt` hors Colab) de `ai-service/axe1`, plus `reportlab==5.1.3`.
 Les poids et les données restent hors de Git.

@@ -10,6 +10,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [regles_decision.md](regles_decision.md) | Règles de décision préenregistrées avant les expériences : principes statistiques communs, seuils, critères et ordre de simplicité pour chaque choix technique. |
 | [journal_decisions.md](journal_decisions.md) | Historique daté des décisions techniques de l'axe 1 : options comparées, critères, résultats chiffrés avec incertitude, choix retenu et alternative écartée. |
 | [plan_evaluation_scellee.md](plan_evaluation_scellee.md) | Plan de l'évaluation scellée : conditions d'ouverture de l'archive de test, calendrier, mesures, critères de réussite et procédure d'exécution. |
+| [recette_o1_test_scelle.md](recette_o1_test_scelle.md) | Recette O1 de la fusion figée (EVENGUE, J5) : garde-fous, sorties privées et résumé publié sans identifiant, après l'unique ouverture du test. |
 | [protocole_donnees_reelles.md](protocole_donnees_reelles.md) | Protocole daté pour tester la version figée sur les vrais mémoires du département : confidentialité, inventaire, annotation, mesures et règles de décision. |
 | [fiche_donnees.md](fiche_donnees.md) | Fiche du corpus synthétique v1 : nature, composition, processus de génération, dégradations simulées et limites d'usage des 572 documents générés. |
 | [licences.md](licences.md) | Tableau des licences, versions et dates de publication des outils et poids utilisés par l'axe 1, relevés le 16 décembre 2026. |
@@ -84,6 +85,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_2_classification/rapport_pipeline_image.md](1_2_classification/rapport_pipeline_image.md) | Pipeline image pour MobileNetV3 : étapes, choix de 224 x 224 et de la normalisation ImageNet, mode stretch aligné sur l'entraînement, mesures sur le lot60b et limites. |
 | [1_2_classification/validation_predictions.md](1_2_classification/validation_predictions.md) | Contrôle d'un `predictions.json` de classification : schéma, règles du cahier des charges non encodées dans le schéma, appariement par `doc_id`. |
 | [1_2_classification/fusion_calibree.md](1_2_classification/fusion_calibree.md) | Fusion calibrée MobileNetV3 + GRU : calibration de Platt hors pli, poids par perte logarithmique, seuils de fusion et de repli, résultat du 18/12 (poids de l'image nul). |
+| [1_2_classification/pilotage_fusion_validation.md](1_2_classification/pilotage_fusion_validation.md) | Contrôle indépendant de la fusion sur la validation (EVENGUE, J2) : calibration, seuil sous rappel de réglage, configuration figée par SHA-256 appliquée par la recette O1. |
 | [1_2_classification/rapport_classification.md](1_2_classification/rapport_classification.md) | Rapport de classification hors pli : rappel, précision, matrices de confusion par configuration et par type de PDF, analyse des erreurs. |
 | [1_2_classification/branche_gru.md](1_2_classification/branche_gru.md) | Branche texte GRU : chaîne du texte au score, entraînement v0.6.0 sur l'entraînement du développement, résultats de validation, empreintes des poids hors dépôt. |
 | [1_2_classification/robustesse_texte.md](1_2_classification/robustesse_texte.md) | Robustesse du nettoyage et de la tokenisation (défauts corrigés le 18/12) et stabilité du score GRU sous bruit d'OCR, mots supprimés et texte tronqué. |
@@ -102,6 +104,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_3_detection/controle_decoupages_detection.md](1_3_detection/controle_decoupages_detection.md) | Contrôle du jeu de détection YOLO : parties disjointes, absence de document du test, doublons, étiquettes, et gel de la configuration par empreintes. |
 | [1_3_detection/correspondance_zones_champs.md](1_3_detection/correspondance_zones_champs.md) | Table entre les quatre zones détectées et les champs de métadonnées, règle du champ vide et contrôle des noms de classes des datasets. |
 | [1_3_detection/yolo.md](1_3_detection/yolo.md) | Mode d'emploi de la chaîne YOLOv8n : conversion du contrat, entraînement, prédiction, mAP et repli. |
+| [1_3_detection/evaluation_zones_yolo.md](1_3_detection/evaluation_zones_yolo.md) | Grille par classe de la détection et seuils de confiance (EVENGUE, J3) : précision, rappel, F1, AP@0,5 par classe pour l'heuristique et YOLOv8n. |
 | [1_3_detection/environnement_yolo.md](1_3_detection/environnement_yolo.md) | Entraînement reproductible de YOLOv8n : installation, lancement, journal, points de contrôle, reprise et essai de fumée. |
 | [1_3_detection/colab_yolo.md](1_3_detection/colab_yolo.md) | Entraînement de YOLOv8n sur Colab, pas à pas. |
 | [1_3_detection/guide_annotation_zones.md](1_3_detection/guide_annotation_zones.md) | Règles de tracé des quatre zones pour la détection. |
@@ -114,5 +117,6 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 |---|---|
 | [1_4_extraction/ocr_archivage.md](1_4_extraction/ocr_archivage.md) | Guide du module OCR du sous-axe `1.4` : prérequis Tesseract, rôle de chaque fichier, configuration, utilisation et mesures d'erreur de lecture. |
 | [1_4_extraction/benchmark_ocr.md](1_4_extraction/benchmark_ocr.md) | Protocole du benchmark du temps CPU de Tesseract et d'EasyOCR, champs du fichier produit et lien avec la mesure O5. |
+| [1_4_extraction/rapport_exactitude_o3.md](1_4_extraction/rapport_exactitude_o3.md) | Rapport d'exactitude O3 par champ et par catégorie d'erreur (EVENGUE, J4), sur l'égalité exacte de la chaîne. |
 | [1_4_extraction/rapport_preparation_ocr_jour1.md](1_4_extraction/rapport_preparation_ocr_jour1.md) | Rapport daté du 16/12/2026 sur la préparation OCR du lot synthétique lot60b : cohérence du lot et exploitabilité prévue, sans OCR lancé. |
 | [1_4_extraction/rapport_typologie_texte_natif.pdf](1_4_extraction/rapport_typologie_texte_natif.pdf) | Rapport du 17/12/2026 : typologie du texte natif des PDF (natif ou scan), règles de routage natif / OCR et protocole de mesure de l'exactitude des champs. |

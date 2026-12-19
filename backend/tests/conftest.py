@@ -2,7 +2,7 @@ from collections.abc import Generator
 from functools import partial
 
 import anyio
-import httpx2
+import httpx
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
@@ -15,13 +15,13 @@ from backend.db.session import get_db
 
 
 class SyncASGIClient:
-    """Small sync facade around httpx2's async in-process ASGI transport."""
+    """Small sync facade around httpx's async in-process ASGI transport."""
 
     def __init__(self, app):
         self._portal_manager = anyio.from_thread.start_blocking_portal()
         self._portal = self._portal_manager.__enter__()
-        self._client = httpx2.AsyncClient(
-            transport=httpx2.ASGITransport(app=app),
+        self._client = httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app),
             base_url="http://testserver",
         )
 

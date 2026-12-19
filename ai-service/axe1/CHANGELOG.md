@@ -46,6 +46,12 @@ Passe 2, le 17 décembre 2026 : branches poussées avant le gel de 14 h, intégr
 - `feature/AX1-annotation-regle-unique-lots-controle-j2` (sous-axe `1.1`, auteur `KonoTJ`) : règle unique v1.1 (une boîte par classe), scripts de répartition des lots, d'alignement des labels, de contrôle d'export, d'accord inter-annotateurs et de renommage vers les `document_id` ; livrables J2 dans `docs/1_1_corpus/annotation_j2/`.
 - `prudencia-typologie-texte-natif` (sous-axe `1.4`, auteur Git sous son nom complet) : script d'analyse de la typologie du texte natif (`sous_axe_1_4_extraction/analyse_texte_natif.py`), script de mesure de l'exactitude des champs (`mesure_exactitude.py`) et rapport (`docs/1_4_extraction/rapport_typologie_texte_natif.pdf`, agrégats seulement).
 
+Reprise des tâches J3 à J5 de DASSI (branche `axe1/1.1-dassi-reprise-j3-j5`) :
+
+- `sous_axe_1_3_detection/controle_decoupages_detection.py` (sous-axe `1.3`) : contrôle des découpages du jeu de détection (parties disjointes, absence de document du test, doublons, étiquettes, `data.yaml`) et gel de la configuration par empreintes, avec sa documentation et ses tests.
+- `integration_recette/reference_recette.py` (recette) : référence figée de la recette (`resultats/recette/reference_recette.json`) et contrôle des conditions d'ouverture du test scellé sans l'ouvrir, avec sa documentation et ses tests.
+- Intégration (auteur `aurelien-sema`) : noms de classes comparés sous leur forme canonique (`THEME` = `titre`) dans le contrôle et dans `yolo/detecteur.py`, qui refusait les poids entraînés sur l'export de la chaîne ; configuration de détection figée et contrôle exécutés sur le corpus (VALIDE, 181 + 45) ; référence de recette régénérée ; contrôle avant ouverture du 18/12 : NON PRET (archive d'origine, promotion).
+
 Outillage et documentation :
 
 - `README.md`, `CONTRIBUTING.md`, ce `CHANGELOG.md` et l'index `docs/README.md` de l'axe ; `ai-service/README.md`.

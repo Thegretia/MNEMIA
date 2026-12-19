@@ -203,3 +203,37 @@ Résultat : (a) 11 mémoires coupés ; (b) supprime la fuite pour les corps sans
 Choix : (c). Le fichier privé `liens_memoire.csv` (colonnes `memoire`, `doc_id`, identifiants MNM seuls) est lu par l'inventaire, qui ajoute la colonne `memoire` au manifeste privé et publie le nombre de mémoires en plusieurs fichiers. Les quasi-copies restent retirées comme avant. Alternative écartée : (b), qui laisse des fuites et appauvrit le corpus.
 
 Limites : les liens viennent d'une lecture humaine des couvertures et du texte liminaire ; un lien manqué reste une fuite possible. Les 188 images de `04_images` et les PDF de plus de 10 Mo ne sont pas encore reliés. La table sera relue par un second annotateur avant l'ouverture du lot scellé réel.
+
+## D16 MobileNetV3 en transfert ImageNet
+
+Contexte : l'énoncé exige MobileNetV3 en transfert ; D5 l'avait mesuré sans préentraînement, l'hôte des poids ImageNet étant refusé. Les poids ont été téléchargés le 19 décembre 2026.
+
+Options : régression logistique sur pixels (référence de la règle 4.2) ; MobileNetV3-Large préentraîné sur ImageNet, vignette portrait 320 x 224, deux derniers blocs dégelés, 21 époques, taux 3 x 10^-4, réglage fixé avant la mesure (`comparaison_pli0_branches_image.json`).
+
+Critère : règle 4.2, test t corrigé de Nadeau et Bengio sur 15 AUC appariées (5 plis x graines 11, 22, 33), alpha 0,05.
+
+| Modèle | AUC moyenne (écart-type), n = 15 | IC à 95 % |
+|---|---|---|
+| Pixels + régression logistique | 0,856 (0,029) | 0,840 à 0,872 |
+| MobileNetV3 standardisé et augmenté, sans ImageNet | 0,867 (0,028) | 0,852 à 0,883 |
+| MobileNetV3-Large en transfert ImageNet | 0,890 (0,032) | 0,872 à 0,908 |
+
+Comparaisons : transfert contre pixels, différence 0,034, t = 1,89, p = 0,079 ; transfert contre la variante sans ImageNet, différence 0,023, p = 0,378.
+
+Contrôle des données : le corpus a été régénéré pour cette mesure. Les 490 documents et les plis sont ceux de l'index du classifieur ; l'AUC de pixels + régression logistique, remesurée sur ce corpus, est identique sur les 15 mesures à celle d'`executions.csv`.
+
+Choix par la règle : pixels + régression logistique reste la branche image par défaut ; le transfert ImageNet est livré et mesuré (`resultats/1_2_classification/transfert_imagenet_20261219.json`). Fusion avec le GRU (règle 5) : poids de l'image 0, la branche texte séparant parfaitement les classes ; en image seule, au rappel de réglage 0,90, la précision hors pli est de 0,667 (204 vrais positifs, 102 faux positifs).
+
+Limite : l'écart n'est pas significatif avec 15 mesures sur un corpus synthétique ; il ne dit rien des vrais mémoires, où la branche texte dépend de l'OCR.
+
+## D17 Remise à l'endroit des pages tournées
+
+Contexte : sur les vrais mémoires, des couvertures photographiées ou scannées sont tournées de 90 degrés et Tesseract n'y lit rien. Règle 10 écrite avant la mesure.
+
+Exploration (40 couvertures de mémoires scannés, 4 rotations, 160 images, seuil 2,0) : estimation exacte chaque fois qu'elle existe (152 images sur 160), mais 80,0 % seulement des images tournées remises à l'endroit (Wilson 0,720 à 0,862), aucune image droite tournée à tort (Wilson 0 à 0,088). Règle non satisfaite ; amendement commité avant la confirmation, seuil 0,5.
+
+Confirmation (40 autres couvertures, graine globale + 3, seuil 0,5) : 97,5 % des images tournées remises à l'endroit (Wilson 0,929 à 0,991), aucune image droite tournée à tort (Wilson 0 à 0,088), 0,19 s de CPU ajoutées par page en moyenne (0,33 s au plus).
+
+Choix : la remise à l'endroit au seuil 0,5 entre dans les candidats de version v1.0 (composant `orientation` de l'extraction). La version figée v0.5.0 reste inchangée. Alternative écartée : aucune rotation, qui laisse illisibles les pages tournées.
+
+Limite : mesurée sur des rotations exactes de scans synthétiques ; les photographies de vrais mémoires ajoutent perspective et éclairage inégal, à mesurer sur leur partie développement.

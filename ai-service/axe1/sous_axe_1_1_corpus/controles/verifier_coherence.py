@@ -216,7 +216,8 @@ def controler_extraction(extraction: Path, catalogue: Path, reference: set[str] 
 def controler_inventaire(racine: Path, attendus: list[str], sortie_csv: Path, sortie_sha: Path | None = None) -> Rapport:
     """Écrit l'inventaire (chemin, présent, octets, SHA-256) et signale tout artefact manquant ou vide."""
     rapport = Rapport("inventaire")
-    lignes, presents = [], []
+    lignes: list[dict[str, object]] = []
+    presents: list[Path] = []
     for relatif in attendus:
         fichier = racine / relatif
         if not fichier.is_file():

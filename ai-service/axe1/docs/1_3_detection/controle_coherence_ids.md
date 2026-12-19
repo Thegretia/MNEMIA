@@ -37,7 +37,7 @@ Le CSV donne pour chaque artefact : présent ou non, taille en octets, SHA-256. 
 
 ## Essai sur les résultats déjà versés
 
-Le lot témoin YOLO (`sous_axe_1_3_detection/format_yolo/lot_temoin`, 5 pages) passe le contrôle de détection avec `--regex '^DOC-[0-9a-f]{16}$'` : 5 images, 5 labels, 0 erreur (`resultats/1_3_detection/coherence_lot_temoin.json`).
+Le lot témoin YOLO (`sous_axe_1_3_detection/format_yolo/lot_temoin`, 5 pages, identifiants `MNM-203001` à `MNM-203005` depuis la nomenclature unique du 18/12) passe le contrôle de détection avec le motif par défaut `^MNM-[0-9]{6}$` : 5 images, 5 labels, 0 erreur (`resultats/1_3_detection/coherence_lot_temoin.json`, relancé le 19/12).
 
 Les 45 `doc_id` de `resultats/1_4_extraction/extraction_validation.json` et ceux de `resultats/1_3_detection/predictions_validation_zones_fixes.json` sont identiques et suivent tous le format `MNM-000000`.
 
@@ -46,3 +46,8 @@ Les 45 `doc_id` de `resultats/1_4_extraction/extraction_validation.json` et ceux
 - Le dataset de détection et `documents.json` sont dans le dossier de données, hors Git : le contrôle de détection se lance sur la machine ou le Drive qui les contient.
 - `catalogue.csv` et `extraction.json` finaux n'existent pas encore dans le dépôt : le contrôle du jour 4 est testé sur des fichiers factices.
 - Le script vérifie la cohérence des identifiants et des fichiers, pas la qualité des boîtes ni l'exactitude des champs.
+
+## Revue du 19 décembre 2026
+
+Intégration par `aurelien-sema` : inventaire régénéré sur `axe1/integration` (les 11 artefacts présents ont changé d'empreinte avec la conversion en `MNM-XXXXXX` ; `resultats/catalogue.csv` et `resultats/documents.json` restent attendus et absents, d'où le verdict non valide de `rapport_inventaire.json`, voulu tant que la recette n'a pas produit ces fichiers) ; contrôle du lot témoin relancé au motif `MNM-` ; types annotés pour mypy. L'inventaire est à relancer après chaque modification d'un artefact listé et le jour de la livraison.
+

@@ -40,6 +40,8 @@ Règles :
 
 Une courbe d'apprentissage (25 %, 50 % et 100 % de l'entraînement de chaque pli) et un découpage temporel (entraînement avant 2021, validation à partir de 2021) sont mesurés à titre de diagnostic ; ils n'entrent pas dans la règle.
 
+Amendement du 19 décembre 2026, pour la version v1.0 seulement, décidé par LINAMOU Guy Aristide, responsable de l'axe 1 (entrée D18) : le pipeline de v1.0 utilise la paire du plan, GRU pour le texte et MobileNetV3-Large en transfert ImageNet pour l'image, au lieu de la paire désignée par les règles 1 et 2. Raison : l'énoncé exige ces deux modèles fusionnés dans le pipeline livré, et aucune perte n'a été mesurée (GRU contre TF-IDF, p = 1,0 ; transfert contre pixels, différence de 0,034 en faveur du transfert, p = 0,079). Les règles 1 et 2 restent la règle de sélection pour toute version ultérieure ; la paire de la règle reste publiée (v0.5.0) et sert de retour arrière.
+
 ## 5 Fusion des scores et seuil
 
 Le poids w de la moyenne pondérée w x score_image + (1 - w) x score_texte est choisi sur la grille 0 ; 0,1 ; ... ; 1 en maximisant l'AUC des prédictions hors pli du développement. Le seuil est le plus haut seuil qui atteint un rappel de 0,90 sur ces mêmes prédictions hors pli ; la marge par rapport à l'objectif O1 (0,85) absorbe une partie de l'écart attendu entre développement et test.

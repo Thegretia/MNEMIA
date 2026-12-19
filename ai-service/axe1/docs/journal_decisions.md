@@ -239,3 +239,19 @@ Confirmation (40 autres couvertures, graine globale + 3, seuil 0,5) : 97,5 % de
 Choix : la remise à l'endroit au seuil 0,5 entre dans les candidats de version v1.0 (composant `orientation` de l'extraction). La version figée v0.5.0 reste inchangée. Alternative écartée : aucune rotation, qui laisse illisibles les pages tournées.
 
 Limite : mesurée sur des rotations exactes de scans synthétiques ; les photographies de vrais mémoires ajoutent perspective et éclairage inégal, à mesurer sur leur partie développement.
+
+## D18 Contenu de la version v1.0
+
+Contexte : v0.5.0 utilise TF-IDF et pixels, désignés par les règles 1 et 2 de la section 4 faute d'écart significatif. L'énoncé exige dans le pipeline livré MobileNetV3 en transfert et un GRU fusionnés. Les deux contenus possibles de v1.0 ont été publiés sur des branches séparées et lancés de bout en bout depuis un clone neuf.
+
+Options : (a) paire de la règle, TF-IDF et pixels, poids de v0.5.0 ; (b) paire du plan, GRU et MobileNetV3-Large en transfert ImageNet, entraînés sur les 490 documents du développement (graine 11), seuils réglés sur les prédictions hors pli. Les deux options intègrent la remise à l'endroit de D17.
+
+Critère fixé par le responsable d'axe : le meilleur modèle mesuré, sur les mêmes 15 mesures appariées (5 plis, graines 11, 22, 33).
+
+Résultat : texte, GRU contre TF-IDF, AUC 1,000 pour les deux, différence 0, p = 1,0. Image, transfert ImageNet 0,890 (IC 0,872 à 0,908) contre pixels 0,856 (IC 0,840 à 0,872), différence 0,034, t = 1,89, p = 0,079. Repli image seule au rappel 0,90 : précision hors pli 0,667 (204 vrais positifs, 102 faux positifs) pour le transfert, contre 0,644 (204, 113) pour les pixels. Fusion : poids de l'image 0 dans les deux cas. Démonstration de 10 PDF avec une couverture tournée : 10 labels corrects sur 10 et 17 champs exacts sur 20 dans les deux cas. Temps O5 de v1.0.0 sur les 98 documents de validation : 0,38 s CPU par page (IC 0,29 à 0,48, maximum 1,64 s), contre 0,30 s pour v0.5.0 sans remise à l'endroit ; l'écart vient surtout de la remise à l'endroit des scans (`resultats/recette/mesure_o5_validation_v1.0.0.json`).
+
+Choix : (b), décidé par LINAMOU Guy Aristide, responsable de l'axe 1, le 19 décembre 2026. La paire du plan a la meilleure AUC mesurée en image, égale la paire de la règle en texte et répond au noyau obligatoire de l'énoncé. La règle 4 est amendée pour v1.0 seulement (section 4 de `regles_decision.md`).
+
+Alternative écartée : (a), qui est la plus simple et que les règles 1 et 2 de la section 4 auraient gardée, l'écart en image n'étant pas significatif ; elle ne remplit pas l'exigence de l'énoncé. Elle reste publiée (v0.5.0) et sert de retour arrière.
+
+Limite : l'avantage du transfert n'est pas significatif sur 15 mesures d'un corpus synthétique ; il reste à mesurer sur les vrais mémoires. Les poids publiés font 18 Mo.

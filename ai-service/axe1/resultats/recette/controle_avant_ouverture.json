@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-18T16:34:37+01:00",
+  "version": "v0.5.0",
+  "verdict": "NON PRET",
+  "controles": [
+    {
+      "nom": "référence figée",
+      "statut": "ok",
+      "detail": "les fichiers de mesure et l'empreinte publiée sont ceux de la préparation"
+    },
+    {
+      "nom": "archive scellée",
+      "statut": "ko",
+      "detail": "empreinte différente de l'empreinte publiée : seule l'archive d'origine est évaluable"
+    },
+    {
+      "nom": "journal d'ouverture",
+      "statut": "ok",
+      "detail": "aucune ouverture antérieure"
+    },
+    {
+      "nom": "promotion de la version",
+      "statut": "ko",
+      "detail": "v0.5.0 n'est pas la version active du registre (actif : None)"
+    },
+    {
+      "nom": "poids de la version",
+      "statut": "avertissement",
+      "detail": "5 fichier(s) absent(s) du dossier des modèles : v0.5.0/classification/gru/gru.pt, v0.5.0/classification/gru/gru_tokeniseur.json, v0.5.0/classification/mobilenetv3/mobilenetv3_small.pt, v0.5.0/classification/pixels_lr/pixels_lr.joblib, v0.5.0/classification/tfidf_lr/tfidf_lr.joblib"
+    },
+    {
+      "nom": "contrôle anti-fuite",
+      "statut": "ok",
+      "detail": "verdict VALIDE"
+    },
+    {
+      "nom": "date d'ouverture",
+      "statut": "attente",
+      "detail": "ouverture interdite avant le 2026-12-20"
+    }
+  ]
+}

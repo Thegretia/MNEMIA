@@ -1,0 +1,9 @@
+# Garde-fou : listes et archive du test, si elles étaient produites ici par erreur
+# (le script refuse déjà un dossier de sortie dans le dépôt).
+entrainement.txt
+validation.txt
+test.txt
+splits.json
+test_scelle.tar
+test_scelle.sha256
+audit_splits.json

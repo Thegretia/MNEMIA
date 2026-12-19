@@ -155,14 +155,12 @@ def test_deux_boites_de_meme_classe_la_derniere_ecrase_la_premiere(page) -> None
     assert champs["theme"]["valeur"] == "Second titre"
 
 
-@pytest.mark.xfail(
-    raises=KeyError,
-    strict=True,
-    reason="classe 'titre' (YOLO) inconnue de CHAMP_PAR_ZONE : noms de classes à unifier",
-)
 def test_classe_inconnue_ne_doit_pas_interrompre_l_extraction(page) -> None:
+    """Le nom YOLO « titre » est ramené à THEME par nom_canonique ; une classe hors contrat est ignorée."""
     moteur = FauxMoteur(lire("Étude des sols"))
-    extraire_ocr(PDF_FACTICE, [zone("titre", 10, 10, 100, 40)], moteur, PARAMETRES)
+    champs = extraire_ocr(PDF_FACTICE, [zone("titre", 10, 10, 100, 40), zone("logo", 10, 50, 100, 80)], moteur, PARAMETRES)
+    assert champs["theme"]["valeur"] == "Étude des sols"
+    assert len(moteur.formes) == 1
 
 
 @pytest.mark.skipif(shutil.which("tesseract") is None, reason="Tesseract absent")

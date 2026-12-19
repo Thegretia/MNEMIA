@@ -172,6 +172,8 @@ Limites : l'identité octet pour octet des 82 documents avec ceux de l'archive 
 
 Alternative écartée : attendre la découverte de l'archive d'origine, qui bloquait la recette du 20 décembre.
 
+Validation : D13 validée le 19 décembre 2026 par LINAMOU Guy Aristide, responsable de l'axe 1. L'archive qui fait foi est celle d'empreinte 766953742b59c4b78a8e9a5399743b142ead41ea8fec15768d7139129dcfa47f, conservée dans le dossier `scelle/` des données de l'axe sur le Drive ; elle est chiffrée avant l'ouverture unique du test.
+
 ## D14 Signature des quasi-copies sur les vrais mémoires
 
 Contexte : premier passage de l'inventaire sur un sous-ensemble des vrais mémoires (133 PDF de 10 Mo au plus, 19 décembre 2026), avant toute annotation et sans regarder les prédictions. La signature de D1 est le texte de la page 1. Sur ce sous-ensemble, 24 PDF commencent par une page de dédicace de quelques mots (signature de 23 à 26 caractères). Leurs distances deux à deux sont proches du seuil de 0,0482 et le regroupement transitif a réuni 13 mémoires distincts en 2 groupes, dont 12 auraient été retirés comme quasi-copies. Le troisième groupe (2 scans dont la page de garde est identique à l'OCR, distance 0) est une vraie copie.

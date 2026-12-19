@@ -62,6 +62,19 @@ def section_objet(r: Rapport) -> None:
     )
 
 
+def _d13_validee() -> bool:
+    """Vrai si l'entrée D13 du journal porte sa validation."""
+    chemin = RACINE_AXE1 / "docs" / "journal_decisions.md"
+    if not chemin.exists():
+        return False
+    texte = chemin.read_text(encoding="utf-8")
+    debut = texte.find("\n## D13 ")
+    if debut < 0:
+        return False
+    fin = texte.find("\n## ", debut + 1)
+    return "\nValidation" in texte[debut : fin if fin > 0 else None]
+
+
 def section_corpus(r: Rapport) -> None:
     bilan = lire_json(RESULTATS / "1_1_corpus" / "bilan_decoupage.json")
     doublons = lire_json(RESULTATS / "1_1_corpus" / "analyse_doublons.json")
@@ -81,9 +94,14 @@ def section_corpus(r: Rapport) -> None:
     )
     r.para(
         "L'archive d'origine du test scellé n'est plus disponible et sa régénération n'est pas identique octet pour octet, "
-        "bien que le contenu des images le soit. Le rescellement est proposé dans l'entrée D13 (branche de rescellement), "
-        "en attente de validation du "
-        "responsable d'axe. L'archive est chiffrée (AES-256-GCM, clé dérivée par scrypt) par sous_axe_1_1_corpus/chiffrer_scelle.py "
+        "bien que le contenu des images le soit. "
+        + (
+            "Le rescellement sur l'archive régénérée est consigné et validé dans l'entrée D13. "
+            if _d13_validee()
+            else "Le rescellement est proposé dans l'entrée D13, en attente de validation du responsable d'axe. "
+        )
+        + "Avant l'ouverture unique, l'archive est chiffrée (AES-256-GCM, clé dérivée par scrypt) "
+        "par sous_axe_1_1_corpus/chiffrer_scelle.py "
         "et son empreinte publiée est vérifiée avant chaque déchiffrement."
     )
 
@@ -365,7 +383,8 @@ def section_objectifs(r: Rapport, config: Any) -> None:
     )
     r.liste(
         [
-            "Validation de D13 (rescellement) par le responsable d'axe" + ("." if _decision_v1() else " et choix du contenu de v1.0."),
+            ("Chiffrement de l'archive du test scellé validée en D13." if _d13_validee() else "Validation de D13 (rescellement).")
+            + ("" if _decision_v1() else " Choix du contenu de v1.0."),
             "Ouverture unique du test scellé sur la version figée, avec le nom de la personne qui l'autorise, puis catalogue.csv "
             "du test scellé et étiquette v1.0.",
             "Évaluation des vrais mémoires : annotation à l'aveugle, mesure sur la partie développement, lot scellé réel une fois.",

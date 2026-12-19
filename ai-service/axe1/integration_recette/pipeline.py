@@ -27,6 +27,7 @@ from commun.corpus import RegistreIdentifiants
 from commun.fichiers_json import ecrire_json
 from commun.hachage import sha256_fichier
 from commun.journalisation import configurer_journal
+from commun.orientation import remettre_a_l_endroit
 from integration_recette.boucle_controlee.promotion import ajouter_a_la_file
 from integration_recette.boucle_controlee.registre import lire, version_active
 from integration_recette.version_publiee import RACINE_PUBLIEE, lire_manifeste, versions_disponibles
@@ -149,6 +150,12 @@ def traiter_document(
     dpi = config.section("corpus")["dpi_rendu"]
     type_pdf = detecter_type(chemin_pdf)
     pages = rendre_pages(chemin_pdf, dpi, PAGES_LUES)
+    rotations = [0] * len(pages)
+    orientation = config.section("extraction").get("orientation", {})
+    if type_pdf == "scan" and orientation.get("active", False):
+        # Pages photographiées ou tournées : remises à l'endroit avant classification, détection et OCR (règle 10).
+        corrigees = [remettre_a_l_endroit(page, float(orientation["confiance_min"])) for page in pages]
+        pages, rotations = [p for p, _ in corrigees], [r for _, r in corrigees]
     nb_pages = compter_pages(chemin_pdf)
     chemins_pages = []
     for numero, image in enumerate(pages, start=1):
@@ -162,6 +169,8 @@ def traiter_document(
         "nb_pages": nb_pages,
         "pages": [{"page": i + 1, "image": str(c)} for i, c in enumerate(chemins_pages)],
     }
+    if any(rotations):
+        journal.info("%s : pages remises à l'endroit, rotations %s", doc_id, rotations)
     etapes["ingestion"] = temps_cpu() - debut
     repere = temps_cpu()
     variante = modeles.extraction.variante_pretraitement
@@ -200,7 +209,7 @@ def traiter_document(
         prediction["detection"] = {"page": 1, "methode": modeles.detecteur.nom, "boites": boites}
         etapes["detection"] = temps_cpu() - repere
         repere = temps_cpu()
-        extraction = extraire_document(document, Path("/"), boites, modeles.moteur, modeles.extraction)
+        extraction = extraire_document(document, Path("/"), boites, modeles.moteur, modeles.extraction, rotations)
         seuil_confiance = config.section("boucle")["seuil_confiance_verification"]
         for champ, contenu in extraction["champs"].items():
             if file is not None and contenu["confiance"] is not None and contenu["confiance"] < seuil_confiance:

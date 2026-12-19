@@ -78,6 +78,11 @@ extraction:
   temps_cible_s_par_page: 30.0
   # Pages parcourues au plus pour trouver le résumé (borne de calcul pour les vrais mémoires).
   pages_max_resume: 10
+  # Remise à l'endroit des pages scannées tournées (OSD de Tesseract), règle 10 de regles_decision.md.
+  # Inactive dans la version figée ; seuil de confiance fixé avant la mesure.
+  orientation:
+    active: false
+    confiance_min: 2.0
 
 boucle:
   seuil_confiance_verification: 0.7

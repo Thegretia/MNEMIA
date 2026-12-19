@@ -23,6 +23,15 @@ class RangeNotSatisfiable(Exception):
     pass
 
 
+def _bounded_int(digits: str) -> int:
+    """Convertir sans risque : au-delà de 18 chiffres, la valeur dépasse tout fichier.
+
+    Python refuse ``int()`` sur plus de 4 300 chiffres (ValueError → 500) : on borne avant.
+    """
+    digits = digits.lstrip("0") or "0"
+    return int(digits) if len(digits) <= 18 else 10**18
+
+
 def parse_range(header: str | None, size: int) -> tuple[int, int] | None:
     """Retourne (début, fin) inclus, None pour servir le fichier entier.
 
@@ -38,14 +47,14 @@ def parse_range(header: str | None, size: int) -> tuple[int, int] | None:
     if first == "" and last == "":
         return None
     if first == "":
-        suffix = int(last)
+        suffix = _bounded_int(last)
         if suffix == 0:
             raise RangeNotSatisfiable
         return max(0, size - suffix), size - 1
-    start = int(first)
+    start = _bounded_int(first)
     if start >= size:
         raise RangeNotSatisfiable
-    end = size - 1 if last == "" else min(int(last), size - 1)
+    end = size - 1 if last == "" else min(_bounded_int(last), size - 1)
     if end < start:
         return None
     return start, end

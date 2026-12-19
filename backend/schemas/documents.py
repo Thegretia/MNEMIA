@@ -40,7 +40,13 @@ class LinkDocumentRequest(BaseModel):
 
 
 class StorageCheckReport(BaseModel):
-    healthy: bool = Field(description="Vrai si toutes les références en base pointent vers un fichier intact.")
+    healthy: bool = Field(
+        description=(
+            "Vrai si chaque référence en base pointe vers un fichier présent et intact "
+            "ET si aucun fichier privé n'est orphelin (sans référence en base). "
+            "Sans verify_hashes, l'intégrité n'est contrôlée que par la taille."
+        )
+    )
     checked_documents: int
     verified_hashes: bool
     missing_files: list[UUID]

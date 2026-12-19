@@ -17,11 +17,20 @@ $racine = Split-Path -Parent $PSScriptRoot
 Set-Location $racine
 $python = Join-Path $racine "backend\.venv\Scripts\python.exe"
 
+$marqueur = Join-Path $racine "backend\.venv\.mnemia-dependances-ok"
 if (-not (Test-Path $python)) {
     Write-Host "Creation de l'environnement Python (quelques minutes la premiere fois)..."
     py -3.12 -m venv backend\.venv
+    if ($LASTEXITCODE -ne 0) { throw "Echec de la creation de l'environnement Python (Python 3.12 requis)." }
+}
+# Installation rejouee tant qu'elle n'a pas reussi une fois (marqueur ecrit a la fin).
+if (-not (Test-Path $marqueur)) {
+    Write-Host "Installation des dependances Python..."
     & $python -m pip install --upgrade pip
+    if ($LASTEXITCODE -ne 0) { throw "Echec de la mise a jour de pip." }
     & $python -m pip install -r backend\requirements-dev.txt
+    if ($LASTEXITCODE -ne 0) { throw "Echec de l'installation des dependances : relance le script." }
+    New-Item -ItemType File -Force $marqueur | Out-Null
 }
 
 $var = Join-Path $racine "backend\var"
@@ -74,4 +83,8 @@ Write-Host "Fichiers PDF de demo : $fichiers"
 if (-not $SansServeur) {
     Write-Host "`nAPI lancee : ouvre http://127.0.0.1:8000/docs  (Ctrl+C pour arreter)`n"
     & $python -m uvicorn backend.api.main:app --host 127.0.0.1 --port 8000
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "L'API s'est arretee avec une erreur (code $LASTEXITCODE). Le port 8000 est-il deja utilise ?"
+        exit $LASTEXITCODE
+    }
 }

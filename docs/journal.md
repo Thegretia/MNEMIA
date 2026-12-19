@@ -62,11 +62,12 @@ Périmètre : stockage privé, consultation sécurisée, remplacement et gestion
 | S5 | Un remplacement ne supprime jamais l'ancien fichier (§9.6) ; restauration réservée à `administrator` (RG07) | à valider |
 | S6 | Intégrité (taille + SHA-256) vérifiée avant chaque diffusion, avec cache tant que le fichier n'a pas changé | à valider |
 | S7 | Migration `0004_document_versions` : colonnes `version` et `replaces_id` sur `document_sources` | à valider |
+| S8 | Relecture CodeRabbit (PR #74) : limite du corps HTTP avant l'analyse multipart, lecture du personnel journalisée, restauration vérifiée, verrouillée et sans réécriture de l'historique, fichiers conservés si l'issue du commit est inconnue | à valider |
 
 ### Point à arbitrer
 
-- ⚠ **Dernier jour d'embargo.** D3 indique « jour de `embargo_until` : encore sous embargo », mais `check_access` (`embargo_until <= today`) autorise la lecture dès ce jour. La recherche et le PDF ne sont donc pas d'accord ce jour-là. Le PDF suit `check_access` pour garder une seule règle ; à corriger dans `check_access` si D3 est validée.
+- ⚠ **Dernier jour d'embargo.** D3 indique « jour de `embargo_until` : encore sous embargo », et la recherche l'applique (`search/visibility.py`, `recherche_page.py` : `embargo_until < today`). En revanche `check_access` et `visible_filter` (`services/memory_access.py` : `embargo_until <= today`) ouvrent l'accès dès ce jour-là. Le PDF applique la borne D3 en plus de `check_access` (`embargo_still_active`). Il reste à aligner `memory_access.py` sur D3 avec son auteur.
 
 ### Mesure
 
-`pytest backend/tests` sous SQLite : 146 réussis (dont 10 du stockage), 84 ignorés (tests PostgreSQL, sans `TEST_DATABASE_URL`).
+`pytest backend/tests` sous SQLite : 153 réussis (dont 17 du stockage), 84 ignorés (tests PostgreSQL, sans `TEST_DATABASE_URL`).

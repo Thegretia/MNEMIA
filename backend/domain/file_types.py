@@ -56,13 +56,15 @@ class InspectedFile:
 
 def sniff_media_type(head: bytes) -> str | None:
     """Déterminer le type réel à partir des premiers octets (signature)."""
-    # Certains PDF ont quelques octets parasites avant l'en-tête : la norme tolère 1 Kio.
-    if b"%PDF-" in head[:HEAD_BYTES]:
-        return PDF_MEDIA_TYPE
+    # Signatures d'image ancrées d'abord : une image peut contenir « %PDF- » dans ses
+    # métadonnées sans être un PDF.
     if head.startswith(b"\x89PNG\r\n\x1a\n"):
         return PNG_MEDIA_TYPE
     if head.startswith(b"\xff\xd8\xff"):
         return JPEG_MEDIA_TYPE
+    # Certains PDF ont quelques octets parasites avant l'en-tête : la norme tolère 1 Kio.
+    if b"%PDF-" in head[:HEAD_BYTES]:
+        return PDF_MEDIA_TYPE
     return None
 
 

@@ -38,11 +38,11 @@ Préfixe `/api/v1`. Authentification par cookie de session ; toute route `POST`/
 |---|---|
 | Fichiers hors de toute racine web | Répertoire `STORAGE_ROOT`, jamais servi en statique ; lecture uniquement via l'API. |
 | Référence opaque | `storage_key = private/AAAA/MM/<32 hex>` ; aucun nom fourni par l'utilisateur dans le chemin. La clé n'est jamais renvoyée. |
-| Contrôle du dépôt | PDF, JPG, PNG ; type lu dans le contenu (signature), extension cohérente, fichier non tronqué, 50 Mo max contrôlés pendant l'écriture. |
-| Intégrité | Taille et SHA-256 en base, vérifiés avant de servir. Un fichier altéré ou absent n'est jamais servi. |
-| Autorisation à chaque lecture | Règle unique `services/memory_access.check_access` (publication, confidentialité, embargo), la même que la recherche. |
+| Contrôle du dépôt | PDF, JPG, PNG ; type lu dans le contenu (signature), extension cohérente, fichier non tronqué. 50 Mo max : le corps HTTP est coupé dès 51 Mo pendant sa lecture (`413`, avant l'analyse multipart), puis la taille est recontrôlée pendant l'écriture. |
+| Intégrité | Taille et SHA-256 en base, vérifiés avant de servir (SHA-256 mis en cache tant que taille, mtime, ctime et inode du fichier sont inchangés). Un fichier altéré ou absent n'est jamais servi. |
+| Autorisation à chaque lecture | `services/memory_access.check_access` (publication, confidentialité, embargo), plus la borne D3 de la recherche : le jour de `embargo_until`, le PDF reste sous embargo. |
 | Remplacement | Nouvelle version (`version + 1`, `replaces_id`) ; l'ancienne passe `archived` et reste conservée. |
-| Archivage | Logique et réversible ; restauration réservée à `administrator`. |
+| Archivage | Logique et réversible ; restauration réservée à `administrator`. La restauration vérifie d'abord le fichier, rend le statut d'avant l'archivage (`received` reste `received`), archive la version en service et ne réécrit pas l'historique (`version`, `replaces_id`). |
 | Traçabilité | `audit_logs` : `document.upload`, `document.attach`, `document.replace`, `document.link`, `document.archive`, `document.restore`, `document.read_denied`, `document.read_restricted`, `document.integrity_failure`. |
 
 ## `GET /api/v1/memoires/{memory_id}/pdf`
@@ -54,7 +54,7 @@ Cible de `pdf_url` renvoyé par la recherche. Paramètre `download=true` pour un
 | Fiche non publiée | `404 memory_not_found` (existence non révélée) | Lecture (revue) |
 | Publiée, accès normal | Lecture du PDF **prêt** (`ready`) | Lecture, y compris un PDF en traitement |
 | Confidentielle | `403 access_confidential` | Lecture journalisée |
-| Sous embargo | `403 access_embargoed` | Lecture journalisée |
+| Sous embargo (jusqu'au jour de `embargo_until` inclus) | `403 access_embargoed` | Lecture journalisée |
 
 Réponse : `200` (complet) ou `206` (plage), `416` plage hors fichier. En-têtes : `Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff`, `Content-Disposition: inline` (ou `attachment`), `Accept-Ranges: bytes`. CORS expose `Content-Range` et `Accept-Ranges` ; le frontend appelle avec `credentials: "include"`.
 
@@ -64,13 +64,13 @@ Réponse : `200` (complet) ou `206` (plage), `416` plage hors fichier. En-têtes
 |---|---|---|---|
 | `POST /admin/documents` | `admin_staff` | multipart `file`, `kind` (`memory_pdf`/`cover_image`), `memory_id` optionnel | `201 {document, probable_duplicates}` ; rattaché à une fiche → `ready`, sinon `received` (attente de l'import) |
 | `GET /admin/documents/{id}` | `admin_staff` | — | Métadonnées (`DocumentRead`) |
-| `GET /admin/documents/{id}/content` | `admin_staff` | `Range` optionnel | Flux du fichier, quelle que soit la publication |
+| `GET /admin/documents/{id}/content` | `admin_staff` | `Range` optionnel | Flux du fichier, quelle que soit la publication ; lecture d'un mémoire restreint ou non publié journalisée |
 | `GET /admin/memories/{id}/documents` | `admin_staff` | — | Historique des versions, `is_current` sur la version servie |
 | `PUT /admin/memories/{id}/pdf` | `admin_staff` | multipart `file`, `reason` optionnel | Nouvelle version `ready` |
 | `PUT /admin/documents/{id}/memory` | `admin_staff` | `{"memory_id": "…"}` | Document rattaché |
 | `POST /admin/documents/{id}/archive` | `admin_staff` | `{"reason": "…"}` optionnel | Document archivé |
-| `POST /admin/documents/{id}/restore` | `administrator` | — | Document restauré, redevenu version servie |
-| `GET /admin/storage/check` | `administrator` | `verify_hashes=true` optionnel | Cohérence base ↔ disque : fichiers manquants, altérés, orphelins |
+| `POST /admin/documents/{id}/restore` | `administrator` | — | Document restauré, redevenu version servie ; `409 restore_file_unusable` si son fichier est absent ou altéré |
+| `GET /admin/storage/check` | `administrator` | `verify_hashes=true` optionnel | Cohérence base ↔ disque. `healthy` est faux s'il y a un fichier manquant, altéré **ou orphelin** |
 
 `DocumentRead` : `id, memory_id, original_filename, media_type, kind, status, size_bytes, sha256, version, replaces_id, is_temporary, uploaded_by_id, created_at, is_current`.
 
@@ -82,7 +82,7 @@ Réponse : `200` (complet) ou `206` (plage), `416` plage hors fichier. En-têtes
 | 422 | `empty_file`, `unsupported_extension`, `unsupported_content`, `extension_mismatch`, `type_not_allowed_for_kind`, `unreadable_file`, `kind_not_allowed` | Fichier refusé ; rien n'est stocké. |
 | 404 | `memory_not_found`, `document_not_found`, `pdf_not_available`, `file_missing` | Cible absente, non visible, ou fichier manquant sur disque (journalisé). |
 | 403 | `access_confidential`, `access_embargoed` | Fiche publiée mais restreinte. |
-| 409 | `memory_already_has_pdf`, `identical_file`, `document_already_linked`, `document_inactive`, `already_archived`, `not_archived` | Opération incohérente avec l'état. |
+| 409 | `memory_already_has_pdf`, `identical_file`, `document_already_linked`, `document_inactive`, `already_archived`, `not_archived`, `restore_file_unusable` | Opération incohérente avec l'état. |
 | 500 | `integrity_error` | Taille ou SHA-256 différents de la base : fichier non servi. |
 
 ## Pour les autres lots

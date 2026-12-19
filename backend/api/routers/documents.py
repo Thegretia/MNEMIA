@@ -43,6 +43,12 @@ AdministratorUser = Annotated[User, Depends(require_roles("administrator"))]
 RequestId = Annotated[str | None, Header(alias="X-Request-ID", include_in_schema=False)]
 RangeHeader = Annotated[str | None, Header(alias="Range", include_in_schema=False)]
 
+# Limite du corps HTTP des dépôts, appliquée pendant la lecture de la requête, AVANT
+# l'analyse multipart : un envoi trop gros est coupé (413) sans être écrit en fichier
+# temporaire. 50 Mo (plafond de la base, ck_document_sources_file_size_limit) + 1 Mo
+# pour l'enveloppe multipart et les champs du formulaire.
+MAX_UPLOAD_BODY_BYTES = 50 * 1024 * 1024 + 1024 * 1024
+
 
 class ArchiveRequest(BaseModel):
     reason: str | None = Field(default=None, max_length=500)
@@ -94,6 +100,7 @@ def read_memory_pdf(
     "/admin/documents",
     response_model=DocumentUploadResult,
     status_code=status.HTTP_201_CREATED,
+    max_body_size=MAX_UPLOAD_BODY_BYTES,
     summary="Déposer un PDF ou une page de garde dans le stockage privé",
 )
 def upload_document(
@@ -142,7 +149,9 @@ def read_document_content(
     request_id: RequestId = None,
 ) -> Response:
     ctx = service.RequestContext(actor=user, request_id=request_id)
-    document = service.get_document(session, document_id)
+    # Le personnel peut relire tout document (revue), mais la lecture d'un document
+    # confidentiel, sous embargo ou non publié est tracée, comme sur la route publique.
+    document = service.authorize_document_content(session, ctx, document_id)
     service.ensure_integrity(session, storage, ctx, document)
     return private_file_response(storage, document, range_header=range_header, download=download)
 
@@ -161,6 +170,7 @@ def list_memory_documents(memory_id: UUID, _: StaffUser, session: DbSession) -> 
 @router.put(
     "/admin/memories/{memory_id}/pdf",
     response_model=DocumentRead,
+    max_body_size=MAX_UPLOAD_BODY_BYTES,
     summary="Remplacer le PDF d’un mémoire (l’ancienne version est archivée, pas supprimée)",
 )
 def replace_memory_pdf(
@@ -223,10 +233,14 @@ def archive_document(
     summary="Restaurer un document archivé (administrateur)",
 )
 def restore_document(
-    document_id: UUID, user: AdministratorUser, session: DbSession, request_id: RequestId = None
+    document_id: UUID,
+    user: AdministratorUser,
+    session: DbSession,
+    storage: Storage,
+    request_id: RequestId = None,
 ) -> DocumentRead:
     ctx = service.RequestContext(actor=user, request_id=request_id)
-    document = service.restore_document(session, ctx, document_id=document_id)
+    document = service.restore_document(session, storage, ctx, document_id=document_id)
     return to_read(document, _current_id(session, document))
 
 

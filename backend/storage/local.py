@@ -37,6 +37,23 @@ KEY_PATTERN = re.compile(r"^private/\d{4}/\d{2}/[0-9a-f]{32}$")
 TEMP_DIRNAME = ".incoming"
 
 
+def _fsync_directory(directory: Path) -> None:
+    """Rendre durable le renommage (entrée de dossier) après une coupure de courant.
+
+    Sous Linux, ``os.replace`` n'est garanti sur disque qu'après un fsync du dossier ;
+    on synchronise aussi le dossier parent (AAAA/) qui a pu être créé pour ce fichier.
+    Windows ne permet pas d'ouvrir un dossier ainsi : l'étape y est sans objet.
+    """
+    if os.name == "nt":
+        return
+    for path in (directory, directory.parent):
+        fd = os.open(path, os.O_RDONLY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+
 class LocalPrivateStorage(PrivateStorage):
     def __init__(self, root: Path, *, verified_cache_size: int = 512) -> None:
         self.root = Path(root).resolve()
@@ -91,6 +108,7 @@ class LocalPrivateStorage(PrivateStorage):
         except BaseException:
             temp_path.unlink(missing_ok=True)
             raise
+        _fsync_directory(final_path.parent)
         return StoredObject(key=key, size_bytes=size, sha256=digest.hexdigest())
 
     # -- lecture ------------------------------------------------------------------
@@ -149,7 +167,14 @@ class LocalPrivateStorage(PrivateStorage):
         if not full:
             return IntegrityReport(key=key, exists=True, size_ok=True, sha256_ok=None)
 
-        signature = (key, stat.st_size, stat.st_mtime_ns, expected_sha256)
+        # Le hachage complet de 50 Mo à chaque requête partielle de PDF.js serait trop
+        # coûteux : on mémorise les fichiers déjà vérifiés. La signature inclut ctime et
+        # l'inode : sous Linux, toute réécriture du contenu (même avec un mtime remis à
+        # l'ancienne valeur) change ctime, et un remplacement change l'inode ; l'entrée
+        # du cache ne correspond plus et le SHA-256 est recalculé.
+        signature = (
+            key, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns, stat.st_ino, expected_sha256
+        )
         with self._lock:
             if signature in self._verified:
                 self._verified.move_to_end(signature)

@@ -10,7 +10,15 @@ Durée visée : **6 minutes environ**. Format : capture d'écran avec ta voix (O
    powershell -ExecutionPolicy Bypass -File scripts\demo-locale.ps1 -Reinitialiser
    ```
 
-   Avec Docker, à la place : `docker compose up --build -d`, puis `docker compose exec api python -m backend.db.demo_storage --fichiers /tmp/demo`.
+   Avec Docker, à la place :
+
+   ```powershell
+   docker compose up --build -d
+   docker compose exec api python -m backend.db.demo_storage --fichiers /tmp/demo
+   docker compose cp api:/tmp/demo .\demo-fichiers
+   ```
+
+   La 2ᵉ commande affiche les comptes et les identifiants dans le terminal : les copier tout de suite, car `demo-comptes.txt` n'est créé que par le script PowerShell. La 3ᵉ copie les PDF de démonstration du conteneur vers le dossier `demo-fichiers` de ton ordinateur, pour pouvoir les envoyer depuis Swagger.
 
 2. Le script affiche les **mots de passe** des comptes super admin, étudiant et agent, ainsi que les **identifiants** des trois mémoires publiés (normal, confidentiel, sous embargo). Tout est aussi enregistré dans `backend\var\demo-comptes.txt`. Garder ce fichier ouvert, hors de l'image.
 3. Les trois fichiers de la démo sont créés dans `backend\var\demo-fichiers` : `memoire-v1.pdf`, `memoire-v2.pdf` et `faux.pdf` (un texte renommé en `.pdf`).
@@ -78,7 +86,7 @@ Option qui marque les esprits : modifier un octet du fichier dans le dossier de 
 
 **À l'écran** : `pytest backend/tests -q` → `18 passed`.
 
-> « Dix tests couvrent ces règles : refus des faux fichiers, traversée de chemin, droits par profil, embargo, remplacement versionné, archivage réversible, fichier altéré ou manquant. »
+> « Dix-sept tests couvrent ces règles : refus des faux fichiers et des envois trop gros, traversée de chemin, droits par profil, embargo jusqu'au dernier jour, remplacement versionné, archivage et restauration sûrs, fichier altéré ou manquant. »
 
 ## Scène 6 : conclusion (5:50 – 6:10)
 

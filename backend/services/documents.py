@@ -17,9 +17,11 @@ from typing import BinaryIO
 from uuid import UUID
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import DBAPIError, OperationalError
 from sqlalchemy.orm import Session
 
 from backend.core.config import Settings
+from backend.db.models.audit import AuditLog
 from backend.db.models.catalog import Memory
 from backend.db.models.identity import User
 from backend.db.models.ingestion import DocumentSource
@@ -83,8 +85,18 @@ def list_memory_documents(session: Session, memory_id: UUID) -> list[DocumentSou
     )
 
 
-def get_document(session: Session, document_id: UUID) -> DocumentSource:
-    document = session.get(DocumentSource, document_id)
+def get_document(session: Session, document_id: UUID, *, for_update: bool = False) -> DocumentSource:
+    if for_update:
+        # Verrou de ligne (PostgreSQL) relu depuis la base : la décision prise ensuite
+        # (rattachement, restauration) reste valable jusqu'au commit.
+        document = session.scalar(
+            select(DocumentSource)
+            .where(DocumentSource.id == document_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+    else:
+        document = session.get(DocumentSource, document_id)
     if document is None:
         raise DocumentServiceError(404, "document_not_found", "Document introuvable.")
     return document
@@ -93,7 +105,7 @@ def get_document(session: Session, document_id: UUID) -> DocumentSource:
 def _get_memory(session: Session, memory_id: UUID, *, for_update: bool = False) -> Memory:
     statement = select(Memory).where(Memory.id == memory_id)
     if for_update:
-        statement = statement.with_for_update()
+        statement = statement.with_for_update().execution_options(populate_existing=True)
     memory = session.scalar(statement)
     if memory is None:
         raise DocumentServiceError(404, "memory_not_found", "Mémoire introuvable.")
@@ -124,6 +136,39 @@ def _deny(
     return DocumentServiceError(status_code, code, message)
 
 
+def _record_restricted_read(
+    session: Session, ctx: RequestContext, document: DocumentSource, memory: Memory
+) -> None:
+    """Lecture autorisée d'un document restreint ou non publié : on garde une trace."""
+    if memory.access_level == AccessLevel.NORMAL and memory.publication_status == PublicationStatus.PUBLISHED:
+        return
+    record_audit(
+        session,
+        actor_id=ctx.actor.id,
+        action="document.read_restricted",
+        target_type="document",
+        target_id=document.id,
+        outcome="success",
+        details={
+            "memory_id": str(memory.id),
+            "access_level": memory.access_level.value,
+            "publication_status": memory.publication_status.value,
+        },
+        request_id=ctx.request_id,
+    )
+    session.commit()
+
+
+def embargo_still_active(memory: Memory, today: date) -> bool:
+    """Décision D3 : le jour de ``embargo_until``, le mémoire est encore sous embargo.
+
+    Même borne que la recherche (``services/search/visibility.py`` : ``embargo_until < today``).
+    """
+    return memory.access_level == AccessLevel.EMBARGOED and (
+        memory.embargo_until is None or memory.embargo_until >= today
+    )
+
+
 def authorize_memory_pdf(
     session: Session, ctx: RequestContext, memory_id: UUID, *, today: date
 ) -> DocumentSource:
@@ -135,7 +180,10 @@ def authorize_memory_pdf(
     # Règle d'accès unique du projet (services/memory_access.py), partagée avec la
     # recherche et le chatbot : publication, confidentialité et embargo.
     access = check_access(ctx.actor, memory, today)
-    if not access.allowed:
+    staff = is_staff(ctx.actor)
+    # check_access ouvre la lecture dès le jour de fin d'embargo ; la recherche ne montre
+    # le mémoire que le lendemain (D3). Le PDF suit la borne la plus restrictive.
+    if not access.allowed or (not staff and embargo_still_active(memory, today)):
         if memory.publication_status != PublicationStatus.PUBLISHED:
             # Même réponse qu'un mémoire inexistant : on ne révèle pas une fiche non publiée.
             raise _deny(
@@ -157,23 +205,23 @@ def authorize_memory_pdf(
 
     # Les étudiants et enseignants ne lisent qu'un PDF prêt ; le personnel voit aussi
     # un fichier en cours de traitement, pour la revue.
-    document = current_memory_pdf(session, memory_id, ready_only=not is_staff(ctx.actor))
+    document = current_memory_pdf(session, memory_id, ready_only=not staff)
     if document is None:
         raise DocumentServiceError(404, "pdf_not_available", "Aucun PDF disponible pour ce mémoire.")
 
-    if memory.access_level != AccessLevel.NORMAL:
-        # Lecture autorisée d'un document restreint : on garde une trace.
-        record_audit(
-            session,
-            actor_id=ctx.actor.id,
-            action="document.read_restricted",
-            target_type="document",
-            target_id=document.id,
-            outcome="success",
-            details={"memory_id": str(memory_id), "access_level": memory.access_level.value},
-            request_id=ctx.request_id,
-        )
-        session.commit()
+    _record_restricted_read(session, ctx, document, memory)
+    return document
+
+
+def authorize_document_content(
+    session: Session, ctx: RequestContext, document_id: UUID
+) -> DocumentSource:
+    """Lecture par le personnel (revue) : autorisée, mais tracée si le mémoire est restreint."""
+    document = get_document(session, document_id)
+    if document.memory_id is not None:
+        memory = session.get(Memory, document.memory_id)
+        if memory is not None:
+            _record_restricted_read(session, ctx, document, memory)
     return document
 
 
@@ -261,13 +309,26 @@ def _store(
     return document
 
 
+def _commit_outcome_unknown(exc: Exception) -> bool:
+    """Connexion perdue pendant le commit : la base a peut-être validé la transaction."""
+    return isinstance(exc, OperationalError) or (
+        isinstance(exc, DBAPIError) and exc.connection_invalidated
+    )
+
+
 def _commit_or_discard(session: Session, storage: PrivateStorage, document: DocumentSource) -> None:
-    """Valider la transaction ; en cas d'échec, supprimer le fichier pour ne pas laisser d'orphelin."""
+    """Valider la transaction ; si la base l'a refusée, supprimer le fichier devenu orphelin.
+
+    Si l'issue du commit est inconnue (connexion coupée), le fichier est conservé : une
+    référence validée ne doit jamais pointer vers un fichier supprimé. Un éventuel
+    orphelin est signalé par ``GET /admin/storage/check``.
+    """
     try:
         session.commit()
-    except Exception:
+    except Exception as exc:
         session.rollback()
-        storage.delete(document.storage_key)
+        if not _commit_outcome_unknown(exc):
+            storage.delete(document.storage_key)
         raise
 
 
@@ -376,6 +437,7 @@ def replace_memory_pdf(
     document.status = DocumentStatus.READY  # déposé et vérifié par un agent habilité
     document.version = last_version + 1
     document.replaces_id = previous.id if previous else None
+    previous_status = previous.status if previous else None
     if previous is not None:
         previous.status = DocumentStatus.ARCHIVED  # conservé, jamais supprimé
     try:
@@ -392,6 +454,7 @@ def replace_memory_pdf(
                 "new_version": document.version,
                 "previous_document_id": str(previous.id) if previous else None,
                 "previous_version": previous.version if previous else None,
+                "previous_status": previous_status.value if previous_status else None,
                 "sha256": document.sha256,
                 "reason": (reason or "")[:500] or None,
             },
@@ -410,7 +473,9 @@ def link_document_to_memory(
     session: Session, ctx: RequestContext, *, document_id: UUID, memory_id: UUID
 ) -> DocumentSource:
     """Rattacher un document déjà stocké (ex. issu d'un import) à une fiche mémoire."""
-    document = get_document(session, document_id)
+    # Verrou sur le document d'abord, puis sur la fiche : deux rattachements simultanés
+    # du même document vers deux fiches ne peuvent pas réussir tous les deux.
+    document = get_document(session, document_id, for_update=True)
     if document.is_temporary or document.kind == DocumentKind.SEARCH_PAGE:
         raise DocumentServiceError(422, "kind_not_allowed", "Ce document ne peut pas être rattaché à un mémoire.")
     if document.status not in ACTIVE_STATUSES:
@@ -465,26 +530,73 @@ def archive_document(
     return document
 
 
-def restore_document(session: Session, ctx: RequestContext, *, document_id: UUID) -> DocumentSource:
-    """Restaurer un document archivé ; pour un PDF de mémoire, il redevient la version servie."""
+def _status_before_archive(session: Session, document: DocumentSource) -> DocumentStatus:
+    """Statut du document avant son archivage, lu dans le journal d'audit.
+
+    La restauration rend ce statut : elle ne déclare pas « prêt » un fichier que
+    l'import n'avait pas encore validé. Sans trace, on retient « received » (prudent).
+    """
+    entries = session.scalars(
+        select(AuditLog)
+        .where(AuditLog.action.in_(("document.archive", "document.replace")))
+        .order_by(AuditLog.created_at.desc())
+    ).all()
+    doc_id = str(document.id)
+    for entry in entries:
+        details = entry.details or {}
+        if entry.action == "document.archive" and entry.target_id == doc_id:
+            value = details.get("previous_status")
+        elif entry.action == "document.replace" and details.get("previous_document_id") == doc_id:
+            value = details.get("previous_status")
+        else:
+            continue
+        if value in (DocumentStatus.READY.value, DocumentStatus.RECEIVED.value):
+            return DocumentStatus(value)
+        break
+    return DocumentStatus.RECEIVED
+
+
+def restore_document(
+    session: Session, storage: PrivateStorage, ctx: RequestContext, *, document_id: UUID
+) -> DocumentSource:
+    """Restaurer un document archivé ; pour un PDF de mémoire, il redevient la version servie.
+
+    - même verrou que le remplacement (la fiche), pour qu'une seule version reste active ;
+    - le fichier est vérifié (taille + SHA-256) avant de retirer la version en service ;
+    - l'historique des versions n'est pas réécrit : ``version`` et ``replaces_id`` restent
+      ceux d'origine, la version servie est simplement la seule active.
+    """
     document = get_document(session, document_id)
+    if document.kind == DocumentKind.MEMORY_PDF and document.memory_id is not None:
+        _get_memory(session, document.memory_id, for_update=True)
+    document = get_document(session, document_id, for_update=True)
     if document.status != DocumentStatus.ARCHIVED:
         raise DocumentServiceError(409, "not_archived", "Seul un document archivé peut être restauré.")
-    superseded = None
+
+    report = storage.verify(
+        document.storage_key, expected_size=document.size_bytes, expected_sha256=document.sha256
+    )
+    if not report.ok:
+        raise DocumentServiceError(
+            409, "restore_file_unusable",
+            "Le fichier de cette version est absent ou altéré : la version en service est conservée.",
+        )
+
+    superseded: list[DocumentSource] = []
     if document.kind == DocumentKind.MEMORY_PDF and document.memory_id is not None:
-        superseded = current_memory_pdf(session, document.memory_id)
-        if superseded is not None and superseded.id != document.id:
-            superseded.status = DocumentStatus.ARCHIVED
-            # La version restaurée doit devenir la plus récente pour être servie.
-            last_version = session.scalar(
-                select(func.max(DocumentSource.version)).where(
+        superseded = list(
+            session.scalars(
+                select(DocumentSource).where(
                     DocumentSource.memory_id == document.memory_id,
                     DocumentSource.kind == DocumentKind.MEMORY_PDF,
+                    DocumentSource.status.in_(ACTIVE_STATUSES),
+                    DocumentSource.id != document.id,
                 )
-            ) or 0
-            document.version = last_version + 1
-            document.replaces_id = superseded.id
-    document.status = DocumentStatus.READY
+            ).all()
+        )
+        for other in superseded:
+            other.status = DocumentStatus.ARCHIVED
+    document.status = _status_before_archive(session, document)
     record_audit(
         session,
         actor_id=ctx.actor.id,
@@ -492,7 +604,10 @@ def restore_document(session: Session, ctx: RequestContext, *, document_id: UUID
         target_type="document",
         target_id=document.id,
         outcome="success",
-        details={"superseded_document_id": str(superseded.id) if superseded else None},
+        details={
+            "restored_status": document.status.value,
+            "superseded_document_ids": [str(d.id) for d in superseded],
+        },
         request_id=ctx.request_id,
     )
     session.commit()
@@ -525,7 +640,9 @@ def check_storage_references(
             hash_mismatches.append(document.id)
     orphans = sum(1 for key in storage.iter_keys() if key not in known_keys)
     return {
-        "healthy": not (missing or size_mismatches or hash_mismatches),
+        # Sain : chaque référence pointe vers un fichier intact ET aucun fichier privé
+        # n'est hors référence (copie oubliée, base restaurée plus ancienne que le disque).
+        "healthy": not (missing or size_mismatches or hash_mismatches or orphans),
         "checked_documents": len(documents),
         "verified_hashes": verify_hashes,
         "missing_files": missing,

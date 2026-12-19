@@ -80,12 +80,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Données de démonstration du stockage privé.")
     parser.add_argument("--fichiers", type=Path, help="Écrire aussi les PDF de démonstration dans ce dossier.")
     args = parser.parse_args()
-    if args.fichiers:
-        write_demo_files(args.fichiers)
 
+    # Refus avant toute écriture, sur le disque comme en base.
     settings = get_settings()
     if settings.app_env == "production":
         raise SystemExit("Refusé : ce script de démonstration ne s’exécute pas en production.")
+
+    if args.fichiers:
+        write_demo_files(args.fichiers)
 
     with get_session_factory().begin() as session:
         roles = {role.code: role for role in session.scalars(select(Role)).all()}

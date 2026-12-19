@@ -349,8 +349,138 @@ def test_reference_management_link_and_storage_check(client, session, accounts, 
     orphan = settings.storage_root / "private" / "2026" / "01" / ("a" * 32)
     orphan.parent.mkdir(parents=True, exist_ok=True)
     orphan.write_bytes(b"perdu")
+    only_orphan = client.get("/api/v1/admin/storage/check").json()
+    assert only_orphan["healthy"] is False and only_orphan["orphan_files"] == 1
     (settings.storage_root / session.get(DocumentSource, UUID(loose["id"])).storage_key).unlink()
     report = client.get("/api/v1/admin/storage/check").json()
     assert report["healthy"] is False
     assert report["missing_files"] == [loose["id"]]
     assert report["orphan_files"] == 1
+
+
+# ------------------------------------------------- corrections après relecture (PR #74)
+def test_embargo_end_day_still_blocks_the_pdf(app, client, session, accounts):
+    """D3 : le jour de embargo_until, encore sous embargo ; lisible le lendemain (comme la recherche)."""
+    from backend.api.routers.memories import get_today
+
+    end = date(2026, 6, 1)
+    memory = make_memory(session, access=AccessLevel.EMBARGOED, embargo_until=end)
+    upload_pdf(client, login(client, "agent@mnemia.org"), memory.id)
+    login(client, "etudiant@mnemia.org")
+
+    app.dependency_overrides[get_today] = lambda: end
+    on_end_day = client.get(f"/api/v1/memoires/{memory.id}/pdf")
+    assert on_end_day.status_code == 403
+    assert on_end_day.json()["detail"]["code"] == "access_embargoed"
+
+    app.dependency_overrides[get_today] = lambda: end + timedelta(days=1)
+    assert client.get(f"/api/v1/memoires/{memory.id}/pdf").status_code == 200
+
+
+def test_staff_review_of_a_restricted_document_is_audited(client, session, accounts):
+    memory = make_memory(session, access=AccessLevel.CONFIDENTIAL)
+    staff = login(client, "agent@mnemia.org")
+    document_id = upload_pdf(client, staff, memory.id).json()["document"]["id"]
+
+    assert client.get(f"/api/v1/admin/documents/{document_id}/content").status_code == 200
+    entry = session.scalars(
+        select(AuditLog).where(AuditLog.action == "document.read_restricted")
+    ).one()
+    assert entry.target_id == document_id and entry.details["access_level"] == "confidential"
+
+
+def test_restoration_keeps_the_history_and_refuses_an_unusable_file(client, session, accounts, settings):
+    memory = make_memory(session)
+    staff = login(client, "agent@mnemia.org")
+    v1 = upload_pdf(client, staff, memory.id, content=make_pdf("v1")).json()["document"]
+    v2 = client.put(
+        f"/api/v1/admin/memories/{memory.id}/pdf", headers=staff,
+        files={"file": ("v2.pdf", make_pdf("v2"), "application/pdf")},
+    ).json()
+
+    admin = login(client, "administrateur@mnemia.org")
+    restored = client.post(f"/api/v1/admin/documents/{v1['id']}/restore", headers=admin)
+    assert restored.status_code == 200, restored.text
+    # L'historique n'est pas réécrit : v1 garde son numéro et n'a pas de prédécesseur.
+    assert restored.json()["version"] == 1 and restored.json()["replaces_id"] is None
+    assert restored.json()["is_current"] is True
+    history = client.get(f"/api/v1/admin/memories/{memory.id}/documents").json()
+    assert [(d["version"], d["status"], d["replaces_id"]) for d in history] == [
+        (2, "archived", v1["id"]),
+        (1, "ready", None),
+    ]
+    login(client, "etudiant@mnemia.org")
+    assert client.get(f"/api/v1/memoires/{memory.id}/pdf").content == make_pdf("v1")
+
+    # Fichier de v2 perdu : la restauration est refusée et v1 reste servie.
+    (settings.storage_root / session.get(DocumentSource, UUID(v2["id"])).storage_key).unlink()
+    admin = login(client, "administrateur@mnemia.org")
+    refused = client.post(f"/api/v1/admin/documents/{v2['id']}/restore", headers=admin)
+    assert refused.status_code == 409 and refused.json()["detail"]["code"] == "restore_file_unusable"
+    login(client, "etudiant@mnemia.org")
+    assert client.get(f"/api/v1/memoires/{memory.id}/pdf").content == make_pdf("v1")
+
+
+def test_restoring_an_unprocessed_document_does_not_mark_it_ready(client, session, accounts):
+    memory = make_memory(session)
+    staff = login(client, "agent@mnemia.org")
+    loose = upload_pdf(client, staff).json()["document"]  # en attente de l'import
+    client.put(f"/api/v1/admin/documents/{loose['id']}/memory", headers=staff,
+               json={"memory_id": str(memory.id)})
+    client.post(f"/api/v1/admin/documents/{loose['id']}/archive", headers=staff, json={})
+
+    admin = login(client, "administrateur@mnemia.org")
+    restored = client.post(f"/api/v1/admin/documents/{loose['id']}/restore", headers=admin)
+    assert restored.status_code == 200 and restored.json()["status"] == "received"
+    login(client, "etudiant@mnemia.org")
+    assert client.get(f"/api/v1/memoires/{memory.id}/pdf").json()["detail"]["code"] == "pdf_not_available"
+
+
+def test_oversized_upload_is_cut_while_reading_the_request(client, session, accounts, settings):
+    from backend.api.routers.documents import MAX_UPLOAD_BODY_BYTES
+
+    staff = login(client, "agent@mnemia.org")
+    response = upload_pdf(client, staff, content=b"%PDF-" + b"0" * MAX_UPLOAD_BODY_BYTES)
+    assert response.status_code == 413
+    assert stored_files(settings) == []
+
+
+def test_images_with_a_pdf_marker_and_huge_ranges_are_handled():
+    from backend.api.file_responses import RangeNotSatisfiable, parse_range
+    from backend.domain.file_types import sniff_media_type
+
+    png_with_text = b"\x89PNG\r\n\x1a\n" + b"tEXtComment %PDF-1.4" + b"\x00" * 32
+    assert sniff_media_type(png_with_text) == "image/png"
+
+    huge = "9" * 5000  # int() refuse plus de 4 300 chiffres
+    assert parse_range(f"bytes=0-{huge}", 100) == (0, 99)
+    assert parse_range(f"bytes=-{huge}", 100) == (0, 99)
+    with pytest.raises(RangeNotSatisfiable):
+        parse_range(f"bytes={huge}-", 100)
+
+
+def test_files_are_kept_when_the_commit_outcome_is_unknown(tmp_path):
+    from sqlalchemy.exc import IntegrityError, OperationalError
+
+    from backend.services.documents import _commit_or_discard
+
+    class FailingSession:
+        def __init__(self, error):
+            self.error = error
+
+        def commit(self):
+            raise self.error
+
+        def rollback(self):
+            pass
+
+    storage = LocalPrivateStorage(tmp_path)
+    for error, kept in (
+        (OperationalError("COMMIT", {}, Exception("connexion perdue")), True),
+        (IntegrityError("COMMIT", {}, Exception("contrainte")), False),
+    ):
+        stored = storage.save(BytesIO(make_pdf()), max_bytes=10_000)
+        document = DocumentSource(storage_key=stored.key)
+        with pytest.raises(type(error)):
+            _commit_or_discard(FailingSession(error), storage, document)
+        assert storage.exists(stored.key) is kept

@@ -1,0 +1,23 @@
+{
+  "images": 60,
+  "labels": 60,
+  "images_par_split": {
+    "(aucun)": 60
+  },
+  "dimensions": {
+    "1240x1754": 60
+  },
+  "orientations": {
+    "portrait": 60
+  },
+  "boites_par_classe": {
+    "theme": 60,
+    "auteurs": 60,
+    "encadrants": 60,
+    "annee": 60
+  },
+  "erreurs": {},
+  "avertissements": {},
+  "nb_erreurs": 0,
+  "statut": "conforme"
+}

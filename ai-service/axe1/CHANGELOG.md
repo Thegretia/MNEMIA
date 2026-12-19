@@ -46,6 +46,10 @@ Passe 2, le 17 décembre 2026 : branches poussées avant le gel de 14 h, intégr
 - `feature/AX1-annotation-regle-unique-lots-controle-j2` (sous-axe `1.1`, auteur `KonoTJ`) : règle unique v1.1 (une boîte par classe), scripts de répartition des lots, d'alignement des labels, de contrôle d'export, d'accord inter-annotateurs et de renommage vers les `document_id` ; livrables J2 dans `docs/1_1_corpus/annotation_j2/`.
 - `prudencia-typologie-texte-natif` (sous-axe `1.4`, auteur Git sous son nom complet) : script d'analyse de la typologie du texte natif (`sous_axe_1_4_extraction/analyse_texte_natif.py`), script de mesure de l'exactitude des champs (`mesure_exactitude.py`) et rapport (`docs/1_4_extraction/rapport_typologie_texte_natif.pdf`, agrégats seulement).
 
+Rescellement du test synthétique (branche `axe1/1.1-linamou-rescellement`) :
+
+- `sous_axe_1_1_corpus/scelle/test_scelle_v1.sha256`, `resultats/1_1_corpus/bilan_decoupage.json` et `docs/fiche_donnees.md` portent l'empreinte de l'archive régénérée le 19/12 ; décision D13 du journal ; trace dans `resultats/1_1_corpus/rescellement_20261219.json`.
+
 Outillage et documentation :
 
 - `README.md`, `CONTRIBUTING.md`, ce `CHANGELOG.md` et l'index `docs/README.md` de l'axe ; `ai-service/README.md`.

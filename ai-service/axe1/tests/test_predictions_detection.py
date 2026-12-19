@@ -1,19 +1,15 @@
 """predictions.json (détection) : assemblage, conformité au schéma, doc_id / boîtes / confiance."""
 
 import copy
-import importlib.util
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
+from sous_axe_1_3_detection import predictions_detection as pd
+
 AXE1 = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location(
-    "predictions_detection",
-    AXE1 / "sous_axe_1_3_detection" / "predictions_detection.py",
-)
-pd = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(pd)
 
 CHEMIN_FIXTURE = Path(__file__).parent / "fixtures" / "predictions" / "predictions_detection_valide.json"
 SCHEMA = json.loads((AXE1 / "contrats" / "predictions.schema.json").read_text(encoding="utf-8"))
@@ -347,7 +343,7 @@ def test_convertir_resultats_erreurs(data):
     assert not rap.ok
 
 
-PREDICT = [
+PREDICT: list[dict[str, Any]] = [
     {
         "doc_id": "MNM-000001",
         "boites": [

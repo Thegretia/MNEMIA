@@ -15,6 +15,7 @@ Chaque pull request de l'axe ajoute au moins une ligne dans la section « Non pu
 - `commun/corpus.py` et `docs/1_1_corpus/identifiants_chaine.md` : lecteur commun du corpus (identifiants `MNM-XXXXXX`, découpage de l'équipe, boîtes au contrat) et plages d'identifiants réservées (démonstration, jouets, scans simulés).
 - Travaux hors chaîne alignés sur le corpus de la chaîne (le 18/12, auteur `aurelien-sema`) : index du classifieur sur les 490 documents du développement ; pipeline image identifié par le nom de fichier, mode `--corpus` et forme portrait 320 x 224 ; branche MobileNetV3 lisant le corpus, sous-commande `cv` au protocole de `experiences.py` ; scans simulés en `MNM-5xxxxx` à `MNM-8xxxxx` avec manifeste et annotations au contrat ; `yolo/` lisant le contrat et `decoupage.json` et écrivant `predictions.json` au contrat ; contrôle de la normalisation GRU sur les 392 textes d'entraînement.
 - Branche `noumedem-entrainement-mnm` (sous-axe `1.2`, auteur : voir `git log`) : choix du checkpoint par AUC de validation, notebook d'entraînement sur le corpus MNM (AUC 0,930 au pli 0, époque choisie sur ce pli).
+- Branche `axe1/1.3-bebey-predictionjsondetection` (PR #62, sous-axe `1.3`, auteur `loicedgerunner`) : assemblage et validation d'un `predictions.json` de détection au contrat (`sous_axe_1_3_detection/predictions_detection.py`) et ses 50 tests ; intégration du 19/12 par `aurelien-sema` : manifeste et découpage de la chaîne par défaut, types pour mypy, `docs/1_3_detection/predictions_detection.md`.
 
 ### Modifié
 

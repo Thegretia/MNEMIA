@@ -35,17 +35,45 @@ Code de sortie : 0 s'il n'y a aucune erreur, 1 sinon.
 
 import argparse
 import json
+import os
 import re
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 from jsonschema import Draft202012Validator
 
 RACINE_AXE1 = Path(__file__).resolve().parents[1]
 RACINE_DEPOT = RACINE_AXE1.parents[1]
 SCHEMA_PAR_DEFAUT = RACINE_AXE1 / "contrats" / "predictions.schema.json"
-DOCUMENTS_PAR_DEFAUT = RACINE_DEPOT / "data" / "documents.json"
+
+
+def documents_par_defaut() -> Path | None:
+    """Manifeste de la chaîne (``chemins.manifeste`` de ``configs/axe1.yaml``) si MNEMIA_AXE1_DONNEES est défini."""
+    if not os.environ.get("MNEMIA_AXE1_DONNEES"):
+        return None
+    sys.path.insert(0, str(RACINE_AXE1))
+    from commun.config import charger_configuration
+
+    chemin = charger_configuration().chemin("manifeste")
+    return chemin if chemin.is_file() else None
+
+
+def ids_du_decoupage(split: str) -> set[str] | None:
+    """Identifiants d'une partie de ``decoupage.json`` (train = entraînement, val = validation) ; le test n'y est jamais lu."""
+    if split not in {"train", "val"} or not os.environ.get("MNEMIA_AXE1_DONNEES"):
+        return None
+    sys.path.insert(0, str(RACINE_AXE1))
+    from commun.config import charger_configuration
+
+    chemin = charger_configuration().chemin("decoupages") / "decoupage.json"
+    if not chemin.is_file():
+        return None
+    decoupage = json.loads(chemin.read_text(encoding="utf-8"))
+    return set(decoupage["entrainement" if split == "train" else "validation"])
+
+
 LABELS_CDC = {"titre": "THEME", "auteurs": "AUTEURS", "encadrants": "ENCADRANTS", "annee": "ANNEE"}
 METHODES_CDC = {"yolo", "repli"}
 SPLITS = {
@@ -61,9 +89,9 @@ SPLITS = {
 
 class Rapport:
     def __init__(self):
-        self.erreurs = []
-        self.avertissements = []
-        self.stats = {}
+        self.erreurs: list[str] = []
+        self.avertissements: list[str] = []
+        self.stats: dict[str, Any] = {}
 
     def erreur(self, msg):
         self.erreurs.append(msg)
@@ -134,7 +162,7 @@ def verifier_regles(doc, pre, rap, acc):
     valides = [b for b in boites if isinstance(b, dict)]
     for b in valides:
         classe = b.get("classe")
-        x0, y0, x1, y1 = (b.get(k) for k in ("x0", "y0", "x1", "y1"))
+        x0, y0, x1, y1 = (b.get(k) for k in ("x0", "y0", "x1", "y1"))  # type: Any, Any, Any, Any
         coords = (x0, y0, x1, y1)
         if all(_nombre(v) for v in coords):
             if x1 <= x0 or y1 <= y0:
@@ -174,7 +202,7 @@ def valider_fichier(chemin, schema, rap):
         return None
     for err in sorted(Draft202012Validator(schema).iter_errors(data), key=lambda e: [str(p) for p in e.path]):
         rap.erreur(f"[schéma] {nom} · {_chemin(err, data)} : {err.message}")
-    acc = {
+    acc: dict[str, Any] = {
         "methodes": Counter(),
         "non_entieres": 0,
         "trop_decimales": 0,
@@ -246,7 +274,7 @@ def verifier_appariement(nom, data, documents, rap, split=None, ids_attendus=Non
             rap.erreur(f"[appariement] {nom} : détection en double pour {i}, page {p} ({n} fois)")
     ids_pred = {i for i, _ in cles}
 
-    docs = {}
+    docs: dict[str, Any] = {}
     for d in documents:
         if not isinstance(d, dict) or not isinstance(d.get("doc_id"), str):
             rap.erreur("[appariement] une entrée de documents.json n'a pas de doc_id (chaîne)")
@@ -262,7 +290,7 @@ def verifier_appariement(nom, data, documents, rap, split=None, ids_attendus=Non
     orphelines = ids_pred - set(docs)
     if orphelines:
         par_casse = {_normaliser(i): i for i in docs}
-        par_hash = {}
+        par_hash: dict[str, Any] = {}
         for i, d in docs.items():
             sha = d.get("sha256")
             if isinstance(sha, str) and len(sha) >= 16:
@@ -352,7 +380,9 @@ def verifier_appariement(nom, data, documents, rap, split=None, ids_attendus=Non
 
 # --------------------------------------------------------------------------- assemblage
 def assembler_depuis_json(chemins, rap):
-    modeles, jeux, fusion = {}, set(), {}
+    modeles: dict[str, Any] = {}
+    jeux: set[Any] = set()
+    fusion: dict[Any, Any] = {}
     for chemin in chemins:
         nom = Path(chemin).name
         try:
@@ -369,12 +399,12 @@ def assembler_depuis_json(chemins, rap):
             if k in modeles and modeles[k] != v:
                 rap.erreur(f"[assemblage] modeles.{k} diffère entre fichiers : {modeles[k]!r} / {v!r}")
             modeles[k] = v
-        for e in _entrees(data):
-            cle = _cle(e)
+        for entree in _entrees(data):
+            cle = _cle(entree)
             if cle in fusion:
                 rap.erreur(f"[assemblage] détection en double pour {cle[0]}, page {cle[1]} ({fusion[cle][0]} et {nom})")
             else:
-                fusion[cle] = (nom, e)
+                fusion[cle] = (nom, entree)
     if len(jeux) > 1:
         rap.erreur(f"[assemblage] champ `jeu` différent selon les fichiers : {sorted(jeux)}")
     entrees = [e for _, (_, e) in sorted(fusion.items(), key=lambda kv: (kv[0][0], kv[0][1] or 0))]
@@ -383,7 +413,7 @@ def assembler_depuis_json(chemins, rap):
 
 def _finaliser(boites, une_par_classe, arrondir):
     if une_par_classe:
-        meilleures = {}
+        meilleures: dict[str, Any] = {}
         for b in boites:
             if b["classe"] not in meilleures or b["confiance"] > meilleures[b["classe"]]["confiance"]:
                 meilleures[b["classe"]] = b
@@ -443,9 +473,9 @@ def convertir_predict(data, page, une_par_classe, arrondir, rap):
         if not isinstance(e, dict) or not isinstance(e.get("doc_id"), str) or not isinstance(e.get("boites"), list):
             rap.erreur(f"[assemblage] entrée #{i} : `doc_id` (chaîne) et `boites` (liste) attendus")
             continue
-        boites = []
+        boites: list[dict[str, Any]] = []
         for n, b in enumerate(e["boites"]):
-            classe = LABELS_CDC.get(b.get("label")) if isinstance(b, dict) else None
+            classe = LABELS_CDC.get(str(b.get("label"))) if isinstance(b, dict) else None
             bbox, score = (b.get("bbox"), b.get("score")) if isinstance(b, dict) else (None, None)
             if classe is None:
                 label = b.get("label") if isinstance(b, dict) else b
@@ -491,7 +521,7 @@ def afficher(rap, max_details=10):
         if not msgs:
             continue
         print(f"\n{titre} ({len(msgs)})")
-        groupes = {}
+        groupes: dict[str, list[str]] = {}
         for m in msgs:
             groupes.setdefault(m.split("]")[0] + "]", []).append(m)
         for liste in groupes.values():
@@ -521,11 +551,13 @@ def _rapport_json(rap, chemin):
 
 def _valider_complet(chemin, args, rap, schema):
     res = valider_fichier(chemin, schema, rap)
-    documents = args.documents or (DOCUMENTS_PAR_DEFAUT if DOCUMENTS_PAR_DEFAUT.exists() else None)
+    documents = args.documents or documents_par_defaut()
     if res and documents:
         nom, data = res
         split = args.split or _split(data.get("jeu") if isinstance(data, dict) else None)
         ids = charger_ids(args.ids_attendus) if args.ids_attendus else None
+        if ids is None and split and args.documents is None:
+            ids = ids_du_decoupage(split)  # le manifeste de la chaîne ne porte pas de champ split
         verifier_appariement(
             nom,
             data,
@@ -539,7 +571,7 @@ def _valider_complet(chemin, args, rap, schema):
 
 
 def _options_communes(p):
-    p.add_argument("--documents", type=Path, default=None, help=f"défaut : {DOCUMENTS_PAR_DEFAUT} s'il existe")
+    p.add_argument("--documents", type=Path, default=None, help="défaut : manifeste de la chaîne si MNEMIA_AXE1_DONNEES est défini")
     p.add_argument("--schema", type=Path, default=SCHEMA_PAR_DEFAUT)
     p.add_argument("--ids-attendus", type=Path, help="fichier d'identifiants (un par ligne) = jeu à couvrir")
     p.add_argument("--split", choices=["train", "val", "test"], help="défaut : déduit du champ `jeu`")
@@ -574,7 +606,9 @@ def main(argv=None):
     if args.commande == "valider":
         _valider_complet(args.predictions, args, rap, schema)
     else:
-        modeles, jeu, entrees = {}, None, []
+        modeles: dict[str, Any] = {}
+        jeu: Any = None
+        entrees: list[Any] = []
         if args.entrees:
             modeles, jeu, entrees = assembler_depuis_json(args.entrees, rap)
         else:

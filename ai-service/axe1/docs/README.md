@@ -23,6 +23,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [environnement_reproductibilite.md](environnement_reproductibilite.md) | Contrôle des versions installées, des conflits entre les dépendances de la racine et de l'axe, du matériel et de la reproductibilité à graine fixe. |
 | [guide_integration_axes_2_3.md](guide_integration_axes_2_3.md) | Guide d'intégration du pipeline pour les axes 2 et 3 : installation, appel, sorties et correspondance avec la base, performances mesurées, limites et licences. |
 | [etat_livraison_v0.5.0.md](etat_livraison_v0.5.0.md) | État de l'axe 1 au 17 décembre 2026 : travaux terminés, étapes restantes, protocole des étapes finales et limites connues. |
+| [reference_recette.md](reference_recette.md) | Référence figée de la recette (empreinte publiée, composition du test, seuils, preuves de validation), contrôle des conditions d'ouverture du test scellé et procédure du 20 décembre. |
 
 ## Fiches des modèles de la version figée v0.5.0 (`fiches_modeles/`)
 
@@ -62,6 +63,8 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_1_corpus/regles_identifiants.md](1_1_corpus/regles_identifiants.md) | Règles de construction des document_id, gestion des doublons, nommage des fichiers dérivés, valeurs autorisées du manifeste et confidentialité. |
 | [1_1_corpus/rendu_pages.md](1_1_corpus/rendu_pages.md) | Explique comment installer et lancer le script de rendu des PDF synthétiques en images, avec ses options et le format de pages_index.csv. |
 | [1_1_corpus/verification_labels.md](1_1_corpus/verification_labels.md) | Mode d'emploi du script d'audit des labels du corpus synthétique : critères vérifiés, entrées attendues, exécution et détection des fuites entre splits. |
+| [1_1_corpus/splits_dassi_procedure.md](1_1_corpus/splits_dassi_procedure.md) | Procédure de DASSI pour découper un nouveau corpus complet (entraînement, validation, test scellé) par groupes, avec l'outil `splits_dassi/generer_splits_mnemia.py`. |
+| [1_1_corpus/splits_dassi_checklist.md](1_1_corpus/splits_dassi_checklist.md) | Liste de contrôle des splits et du scellement, à remplir à chaque découpage. |
 | [1_1_corpus/identifiants_chaine.md](1_1_corpus/identifiants_chaine.md) | Format unique des identifiants (MNM-XXXXXX), plages réservées, lecteur commun du corpus et travaux alignés le 18/12. |
 | [1_1_corpus/scans_synthetiques.md](1_1_corpus/scans_synthetiques.md) | Simulation de scans traçables à partir de PDF synthétiques : dégradations, rattachement aux identifiants, contrôle de lot. |
 | [1_1_corpus/typologie.md](1_1_corpus/typologie.md) | Classe chaque fichier inventorié en numérique, scanné, mixte ou image, relève copies exactes, quasi-copies et défauts de lisibilité, et explique pourquoi la première page seule ne suffit pas. |
@@ -98,6 +101,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_3_detection/lot_temoin.md](1_3_detection/lot_temoin.md) | Présente le lot témoin de cinq pages de garde fictives annotées : contenu des dossiers, classes, format des lignes et règles d'annotation. |
 | [1_3_detection/protocole_annotation_boites.md](1_3_detection/protocole_annotation_boites.md) | Règles d'annotation des pages de garde en version 1.1 : classes figées et leur source unique, une boîte par classe, règles de coordonnées YOLO, nommage des fichiers et contrôle d'export. |
 | [1_3_detection/controle_lot01.md](1_3_detection/controle_lot01.md) | Résultat du contrôle de format du lot d'annotation LOT01 du 17/12 et contrôle à refaire avec la règle outillée. |
+| [1_3_detection/controle_decoupages_detection.md](1_3_detection/controle_decoupages_detection.md) | Contrôle du jeu de détection YOLO : parties disjointes, absence de document du test, doublons, étiquettes, et gel de la configuration par empreintes. |
 | [1_3_detection/correspondance_zones_champs.md](1_3_detection/correspondance_zones_champs.md) | Table entre les quatre zones détectées et les champs de métadonnées, règle du champ vide et contrôle des noms de classes des datasets. |
 | [1_3_detection/yolo.md](1_3_detection/yolo.md) | Mode d'emploi de la chaîne YOLOv8n : conversion du contrat, entraînement, prédiction, mAP et repli. |
 | [1_3_detection/evaluation_zones_yolo.md](1_3_detection/evaluation_zones_yolo.md) | Grille par classe de la détection et seuils de confiance (EVENGUE, J3) : précision, rappel, F1, AP@0,5 par classe pour l'heuristique et YOLOv8n. |

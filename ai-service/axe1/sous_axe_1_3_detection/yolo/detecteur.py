@@ -23,6 +23,8 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 from common import CLASSES
 
+from sous_axe_1_3_detection.format_yolo.regles_boites import nom_canonique  # noqa: E402
+
 DPI_RENDU = 200                       # contrat : page rendue à 200 dpi
 COTE_MIN = 64                         # en dessous, l'image n'est pas une page exploitable
 PIXELS_MAX = 12_000 * 12_000          # garde-fou contre les images gigantesques ou piégées
@@ -204,7 +206,7 @@ class Detecteur:
         noms = getattr(modele, "names", None)
         if noms is not None:
             noms = [noms[i] for i in sorted(noms)] if isinstance(noms, dict) else list(noms)
-            if noms != CLASSES:
+            if [nom_canonique(str(n)) for n in noms] != [nom_canonique(n) for n in CLASSES]:
                 raise ModeleInvalide(f"classes du modèle {noms} ≠ classes attendues {CLASSES}")
         self.modele = modele
 

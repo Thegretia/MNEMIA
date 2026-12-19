@@ -69,9 +69,15 @@ def evaluer_configuration(
 
 
 def construire_rapport(
-    hors_pli: dict[str, Any], ids: list[str], y: np.ndarray, plis: np.ndarray, types: np.ndarray, rappel_cible: float
+    hors_pli: dict[str, Any],
+    ids: list[str],
+    y: np.ndarray,
+    plis: np.ndarray,
+    types: np.ndarray,
+    rappel_cible: float,
+    image: str = "mobilenetv3",
 ) -> dict[str, Any]:
-    brut_image, brut_texte = scores_moyens(hors_pli, "mobilenetv3", ids), scores_moyens(hors_pli, "gru", ids)
+    brut_image, brut_texte = scores_moyens(hors_pli, image, ids), scores_moyens(hors_pli, "gru", ids)
     p_image, p_texte = calibrer_hors_pli(brut_image, y, plis), calibrer_hors_pli(brut_texte, y, plis)
     contexte = {"p_image": p_image, "p_texte": p_texte}
     fusion, d_fusion, poids = decisions_imbriquees(p_image, p_texte, y, plis, rappel_cible)
@@ -79,7 +85,7 @@ def construire_rapport(
     _, d_image, _ = decisions_imbriquees(p_image, p_texte, y, plis, rappel_cible, poids_fixe=1.0)
     auc_graines = {
         modele: {g: float(roc_auc_score(y, [hors_pli[modele][g][d] for d in ids])) for g in sorted(hors_pli[modele])}
-        for modele in ("mobilenetv3", "gru")
+        for modele in (image, "gru")
     }
     return {
         "documents": len(ids),
@@ -104,7 +110,10 @@ def main() -> None:
     y = np.array([cible_label(documents[d]["label"]) for d in ids])
     plis = np.array([int(decoupage["plis"][d]) for d in ids])
     types = np.array([documents[d]["type_pdf"] for d in ids])
-    rapport = construire_rapport(lire_json(FICHIER_HORS_PLI), ids, y, plis, types, config.section("classification")["rappel_cible_reglage"])
+    parametres = config.section("classification")
+    image = parametres.get("branche_image", "mobilenetv3")
+    rapport = construire_rapport(lire_json(FICHIER_HORS_PLI), ids, y, plis, types, parametres["rappel_cible_reglage"], image)
+    rapport["branche_image"] = image
     ecrire_json(FICHIER_RAPPORT, rapport)
     for nom, bloc in rapport["configurations"].items():
         g = bloc["global"]

@@ -29,12 +29,12 @@ def corpus(tmp_path):
     """Mini-corpus valide : 1 image PNG (mémoire) + 1 PDF (autre)."""
     racine = tmp_path / "data"
     (racine / "pages").mkdir(parents=True)
-    Image.new("RGB", (120, 160), "white").save(racine / "pages/S99_M_2026_001.png")
-    (racine / "pages/S99_A_2026_002.pdf").write_bytes(PDF_MINIMAL)
+    Image.new("RGB", (120, 160), "white").save(racine / "pages/MNM-000001.png")
+    (racine / "pages/MNM-000002.pdf").write_bytes(PDF_MINIMAL)
     docs = [
-        {"doc_id": "S99_M_2026_001", "chemin": "pages/S99_M_2026_001.png",
+        {"doc_id": "MNM-000001", "chemin": "pages/MNM-000001.png",
          "split": "train", "type_reel": "memoire", "origine": "synthetique"},
-        {"doc_id": "S99_A_2026_002", "chemin": "pages/S99_A_2026_002.pdf",
+        {"doc_id": "MNM-000002", "chemin": "pages/MNM-000002.pdf",
          "split": "val", "type_reel": "autre", "origine": "synthetique"},
     ]
     manifeste = racine / "documents.json"
@@ -58,33 +58,33 @@ def test_corpus_valide(corpus):
 
 def test_fichier_absent(corpus):
     racine, _, docs = corpus
-    (racine / "pages/S99_M_2026_001.png").unlink()
+    (racine / "pages/MNM-000001.png").unlink()
     assert "E_FICHIER_ABSENT" in lancer(corpus)[0]
 
 
 def test_fichier_vide(corpus):
     racine, _, _ = corpus
-    (racine / "pages/S99_A_2026_002.pdf").write_bytes(b"")
+    (racine / "pages/MNM-000002.pdf").write_bytes(b"")
     assert "E_FICHIER_VIDE" in lancer(corpus)[0]
 
 
 def test_format_deguise(corpus):
     """Un texte renommé .png doit être refusé : on lit la signature, pas l'extension."""
     racine, _, _ = corpus
-    (racine / "pages/S99_M_2026_001.png").write_bytes(b"ceci n'est pas une image")
+    (racine / "pages/MNM-000001.png").write_bytes(b"ceci n'est pas une image")
     assert "E_FORMAT_NON_AUTORISE" in lancer(corpus)[0]
 
 
 def test_image_corrompue(corpus):
     racine, _, _ = corpus
-    p = racine / "pages/S99_M_2026_001.png"
+    p = racine / "pages/MNM-000001.png"
     p.write_bytes(p.read_bytes()[:60])       # PNG coupé net
     assert "E_ILLISIBLE" in lancer(corpus)[0]
 
 
 def test_pdf_tronque(corpus):
     racine, _, _ = corpus
-    (racine / "pages/S99_A_2026_002.pdf").write_bytes(b"%PDF-1.4\n1 0 obj")
+    (racine / "pages/MNM-000002.pdf").write_bytes(b"%PDF-1.4\n1 0 obj")
     assert "E_ILLISIBLE" in lancer(corpus)[0]
 
 
@@ -101,9 +101,9 @@ def test_doc_id_format_et_doublon(corpus):
     assert "E_DOC_ID_DOUBLON" in lancer(corpus, docs)[0]
 
 
-def test_doc_id_incoherent_avec_type(corpus):
+def test_doc_id_incoherent_avec_origine(corpus):
     _, _, docs = corpus
-    docs[0]["type_reel"] = "autre"           # doc_id annonce M
+    docs[0]["doc_id"] = "MNM-400001"         # plage des documents réels
     assert "E_DOC_ID_INCOHERENT" in lancer(corpus, docs)[0]
 
 
@@ -111,7 +111,7 @@ def test_doc_id_incoherent_avec_type(corpus):
     ("../secret.png", "E_CHEMIN_SORTIE_RACINE"),
     ("/etc/passwd", "E_CHEMIN_ABSOLU"),
     ("C:/Users/x/page.png", "E_CHEMIN_ABSOLU"),
-    ("pages\\S99_M_2026_001.png", "E_CHEMIN_BACKSLASH"),
+    ("pages\\MNM-000001.png", "E_CHEMIN_BACKSLASH"),
 ])
 def test_chemins_dangereux(corpus, chemin, code):
     _, _, docs = corpus
@@ -147,7 +147,7 @@ def test_empreinte_ok_puis_modifiee(corpus, tmp_path):
     vc.ecrire_empreintes(lus, fichier)
     assert erreurs_vides(lancer(corpus, empreintes=fichier))
     # 2. on altère un fichier : l'empreinte doit le révéler
-    (racine / "pages/S99_A_2026_002.pdf").write_bytes(PDF_MINIMAL + b"\n% modifie\n")
+    (racine / "pages/MNM-000002.pdf").write_bytes(PDF_MINIMAL + b"\n% modifie\n")
     assert "E_EMPREINTE_DIFFERENTE" in lancer(corpus, empreintes=fichier)[0]
 
 
@@ -163,12 +163,12 @@ def test_empreinte_dans_manifeste(corpus):
 
 def test_doublon_de_contenu_et_orphelin(corpus):
     racine, _, docs = corpus
-    (racine / "pages/S99_M_2026_003.png").write_bytes(
-        (racine / "pages/S99_M_2026_001.png").read_bytes())
-    docs.append({"doc_id": "S99_M_2026_003", "chemin": "pages/S99_M_2026_003.png",
+    (racine / "pages/MNM-000003.png").write_bytes(
+        (racine / "pages/MNM-000001.png").read_bytes())
+    docs.append({"doc_id": "MNM-000003", "chemin": "pages/MNM-000003.png",
                  "split": "train", "type_reel": "memoire", "origine": "synthetique"})
     (racine / "pages/non_declare.png").write_bytes(
-        (racine / "pages/S99_M_2026_001.png").read_bytes())
+        (racine / "pages/MNM-000001.png").read_bytes())
     _, avert = lancer(corpus, docs)
     assert {"W_DOUBLON_CONTENU", "W_FICHIER_ORPHELIN"} <= avert
 
@@ -179,7 +179,7 @@ def test_cli_codes_de_sortie(corpus, tmp_path):
     assert vc.main(base) == 0
     assert list((tmp_path / "logs").glob("validation_*.log"))
     assert list((tmp_path / "logs").glob("validation_*.json"))
-    (racine / "pages/S99_M_2026_001.png").unlink()
+    (racine / "pages/MNM-000001.png").unlink()
     assert vc.main(base) == 1
     assert vc.main(["--racine", str(racine), "--manifeste", str(racine / "absent.json"),
                     "--logs", str(tmp_path / "logs")]) == 2
@@ -198,28 +198,26 @@ def ecrire_csv(racine, lignes):
 
 def test_csv_avec_noms_de_colonnes_de_l_inventaire(corpus):
     racine, _, _ = corpus
-    f = racine / "pages/S99_M_2026_001.png"
+    f = racine / "pages/MNM-000001.png"
     csv_ = ecrire_csv(racine, [
-        f"S99_M_2026_001,x.png,pages/S99_M_2026_001.png,{f.stat().st_size},{sha(f)},ok,synthetic,memoire,train,\n"])
+        f"MNM-000001,x.png,pages/MNM-000001.png,{f.stat().st_size},{sha(f)},ok,synthetic,memoire,train,\n"])
     docs = vc.charger_manifeste(csv_)
-    assert docs[0]["doc_id"] == "S99_M_2026_001" and docs[0]["origine"] == "synthetique"
+    assert docs[0]["doc_id"] == "MNM-000001" and docs[0]["origine"] == "synthetique"
     _, _, pbs = vc.valider_corpus(racine, csv_, None)
     assert not [p for p in pbs if p.niveau == "ERREUR"]
 
 
 def test_csv_origine_real_refusee(corpus):
     racine, _, _ = corpus
-    csv_ = ecrire_csv(racine, ["S99_M_2026_001,x,pages/S99_M_2026_001.png,1,,ok,real,memoire,train,\n"])
+    csv_ = ecrire_csv(racine, ["MNM-000001,x,pages/MNM-000001.png,1,,ok,real,memoire,train,\n"])
     _, _, pbs = vc.valider_corpus(racine, csv_, None)
     assert "E_ORIGINE_NON_SYNTHETIQUE" in {p.code for p in pbs}
 
 
-def test_phase_inventaire_et_regex_hash(corpus, monkeypatch):
+def test_phase_inventaire_identifiant_du_registre(corpus, monkeypatch):
     racine, _, _ = corpus
-    f = racine / "pages/S99_M_2026_001.png"
-    ident = "DOC-" + sha(f)[:16]
-    csv_ = ecrire_csv(racine, [f"{ident},x,pages/S99_M_2026_001.png,1,{sha(f)},ok,,,,\n"])
-    monkeypatch.setattr(vc, "DOC_ID_RE", __import__("re").compile(r"^DOC-[0-9a-f]{16}$"))
+    f = racine / "pages/MNM-000001.png"
+    csv_ = ecrire_csv(racine, [f"MNM-400001,x,pages/MNM-000001.png,1,{sha(f)},ok,,,,\n"])
     monkeypatch.setattr(vc, "CHAMPS_OBLIGATOIRES", vc.CHAMPS_INVENTAIRE)
     _, _, pbs = vc.valider_corpus(racine, csv_, None)
     assert not [p for p in pbs if p.niveau == "ERREUR"]
@@ -227,10 +225,10 @@ def test_phase_inventaire_et_regex_hash(corpus, monkeypatch):
 
 def test_etat_lecture_illisible_et_doublon_d_identifiant(corpus):
     racine, _, _ = corpus
-    f = racine / "pages/S99_M_2026_001.png"
+    f = racine / "pages/MNM-000001.png"
     csv_ = ecrire_csv(racine, [
-        f"S99_M_2026_001,x,pages/S99_M_2026_001.png,1,{sha(f)},ok,synthetic,memoire,train,\n",
-        f"S99_M_2026_001,y,pages/S99_A_2026_002.pdf,1,,illisible,synthetic,memoire,train,pdf_corrompu\n"])
+        f"MNM-000001,x,pages/MNM-000001.png,1,{sha(f)},ok,synthetic,memoire,train,\n",
+        f"MNM-000001,y,pages/MNM-000002.pdf,1,,illisible,synthetic,memoire,train,pdf_corrompu\n"])
     _, _, pbs = vc.valider_corpus(racine, csv_, None)
     codes = {p.code for p in pbs}
     assert {"E_DOC_ID_DOUBLON", "E_ETAT_INVENTAIRE", "W_ANOMALIE_INVENTAIRE"} <= codes

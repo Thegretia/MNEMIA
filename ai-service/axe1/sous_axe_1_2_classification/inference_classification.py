@@ -21,6 +21,8 @@ from pathlib import Path
 from typing import Any
 
 from commun.contrats import label_predit
+from commun.corpus import RegistreIdentifiants, doc_id_depuis_nom
+from commun.hachage import sha256_fichier
 
 LONGUEUR_MIN_TEXTE = 20
 DECIMALES = 4  # cahier des charges, section 8.2
@@ -78,13 +80,32 @@ def decider(score_image: float | None, score_texte: float | None, p: ParametresD
 
 
 def traiter_lot(
-    chemins: Iterable[Path], traiter: Callable[[str, Path], dict[str, Any]], journaliser: Callable[[str], None] | None = None
+    chemins: Iterable[Path],
+    traiter: Callable[[str, Path], dict[str, Any]],
+    journaliser: Callable[[str], None] | None = None,
+    registre: RegistreIdentifiants | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
-    """Applique ``traiter(doc_id, chemin)`` à chaque PDF ; une exception n'arrête jamais le lot."""
+    """Applique ``traiter(doc_id, chemin)`` à chaque PDF ; une exception n'arrête jamais le lot.
+
+    ``doc_id`` : l'identifiant de la chaîne lu dans le nom du fichier (``MNM-000012.pdf``) ; à défaut,
+    celui du registre privé s'il est fourni (document réel) ; sinon le document est rejeté dans les erreurs
+    (``IdentifiantHorsContrat``), jamais traité sous un nom de fichier."""
     resultats: list[dict[str, Any]] = []
     erreurs: list[dict[str, str]] = []
+    vus: set[str] = set()
     for chemin in sorted(chemins):
-        doc_id = chemin.stem
+        doc_id = doc_id_depuis_nom(chemin.name)
+        if doc_id is None and registre is not None:
+            doc_id = registre.identifiant(sha256_fichier(chemin))
+        if doc_id is None or doc_id in vus:
+            motif = "nom sans identifiant MNM-XXXXXX" if doc_id is None else "identifiant déjà traité dans ce lot"
+            erreurs.append(
+                {"doc_id": doc_id or "", "fichier": chemin.name, "erreur": "IdentifiantHorsContrat", "message": motif, "trace": ""}
+            )
+            if journaliser:
+                journaliser(f"{chemin.name} ignoré : {motif}")
+            continue
+        vus.add(doc_id)
         try:
             resultats.append(traiter(doc_id, chemin))
         except Exception as erreur:  # on garde le lot vivant et on trace la cause

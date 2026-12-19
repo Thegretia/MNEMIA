@@ -3,8 +3,9 @@
 Usage (depuis ai-service/axe1) :
     python -m sous_axe_1_1_corpus.manifeste.construire_documents_json --entree manifest_fusionne.csv --sortie documents.json
 
-doc_id : la colonne document_id du manifeste (DOC- + 16 caractères du SHA-256), jamais le nom
-du fichier, qui peut contenir un nom de personne et change au renommage.
+doc_id : la colonne document_id du manifeste, au format de la chaîne (MNM-XXXXXX : nom du fichier pour un
+document synthétique, registre privé pour un document réel, voir manifeste/inventaire.py). Une ligne
+hors contrat est refusée.
 support : pdf_numerique, pdf_scanne ou pdf_mixte si une colonne type_document (sortie de
 manifeste/typologie.py) est présente ; sinon « pdf » sans préjuger, « photo » pour une image.
 """
@@ -12,8 +13,11 @@ manifeste/typologie.py) est présente ; sinon « pdf » sans préjuger, « photo
 import argparse
 import csv
 import json
+import re
 import sys
 from pathlib import Path
+
+MOTIF_DOC_ID = re.compile(r"^MNM-[0-9]{6}$")  # contrat de l'axe 1 (commun/contrats.py)
 
 SUPPORT_PAR_TYPE = {"numerique": "pdf_numerique", "scanne": "pdf_scanne", "mixte": "pdf_mixte"}
 
@@ -48,6 +52,8 @@ def convertir_ligne(ligne):
     doc_id = (ligne.get("document_id") or "").strip()
     if not doc_id:
         raise ValueError(f"document_id vide pour {ligne['chemin_relatif']}")
+    if not MOTIF_DOC_ID.match(doc_id):
+        raise ValueError(f"document_id hors contrat (attendu MNM-XXXXXX) : {doc_id}")
 
     return {
         "doc_id": doc_id,

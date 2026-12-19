@@ -8,6 +8,20 @@ Chaque pull request de l'axe ajoute au moins une ligne dans la section « Non pu
 
 ### Ajouté
 
+- `sous_axe_1_3_detection/yolo/entrainement_reproductible.py` et `docs/1_3_detection/environnement_yolo.md` : entraînement de YOLOv8n avec environnement décrit, journal et reprise automatique, avec ses tests.
+- `sous_axe_1_4_extraction/benchmark_ocr.py` et `docs/1_4_extraction/benchmark_ocr.md` : benchmark reproductible du temps CPU de Tesseract et d'EasyOCR, avec ses tests. Aucune mesure du projet n'est encore produite.
+- Branche image retenue de la classification : `ModeleMobileNetStandardiseAugmente` (`mobilenetv3_std_aug`, vignettes standardisées, augmentation, 40 époques), désignée dans `configs/axe1.yaml` (`classification.branche_image`) ; `analyse.py`, `fusion.py` et `rapport_classification.py` la lisent ; relance complète : AUC 0,867 en validation croisée (le 18/12, branche `axe1/j3-cloture`, auteur `aurelien-sema`).
+- `docs/validation_j3.md` : état des tâches du jour 3.
+- `commun/corpus.py` et `docs/1_1_corpus/identifiants_chaine.md` : lecteur commun du corpus (identifiants `MNM-XXXXXX`, découpage de l'équipe, boîtes au contrat) et plages d'identifiants réservées (démonstration, jouets, scans simulés).
+- Travaux hors chaîne alignés sur le corpus de la chaîne (le 18/12, auteur `aurelien-sema`) : index du classifieur sur les 490 documents du développement ; pipeline image identifié par le nom de fichier, mode `--corpus` et forme portrait 320 x 224 ; branche MobileNetV3 lisant le corpus, sous-commande `cv` au protocole de `experiences.py` ; scans simulés en `MNM-5xxxxx` à `MNM-8xxxxx` avec manifeste et annotations au contrat ; `yolo/` lisant le contrat et `decoupage.json` et écrivant `predictions.json` au contrat ; contrôle de la normalisation GRU sur les 392 textes d'entraînement.
+- Branche `noumedem-entrainement-mnm` (sous-axe `1.2`, auteur : voir `git log`) : choix du checkpoint par AUC de validation, notebook d'entraînement sur le corpus MNM (AUC 0,930 au pli 0, époque choisie sur ce pli).
+
+### Modifié
+
+- Identifiants `DOC-`, `SYN_M_`, `TOY_M_` et suffixe `_SCAN` retirés des modules du corpus synthétique ; `tests/test_construire_index.py` remplacé par `tests/test_corpus_mnm.py`.
+- Nomenclature unique `MNM-XXXXXX` dans tout l'axe (seconde passe du 18/12, auteur `aurelien-sema`) : plages réservées révisées (lots nommés, démonstration, jouets, documents réels, scans simulés) ; registre privé `RegistreIdentifiants` pour les documents réels (inventaire du manifeste, `donnees_reelles/inventaire.py`, `decoupage_reel.py`, `pipeline.py --registre`) à la place de `DOC-` et `R` ; `valider_corpus.py` en `MNM-` par défaut ; rendu des pages et des couvertures, couvertures et « autres » synthétiques, kit d'annotation et lot témoin 1.3 alignés ; `renommer_vers_doc_id.py --lot` convertit les fichiers restés aux anciens noms ; résultats publiés du lot60b et des exemples convertis, table `resultats/1_1_corpus/correspondance_anciens_identifiants.csv`.
+- `docs/1_2_classification/normalisation_gru.md` à jour : fonction branchée dans `modeles.normaliser_texte`, contrôle sur le corpus.
+
 Branches intégrées le 17 décembre 2026 par `git merge --no-ff`, dans cet ordre. Les commits et leurs auteurs d'origine sont conservés dans l'historique Git : `git log --no-merges origin/axe1/integration..<branche>` les liste. Un auteur n'est cité ici que par son login GitHub, et seulement quand l'identifiant Git des commits est ce login ; sinon, consulter `git log`.
 
 - `nerge-mobilenet-entrainement` (sous-axe `1.2`, auteur : voir `git log`) : branche image MobileNetV3 (`branche_image_mobilenetv3.py`), générateur de documents « autre » provisoires (`autres_provisoires.py`), notebook d'entraînement Colab, documentation et tests.
@@ -53,6 +67,7 @@ Intégrées le 18 décembre 2026 (`git merge --no-ff`, auteurs conservés), avec
 - `axe1/docs-linamou-guide-integration` (transverse, auteur : voir `git log`) : guide d'intégration pour les axes 2 et 3 et état de livraison de la version v0.5.0.
 - `axe1/1.3-dongtsague-correspondance-zones-champs` (PR #52, sous-axe `1.3`, auteur `miguelrony88-cmd`) : correspondance entre les quatre zones et les champs de métadonnées, documentation et tests. Correction : fichiers rangés sous `ai-service/axe1/` et renommés sans espaces (le test ne pouvait pas importer le module), année en texte comme le contrat `extraction.json`, alias `titre` accepté.
 - `axe1/1.2-menehenoue-pipeline-image` (PR #51, sous-axe `1.2`, autrice Cyrielle Mene) : pipeline image pour MobileNetV3 (rendu, 224 x 224, normalisation ImageNet, contrôle, traitement par lot), index du lot60b, rapport, tests. Correction : import du module dans le test (erreur à la collecte), mode par défaut `stretch` bilinéaire identique à l'entraînement de `branche_image_mobilenetv3.py`, test de concordance, rapport renommé en minuscules.
+- `axe1/1.1-tchatchouang-tests-manifeste` (sous-axe `1.1`, tâche J1 de HALIMATOU, auteure : voir `git log`) : tests complémentaires du manifeste (images valides, corrompues et vides, fuite entre splits, valeurs interdites, fichier supprimé après l'inventaire).
 - `axe1/1.2-aelle-augmentation` (sous-axe `1.2`, auteure : voir `git log`) : comparaison de trois augmentations d'image (A, B, C) sur la validation, avec notebook, tableau et README (PR #55, intégrée le 18/12 dans `axe1/j2-reprise`). Rangement : `notebooks/1_2_augmentation_aelle.ipynb`, `resultats/1_2_classification/augmentation_aelle_comparatif.csv`, `docs/1_2_classification/augmentation_aelle.md`, chemins de sortie du notebook mis à jour ; `requirements-colab.txt` complété (`reportlab`, `pymupdf`, `pypdf`), comme signalé dans la PR.
 
 Validation des tâches J1 le 18 décembre 2026 (auteur `aurelien-sema`, branche `validation-j1`), bilan dans `docs/validation_j1.md` :
@@ -80,6 +95,7 @@ Reprise des tâches J2 non faites à l'audit du 17/12, le 18 décembre 2026 (aut
 
 ### Modifié
 
+- `sous_axe_1_4_extraction/ocr.py` : `OMP_THREAD_LIMIT=1` n'est plus posé à l'import mais seulement autour de l'appel à Tesseract (`fils_tesseract_limites`) ; posé à l'import, il bloquait indéfiniment l'entraînement PyTorch quand torch était importé après ce module (suite de tests bloquée dès l'ajout de `test_benchmark_ocr.py`, test de régression `tests/test_ocr_fils.py`).
 - `modeles.normaliser_texte` passe d'abord par `normalisation_gru.nettoyer_texte_gru` : la ligature « ﬁ » et le trait d'union conditionnel ne font plus perdre de mots (effet aussi sur le TF-IDF publié en v0.5.0, dont le prétraitement est cette fonction).
 - `donnees.charger_jeu` et `analyse.py` refusent un label hors contrat au lieu de le ranger dans « autre ».
 - `integration_recette/pipeline.py` : un PDF en erreur ne stoppe plus le lot (`erreurs.json`), une modalité illisible laisse l'autre décider, scores arrondis à 4 décimales, document classé sur l'image seule envoyé en vérification.

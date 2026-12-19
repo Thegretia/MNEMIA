@@ -1,5 +1,11 @@
 # Rapport–Rendu-Pages 
 
+> Note du 18/12/2026 : les identifiants cités ici (`SYN-MEM-…`, `DOC-…`, `_SCAN`) sont ceux de l'époque. Ils ont été
+> remplacés par ceux de la chaîne (`MNM-XXXXXX`) ; la correspondance est dans
+> `resultats/1_1_corpus/correspondance_anciens_identifiants.csv` (lot60b : `SYN-MEM-0007` -> `MNM-202007`,
+> `SYN-MEM-0007_SCAN` -> `MNM-702007`).
+
+
 **Projet MNEMIA – Axe 1 Données & IA – Sous-axe 1.1 (Corpus, collecte & annotations)**
 Auteure : MENEHENOUE Cyrielle Gladys
 Tâche : rendre les PDF synthétiques en images de pages et contrôler dimensions/orientation, avec images rattachées aux `document_id`.

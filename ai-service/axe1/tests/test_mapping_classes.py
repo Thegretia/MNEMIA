@@ -47,16 +47,28 @@ def test_branche_image_meme_ordre() -> None:
 
 
 def test_index_classifieur_labels_et_images() -> None:
-    from sous_axe_1_2_classification.construire_index import LABELS as LABELS_INDEX
+    """Index publié (corpus de la chaîne) : labels du contrat, identifiants MNM, split cohérent avec le pli.
+    Les images vivent sous MNEMIA_AXE1_DONNEES ; leur empreinte n'est comparée que si le corpus local est
+    la même génération que celui de l'index (le rendu des pages diffère d'une machine à l'autre)."""
+    from commun.config import charger_configuration
+    from commun.corpus import MOTIF_DOC_ID
 
-    assert set(LABELS_INDEX) == set(LABELS)
     with open(RESULTATS / "index_classifieur.csv", encoding="utf-8") as f:
         lignes = list(csv.DictReader(f))
     assert lignes
     for ligne in lignes:
         cible_label(ligne["label"])
-        image = RACINE_AXE1 / ligne["image"]
-        assert image.is_file(), f"{ligne['doc_id']} : image introuvable ({ligne['image']})"
+        assert ligne["label"] in LABELS and MOTIF_DOC_ID.match(ligne["doc_id"])
+        assert ligne["split"] == ("validation" if ligne["pli"] == "0" else "entrainement")
+    config = charger_configuration()
+    if not config.chemin("manifeste").is_file():
+        return
+    manifeste = json.loads(config.chemin("manifeste").read_text(encoding="utf-8"))
+    empreintes = {d["doc_id"]: d["pages"][0]["sha256"] for d in manifeste["documents"]}
+    if any(empreintes.get(ligne["doc_id"]) != ligne["sha256_image"] for ligne in lignes):
+        pytest.skip("corpus local d'une autre génération que celui de l'index publié")
+    for ligne in lignes:
+        image = config.racine_donnees / ligne["image"]
         assert hashlib.sha256(image.read_bytes()).hexdigest() == ligne["sha256_image"]
 
 

@@ -30,3 +30,18 @@ La fusion est en place et testée : sur un jeu simulé où chaque branche apport
 
 - la décision repose sur le texte ;
 - le repli « image seule » ne vaut guère mieux qu'un tirage : précision 0,47 au seuil. Un document sans texte lisible doit donc partir en vérification humaine plutôt qu'être classé sur l'image.
+
+## Mise à jour du 18/12 après-midi : branche image retenue
+
+La branche image du plan est désormais `mobilenetv3_std_aug` : vignettes standardisées, augmentation, 40 époques (`configs/axe1.yaml`, `variantes_image.md`). Elle a été relancée sur 5 plis × 3 graines, puis la fusion a été recalculée.
+
+| | AUC | Perte log. | ECE |
+|---|---|---|---|
+| MobileNetV3 retenu, brut | 0,863 | 0,551 | 0,127 |
+| MobileNetV3 retenu, calibré | 0,846 | 0,475 | 0,048 |
+
+AUC par graine : 0,792, 0,841 et 0,865 (l'ancien réglage était à 0,51-0,52).
+
+- **Poids de l'image toujours nul** : la perte logarithmique croît encore avec w (0,016 à w = 0,05, 0,475 à w = 1). Le texte reste parfait sur ce corpus.
+- **Le repli « image seule » devient utilisable.** Hors pli, avec un seuil appris sur les autres plis, il obtient un rappel de 0,894, au-dessus de l'objectif O1 de 0,85, pour une précision de 0,618 (202 VP, 125 FP, 24 FN, 139 VN). Le seuil d'image seule est maintenant de 0,2600. Ce repli continue d'envoyer le document en vérification humaine, car un document sur trois qu'il classe « mémoire » est un « autre ».
+

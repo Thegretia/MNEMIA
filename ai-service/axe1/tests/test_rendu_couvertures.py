@@ -32,11 +32,14 @@ def test_rendu_choisit_la_couverture(tmp_path: Path) -> None:
         "Universite de Douala\nEcole nationale polytechnique\nMemoire de master\nTheme : etude\nEncadre par Dr X\nAnnee 2024",
         fontsize=16,
     )
-    doc.save(tmp_path / "src" / "m.pdf")
-    (tmp_path / "src" / "casse.pdf").write_bytes(b"pas un pdf")
+    doc.save(tmp_path / "src" / "MNM-000007.pdf")
+    doc.save(tmp_path / "src" / "sans_identifiant.pdf")
+    (tmp_path / "src" / "MNM-000008.pdf").write_bytes(b"pas un pdf")
     lignes = {ligne["fichier"]: ligne for ligne in main(tmp_path / "src", tmp_path / "out")}
-    assert lignes["m.pdf"]["page_couverture"] == 2 and lignes["m.pdf"]["type"] == "numerique"
-    assert lignes["casse.pdf"]["alertes"].startswith("ERREUR")
-    assert (tmp_path / "out" / "m_p2.jpg").exists()
+    assert lignes["MNM-000007.pdf"]["page_couverture"] == 2 and lignes["MNM-000007.pdf"]["type"] == "numerique"
+    assert lignes["MNM-000007.pdf"]["doc_id"] == "MNM-000007" and "hors_contrat" not in lignes["MNM-000007.pdf"]["alertes"]
+    assert lignes["MNM-000008.pdf"]["alertes"].startswith("ERREUR")
+    assert "doc_id_hors_contrat" in lignes["sans_identifiant.pdf"]["alertes"]
+    assert (tmp_path / "out" / "MNM-000007_p2.jpg").exists()
     with open(tmp_path / "out" / "controle_qualite.csv", newline="", encoding="utf-8") as flux:
-        assert len(list(csv.DictReader(flux))) == 2
+        assert len(list(csv.DictReader(flux))) == 3

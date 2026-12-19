@@ -1,5 +1,11 @@
 # Rapport de travail : HALIMATOU Sadiya (Axe 1)
 
+> Note du 18/12/2026 : les identifiants cités ici (`SYN-MEM-…`, `DOC-…`, `_SCAN`) sont ceux de l'époque. Ils ont été
+> remplacés par ceux de la chaîne (`MNM-XXXXXX`) ; la correspondance est dans
+> `resultats/1_1_corpus/correspondance_anciens_identifiants.csv` (lot60b : `SYN-MEM-0007` -> `MNM-202007`,
+> `SYN-MEM-0007_SCAN` -> `MNM-702007`).
+
+
 **Tâches des 16 et 17 décembre 2026. État : poussé pour l'intégration**
 
 ## 1\. Manifeste des documents (16/12)

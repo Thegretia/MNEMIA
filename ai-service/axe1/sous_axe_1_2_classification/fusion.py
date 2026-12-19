@@ -178,10 +178,11 @@ def main() -> None:
     y = np.array([cible_label(documents[d]["label"]) for d in ids])
     plis = np.array([int(decoupage["plis"][d]) for d in ids])
     hors_pli = lire_json(FICHIER_HORS_PLI)
+    image = parametres.get("branche_image", "mobilenetv3")
     resultat = construire(
-        scores_moyens(hors_pli, "mobilenetv3", ids), scores_moyens(hors_pli, "gru", ids), y, plis, parametres["rappel_cible_reglage"]
+        scores_moyens(hors_pli, image, ids), scores_moyens(hors_pli, "gru", ids), y, plis, parametres["rappel_cible_reglage"]
     )
-    resultat |= {"branches": {"image": "mobilenetv3", "texte": "gru"}, "documents": len(ids), "memoires": int(y.sum())}
+    resultat |= {"branches": {"image": image, "texte": "gru"}, "documents": len(ids), "memoires": int(y.sum())}
     ecrire_json(FICHIER_FUSION, resultat)
     print(f"poids image {resultat['poids_image']}, seuils {resultat['seuils']}")
     print(f"imbriqué : {resultat['imbrique']['decisions']}")

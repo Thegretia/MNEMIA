@@ -1,7 +1,7 @@
 document_id,nom_fichier,chemin_relatif,taille_octets,sha256,etat_lecture,source_kind,document_type,split,anomalie
-DOC-8bf41d6a207aff84,SYN-MEM-0001.png,SYN-MEM-0001.png,169501,8bf41d6a207aff841d6f4b7671c0a045c715064b888c8db93415e0b10dc05805,ok,synthetic,memoire,,
-DOC-b455f4ce65cc5f28,SYN-MEM-0002.png,SYN-MEM-0002.png,151761,b455f4ce65cc5f2871c603717bbcfb26ef6068f76563479a5afde7aa70a1fdfb,ok,synthetic,memoire,,
-DOC-7216aaa7c0b10bef,SYN-MEM-0003.png,SYN-MEM-0003.png,175971,7216aaa7c0b10befd938a1cd75517e681c8ed79eefc89a028c9521b1d3dacba5,ok,synthetic,memoire,,
-DOC-dfde2d14e1995cdd,SYN-MEM-0004.png,SYN-MEM-0004.png,156468,dfde2d14e1995cdd6554891e18b0ef2622f8634e22594935718df1da675e5324,ok,synthetic,memoire,,
-DOC-d273ba8039eab58a,SYN-MEM-0005.png,SYN-MEM-0005.png,90583,d273ba8039eab58ab85b51269ecb155d84dc80b00ae486a7592812a8b460b6d9,ok,synthetic,memoire,,
-DOC-1bfabd4bbf2d8bfb,SYN-MEM-0006.png,SYN-MEM-0006.png,91090,1bfabd4bbf2d8bfb08be8385e9e045bb6f5f78c8191c0a4bb7c3466bc5c8a109,ok,synthetic,memoire,,
+MNM-200001,MNM-200001.png,MNM-200001.png,169501,8bf41d6a207aff841d6f4b7671c0a045c715064b888c8db93415e0b10dc05805,ok,synthetic,memoire,,
+MNM-200002,MNM-200002.png,MNM-200002.png,151761,b455f4ce65cc5f2871c603717bbcfb26ef6068f76563479a5afde7aa70a1fdfb,ok,synthetic,memoire,,
+MNM-200003,MNM-200003.png,MNM-200003.png,175971,7216aaa7c0b10befd938a1cd75517e681c8ed79eefc89a028c9521b1d3dacba5,ok,synthetic,memoire,,
+MNM-200004,MNM-200004.png,MNM-200004.png,156468,dfde2d14e1995cdd6554891e18b0ef2622f8634e22594935718df1da675e5324,ok,synthetic,memoire,,
+MNM-200005,MNM-200005.png,MNM-200005.png,90583,d273ba8039eab58ab85b51269ecb155d84dc80b00ae486a7592812a8b460b6d9,ok,synthetic,memoire,,
+MNM-200006,MNM-200006.png,MNM-200006.png,91090,1bfabd4bbf2d8bfb08be8385e9e045bb6f5f78c8191c0a4bb7c3466bc5c8a109,ok,synthetic,memoire,,

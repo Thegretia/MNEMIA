@@ -29,37 +29,50 @@ Non fait volontairement : correction de mots, suppression de mots vides,
 lemmatisation, remplacement des chiffres, recollage des mots coupés en fin de
 ligne. La même fonction sert à l'entraînement, à la validation et à l'inférence.
 
+## Place dans la chaîne
+
+Depuis le 18/12, la fonction est branchée : `modeles.normaliser_texte` appelle `nettoyer_texte_gru`
+avant sa propre mise en forme (minuscules, ponctuation retirée). Elle s'applique donc partout où la
+branche texte lit un texte : entraînement (`experiences.py`, `entrainer_gru.py`, `entrainer_final.py`)
+et inférence (`inference_classification.py`, `integration_recette/pipeline.py`).
+
+| | Valeur |
+|---|---|
+| Entrée | texte brut d'un document : texte natif ou OCR des deux premières pages (`donnees.texte_document`) |
+| Sortie | texte nettoyé (chaîne de caractères) ; texte vide ou absent -> chaîne vide |
+| Appelée par | `sous_axe_1_2_classification.modeles.normaliser_texte` |
+| Identifiants | ceux de la chaîne (`MNM-XXXXXX`) dans le contrôle ci-dessous |
+
 ## Utilisation
 
 ```python
-from normalisation_gru import nettoyer_texte_gru
+from sous_axe_1_2_classification.normalisation_gru import nettoyer_texte_gru
 texte_propre = nettoyer_texte_gru(texte_brut)
 ```
 
-Tests : `python -m unittest -v`
+Contrôle anti-perte sur les textes d'entraînement de la chaîne (plis 1 à 4 de `decoupage.json`,
+texte du cache `textes_classification.json`), depuis `ai-service/axe1` :
 
-Contrôle sur les vraies données (une fois reçues) :
-`python normalisation_gru.py transcriptions_train.json`
+```bash
+python -m sous_axe_1_2_classification.normalisation_gru --corpus \
+    resultats/1_2_classification/controle_normalisation_gru.json
+```
+
+Un fichier au format `[{"doc_id": "MNM-XXXXXX", "texte": "...", "label": "memoire|autre"}]` reste accepté
+à la place de `--corpus`.
+
+Tests : `python -m pytest tests/test_normalisation_gru.py -q`
 
 ## État de validation
 
-- Tests unitaires : OK sur exemples fabriqués à la main.
-- **À faire** : valider sur les vraies transcriptions du train (voir ci-dessous).
-
-## Dépendances (à compléter par le superviseur)
-
-| Besoin | Responsable (plan J1) | Où le trouver |
-|---|---|---|
-| Échantillon d'environ 30 transcriptions du **train**, avec doc_id et schéma | KPOUMIE Amza, KONO TCHOUMBA Jordan | branche à indiquer |
-| Textes natifs (PDF numériques) | FOUODJI TAKO Prudencia | branche à indiquer |
-| Transcriptions de scans synthétiques (textes bruités) | LINAMOU Guy | branche à indiquer |
-| Labels mémoire/autre | TSAGUE TIP Nydhelle | branche à indiquer |
-| Confirmation que les règles conviennent au tokenizer et à la longueur de séquence | KPOUMIE Amza (J2) | à confirmer |
-
-Hypothèse à confirmer avec KPOUMIE : format d'entrée du contrôle
-`[{"doc_id": "...", "texte": "...", "label": "memoire|autre"}]`.
+- Tests unitaires : 13, verts.
+- Contrôle sur les 392 textes d'entraînement du corpus synthétique (18/12) : aucun des 30 mots les plus
+  fréquents de chaque classe ne disparaît après nettoyage (`mots_perdus` vide pour `memoire` et `autre`).
+  Résultat : `resultats/1_2_classification/controle_normalisation_gru.json`.
+- Robustesse (MATOUKAM, `docs/1_2_classification/robustesse_texte.md`) : la ligature et le trait d'union
+  conditionnel, qui cassaient des mots avant le branchement, sont corrigés.
 
 ## Contraintes du plan
 
 - Données synthétiques uniquement : aucun mémoire réel, aucune donnée personnelle.
-- Le **test scellé n'est jamais utilisé** (ouverture réservée au 20/12).
+- Le **test scellé n'est jamais utilisé**.

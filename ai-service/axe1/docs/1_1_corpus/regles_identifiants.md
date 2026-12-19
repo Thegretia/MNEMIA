@@ -1,10 +1,28 @@
 # Règles des identifiants du corpus
 
+Mise à jour du 18/12/2026 : un seul format d'identifiant dans tout l'axe 1, celui du contrat, `MNM-` suivi de six
+chiffres. Les formes `DOC-` (empreinte), `R` (empreinte courte), `SYN-MEM-`, `SYN_M_`, `TOY_M_`, `PROV-AUT-`, le suffixe
+`_SCAN` et le format du cahier des charges `S99_M_2026_001` ne sont plus produites. Le détail des plages et du lecteur
+commun est dans [identifiants_chaine.md](identifiants_chaine.md) ; la table des anciens identifiants est dans
+`resultats/1_1_corpus/correspondance_anciens_identifiants.csv`.
+
 ## document_id
-- Valeur : `DOC-` suivi des 16 premiers caractères du SHA-256 du contenu du fichier.
-- Le nom et le dossier du fichier ne changent pas l'identifiant : un fichier renommé ou déplacé garde son identifiant.
+
+| Origine | Plage | Attribution |
+|---|---|---|
+| corpus synthétique principal | `MNM-000001` à `MNM-199999` | numéro d'ordre à la génération (`construire_corpus.py`) |
+| lots synthétiques nommés (exemples, lot60, lot60b, lot témoin, générateurs) | `MNM-200001` à `MNM-299999` | lot `LL`, rang `n` : 200000 + 1000 x LL + n (`id_lot`) |
+| PDF de démonstration, pages jouets | `MNM-300001` à `MNM-399999` | numéro d'ordre |
+| document réel | `MNM-400001` à `MNM-499999` | registre privé : SHA-256 du contenu -> identifiant (`RegistreIdentifiants`) |
+| scan simulé d'un document synthétique | `MNM-500001` à `MNM-899999` | identifiant source + 500000 |
+
+- Un document synthétique porte son identifiant dans son nom de fichier (`MNM-702001.pdf`) ; c'est ce nom que lisent
+  l'inventaire, le rendu des pages, le pipeline image, la détection et la chaîne de bout en bout.
+- Un document réel reçoit son identifiant du registre, d'après son contenu : le nom et le dossier du fichier ne le
+  changent pas, deux copies exactes ont le même, un fichier modifié, réenregistré ou rescanné en reçoit un nouveau.
+- Le registre (`registre_identifiants.json`) reste dans le dossier privé, jamais dans Git. L'identifiant seul ne
+  révèle ni le nom du fichier ni l'empreinte.
 - Aucun nom de personne dans l'identifiant.
-- Un fichier modifié, réenregistré ou rescanné reçoit un nouvel identifiant.
 
 ## Doublons
 - Des copies exactes ont le même document_id. Chaque copie garde sa ligne, avec l'anomalie `doublon`. Rien n'est supprimé.
@@ -12,39 +30,31 @@
 - Les fichiers vides ont tous la même empreinte, donc le même identifiant. Ils sont gardés au manifeste pour la traçabilité, mais ils sont inutilisables et exclus des splits.
 
 ## Nommage des fichiers dérivés
-- Les scripts ne renomment pas les fichiers d'origine.
-- Les fichiers dérivés (images de pages, labels YOLO, aperçus) portent le document_id : `<document_id>.png`, `<document_id>.txt`.
-- Plusieurs pages d'un même document : `<document_id>_p1`, `<document_id>_p2`...
+- Les scripts ne renomment pas les fichiers d'origine d'un corpus réel.
+- Les fichiers dérivés (images de pages, labels YOLO, aperçus) portent le document_id : `<doc_id>.png`, `<doc_id>.txt`.
+- Plusieurs pages d'un même document : `<doc_id>_p1`, `<doc_id>_p2`...
+- Un fichier à l'ancien nom (`SYN-MEM-…`, `DOC-…`) se convertit avec
+  `sous_axe_1_1_corpus/annotation/renommer_vers_doc_id.py --lot <lot>`.
 
 ## Valeurs autorisées
 - etat_lecture : ok, illisible, protege, inaccessible, a_convertir (Word, PowerPoint…), a_extraire (archive zip, rar…), non_pris_en_charge.
 - source_kind : real, synthetic ou vide.
 - document_type : memoire, autre, incertain ou vide.
 - split : train, validation, test ou vide.
-- anomalie (séparées par `;`) : doublon, pdf_corrompu, pdf_protege, pdf_repare, fichier_vide, acces_impossible, image_corrompue, format_non_pdf, archive, format_inconnu.
+- anomalie (séparées par `;`) : doublon, pdf_corrompu, pdf_protege, pdf_repare, fichier_vide, acces_impossible, image_corrompue, format_non_pdf, archive, format_inconnu, identifiant_hors_contrat.
 
 ## Inventaire complet
 - Tous les fichiers du dossier sont inventoriés, quel que soit leur format, sauf les fichiers cachés et les fichiers système (`.DS_Store`, `Thumbs.db`, `desktop.ini`). Un fichier Word ou une archive n'est donc plus ignoré en silence : il apparaît avec son état et son anomalie, et la vérification signale tout fichier du dossier absent du manifeste.
 - Commandes, depuis `ai-service/axe1` :
-  `python -m sous_axe_1_1_corpus.manifeste.inventaire --entree <dossier> --sortie <privé>/manifest.csv --source-kind real --bilan <privé>/bilan_inventaire.json`
-  puis `python -m sous_axe_1_1_corpus.manifeste.verifier_manifeste --entree <dossier> --manifeste <privé>/manifest.csv` (code de sortie 1 au moindre écart).
-- Deux passages sur le même dossier donnent un manifeste identique à l'octet près (ordre trié par chemin).
-
-## Conventions d'identifiants dans l'axe 1
-Quatre formes coexistent ; aucune ne contient de nom de personne.
-
-| Forme | Où | Construction | Lien avec les autres |
-|---|---|---|---|
-| `DOC-` + 16 hex | manifeste du corpus (inventaire, typologie, découpage réel, annotation YOLO) | SHA-256 du contenu, 16 premiers caractères | `R` + 12 premiers caractères du même SHA-256 donne l'identifiant de `donnees_reelles` |
-| `R` + 12 hex | `donnees_reelles/` (protocole des vrais mémoires) | SHA-256 du contenu, 12 premiers caractères | se déduit du `DOC-` |
-| `MNM-` + 6 chiffres | corpus synthétique et contrats JSON (`commun/contrats.py`) | numéro d'ordre attribué à la génération | table `doc_id` → `sha256` dans `documents.json` |
-| `SYN-MEM-` + 4 chiffres | exemples de couvertures synthétiques | numéro d'ordre | exemples seulement, hors chaîne |
-
-Règle pour tout nouveau code : un document réel est désigné par `DOC-` ; un document du corpus synthétique par `MNM-`. Les contrats JSON n'acceptent que `MNM-` : ils décrivent le corpus synthétique.
+  `python -m sous_axe_1_1_corpus.manifeste.inventaire --entree <dossier> --sortie <privé>/manifest.csv --source-kind real --registre <privé>/registre_identifiants.json --bilan <privé>/bilan_inventaire.json`
+  puis `python -m sous_axe_1_1_corpus.manifeste.verifier_manifeste --entree <dossier> --manifeste <privé>/manifest.csv --registre <privé>/registre_identifiants.json` (code de sortie 1 au moindre écart).
+- Deux passages sur le même dossier, avec le même registre, donnent un manifeste identique à l'octet près (ordre trié par chemin).
 
 ## Limites
 - Deux copies exactes ne peuvent pas être distinguées par l'identifiant ; pour désigner une ligne précise, utiliser chemin_relatif.
-- L'identifiant est une empreinte raccourcie : une collision est très improbable et la vérification du manifeste la signale.
+- Un identifiant réel n'a de sens qu'avec son registre : perdre le registre, c'est devoir renuméroter le corpus réel.
+  Le registre se sauvegarde avec le manifeste privé.
 
 ## Confidentialité
 Le manifeste d'un corpus réel contient des noms de fichiers qui peuvent contenir des noms de personnes : il ne doit jamais être poussé sur GitHub.
+Le registre des identifiants réels (`registre_identifiants.json`) ne doit pas non plus quitter le dossier privé.

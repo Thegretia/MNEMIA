@@ -7,9 +7,17 @@
     # pipeline : avec les seuils réglés en validation, et redressement des photos tournées
     python predict.py --weights ... --inputs photo.jpg --thresholds configs/seuils_detecteur.json --auto-rotate --out ...
 
+Identifiants : chaque fichier doit porter un identifiant de la chaîne (MNM-000012.pdf, MNM-000012_p1.png).
+Un nom sans identifiant, ou un identifiant déjà vu, est rejeté dans le rapport (jamais renommé).
+Les pages d'un split se lisent aussi depuis decoupage.json :
+    python predict.py --weights ... --images-dir <données>/corpus/pages --split <données>/corpus/splits/decoupage.json \
+        --split-nom validation --out ...
+
 Sorties :
-  --out                 predictions.json : une entrée par document LU, boîtes [x, y, w, h] en pixels
-                        de la page (PDF rendu à 200 dpi), au plus une par classe.
+  --out                 predictions.json au contrat de la chaîne (--format contrat, défaut) : bloc « detection »
+                        par document LU, boîtes x0, y0, x1, y1 en pixels de la page, classes THEME, AUTEURS,
+                        ENCADRANTS, ANNEE, confiance ; au plus une boîte par classe.
+                        --format liste : ancienne liste [{doc_id, boites: [{label, bbox [x, y, w, h], score}]}].
   <out>.rapport.json    erreurs (document illisible, PDF chiffré…), avertissements, temps par page.
 Un document illisible n'apparaît PAS dans predictions.json (une liste vide voudrait dire « rien
 détecté ») : il est listé dans le rapport. Code de sortie : 0 si tout est lu, 1 si au moins une
@@ -25,42 +33,61 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import find_image, load_split_ids, save_json  # noqa: E402
+from common import doc_id_du_fichier, find_image, load_split_ids, save_json  # noqa: E402
 from detecteur import (EXT_IMAGES, Detecteur, EntreeInvalide, ModeleInvalide,  # noqa: E402
                        charger_page)
 
 EXT_ACCEPTEES = EXT_IMAGES | {".pdf"}
 
 
-def lister_entrees(inputs: list[Path], images_dir: Path | None, split: Path | None):
-    """Renvoie [(doc_id, chemin | None)] ; chemin None = image introuvable pour ce doc_id."""
+def lister_entrees(inputs: list[Path], images_dir: Path | None, split: Path | None, split_nom: str | None = None):
+    """Renvoie [(doc_id | None, chemin | None)] ; chemin None = image introuvable ; doc_id None = nom hors contrat."""
     if split:
         if images_dir is None:
             raise SystemExit("--split demande aussi --images-dir")
-        return [(d, find_image(images_dir, d)) for d in load_split_ids(split)]
+        return [(d, find_image(images_dir, d)) for d in load_split_ids(split, split_nom)]
     paires = []
     for e in inputs:
         if e.is_dir():
-            paires += [(p.stem, p) for p in sorted(e.iterdir())
+            paires += [(doc_id_du_fichier(p), p) for p in sorted(e.iterdir())
                        if p.is_file() and p.suffix.lower() in EXT_ACCEPTEES]
         else:
-            paires.append((e.stem, e))
+            paires.append((doc_id_du_fichier(e), e))
     return paires
 
 
 def dedoublonner(paires):
-    """Deux fichiers avec le même nom de base (S001.pdf et S001.png) : suffixe explicite."""
-    vus: dict[str, int] = {}
-    out = []
+    """[(doc_id, chemin, erreur | None)] : un identifiant déjà vu ou absent est une erreur, jamais renommé."""
+    vus, out = set(), []
     for doc_id, p in paires:
-        if doc_id in vus:
-            vus[doc_id] += 1
-            nouveau = f"{doc_id}__{(p.suffix.lstrip('.') if p else 'x')}{vus[doc_id]}"
-            out.append((nouveau, p, f"doc_id en double, renommé {nouveau}"))
+        if doc_id is None:
+            out.append((None, p, f"nom hors contrat (attendu MNM-XXXXXX) : {p.name if p else '?'}"))
+        elif doc_id in vus:
+            out.append((doc_id, p, f"doc_id en double, fichier ignoré : {p.name if p else '?'}"))
         else:
-            vus[doc_id] = 1
+            vus.add(doc_id)
             out.append((doc_id, p, None))
     return out
+
+
+def au_contrat(preds: list[dict], version: str, jeu: str, page: int) -> dict:
+    """Liste interne -> predictions.json de la chaîne (bloc detection), validé contre le schéma."""
+    from commun.contrats import valider
+    from commun.corpus import boite_contrat
+
+    sortie = {
+        "version_contrat": "1.0",
+        "modeles": {"detecteur": f"yolov8n {version}"},
+        "jeu": jeu,
+        "documents": [
+            {"doc_id": p["doc_id"], "detection": {
+                "page": page, "methode": "yolo",
+                "boites": [boite_contrat(b["label"], b["bbox"], b["score"]) for b in p["boites"]]}}
+            for p in preds
+        ],
+    }
+    valider(sortie, "predictions")
+    return sortie
 
 
 def main(argv=None) -> int:
@@ -68,7 +95,10 @@ def main(argv=None) -> int:
     ap.add_argument("--weights", type=Path, required=True)
     ap.add_argument("--inputs", type=Path, nargs="*", default=[], help="fichiers PDF/images ou dossiers")
     ap.add_argument("--images-dir", type=Path)
-    ap.add_argument("--split", type=Path, help="splits/<split>.json (avec --images-dir)")
+    ap.add_argument("--split", type=Path, help="splits/<split>.json ou decoupage.json (avec --images-dir)")
+    ap.add_argument("--split-nom", default=None, help="avec decoupage.json : entrainement ou validation (défaut)")
+    ap.add_argument("--format", choices=("contrat", "liste"), default="contrat")
+    ap.add_argument("--jeu", default="", help="nom du jeu écrit dans predictions.json (contrat)")
     ap.add_argument("--page", type=int, default=1, help="page du PDF à lire (page de garde = 1)")
     ap.add_argument("--thresholds", type=Path, help="seuils par classe (eval_map.py --tune)")
     ap.add_argument("--auto-rotate", action="store_true", help="essayer 4 orientations (photos)")
@@ -88,9 +118,10 @@ def main(argv=None) -> int:
         return 2
 
     preds, erreurs, avert, temps = [], [], [], []
-    for doc_id, chemin, note in dedoublonner(lister_entrees(a.inputs, a.images_dir, a.split)):
-        if note:
-            avert.append({"doc_id": doc_id, "message": note})
+    for doc_id, chemin, rejet in dedoublonner(lister_entrees(a.inputs, a.images_dir, a.split, a.split_nom)):
+        if rejet:
+            erreurs.append({"doc_id": doc_id, "fichier": str(chemin), "erreur": rejet})
+            continue
         if chemin is None:
             erreurs.append({"doc_id": doc_id, "erreur": "image introuvable dans --images-dir"})
             continue
@@ -116,7 +147,7 @@ def main(argv=None) -> int:
         preds.append({"doc_id": doc_id, "boites": [b.to_dict() for b in boites],
                       "methode_detection": "yolo", "versions": {"detecteur": a.version}})
 
-    save_json(preds, a.out)
+    save_json(au_contrat(preds, a.version, a.jeu, a.page) if a.format == "contrat" else preds, a.out)
     temps.sort()
     rapport = {
         "documents_lus": len(preds), "documents_en_erreur": len(erreurs),

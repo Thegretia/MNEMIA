@@ -7,10 +7,12 @@ Transforme les PDF synthétiques (scans simulés) en images de pages, **rattach�
 du manifeste, et contrôle leurs dimensions et leur orientation. Les images servent ensuite à la
 classification (1.2), à l'annotation et à la détection (1.3) et à l'OCR (1.4).
 
-## Format d'identifiant (celui du manifeste)
-`document_id = "DOC-" + 16 premiers caractères du SHA-256 du fichier PDF`
-Exemple : `DOC-d8aeee3bce6723b1`. Les images sont nommées `<document_id>_p1.png`, `_p2.png`…
-L'ancien identifiant (`SYN-MEM-0001`) reste dans la colonne `id_synthetique` de `pages_index.csv`.
+## Format d'identifiant (celui de la chaîne, depuis le 18/12)
+L'identifiant `MNM-XXXXXX` est lu dans le nom du PDF (`MNM-702001.pdf`, scan simulé du lot60b).
+Les images sont nommées comme les pages de la chaîne : `<doc_id>_p1.png`, `_p2.png`…
+Un PDF dont le nom ne porte pas d'identifiant n'est pas rendu et reçoit l'alerte `doc_id_hors_contrat` ;
+les anciens noms (`SYN-MEM-0001_SCAN.pdf`) se convertissent avec `annotation/renommer_vers_doc_id.py --lot lot60b`.
+L'ancien `pages_index.csv` du lot60b (`resultats/1_1_corpus/pages_index.csv`) a été converti au nouveau format.
 
 ## Installation
 ```bash
@@ -26,15 +28,16 @@ python sous_axe_1_1_corpus/generateurs/rendu_pages.py --src <dossier_des_PDF> --
 ```
 - `--src` : dossier contenant les PDF (obligatoire)
 - `--out` : dossier de sortie des images et de `pages_index.csv` (obligatoire)
-- `--manifest` : manifeste CSV avec colonne `document_id` (optionnel, active le contrôle de rattachement)
-- `--ref` : images sources `<id_synthetique>.png` pour tester l'orientation (optionnel)
+- `--manifest` : `documents.json` ou CSV à colonne `doc_id` (optionnel, active le contrôle de rattachement)
+- `--ref` : couvertures sources `<doc_id>.png` pour tester l'orientation (optionnel ; pour un scan simulé,
+  la couverture de sa source, identifiant - 500000)
 - `--dpi` : résolution de rendu, 150 par défaut (A4 → 1240 × 1754 px)
 
 ## Sortie : `pages_index.csv`
 | Colonne | Contenu |
 |---|---|
-| `document_id` | identifiant du manifeste (`DOC-…`) |
-| `id_synthetique` | ancien identifiant (`SYN-MEM-…`) |
+| `doc_id` | identifiant de la chaîne (`MNM-…`) |
+| `fichier` | nom du PDF rendu |
 | `page`, `image` | numéro de page et nom du fichier image |
 | `largeur_px`, `hauteur_px`, `orientation` | dimensions et orientation (portrait/paysage) |
 | `alertes` | `ok` ou liste séparée par `;` |

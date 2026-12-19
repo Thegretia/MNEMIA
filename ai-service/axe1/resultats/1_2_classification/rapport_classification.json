@@ -11,10 +11,10 @@
     "4": 0.0
   },
   "auc_par_graine": {
-    "mobilenetv3": {
-      "11": 0.5140620809868598,
-      "22": 0.5148079243765085,
-      "33": 0.5190483373558594
+    "mobilenetv3_std_aug": {
+      "11": 0.7922113837489944,
+      "22": 0.8405571198712791,
+      "33": 0.865312416197372
     },
     "gru": {
       "11": 1.0,
@@ -155,227 +155,128 @@
     },
     "image_seule": {
       "global": {
-        "rappel": 0.7964601769911505,
-        "precision": 0.45918367346938777,
-        "f1": 0.5825242718446602,
-        "exactitude": 0.47346938775510206,
-        "vp": 180,
-        "fp": 212,
-        "fn": 46,
-        "vn": 52,
+        "rappel": 0.8938053097345132,
+        "precision": 0.617737003058104,
+        "f1": 0.7305605786618445,
+        "exactitude": 0.6959183673469388,
+        "vp": 202,
+        "fp": 125,
+        "fn": 24,
+        "vn": 139,
         "matrice_confusion": {
           "reel_memoire": {
-            "predit_memoire": 180,
-            "predit_autre": 46
+            "predit_memoire": 202,
+            "predit_autre": 24
           },
           "reel_autre": {
-            "predit_memoire": 212,
-            "predit_autre": 52
+            "predit_memoire": 125,
+            "predit_autre": 139
           }
         }
       },
       "par_type": {
         "numerique": {
-          "rappel": 0.7985074626865671,
-          "precision": 0.4652173913043478,
-          "f1": 0.5879120879120879,
-          "exactitude": 0.47735191637630664,
-          "vp": 107,
-          "fp": 123,
-          "fn": 27,
-          "vn": 30,
+          "rappel": 0.9104477611940298,
+          "precision": 0.5951219512195122,
+          "f1": 0.71976401179941,
+          "exactitude": 0.6689895470383276,
+          "vp": 122,
+          "fp": 83,
+          "fn": 12,
+          "vn": 70,
           "matrice_confusion": {
             "reel_memoire": {
-              "predit_memoire": 107,
-              "predit_autre": 27
+              "predit_memoire": 122,
+              "predit_autre": 12
             },
             "reel_autre": {
-              "predit_memoire": 123,
-              "predit_autre": 30
+              "predit_memoire": 83,
+              "predit_autre": 70
             }
           }
         },
         "scan": {
-          "rappel": 0.7934782608695652,
-          "precision": 0.4506172839506173,
-          "f1": 0.5748031496062992,
-          "exactitude": 0.46798029556650245,
-          "vp": 73,
-          "fp": 89,
-          "fn": 19,
-          "vn": 22,
+          "rappel": 0.8695652173913043,
+          "precision": 0.6557377049180327,
+          "f1": 0.7476635514018691,
+          "exactitude": 0.7339901477832512,
+          "vp": 80,
+          "fp": 42,
+          "fn": 12,
+          "vn": 69,
           "matrice_confusion": {
             "reel_memoire": {
-              "predit_memoire": 73,
-              "predit_autre": 19
+              "predit_memoire": 80,
+              "predit_autre": 12
             },
             "reel_autre": {
-              "predit_memoire": 89,
-              "predit_autre": 22
+              "predit_memoire": 42,
+              "predit_autre": 69
             }
           }
         }
       },
       "erreurs": [
         {
-          "doc_id": "MNM-000002",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
           "doc_id": "MNM-000003",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.3062,
+          "p_image": 0.3062,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000008",
+          "doc_id": "MNM-000010",
           "label": "memoire",
           "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 0.9999,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000012",
-          "label": "memoire",
-          "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
+          "score_image": 0.1051,
+          "p_image": 0.1051,
           "p_texte": 1.0,
           "erreur": "faux négatif"
         },
         {
-          "doc_id": "MNM-000014",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000015",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000018",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000022",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000023",
+          "doc_id": "MNM-000017",
           "label": "memoire",
-          "type_pdf": "scan",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
+          "type_pdf": "numerique",
+          "score_image": 0.0933,
+          "p_image": 0.0933,
           "p_texte": 1.0,
           "erreur": "faux négatif"
         },
         {
-          "doc_id": "MNM-000026",
+          "doc_id": "MNM-000019",
+          "label": "autre",
+          "type_pdf": "scan",
+          "score_image": 0.2692,
+          "p_image": 0.2692,
+          "p_texte": 0.0,
+          "erreur": "faux positif"
+        },
+        {
+          "doc_id": "MNM-000028",
           "label": "memoire",
           "type_pdf": "scan",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
+          "score_image": 0.1475,
+          "p_image": 0.1475,
           "p_texte": 1.0,
           "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000029",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000031",
-          "label": "memoire",
-          "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000032",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000033",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000034",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000035",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
         },
         {
           "doc_id": "MNM-000036",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.617,
+          "p_image": 0.617,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000037",
+          "doc_id": "MNM-000039",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
+          "score_image": 0.8327,
+          "p_image": 0.8327,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -383,35 +284,17 @@
           "doc_id": "MNM-000040",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
+          "score_image": 0.441,
+          "p_image": 0.441,
           "p_texte": 0.0,
           "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000041",
-          "label": "memoire",
-          "type_pdf": "scan",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
         },
         {
           "doc_id": "MNM-000043",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.463,
-          "p_image": 0.463,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000044",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
+          "score_image": 0.5198,
+          "p_image": 0.5198,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -419,62 +302,26 @@
           "doc_id": "MNM-000045",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.4566,
+          "p_image": 0.4566,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000046",
+          "doc_id": "MNM-000049",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.6634,
+          "p_image": 0.6634,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000050",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000052",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000056",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000061",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.463,
-          "p_image": 0.463,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000062",
+          "doc_id": "MNM-000063",
           "label": "memoire",
           "type_pdf": "scan",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
+          "score_image": 0.2838,
+          "p_image": 0.2838,
           "p_texte": 1.0,
           "erreur": "faux négatif"
         },
@@ -482,8 +329,8 @@
           "doc_id": "MNM-000064",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4707,
-          "p_image": 0.4707,
+          "score_image": 0.5966,
+          "p_image": 0.5966,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -491,8 +338,8 @@
           "doc_id": "MNM-000065",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.4483,
+          "p_image": 0.4483,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -500,8 +347,8 @@
           "doc_id": "MNM-000066",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
+          "score_image": 0.6357,
+          "p_image": 0.6357,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -509,8 +356,26 @@
           "doc_id": "MNM-000067",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.4907,
+          "p_image": 0.4907,
+          "p_texte": 0.0,
+          "erreur": "faux positif"
+        },
+        {
+          "doc_id": "MNM-000068",
+          "label": "memoire",
+          "type_pdf": "numerique",
+          "score_image": 0.1718,
+          "p_image": 0.1718,
+          "p_texte": 1.0,
+          "erreur": "faux négatif"
+        },
+        {
+          "doc_id": "MNM-000072",
+          "label": "autre",
+          "type_pdf": "scan",
+          "score_image": 0.9152,
+          "p_image": 0.9152,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -518,53 +383,8 @@
           "doc_id": "MNM-000073",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000077",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000078",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000079",
-          "label": "memoire",
-          "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000080",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000082",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
+          "score_image": 0.4516,
+          "p_image": 0.4516,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -572,8 +392,8 @@
           "doc_id": "MNM-000083",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
+          "score_image": 0.4641,
+          "p_image": 0.4641,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -581,53 +401,26 @@
           "doc_id": "MNM-000085",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.5453,
+          "p_image": 0.5453,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000088",
+          "doc_id": "MNM-000086",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
+          "score_image": 0.7503,
+          "p_image": 0.7503,
           "p_texte": 0.0,
           "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000089",
-          "label": "memoire",
-          "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
         },
         {
           "doc_id": "MNM-000091",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000092",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000093",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
+          "score_image": 0.4682,
+          "p_image": 0.4682,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -635,62 +428,80 @@
           "doc_id": "MNM-000095",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.5572,
+          "p_image": 0.5572,
           "p_texte": 0.0,
           "erreur": "faux positif"
+        },
+        {
+          "doc_id": "MNM-000096",
+          "label": "memoire",
+          "type_pdf": "scan",
+          "score_image": 0.268,
+          "p_image": 0.268,
+          "p_texte": 1.0,
+          "erreur": "faux négatif"
+        },
+        {
+          "doc_id": "MNM-000098",
+          "label": "autre",
+          "type_pdf": "numerique",
+          "score_image": 0.8055,
+          "p_image": 0.8055,
+          "p_texte": 0.0,
+          "erreur": "faux positif"
+        },
+        {
+          "doc_id": "MNM-000100",
+          "label": "autre",
+          "type_pdf": "numerique",
+          "score_image": 0.6278,
+          "p_image": 0.6278,
+          "p_texte": 0.0,
+          "erreur": "faux positif"
+        },
+        {
+          "doc_id": "MNM-000102",
+          "label": "autre",
+          "type_pdf": "scan",
+          "score_image": 0.5821,
+          "p_image": 0.5821,
+          "p_texte": 0.0,
+          "erreur": "faux positif"
+        },
+        {
+          "doc_id": "MNM-000103",
+          "label": "autre",
+          "type_pdf": "numerique",
+          "score_image": 0.5373,
+          "p_image": 0.5373,
+          "p_texte": 0.0,
+          "erreur": "faux positif"
+        },
+        {
+          "doc_id": "MNM-000104",
+          "label": "memoire",
+          "type_pdf": "numerique",
+          "score_image": 0.1588,
+          "p_image": 0.1588,
+          "p_texte": 1.0,
+          "erreur": "faux négatif"
         },
         {
           "doc_id": "MNM-000106",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.3943,
+          "p_image": 0.3943,
           "p_texte": 0.0001,
           "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000108",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
-          "p_texte": 0.0001,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000109",
-          "label": "memoire",
-          "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
         },
         {
           "doc_id": "MNM-000110",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.463,
-          "p_image": 0.463,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000112",
-          "label": "memoire",
-          "type_pdf": "scan",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000115",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.297,
+          "p_image": 0.297,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -698,8 +509,8 @@
           "doc_id": "MNM-000117",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.3763,
+          "p_image": 0.3763,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -707,8 +518,8 @@
           "doc_id": "MNM-000118",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.3591,
+          "p_image": 0.3591,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -716,62 +527,35 @@
           "doc_id": "MNM-000124",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
+          "score_image": 0.5592,
+          "p_image": 0.5592,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000125",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
-          "p_texte": 0.0001,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000126",
+          "doc_id": "MNM-000130",
           "label": "memoire",
-          "type_pdf": "scan",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
+          "type_pdf": "numerique",
+          "score_image": 0.1145,
+          "p_image": 0.1145,
           "p_texte": 1.0,
           "erreur": "faux négatif"
         },
         {
-          "doc_id": "MNM-000127",
+          "doc_id": "MNM-000133",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
+          "score_image": 0.1964,
+          "p_image": 0.1964,
           "p_texte": 0.0,
           "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000129",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000134",
-          "label": "memoire",
-          "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
         },
         {
           "doc_id": "MNM-000136",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.5162,
+          "p_image": 0.5162,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -779,71 +563,17 @@
           "doc_id": "MNM-000137",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.2669,
+          "p_image": 0.2669,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000138",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.463,
-          "p_image": 0.463,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000139",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000142",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000143",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000146",
+          "doc_id": "MNM-000144",
           "label": "memoire",
           "type_pdf": "scan",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000147",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000148",
-          "label": "memoire",
-          "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
+          "score_image": 0.1951,
+          "p_image": 0.1951,
           "p_texte": 1.0,
           "erreur": "faux négatif"
         },
@@ -851,8 +581,8 @@
           "doc_id": "MNM-000151",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.565,
+          "p_image": 0.565,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -860,8 +590,8 @@
           "doc_id": "MNM-000152",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
+          "score_image": 0.3549,
+          "p_image": 0.3549,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -869,26 +599,8 @@
           "doc_id": "MNM-000153",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000154",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000155",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.3321,
+          "p_image": 0.3321,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -896,26 +608,44 @@
           "doc_id": "MNM-000156",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
+          "score_image": 0.5533,
+          "p_image": 0.5533,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000157",
+          "doc_id": "MNM-000159",
           "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
-          "p_texte": 0.0001,
+          "type_pdf": "scan",
+          "score_image": 0.7686,
+          "p_image": 0.7686,
+          "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000162",
+          "doc_id": "MNM-000165",
           "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
+          "type_pdf": "numerique",
+          "score_image": 0.6188,
+          "p_image": 0.6188,
+          "p_texte": 0.0,
+          "erreur": "faux positif"
+        },
+        {
+          "doc_id": "MNM-000170",
+          "label": "memoire",
+          "type_pdf": "numerique",
+          "score_image": 0.1627,
+          "p_image": 0.1627,
+          "p_texte": 1.0,
+          "erreur": "faux négatif"
+        },
+        {
+          "doc_id": "MNM-000171",
+          "label": "autre",
+          "type_pdf": "numerique",
+          "score_image": 0.7547,
+          "p_image": 0.7547,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -923,35 +653,8 @@
           "doc_id": "MNM-000172",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000174",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000177",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000179",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.2849,
+          "p_image": 0.2849,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -959,17 +662,8 @@
           "doc_id": "MNM-000181",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000182",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.787,
+          "p_image": 0.787,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -977,17 +671,8 @@
           "doc_id": "MNM-000184",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000186",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.5257,
+          "p_image": 0.5257,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -995,26 +680,26 @@
           "doc_id": "MNM-000187",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.4877,
+          "p_image": 0.4877,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000190",
+          "doc_id": "MNM-000189",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
+          "score_image": 0.6297,
+          "p_image": 0.6297,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000191",
+          "doc_id": "MNM-000192",
           "label": "memoire",
           "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
+          "score_image": 0.1034,
+          "p_image": 0.1034,
           "p_texte": 1.0,
           "erreur": "faux négatif"
         },
@@ -1022,116 +707,35 @@
           "doc_id": "MNM-000193",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.5734,
+          "p_image": 0.5734,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000194",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000195",
+          "doc_id": "MNM-000196",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
+          "score_image": 0.6949,
+          "p_image": 0.6949,
           "p_texte": 0.0,
           "erreur": "faux positif"
+        },
+        {
+          "doc_id": "MNM-000198",
+          "label": "memoire",
+          "type_pdf": "scan",
+          "score_image": 0.1208,
+          "p_image": 0.1208,
+          "p_texte": 1.0,
+          "erreur": "faux négatif"
         },
         {
           "doc_id": "MNM-000200",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000201",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000203",
-          "label": "memoire",
-          "type_pdf": "scan",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000204",
-          "label": "memoire",
-          "type_pdf": "scan",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000205",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000207",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000209",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000210",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000211",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000213",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.3746,
+          "p_image": 0.3746,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1139,8 +743,8 @@
           "doc_id": "MNM-000215",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.3404,
+          "p_image": 0.3404,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1148,8 +752,8 @@
           "doc_id": "MNM-000216",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.4924,
+          "p_image": 0.4924,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1157,17 +761,8 @@
           "doc_id": "MNM-000217",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.4707,
-          "p_image": 0.4707,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000221",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.3586,
+          "p_image": 0.3586,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1175,35 +770,17 @@
           "doc_id": "MNM-000224",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
+          "score_image": 0.4688,
+          "p_image": 0.4688,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000227",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0001,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000229",
-          "label": "memoire",
-          "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000233",
+          "doc_id": "MNM-000226",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.4198,
+          "p_image": 0.4198,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1211,8 +788,8 @@
           "doc_id": "MNM-000234",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.5554,
+          "p_image": 0.5554,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1220,62 +797,8 @@
           "doc_id": "MNM-000235",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000237",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000239",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.463,
-          "p_image": 0.463,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000241",
-          "label": "memoire",
-          "type_pdf": "scan",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000242",
-          "label": "memoire",
-          "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000243",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000247",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.2774,
+          "p_image": 0.2774,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1283,8 +806,8 @@
           "doc_id": "MNM-000250",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.5411,
+          "p_image": 0.5411,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1292,80 +815,62 @@
           "doc_id": "MNM-000256",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.3845,
+          "p_image": 0.3845,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000259",
+          "doc_id": "MNM-000257",
           "label": "memoire",
           "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
+          "score_image": 0.1973,
+          "p_image": 0.1973,
           "p_texte": 1.0,
           "erreur": "faux négatif"
         },
         {
-          "doc_id": "MNM-000260",
-          "label": "autre",
+          "doc_id": "MNM-000258",
+          "label": "memoire",
           "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000261",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
+          "score_image": 0.2561,
+          "p_image": 0.2561,
+          "p_texte": 1.0,
+          "erreur": "faux négatif"
         },
         {
           "doc_id": "MNM-000263",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.476,
+          "p_image": 0.476,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000265",
+          "doc_id": "MNM-000267",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
+          "score_image": 0.4647,
+          "p_image": 0.4647,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000269",
+          "doc_id": "MNM-000274",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
+          "score_image": 0.6253,
+          "p_image": 0.6253,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000276",
+          "doc_id": "MNM-000275",
           "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000277",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
+          "type_pdf": "scan",
+          "score_image": 0.4646,
+          "p_image": 0.4646,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1373,35 +878,8 @@
           "doc_id": "MNM-000280",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000282",
-          "label": "memoire",
-          "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000283",
-          "label": "memoire",
-          "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000287",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
+          "score_image": 0.3946,
+          "p_image": 0.3946,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1409,8 +887,8 @@
           "doc_id": "MNM-000289",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.3352,
+          "p_image": 0.3352,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1418,62 +896,8 @@
           "doc_id": "MNM-000290",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000291",
-          "label": "memoire",
-          "type_pdf": "scan",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000293",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000295",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000296",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000298",
-          "label": "memoire",
-          "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000300",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.6551,
+          "p_image": 0.6551,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1481,26 +905,8 @@
           "doc_id": "MNM-000301",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000302",
-          "label": "memoire",
-          "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000304",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.4508,
+          "p_image": 0.4508,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1508,17 +914,35 @@
           "doc_id": "MNM-000305",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
+          "score_image": 0.3534,
+          "p_image": 0.3534,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000309",
+          "doc_id": "MNM-000306",
+          "label": "autre",
+          "type_pdf": "numerique",
+          "score_image": 0.4396,
+          "p_image": 0.4396,
+          "p_texte": 0.0,
+          "erreur": "faux positif"
+        },
+        {
+          "doc_id": "MNM-000307",
+          "label": "memoire",
+          "type_pdf": "scan",
+          "score_image": 0.0802,
+          "p_image": 0.0802,
+          "p_texte": 1.0,
+          "erreur": "faux négatif"
+        },
+        {
+          "doc_id": "MNM-000312",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
+          "score_image": 0.7613,
+          "p_image": 0.7613,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1526,71 +950,35 @@
           "doc_id": "MNM-000313",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.4385,
+          "p_image": 0.4385,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000315",
-          "label": "autre",
+          "doc_id": "MNM-000318",
+          "label": "memoire",
           "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000316",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000320",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
+          "score_image": 0.2383,
+          "p_image": 0.2383,
+          "p_texte": 1.0,
+          "erreur": "faux négatif"
         },
         {
           "doc_id": "MNM-000322",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
+          "score_image": 0.373,
+          "p_image": 0.373,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000323",
+          "doc_id": "MNM-000325",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000324",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000326",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
+          "score_image": 0.6999,
+          "p_image": 0.6999,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1598,26 +986,26 @@
           "doc_id": "MNM-000328",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.5092,
+          "p_image": 0.5092,
           "p_texte": 0.0001,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000329",
+          "doc_id": "MNM-000332",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
+          "score_image": 0.6586,
+          "p_image": 0.6586,
+          "p_texte": 0.0006,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000330",
+          "doc_id": "MNM-000334",
           "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "type_pdf": "numerique",
+          "score_image": 0.7943,
+          "p_image": 0.7943,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1625,17 +1013,26 @@
           "doc_id": "MNM-000337",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.4714,
+          "p_image": 0.4714,
           "p_texte": 0.0,
           "erreur": "faux positif"
+        },
+        {
+          "doc_id": "MNM-000341",
+          "label": "memoire",
+          "type_pdf": "scan",
+          "score_image": 0.1185,
+          "p_image": 0.1185,
+          "p_texte": 1.0,
+          "erreur": "faux négatif"
         },
         {
           "doc_id": "MNM-000348",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
+          "score_image": 0.3528,
+          "p_image": 0.3528,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1643,44 +1040,26 @@
           "doc_id": "MNM-000349",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.4314,
+          "p_image": 0.4314,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000350",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000351",
+          "doc_id": "MNM-000352",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
+          "score_image": 0.414,
+          "p_image": 0.414,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000354",
+          "doc_id": "MNM-000353",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000355",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.2525,
+          "p_image": 0.2525,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1688,8 +1067,8 @@
           "doc_id": "MNM-000356",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.6386,
+          "p_image": 0.6386,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1697,17 +1076,26 @@
           "doc_id": "MNM-000357",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.3368,
+          "p_image": 0.3368,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000361",
+          "doc_id": "MNM-000358",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.7605,
+          "p_image": 0.7605,
+          "p_texte": 0.0,
+          "erreur": "faux positif"
+        },
+        {
+          "doc_id": "MNM-000359",
+          "label": "autre",
+          "type_pdf": "numerique",
+          "score_image": 0.7107,
+          "p_image": 0.7107,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1715,89 +1103,53 @@
           "doc_id": "MNM-000366",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.509,
+          "p_image": 0.509,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000367",
+          "doc_id": "MNM-000371",
           "label": "memoire",
-          "type_pdf": "scan",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
+          "type_pdf": "numerique",
+          "score_image": 0.1765,
+          "p_image": 0.1765,
           "p_texte": 1.0,
           "erreur": "faux négatif"
         },
         {
-          "doc_id": "MNM-000368",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000369",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000370",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000376",
+          "doc_id": "MNM-000372",
           "label": "memoire",
           "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
+          "score_image": 0.1132,
+          "p_image": 0.1132,
           "p_texte": 1.0,
           "erreur": "faux négatif"
         },
         {
-          "doc_id": "MNM-000382",
+          "doc_id": "MNM-000375",
           "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
+          "type_pdf": "numerique",
+          "score_image": 0.6971,
+          "p_image": 0.6971,
           "p_texte": 0.0,
           "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000384",
-          "label": "memoire",
-          "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000386",
-          "label": "memoire",
-          "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
         },
         {
           "doc_id": "MNM-000388",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.4194,
+          "p_image": 0.4194,
+          "p_texte": 0.0,
+          "erreur": "faux positif"
+        },
+        {
+          "doc_id": "MNM-000389",
+          "label": "autre",
+          "type_pdf": "scan",
+          "score_image": 0.8373,
+          "p_image": 0.8373,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1805,71 +1157,44 @@
           "doc_id": "MNM-000391",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
+          "score_image": 0.3159,
+          "p_image": 0.3159,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000392",
-          "label": "memoire",
+          "doc_id": "MNM-000398",
+          "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
+          "score_image": 0.4248,
+          "p_image": 0.4248,
+          "p_texte": 0.0,
+          "erreur": "faux positif"
         },
         {
           "doc_id": "MNM-000400",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.6224,
+          "p_image": 0.6224,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000403",
-          "label": "memoire",
+          "doc_id": "MNM-000402",
+          "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
+          "score_image": 0.6794,
+          "p_image": 0.6794,
+          "p_texte": 0.0,
+          "erreur": "faux positif"
         },
         {
           "doc_id": "MNM-000404",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000405",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000408",
-          "label": "memoire",
-          "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000410",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.3804,
+          "p_image": 0.3804,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1877,53 +1202,35 @@
           "doc_id": "MNM-000415",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.4707,
-          "p_image": 0.4707,
+          "score_image": 0.3886,
+          "p_image": 0.3886,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000418",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000424",
-          "label": "autre",
+          "doc_id": "MNM-000420",
+          "label": "memoire",
           "type_pdf": "scan",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
+          "score_image": 0.1049,
+          "p_image": 0.1049,
+          "p_texte": 1.0,
+          "erreur": "faux négatif"
         },
         {
-          "doc_id": "MNM-000426",
+          "doc_id": "MNM-000428",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
+          "score_image": 0.5096,
+          "p_image": 0.5096,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000429",
+          "doc_id": "MNM-000430",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000431",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.7855,
+          "p_image": 0.7855,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1931,8 +1238,8 @@
           "doc_id": "MNM-000432",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.4784,
+          "p_image": 0.4784,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1940,17 +1247,8 @@
           "doc_id": "MNM-000433",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000434",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
+          "score_image": 0.4102,
+          "p_image": 0.4102,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -1958,125 +1256,53 @@
           "doc_id": "MNM-000436",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.2633,
+          "p_image": 0.2633,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000438",
-          "label": "memoire",
-          "type_pdf": "scan",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000439",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000442",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000446",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000449",
+          "doc_id": "MNM-000445",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
+          "score_image": 0.6115,
+          "p_image": 0.6115,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000450",
-          "label": "memoire",
-          "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000451",
+          "doc_id": "MNM-000447",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.8565,
+          "p_image": 0.8565,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000452",
-          "label": "memoire",
-          "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
+          "doc_id": "MNM-000448",
+          "label": "autre",
+          "type_pdf": "scan",
+          "score_image": 0.7873,
+          "p_image": 0.7873,
+          "p_texte": 0.0,
+          "erreur": "faux positif"
         },
         {
           "doc_id": "MNM-000455",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
+          "score_image": 0.4049,
+          "p_image": 0.4049,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000456",
-          "label": "memoire",
-          "type_pdf": "scan",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000459",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000462",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000463",
+          "doc_id": "MNM-000458",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4707,
-          "p_image": 0.4707,
+          "score_image": 0.732,
+          "p_image": 0.732,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -2084,8 +1310,8 @@
           "doc_id": "MNM-000464",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
+          "score_image": 0.8912,
+          "p_image": 0.8912,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -2093,134 +1319,62 @@
           "doc_id": "MNM-000466",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
+          "score_image": 0.6561,
+          "p_image": 0.6561,
           "p_texte": 0.0,
           "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000468",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000469",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000474",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000476",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000477",
-          "label": "memoire",
-          "type_pdf": "scan",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
         },
         {
           "doc_id": "MNM-000478",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
+          "score_image": 0.4739,
+          "p_image": 0.4739,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000480",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000481",
+          "doc_id": "MNM-000482",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.8013,
+          "p_image": 0.8013,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000484",
-          "label": "memoire",
-          "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000485",
+          "doc_id": "MNM-000486",
           "label": "memoire",
           "type_pdf": "scan",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
+          "score_image": 0.0821,
+          "p_image": 0.0821,
           "p_texte": 1.0,
           "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000487",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
         },
         {
           "doc_id": "MNM-000488",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.6118,
+          "p_image": 0.6118,
           "p_texte": 0.0,
           "erreur": "faux positif"
+        },
+        {
+          "doc_id": "MNM-000490",
+          "label": "memoire",
+          "type_pdf": "scan",
+          "score_image": 0.2424,
+          "p_image": 0.2424,
+          "p_texte": 1.0,
+          "erreur": "faux négatif"
         },
         {
           "doc_id": "MNM-000494",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000497",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
+          "score_image": 0.5935,
+          "p_image": 0.5935,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -2228,44 +1382,17 @@
           "doc_id": "MNM-000499",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
+          "score_image": 0.3412,
+          "p_image": 0.3412,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000504",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000505",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000508",
+          "doc_id": "MNM-000506",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000510",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
+          "score_image": 0.6789,
+          "p_image": 0.6789,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -2273,17 +1400,17 @@
           "doc_id": "MNM-000513",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
+          "score_image": 0.3925,
+          "p_image": 0.3925,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000516",
+          "doc_id": "MNM-000515",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.7781,
+          "p_image": 0.7781,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -2291,71 +1418,17 @@
           "doc_id": "MNM-000518",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.2759,
+          "p_image": 0.2759,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000521",
+          "doc_id": "MNM-000520",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.463,
-          "p_image": 0.463,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000523",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000526",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000529",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.463,
-          "p_image": 0.463,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000530",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000531",
-          "label": "memoire",
-          "type_pdf": "scan",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000533",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.2521,
+          "p_image": 0.2521,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -2363,8 +1436,8 @@
           "doc_id": "MNM-000534",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.5716,
+          "p_image": 0.5716,
           "p_texte": 0.0001,
           "erreur": "faux positif"
         },
@@ -2372,8 +1445,8 @@
           "doc_id": "MNM-000538",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.3924,
+          "p_image": 0.3924,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -2381,8 +1454,8 @@
           "doc_id": "MNM-000540",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.5074,
+          "p_image": 0.5074,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -2390,35 +1463,26 @@
           "doc_id": "MNM-000541",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.3851,
+          "p_image": 0.3851,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000543",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
+          "doc_id": "MNM-000542",
+          "label": "memoire",
+          "type_pdf": "scan",
+          "score_image": 0.1048,
+          "p_image": 0.1048,
+          "p_texte": 1.0,
+          "erreur": "faux négatif"
         },
         {
-          "doc_id": "MNM-000545",
+          "doc_id": "MNM-000544",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000547",
-          "label": "autre",
-          "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.5543,
+          "p_image": 0.5543,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -2426,53 +1490,26 @@
           "doc_id": "MNM-000549",
           "label": "autre",
           "type_pdf": "scan",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.4402,
+          "p_image": 0.4402,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
         {
-          "doc_id": "MNM-000550",
-          "label": "memoire",
+          "doc_id": "MNM-000552",
+          "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000551",
-          "label": "memoire",
-          "type_pdf": "numerique",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000554",
-          "label": "memoire",
-          "type_pdf": "scan",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
+          "score_image": 0.4858,
+          "p_image": 0.4858,
+          "p_texte": 0.0,
+          "erreur": "faux positif"
         },
         {
           "doc_id": "MNM-000555",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000558",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
+          "score_image": 0.5388,
+          "p_image": 0.5388,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -2480,44 +1517,8 @@
           "doc_id": "MNM-000560",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000561",
-          "label": "memoire",
-          "type_pdf": "scan",
-          "score_image": 0.4589,
-          "p_image": 0.4589,
-          "p_texte": 1.0,
-          "erreur": "faux négatif"
-        },
-        {
-          "doc_id": "MNM-000562",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.463,
-          "p_image": 0.463,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000563",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4617,
-          "p_image": 0.4617,
-          "p_texte": 0.0,
-          "erreur": "faux positif"
-        },
-        {
-          "doc_id": "MNM-000564",
-          "label": "autre",
-          "type_pdf": "scan",
-          "score_image": 0.4628,
-          "p_image": 0.4628,
+          "score_image": 0.4594,
+          "p_image": 0.4594,
           "p_texte": 0.0,
           "erreur": "faux positif"
         },
@@ -2525,21 +1526,40 @@
           "doc_id": "MNM-000567",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.4706,
-          "p_image": 0.4706,
+          "score_image": 0.4682,
+          "p_image": 0.4682,
           "p_texte": 0.0,
           "erreur": "faux positif"
+        },
+        {
+          "doc_id": "MNM-000568",
+          "label": "autre",
+          "type_pdf": "scan",
+          "score_image": 0.8502,
+          "p_image": 0.8502,
+          "p_texte": 0.0,
+          "erreur": "faux positif"
+        },
+        {
+          "doc_id": "MNM-000570",
+          "label": "memoire",
+          "type_pdf": "scan",
+          "score_image": 0.1413,
+          "p_image": 0.1413,
+          "p_texte": 0.9997,
+          "erreur": "faux négatif"
         },
         {
           "doc_id": "MNM-000571",
           "label": "autre",
           "type_pdf": "numerique",
-          "score_image": 0.463,
-          "p_image": 0.463,
+          "score_image": 0.4907,
+          "p_image": 0.4907,
           "p_texte": 0.0,
           "erreur": "faux positif"
         }
       ]
     }
-  }
+  },
+  "branche_image": "mobilenetv3_std_aug"
 }

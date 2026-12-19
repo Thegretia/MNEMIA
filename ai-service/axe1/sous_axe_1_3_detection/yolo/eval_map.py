@@ -23,6 +23,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import CLASSES, iou_xywh, load_annotations, load_json, load_split_ids, save_json  # noqa: E402
 
+from commun.corpus import VERS_MINUSCULES, boite_xywh  # noqa: E402
+
 
 def _matches(gt: dict, preds: list[dict], label: str, iou_thr: float):
     """Renvoie (scores, vrais_positifs, nombre_de_vérités) pour une classe."""
@@ -81,13 +83,24 @@ def best_threshold(scores, tps, n_gt) -> tuple[float, float, float, float]:
     return best
 
 
-def evaluate(annotations: Path, predictions: Path, split: Path | None, iou_thr: float = 0.5):
+def lire_predictions(predictions: Path) -> dict[str, list[dict]]:
+    """predictions.json au contrat de la chaîne (bloc detection) ou ancienne liste -> {doc_id: boîtes internes}."""
+    data = load_json(predictions)
+    if isinstance(data, dict) and "documents" in data:
+        return {d["doc_id"]: [{"label": VERS_MINUSCULES[b["classe"]], "bbox": boite_xywh(b),
+                               "score": b.get("confiance", 1.0)} for b in d.get("detection", {}).get("boites", [])]
+                for d in data["documents"] if "detection" in d}
+    return {p["doc_id"]: p.get("boites", []) for p in data}
+
+
+def evaluate(annotations: Path, predictions: Path, split: Path | None, iou_thr: float = 0.5,
+             split_nom: str | None = None):
     gt = load_annotations(annotations)
+    gt = {k: v for k, v in gt.items() if v.get("boites")}  # page « autre » : aucune vérité à retrouver
     if split:
-        ids = set(load_split_ids(split))
+        ids = set(load_split_ids(split, split_nom))
         gt = {k: v for k, v in gt.items() if k in ids}
-    preds_list = load_json(predictions)
-    preds = {p["doc_id"]: p.get("boites", []) for p in preds_list if p["doc_id"] in gt}
+    preds = {k: v for k, v in lire_predictions(predictions).items() if k in gt}
     manquants = sorted(set(gt) - set(preds))
     par_classe = {}
     for label in CLASSES:
@@ -103,13 +116,14 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--annotations", type=Path, required=True)
     p.add_argument("--predictions", type=Path, required=True)
-    p.add_argument("--split", type=Path)
+    p.add_argument("--split", type=Path, help="splits/<split>.json ou decoupage.json")
+    p.add_argument("--split-nom", default=None, help="avec decoupage.json : entrainement ou validation (défaut)")
     p.add_argument("--iou", type=float, default=0.5)
     p.add_argument("--tune", type=Path, help="écrit les seuils par classe (max F1) dans ce fichier JSON")
     p.add_argument("--out", type=Path, help="écrit le rapport complet en JSON")
     a = p.parse_args()
 
-    r = evaluate(a.annotations, a.predictions, a.split, a.iou)
+    r = evaluate(a.annotations, a.predictions, a.split, a.iou, a.split_nom)
     print(f"Pages évaluées : {r['n_pages']}  (sans prédiction : {len(r['pages_sans_prediction'])})")
     print(f"{'classe':<12}{'AP@0.5':>8}{'vérités':>9}{'seuil':>8}{'P':>6}{'R':>6}{'F1':>6}")
     for label, v in r["par_classe"].items():

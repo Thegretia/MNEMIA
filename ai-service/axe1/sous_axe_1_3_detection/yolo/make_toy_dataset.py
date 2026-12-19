@@ -5,6 +5,7 @@ juste assez réaliste pour vérifier que conversion, entraînement, prédiction 
 
     python make_toy_dataset.py --out /tmp/toy --n 60
 Produit : <out>/pages/*.png, <out>/annotations.json, <out>/splits/{train,val}.json
+Identifiants : MNM-350001 et suivants (plage des jeux jouets, voir commun/corpus.py).
 """
 from __future__ import annotations
 
@@ -17,6 +18,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import save_json  # noqa: E402
+
+from commun.corpus import PLAGE_JOUET, doc_id_de_numero  # noqa: E402
 
 W, H = 827, 1170  # A4 à 100 dpi : léger pour un test rapide
 NOMS = ["NGONO", "TCHOUA", "MBARGA", "FOTSO", "KAMGA", "ESSOMBA", "NJOYA", "ABENA", "DJOUMESSI", "NANA"]
@@ -101,7 +104,7 @@ def main() -> None:
     (a.out / "pages").mkdir(parents=True, exist_ok=True)
     ann, ids = [], []
     for i in range(a.n):
-        doc_id = f"TOY_M_{i:04d}"
+        doc_id = doc_id_de_numero(PLAGE_JOUET[0] + i)
         img, boites = page(rng)
         img.save(a.out / "pages" / f"{doc_id}.png")
         ann.append({"doc_id": doc_id, "largeur": W, "hauteur": H, "boites": boites})

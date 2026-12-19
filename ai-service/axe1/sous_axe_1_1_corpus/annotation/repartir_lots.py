@@ -2,14 +2,14 @@
 """Répartit les couvertures en lots d'annotation et génère le registre d'assignation (Jour 2) - v2.
 
 Usage (cas du lot60b : 4 annotateurs de 1.3, Kono contrôleur, 1er lot entièrement doublé) :
-  python repartir_lots.py --covers pages/ --strip-suffix "_SCAN_p001" \
+  python repartir_lots.py --covers pages/ \
       --annotateurs "TCHAKOENG,TCHATCHOUANG,DILANGUE,DJONTU" --controleur KONO \
       --taille-lot 15 --lot-double LOT01 --double 0.10 --seed 42 --date 2026-12-17 \
       --out registre_lots.csv
 
 - mélange reproductible (graine), lots de taille fixe, attribution tournante aux annotateurs ;
-- --strip-suffix : retire un suffixe du nom de fichier pour obtenir le document_id du contrat
-  (ex. SYN-MEM-0001_SCAN_p001.jpg -> SYN-MEM-0001) ;
+- document_id : l'identifiant de la chaîne lu dans le nom de l'image (MNM-702001_p1.png -> MNM-702001) ;
+  une image sans identifiant arrête le script (renommer d'abord avec renommer_vers_doc_id.py) ;
 - --lot-double : lot(s) entièrement doublement annotés (échantillon contrôlé du Jour 2) ;
 - --double : fraction supplémentaire tirée au hasard dans les AUTRES lots (défaut 0.10) ;
 - --controleur : personne qui fait la 2e annotation de toutes les pages doublées (sinon : un
@@ -20,7 +20,11 @@ Usage (cas du lot60b : 4 annotateurs de 1.3, Kono contrôleur, 1er lot entièrem
 import argparse
 import csv
 import random
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from commun.corpus import doc_id_depuis_nom
 
 COLS = ["lot_id", "document_id", "image_file", "annotateur", "date_attribution", "double_annotation",
         "controleur", "statut", "zones_absentes", "nb_corrections", "commentaires"]
@@ -34,7 +38,6 @@ def main():
     ap.add_argument("--taille-lot", type=int, default=20)
     ap.add_argument("--lot-double", default="", help="ex. LOT01 ou LOT01,LOT02")
     ap.add_argument("--double", type=float, default=0.10, help="fraction doublée hors --lot-double (défaut 0.10)")
-    ap.add_argument("--strip-suffix", default="", help="suffixe retiré du nom de fichier pour obtenir document_id")
     ap.add_argument("--test-ids", default="", help="fichier test.txt : ces documents sont EXCLUS des lots (réservés à 1.1) et listés dans <sortie>_test_reserve.csv")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--date", required=True)
@@ -51,8 +54,13 @@ def main():
     if not imgs:
         raise SystemExit(f"ERREUR : aucune image dans {a.covers}")
 
+    sans_id = [i.name for i in imgs if doc_id_depuis_nom(i.name) is None]
+    if sans_id:
+        raise SystemExit(f"ERREUR : {len(sans_id)} image(s) sans identifiant MNM-XXXXXX (ex. {sans_id[0]}) ; "
+                         "les renommer avec renommer_vers_doc_id.py")
+
     def doc_id_de(img):
-        return img.stem[:-len(a.strip_suffix)] if a.strip_suffix and img.stem.endswith(a.strip_suffix) else img.stem
+        return doc_id_depuis_nom(img.name)
 
     reserves = []
     if a.test_ids:

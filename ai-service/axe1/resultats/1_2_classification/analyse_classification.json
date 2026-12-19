@@ -122,6 +122,66 @@
         "ic_haut": 1.7447460676541482
       }
     },
+    "mobilenetv3_std_aug": {
+      "auc_cv": {
+        "n": 15,
+        "moyenne": 0.8673172000000001,
+        "ecart_type": 0.028493034342248827,
+        "ic_bas": 0.8515382835180888,
+        "ic_haut": 0.8830961164819114
+      },
+      "precision_moyenne_cv": {
+        "n": 15,
+        "moyenne": 0.8622471333333334,
+        "ecart_type": 0.03953912421507637,
+        "ic_bas": 0.8403510961733835,
+        "ic_haut": 0.8841431704932832
+      },
+      "auc_temporel": {
+        "n": 3,
+        "moyenne": 0.8254146666666666,
+        "ecart_type": 0.030474757133295314,
+        "ic_bas": 0.7497111732154154,
+        "ic_haut": 0.9011181601179179
+      },
+      "courbe_apprentissage": {
+        "0.25": {
+          "n": 5,
+          "moyenne": 0.5000408000000001,
+          "ecart_type": 0.10231149694291451,
+          "ic_bas": 0.3730042976436486,
+          "ic_haut": 0.6270773023563515
+        },
+        "0.5": {
+          "n": 5,
+          "moyenne": 0.5084828,
+          "ecart_type": 0.0961484853635251,
+          "ic_bas": 0.38909868724228935,
+          "ic_haut": 0.6278669127577107
+        },
+        "1.0": {
+          "n": 15,
+          "moyenne": 0.8673172000000001,
+          "ecart_type": 0.028493034342248827,
+          "ic_bas": 0.8515382835180888,
+          "ic_haut": 0.8830961164819114
+        }
+      },
+      "temps_entrainement_s": {
+        "n": 15,
+        "moyenne": 243.6008,
+        "ecart_type": 6.843047527026452,
+        "ic_bas": 239.81124659148162,
+        "ic_haut": 247.39035340851837
+      },
+      "temps_inference_ms_par_doc": {
+        "n": 15,
+        "moyenne": 2.71774,
+        "ecart_type": 0.5123666834267373,
+        "ic_bas": 2.434000788205463,
+        "ic_haut": 3.0014792117945372
+      }
+    },
     "pixels_lr": {
       "auc_cv": {
         "n": 15,
@@ -255,6 +315,12 @@
       "difference_moyenne": -0.2730888,
       "t": -7.725424589873124,
       "p": 2.0514902226313335e-06
+    },
+    "mobilenetv3_std_aug_contre_pixels_lr": {
+      "n": 15,
+      "difference_moyenne": 0.01170159999999995,
+      "t": 0.5114768922005376,
+      "p": 0.6169887684432546
     }
   },
   "branches_retenues": {
@@ -263,7 +329,7 @@
   },
   "fusion": {
     "plan": {
-      "image": "mobilenetv3",
+      "image": "mobilenetv3_std_aug",
       "texte": "gru",
       "meilleure_branche": "gru",
       "moyenne_ponderee": {
@@ -299,16 +365,16 @@
       "retenue": "branche_seule:gru",
       "poids_image": 0.0,
       "seuil": 0.5019028333333334,
-      "seuil_image_seule": 0.28186316666666666,
+      "seuil_image_seule": 0.06113316666666666,
       "image_seule_hors_pli": {
-        "rappel": 0.9911504424778761,
-        "precision": 0.47058823529411764,
-        "f1": 0.6381766381766383,
-        "exactitude": 0.4816326530612245,
-        "vp": 224,
-        "fp": 252,
-        "fn": 2,
-        "vn": 12
+        "rappel": 0.9026548672566371,
+        "precision": 0.6163141993957704,
+        "f1": 0.732495511669659,
+        "exactitude": 0.6959183673469388,
+        "vp": 204,
+        "fp": 127,
+        "fn": 22,
+        "vn": 137
       },
       "hors_pli_au_seuil": {
         "rappel": 1.0,

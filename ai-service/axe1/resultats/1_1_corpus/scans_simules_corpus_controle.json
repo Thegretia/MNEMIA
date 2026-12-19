@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-18",
+  "commande": "simuler_scans.py --corpus --n 20 --seed 2026 (dpi_rendu 150)",
+  "version_outil": "1.1",
+  "n_scans": 20,
+  "refuses": 0,
+  "repartition_niveaux": {
+    "leger": 11,
+    "moyen": 6,
+    "fort": 3
+  },
+  "identifiants": {
+    "sources": [
+      "MNM-000003",
+      "MNM-000008",
+      "MNM-000078",
+      "MNM-000089",
+      "MNM-000091",
+      "MNM-000099",
+      "MNM-000105",
+      "MNM-000209",
+      "MNM-000232",
+      "MNM-000274",
+      "MNM-000296",
+      "MNM-000302",
+      "MNM-000410",
+      "MNM-000433",
+      "MNM-000449",
+      "MNM-000496",
+      "MNM-000505",
+      "MNM-000514",
+      "MNM-000552",
+      "MNM-000560"
+    ],
+    "scans": [
+      "MNM-500003",
+      "MNM-500008",
+      "MNM-500078",
+      "MNM-500089",
+      "MNM-500091",
+      "MNM-500099",
+      "MNM-500105",
+      "MNM-500209",
+      "MNM-500232",
+      "MNM-500274",
+      "MNM-500296",
+      "MNM-500302",
+      "MNM-500410",
+      "MNM-500433",
+      "MNM-500449",
+      "MNM-500496",
+      "MNM-500505",
+      "MNM-500514",
+      "MNM-500552",
+      "MNM-500560"
+    ],
+    "regle": "numéro source + 500000"
+  },
+  "verifier_scans": {
+    "conforme": true,
+    "nb_ok": 20
+  },
+  "contrats": {
+    "documents.json": "valide",
+    "annotations.json": "valide"
+  },
+  "controle_boites": {
+    "detecteur": "HeuristiqueMiseEnPage (chaîne v0.5.0)",
+    "pages_memoire": 8,
+    "map50": 1.0,
+    "ap_par_classe": {
+      "THEME": 1.0,
+      "AUTEURS": 1.0,
+      "ENCADRANTS": 1.0,
+      "ANNEE": 1.0
+    }
+  },
+  "test_scelle_utilise": false
+}

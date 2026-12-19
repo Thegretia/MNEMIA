@@ -21,6 +21,7 @@ import torch
 
 from commun.config import Configuration, charger_configuration
 from commun.contrats import COLONNES_CATALOGUE, SEPARATEUR_PERSONNES, VERSION_CONTRAT
+from commun.corpus import RegistreIdentifiants
 from commun.fichiers_json import ecrire_json
 from commun.hachage import sha256_fichier
 from commun.journalisation import configurer_journal
@@ -196,9 +197,17 @@ def ligne_catalogue(extraction: dict[str, Any], type_pdf: str) -> dict[str, str]
 
 
 def executer(
-    chemins: list[Path], sortie: Path, config: Configuration, version: str | None = None, alimenter_file: bool = True
+    chemins: list[Path],
+    sortie: Path,
+    config: Configuration,
+    version: str | None = None,
+    alimenter_file: bool = True,
+    registre: RegistreIdentifiants | None = None,
 ) -> dict[str, Any]:
-    """Traite les PDF et écrit les trois sorties du contrat ; le test scellé n'alimente jamais la file."""
+    """Traite les PDF et écrit les trois sorties du contrat ; le test scellé n'alimente jamais la file.
+
+    Identifiant : lu dans le nom du fichier (MNM-XXXXXX) ; un PDF sans identifiant reçoit celui du registre
+    privé des documents réels si ``registre`` est donné, sinon il est rejeté dans erreurs.json."""
     torch.set_num_threads(1)
     file = config.chemin_boucle("file_verification") if alimenter_file else None
     modeles = charger_version(config, version)
@@ -210,7 +219,9 @@ def executer(
             journal.info("%s traité en %.2f s CPU", doc_id, resultat["temps_cpu_s"])
             return resultat
 
-        resultats, erreurs = traiter_lot(chemins, traiter, journal.error)
+        resultats, erreurs = traiter_lot(chemins, traiter, journal.error, registre)
+    if registre is not None:
+        registre.enregistrer()
     ecrire_json(sortie / "erreurs.json", {"documents_en_erreur": len(erreurs), "erreurs": erreurs})
     predictions = {
         "version_contrat": VERSION_CONTRAT,
@@ -250,9 +261,13 @@ def main() -> None:
     analyseur.add_argument("--entree", type=Path, required=True)
     analyseur.add_argument("--sortie", type=Path, required=True)
     analyseur.add_argument("--version", default=None)
+    analyseur.add_argument(
+        "--registre", type=Path, default=None, help="registre privé des documents réels : numérote les PDF dont le nom n'est pas MNM-XXXXXX"
+    )
     arguments = analyseur.parse_args()
     chemins = sorted(arguments.entree.glob("*.pdf")) if arguments.entree.is_dir() else [arguments.entree]
-    executer(chemins, arguments.sortie, charger_configuration(), arguments.version)
+    registre = RegistreIdentifiants(arguments.registre) if arguments.registre else None
+    executer(chemins, arguments.sortie, charger_configuration(), arguments.version, registre=registre)
 
 
 if __name__ == "__main__":

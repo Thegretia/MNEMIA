@@ -57,6 +57,10 @@ Reprise des tâches J3 à J5 de DASSI (branche `axe1/1.1-dassi-reprise-j3-j5`) :
 - `integration_recette/reference_recette.py` (recette) : référence figée de la recette (`resultats/recette/reference_recette.json`) et contrôle des conditions d'ouverture du test scellé sans l'ouvrir, avec sa documentation et ses tests.
 - Intégration (auteur `aurelien-sema`) : noms de classes comparés sous leur forme canonique (`THEME` = `titre`) dans le contrôle et dans `yolo/detecteur.py`, qui refusait les poids entraînés sur l'export de la chaîne ; configuration de détection figée et contrôle exécutés sur le corpus (VALIDE, 181 + 45) ; référence de recette régénérée ; contrôle avant ouverture du 18/12 : NON PRET (archive d'origine, promotion).
 
+Rescellement du test synthétique (branche `axe1/1.1-linamou-rescellement`) :
+
+- `sous_axe_1_1_corpus/scelle/test_scelle_v1.sha256`, `resultats/1_1_corpus/bilan_decoupage.json` et `docs/fiche_donnees.md` portent l'empreinte de l'archive régénérée le 19/12 ; décision D13 du journal ; trace dans `resultats/1_1_corpus/rescellement_20261219.json`.
+
 Outillage et documentation :
 
 - `README.md`, `CONTRIBUTING.md`, ce `CHANGELOG.md` et l'index `docs/README.md` de l'axe ; `ai-service/README.md`.

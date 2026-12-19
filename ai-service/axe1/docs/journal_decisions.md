@@ -159,3 +159,15 @@ Choix : rendu limité aux deux premières pages pour la classification et la dé
 Vérification : sur le corpus synthétique (au plus 5 pages), l'extraction de bout en bout donne la même exactitude avant et après le changement, 0,951 sur 225 champs, avec des résultats identiques champ par champ.
 
 Risque : un résumé placé après la dixième page n'est pas trouvé. La part de résumés trouvés sera relevée sur la partie développement des vrais mémoires.
+
+## D13 Rescellement du test synthétique
+
+Contexte : l'archive scellée le 16 décembre (empreinte 055aa314671a6f0b9f9ec68d7827538cca9b63c10adc18266f0a1d9a16de62e9, 220 200 960 octets) est introuvable : elle n'est ni chez le responsable d'axe, ni chez LINAMOU, ni sur le Drive. Le test n'a jamais été ouvert. La recette exige une archive dont l'empreinte est publiée.
+
+Mesures : deux régénérations du corpus avec la graine globale 20261216 ont donné la même sélection et la même taille d'archive, mais des empreintes différentes de l'originale et entre elles : 7c6db393…6a5c (ordinateur du responsable, 18 décembre, voir `validation_j1.md`) et 766953742b59c4b78a8e9a5399743b142ead41ea8fec15768d7139129dcfa47f (Colab, 19 décembre, code du 17 décembre, dates de création des PDF de scan non figées). Pour cette dernière : 572 documents, 82 dans le test, 490 dans le développement ; le test régénéré est égal au complément du développement d'origine et ne recoupe pas le développement ; dans `bilan_decoupage.json`, seule l'empreinte diffère. La trace est dans `resultats/1_1_corpus/rescellement_20261219.json`.
+
+Choix : resceller avec l'empreinte de l'archive régénérée sur Colab, par décision du responsable d'axe prise en revue de la pull request qui publie ce changement. L'archive est conservée hors du dépôt, avec accès limité, et n'est plus régénérée : la sortie dépend des versions des bibliothèques de rendu. La recette se fait sur cette archive. Le commit qui publie l'empreinte précède toute évaluation sur le test.
+
+Limites : l'identité octet pour octet des 82 documents avec ceux de l'archive d'origine n'est pas démontrée. La nouvelle empreinte n'existait pas au moment des entraînements ; la garantie que le test n'a servi à aucun réglage repose sur la disjonction des identifiants, sur les effectifs identiques et sur l'historique du dépôt, pas sur une preuve cryptographique antérieure. Deux régénérations sur deux machines ayant déjà donné deux empreintes, la reproductibilité de l'archive d'une machine à l'autre n'est pas acquise. L'archive de Colab contient les dates de sa propre génération (Pillow écrit CreationDate et ModDate avec l'heure courante) : son empreinte ne se reproduira pas, et seul le fichier conservé fait foi.
+
+Alternative écartée : attendre la découverte de l'archive d'origine, qui bloquait la recette du 20 décembre.

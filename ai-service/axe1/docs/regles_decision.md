@@ -81,3 +81,15 @@ Ajout du 16 décembre 2026, avant toute mesure d'extraction. Grille : 0 ; 0,0
 | Comparaison OCR | 1 h |
 
 Une expérience qui dépasse son budget est arrêtée ; le protocole réduit effectivement exécuté est décrit dans le journal de décisions.
+
+## 10 Remise à l'endroit des pages tournées
+
+Ajout du 19 décembre 2026, avant toute mesure. Contexte : sur les vrais mémoires, des couvertures photographiées ou scannées sont tournées de 90 degrés, et Tesseract n'y lit rien. Option évaluée : détection d'orientation de Tesseract (OSD, `--psm 0`) puis rotation de la page avant la classification, la détection et l'OCR, pour les PDF scannés seulement. Référence : aucune rotation (version figée v0.5.0).
+
+Protocole : 40 couvertures de mémoires scannés du développement synthétique, tirées avec la graine globale + 2, chacune présentée sous les quatre rotations 0, 90, 180 et 270 degrés, soit 160 images. Le seuil de confiance de l'OSD est fixé à 2,0 avant la mesure et n'est pas réglé ; la courbe selon le seuil est publiée à titre descriptif seulement.
+
+Critères, mesurés au seuil fixé : (a) part des images tournées (90, 180, 270) remises exactement à l'endroit ; (b) part des images droites (0) tournées à tort ; (c) temps CPU ajouté par page.
+
+Règle : la remise à l'endroit entre dans un candidat de version si la borne basse de l'intervalle de Wilson à 95 % de (a) dépasse 0,90, si la borne haute de l'intervalle de Wilson à 95 % de (b) reste sous 0,10, et si (c) reste sous 2 s par page. Sinon la version figée reste sans rotation. Son effet sur les vrais mémoires est mesuré ensuite sur leur partie développement, sans modifier ce seuil.
+
+Budget : 30 min de calcul.

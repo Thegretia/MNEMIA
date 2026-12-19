@@ -16,6 +16,8 @@ Chaque pull request de l'axe ajoute au moins une ligne dans la section « Non pu
 - Travaux hors chaîne alignés sur le corpus de la chaîne (le 18/12, auteur `aurelien-sema`) : index du classifieur sur les 490 documents du développement ; pipeline image identifié par le nom de fichier, mode `--corpus` et forme portrait 320 x 224 ; branche MobileNetV3 lisant le corpus, sous-commande `cv` au protocole de `experiences.py` ; scans simulés en `MNM-5xxxxx` à `MNM-8xxxxx` avec manifeste et annotations au contrat ; `yolo/` lisant le contrat et `decoupage.json` et écrivant `predictions.json` au contrat ; contrôle de la normalisation GRU sur les 392 textes d'entraînement.
 - Branche `noumedem-entrainement-mnm` (sous-axe `1.2`, auteur : voir `git log`) : choix du checkpoint par AUC de validation, notebook d'entraînement sur le corpus MNM (AUC 0,930 au pli 0, époque choisie sur ce pli).
 
+- Branche `axe1/1.1-dassi-splits` (sous-axe `1.1`, autrice : voir `git log`, Git `Riostelle-Delaure`) : procédure des splits et du test scellé, liste de contrôle et `sous_axe_1_1_corpus/splits_dassi/generer_splits_mnemia.py` ; intégration (auteur `aurelien-sema`) : entrées au contrat (`documents.json`, `MNM-`, `groupe`), proportions de `configs/axe1.yaml`, archive tar déterministe comme `decoupage.py`, sortie refusée dans le dépôt, 9 tests, essai sur le développement.
+
 ### Modifié
 
 - Identifiants `DOC-`, `SYN_M_`, `TOY_M_` et suffixe `_SCAN` retirés des modules du corpus synthétique ; `tests/test_construire_index.py` remplacé par `tests/test_corpus_mnm.py`.

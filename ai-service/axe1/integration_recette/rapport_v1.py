@@ -221,8 +221,24 @@ def section_extraction(r: Rapport) -> None:
     )
 
 
+def _version(config: Any) -> str:
+    return "v" + str(config.section("projet")["version"]).removeprefix("v")
+
+
+def _mesure_o5(config: Any) -> dict[str, Any]:
+    """Mesure O5 de la version de la configuration si elle existe, sinon la mesure de référence."""
+    propre = RESULTATS / "recette" / f"mesure_o5_validation_{_version(config)}.json"
+    return lire_json(propre if propre.exists() else RESULTATS / "recette" / "mesure_o5_validation.json")
+
+
+def _decision_v1() -> bool:
+    """Vrai si le contenu de v1.0 est consigné au journal (entrée D18)."""
+    journal_decisions = RACINE_AXE1 / "docs" / "journal_decisions.md"
+    return journal_decisions.exists() and "\n## D18 " in journal_decisions.read_text(encoding="utf-8")
+
+
 def section_integration(r: Rapport, config: Any) -> None:
-    o5 = lire_json(RESULTATS / "recette" / "mesure_o5_validation.json")
+    o5 = _mesure_o5(config)
     r.h1("6 Intégration, boucle contrôlée et versions")
     r.para(
         "La commande « python -m integration_recette.pipeline » traite un dossier de PDF et écrit predictions.json, "
@@ -236,15 +252,23 @@ def section_integration(r: Rapport, config: Any) -> None:
     g = o5["global_s_par_page"]
     r.para(
         f"Temps (O5) : {v(g['moyenne'], 2)} s CPU par page en moyenne (IC {v(g['ic_bas'], 2)} à {v(g['ic_haut'], 2)}, maximum "
-        f"{v(o5['global_s_par_page_max'], 2)} s, n = {o5['n_documents']} documents) sur {o5['processeurs_logiques']} processeurs "
-        "logiques, pour un plafond de 30 s ; la remise à l'endroit ajoute environ 0,2 s par page scannée."
+        f"{v(o5['global_s_par_page_max'], 2)} s, n = {o5['n_documents']} documents, version {o5['version']}) sur "
+        f"{o5['processeurs_logiques']} processeurs logiques, pour un plafond de 30 s ; la remise à l'endroit ajoute environ "
+        "0,2 s par page scannée."
     )
-    r.para(
-        f"Version de travail : {config.section('projet')['version']}. Deux contenus de v1.0 sont prêts, testés de bout en bout "
-        "et soumis au "
-        "responsable d'axe : la paire de la règle (TF-IDF et pixels, poids de v0.5.0) et la paire du plan (GRU et MobileNetV3 "
-        "en transfert, exigée par le noyau de l'énoncé, sans perte mesurée). L'étiquette v1.0 est posée sur l'option retenue."
-    )
+    manifeste = RACINE_AXE1 / "modeles_publies" / _version(config) / "version.json"
+    if _decision_v1() and manifeste.exists():
+        r.para(
+            f"Version publiée : {_version(config)}, {lire_json(manifeste)['origine']}. Le choix de ce contenu est consigné dans "
+            "l'entrée D18 du journal, avec sa raison, ses mesures et le nom de la personne qui l'a pris. L'étiquette v1.0 est "
+            "posée sur cette version après l'ouverture unique du test scellé."
+        )
+    else:
+        r.para(
+            f"Version de travail : {_version(config)}. Deux contenus de v1.0 sont prêts, testés de bout en bout et soumis au "
+            "responsable d'axe : la paire de la règle (TF-IDF et pixels, poids de v0.5.0) et la paire du plan (GRU et "
+            "MobileNetV3 en transfert, exigée par le noyau de l'énoncé, sans perte mesurée)."
+        )
 
 
 def _intervalle(bornes: list[float], decimales: int = 3) -> str:
@@ -319,11 +343,11 @@ def section_reelles(r: Rapport) -> None:
     )
 
 
-def section_objectifs(r: Rapport) -> None:
+def section_objectifs(r: Rapport, config: Any) -> None:
     fusion = lire_json(RESULTATS / "1_2_classification" / "analyse_classification.json")["fusion"]["regle"]
     detection = lire_json(RESULTATS / "1_3_detection" / "comparaison_detecteurs.json")
     bout = lire_json(RESULTATS / "1_4_extraction" / "bout_en_bout_validation.json")
-    o5 = lire_json(RESULTATS / "recette" / "mesure_o5_validation.json")
+    o5 = _mesure_o5(config)
     # Garde le titre avec son tableau.
     r.elements.append(CondPageBreak(6 * cm))
     r.h1("8 Objectifs de recette et suite")
@@ -341,7 +365,7 @@ def section_objectifs(r: Rapport) -> None:
     )
     r.liste(
         [
-            "Validation de D13 (rescellement) et choix du contenu de v1.0 par le responsable d'axe.",
+            "Validation de D13 (rescellement) par le responsable d'axe" + ("." if _decision_v1() else " et choix du contenu de v1.0."),
             "Ouverture unique du test scellé sur la version figée, avec le nom de la personne qui l'autorise, puis catalogue.csv "
             "du test scellé et étiquette v1.0.",
             "Évaluation des vrais mémoires : annotation à l'aveugle, mesure sur la partie développement, lot scellé réel une fois.",
@@ -361,7 +385,7 @@ def construire(sortie: Path) -> Path:
     section_extraction(r)
     section_integration(r, config)
     section_reelles(r)
-    section_objectifs(r)
+    section_objectifs(r, config)
     sortie.parent.mkdir(parents=True, exist_ok=True)
     r.ecrire(sortie)
     return sortie

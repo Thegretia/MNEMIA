@@ -94,7 +94,9 @@ def test_pipeline_sans_registre_charge_la_version_publiee(tmp_path: Path, monkey
     monkeypatch.setenv("MNEMIA_AXE1_DONNEES", str(tmp_path))
     config = charger_configuration()
     entree, racine = pipeline.entree_de_version(config, None, "auto")
-    assert racine == RACINE_PUBLIEE and entree["version"] == "v0.5.0"
+    # La version chargée par défaut est celle de la configuration (projet.version), publiée dans modeles_publies.
+    attendue = "v" + str(config.section("projet")["version"]).removeprefix("v")
+    assert racine == RACINE_PUBLIEE and entree["version"] == attendue
     with pytest.raises(RuntimeError):
         pipeline.entree_de_version(config, None, "registre")
     with pytest.raises(ValueError):

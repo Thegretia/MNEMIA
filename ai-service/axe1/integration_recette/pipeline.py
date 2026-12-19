@@ -175,7 +175,11 @@ def traiter_document(
     score_image: float | None = None
     if chemins_pages:
         vignette = image_couverture(chemins_pages[0])[None, ...]
-        score_image = float(modeles.image.predire(vignette, [texte])[0])
+        if hasattr(modeles.image, "predire_chemins"):  # branche en transfert : lit la page en couleur
+            brut = float(modeles.image.predire_chemins([chemins_pages[0]])[0])
+            score_image = None if np.isnan(brut) else brut
+        else:
+            score_image = float(modeles.image.predire(vignette, [texte])[0])
     score_texte: float | None = None
     if texte_exploitable(texte, LONGUEUR_MIN_TEXTE):
         score_texte = float(modeles.texte.predire(vignette if vignette is not None else np.zeros((1, 1, 1)), [texte])[0])

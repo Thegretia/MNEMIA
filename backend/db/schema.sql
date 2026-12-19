@@ -240,17 +240,23 @@ CREATE TABLE document_sources (
 	storage_key VARCHAR(512) NOT NULL, 
 	is_temporary BOOLEAN NOT NULL, 
 	expires_at TIMESTAMP WITH TIME ZONE, 
+	version INTEGER DEFAULT '1' NOT NULL, 
+	replaces_id UUID, 
 	id UUID NOT NULL, 
 	created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL, 
 	updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL, 
 	CONSTRAINT pk_document_sources PRIMARY KEY (id), 
 	CONSTRAINT ck_document_sources_file_size_limit CHECK (size_bytes >= 0 AND size_bytes <= 52428800), 
+	CONSTRAINT ck_document_sources_version_positive CHECK (version >= 1), 
 	CONSTRAINT fk_document_sources_memory_id_memories FOREIGN KEY(memory_id) REFERENCES memories (id) ON DELETE SET NULL, 
 	CONSTRAINT fk_document_sources_uploaded_by_id_users FOREIGN KEY(uploaded_by_id) REFERENCES users (id) ON DELETE RESTRICT, 
 	CONSTRAINT ck_document_sources_document_kind CHECK (kind IN ('memory_pdf', 'cover_image', 'search_page')), 
 	CONSTRAINT ck_document_sources_document_status CHECK (status IN ('received', 'ready', 'rejected', 'archived')), 
-	CONSTRAINT uq_document_sources_storage_key UNIQUE (storage_key)
+	CONSTRAINT uq_document_sources_storage_key UNIQUE (storage_key), 
+	CONSTRAINT fk_document_sources_replaces_id_document_sources FOREIGN KEY(replaces_id) REFERENCES document_sources (id) ON DELETE SET NULL
 );
+
+CREATE INDEX ix_document_sources_replaces ON document_sources (replaces_id);
 
 CREATE INDEX ix_document_sources_memory ON document_sources (memory_id);
 

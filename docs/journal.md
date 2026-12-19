@@ -48,3 +48,25 @@ La spécification fixe des listes ; ces ajouts en sont des déclinaisons minimes
 | P2 | Une fiche publiée a toujours un thème : contrôle à l'approbation et contrainte en base | à valider |
 | P3 | Une seule normalisation des noms, celle de la recherche. « Jean-Paul » était enregistré `jean-paul` mais recherché `jean paul`. La migration corrige les noms existants | à valider |
 | P4 | Deux homonymes parfaits partagent la même personne : le nom est la seule information lue sur la page de garde | à valider |
+
+## Stockage privé des PDF (19/12/2026)
+
+Périmètre : stockage privé, consultation sécurisée, remplacement et gestion des références ; tout accès à un fichier vérifie les autorisations. Détail des routes : `docs/api.md`.
+
+| # | Décision | Statut |
+|---|---|---|
+| S1 | Fichiers sur disque privé (`STORAGE_ROOT`) sous clé opaque ; la base garde clé, taille et SHA-256 (§6.2) | à valider |
+| S2 | La lecture du PDF réutilise `memory_access.check_access` : une seule règle pour recherche, PDF et chatbot | à valider |
+| S3 ⚠ | Fiche non publiée : `404` pour un non-personnel (existence non révélée) ; confidentiel ou embargo : `403` avec message | à valider |
+| S4 ⚠ | Non-personnel : seul un PDF `ready` est servi, comme `pdf_url` de la recherche | à valider |
+| S5 | Un remplacement ne supprime jamais l'ancien fichier (§9.6) ; restauration réservée à `administrator` (RG07) | à valider |
+| S6 | Intégrité (taille + SHA-256) vérifiée avant chaque diffusion, avec cache tant que le fichier n'a pas changé | à valider |
+| S7 | Migration `0004_document_versions` : colonnes `version` et `replaces_id` sur `document_sources` | à valider |
+
+### Point à arbitrer
+
+- ⚠ **Dernier jour d'embargo.** D3 indique « jour de `embargo_until` : encore sous embargo », mais `check_access` (`embargo_until <= today`) autorise la lecture dès ce jour. La recherche et le PDF ne sont donc pas d'accord ce jour-là. Le PDF suit `check_access` pour garder une seule règle ; à corriger dans `check_access` si D3 est validée.
+
+### Mesure
+
+`pytest backend/tests` sous SQLite : 146 réussis (dont 10 du stockage), 84 ignorés (tests PostgreSQL, sans `TEST_DATABASE_URL`).

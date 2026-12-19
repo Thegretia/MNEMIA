@@ -33,8 +33,10 @@ class DocumentSource(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "document_sources"
     __table_args__ = (
         CheckConstraint("size_bytes >= 0 AND size_bytes <= 52428800", name="file_size_limit"),
+        CheckConstraint("version >= 1", name="version_positive"),
         Index("ix_document_sources_sha256", "sha256"),
         Index("ix_document_sources_memory", "memory_id"),
+        Index("ix_document_sources_replaces", "replaces_id"),
     )
 
     memory_id: Mapped[UUID | None] = mapped_column(
@@ -58,8 +60,17 @@ class DocumentSource(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     storage_key: Mapped[str] = mapped_column(String(512), nullable=False, unique=True)
     is_temporary: Mapped[bool] = mapped_column(nullable=False, default=False)
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Versionnement : un remplacement crée une nouvelle ligne qui pointe vers l'ancienne,
+    # archivée mais conservée (dossier de conception §9.6).
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
+    replaces_id: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("document_sources.id", ondelete="SET NULL"), nullable=True
+    )
 
     memory: Mapped[Memory | None] = relationship(back_populates="documents")
+    replaces: Mapped[DocumentSource | None] = relationship(
+        remote_side="DocumentSource.id", foreign_keys=[replaces_id]
+    )
     uploaded_by: Mapped[User] = relationship(
         back_populates="uploaded_documents", foreign_keys=[uploaded_by_id]
     )

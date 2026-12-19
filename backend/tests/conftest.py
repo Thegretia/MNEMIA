@@ -42,15 +42,19 @@ class SyncASGIClient:
     def patch(self, url: str, **kwargs):
         return self.request("PATCH", url, **kwargs)
 
+    def put(self, url: str, **kwargs):
+        return self.request("PUT", url, **kwargs)
+
     def close(self) -> None:
         self._portal.call(self._client.aclose)
         self._portal_manager.__exit__(None, None, None)
 
 
 @pytest.fixture
-def settings() -> Settings:
+def settings(tmp_path) -> Settings:
     return Settings(
         app_env="test",
+        storage_root=tmp_path / "private-storage",
         database_url="sqlite+pysqlite:///:memory:",
         jwt_secret_key="unit-test-secret-not-used-outside-the-test-suite-2026",
         auth_cookie_secure=False,

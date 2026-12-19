@@ -33,7 +33,7 @@ backend/
 ├── domain/                  # Vocabulaire métier partagé (énumérations, règles pures)
 ├── schemas/                 # Contrats JSON d’entrée et de sortie (Pydantic)
 ├── services/                # Cas d’usage et règles métier réutilisables
-├── storage/                 # Adaptateurs de stockage de fichiers à implémenter
+├── storage/                 # Stockage privé des fichiers (PDF, images)
 └── tests/                   # Tests du backend et de ses migrations
 ```
 
@@ -50,7 +50,7 @@ backend/
 | `domain/` | Types et règles métier indépendants de FastAPI et de SQLAlchemy. | `enums.py` définit les statuts et catégories partagés. Ajouter ici les règles pures qui n’ont pas besoin d’accéder à la base ou au réseau. |
 | `schemas/` | Modèles Pydantic utilisés pour valider les requêtes et façonner les réponses JSON. | `auth.py` contient les contrats d’authentification et de lecture utilisateur. Créer ou compléter un schéma plutôt que de renvoyer directement un objet SQLAlchemy. |
 | `services/` | Cas d’usage : orchestration des règles, contrôles métier et opérations réutilisables par plusieurs routes. | `roles.py` calcule les rôles effectifs par héritage; `accounts.py` porte les règles des comptes; `email.py` envoie les e-mails; `audit.py` écrit le journal des actions sensibles. Les opérations catalogue, import et traitement IA pourront être ajoutées dans des modules dédiés ici. |
-| `storage/` | Code d’accès aux fichiers : interface de stockage et implémentations locale ou distante. | Le dossier est actuellement un emplacement réservé. Les fichiers PDF ne doivent pas être ajoutés au dépôt : le chemin de données est piloté par `STORAGE_ROOT` (par défaut `backend/var/documents`, volume Docker `document-files`). |
+| `storage/` | Code d’accès aux fichiers : interface de stockage et implémentations locale ou distante. | `base.py` définit le contrat `PrivateStorage`; `local.py` l’implémente sur disque privé (clés opaques, écriture atomique, contrôle SHA-256). Les fichiers PDF ne doivent pas être ajoutés au dépôt : le chemin de données est piloté par `STORAGE_ROOT` (par défaut `backend/var/documents`, volume Docker `document-files`). |
 | `alembic/` | Outil et historique des évolutions du schéma PostgreSQL. | `env.py` configure Alembic; `versions/` contient les migrations appliquées et à appliquer. Ne pas réécrire une migration déjà partagée. |
 | `tests/` | Tests unitaires et d’intégration du backend. | `conftest.py` prépare la base temporaire et le client API; les fichiers `test_*.py` couvrent une fonctionnalité. Ajouter les tests près du sujet testé. |
 
@@ -246,6 +246,12 @@ Les routes d’écriture authentifiées requièrent également `X-CSRF-Token`, c
 | `GET /api/v1/profile` | Session | BF05 : consulter son profil (matricule, grade, rôles, confirmation). |
 | `PATCH /api/v1/profile` | Session + CSRF | BF05 : modifier nom, matricule ou grade. |
 | `POST /api/v1/profile/password` | Session + CSRF | BF05 : changer son mot de passe; les autres sessions sont fermées. |
+| `GET /api/v1/memoires/{id}/pdf` | Session + droit de lecture | PDF du mémoire en flux contrôlé (publication, confidentialité, embargo, intégrité). |
+| `POST /api/v1/admin/documents` | Personnel + CSRF | Dépose un PDF ou une page de garde dans le stockage privé. |
+| `PUT /api/v1/admin/memories/{id}/pdf` | Personnel + CSRF | Remplace le PDF; l’ancienne version est archivée et conservée. |
+| `GET /api/v1/admin/memories/{id}/documents` | Personnel | Historique des versions d’un mémoire. |
+| `…/admin/documents/{id}` (`content`, `memory`, `archive`, `restore`) | Personnel / Administrateur | Lecture pour la revue, rattachement, archivage, restauration (voir `docs/api.md`). |
+| `GET /api/v1/admin/storage/check` | Administrateur | Cohérence base ↔ disque : fichiers manquants, altérés, orphelins. |
 
 Les routes catalogue/import seront ajoutées par les prochains chantiers à partir des mêmes modèles et contrats.
 

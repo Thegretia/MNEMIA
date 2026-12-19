@@ -15,6 +15,12 @@ from backend.db.models.identity import Role, User, UserRole
 from backend.db.session import get_db
 from backend.domain.enums import AccountStatus
 from backend.services.roles import effective_role_codes
+from backend.storage import PrivateStorage, local_storage_for
+
+
+def get_storage(settings: Annotated[Settings, Depends(get_settings)]) -> PrivateStorage:
+    """Stockage privé des fichiers ; remplaçable (tests, stockage objet) via dependency_overrides."""
+    return local_storage_for(settings.storage_root)
 
 
 def cookie_scheme(settings: Settings) -> APIKeyCookie:

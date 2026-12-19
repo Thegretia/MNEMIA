@@ -106,6 +106,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_3_detection/correspondance_zones_champs.md](1_3_detection/correspondance_zones_champs.md) | Table entre les quatre zones détectées et les champs de métadonnées, règle du champ vide et contrôle des noms de classes des datasets. |
 | [1_3_detection/yolo.md](1_3_detection/yolo.md) | Mode d'emploi de la chaîne YOLOv8n : conversion du contrat, entraînement, prédiction, mAP et repli. |
 | [1_3_detection/evaluation_zones_yolo.md](1_3_detection/evaluation_zones_yolo.md) | Grille par classe de la détection et seuils de confiance (EVENGUE, J3) : précision, rappel, F1, AP@0,5 par classe pour l'heuristique et YOLOv8n. |
+| [1_3_detection/predictions_detection.md](1_3_detection/predictions_detection.md) | Assemblage et validation d'un `predictions.json` de détection au contrat : sources acceptées, appariement au manifeste de la chaîne, jeu attendu lu dans le découpage. |
 | [1_3_detection/environnement_yolo.md](1_3_detection/environnement_yolo.md) | Entraînement reproductible de YOLOv8n : installation, lancement, journal, points de contrôle, reprise et essai de fumée. |
 | [1_3_detection/colab_yolo.md](1_3_detection/colab_yolo.md) | Entraînement de YOLOv8n sur Colab, pas à pas. |
 | [1_3_detection/guide_annotation_zones.md](1_3_detection/guide_annotation_zones.md) | Règles de tracé des quatre zones pour la détection. |

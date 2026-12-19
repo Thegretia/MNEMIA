@@ -187,3 +187,19 @@ Résultat sur le sous-ensemble : (a) 3 groupes, 12 documents retirés ; (b) 1 gr
 Choix : (c), paramètres `longueur_min_signature: 100` (environ la moitié du minimum synthétique) et `pages_max_signature: 3`. Alternative écartée : (b), qui laisse 24 documents hors de la détection des quasi-copies et donc un risque de fuite entre développement et lot scellé.
 
 Limites : la longueur minimale n'est pas réglée, elle est fixée par rapport au minimum synthétique. Le partage et l'empreinte du lot scellé réel ne sont pas publiés tant que l'inventaire ne porte pas sur le corpus complet (extraits des premières pages préparés sur Colab pour les PDF de plus de 10 Mo).
+
+## D15 Mémoires déposés en plusieurs fichiers
+
+Contexte : annotation indépendante des 132 documents retenus après D14 (19 décembre 2026), faite sur les couvertures sans regarder les prédictions. 30 des 162 PDF natifs de l'index comptent 1 à 3 pages : ce sont des couvertures seules. À côté, des PDF longs commencent à la dédicace, sans couverture. L'annotateur a relié 18 mémoires présents en plusieurs fichiers (37 documents) : couverture seule et corps (15 cas), deux scans partiels, un même mémoire en natif et en scan photographié, un scan tourné de 90 degrés et sa version droite. La détection des quasi-copies ne relie aucun de ces cas : les signatures de couverture diffèrent ou manquent.
+
+Mesure : sur le partage provisoire issu de D14 (graine 20261216, 40 % scellé), 11 des 18 mémoires ont des fichiers des deux côtés, développement et lot scellé.
+
+Options : (a) garder le partage par groupe de copies ; (b) retirer les fichiers sans couverture ; (c) relier les fichiers d'un même mémoire par une table privée tenue par les annotateurs et tirer le partage par mémoire.
+
+Critère : aucune page d'un même mémoire des deux côtés du partage, sans retirer de document utile à la classification.
+
+Résultat : (a) 11 mémoires coupés ; (b) supprime la fuite pour les corps sans couverture mais pas pour les paires natif et scan ou scan tourné, et retire 32 documents ; (c) 0 mémoire coupé sur le même sous-ensemble (81 documents en développement, 51 dans le lot scellé, partage provisoire non publié), tous les documents restent.
+
+Choix : (c). Le fichier privé `liens_memoire.csv` (colonnes `memoire`, `doc_id`, identifiants MNM seuls) est lu par l'inventaire, qui ajoute la colonne `memoire` au manifeste privé et publie le nombre de mémoires en plusieurs fichiers. Les quasi-copies restent retirées comme avant. Alternative écartée : (b), qui laisse des fuites et appauvrit le corpus.
+
+Limites : les liens viennent d'une lecture humaine des couvertures et du texte liminaire ; un lien manqué reste une fuite possible. Les 188 images de `04_images` et les PDF de plus de 10 Mo ne sont pas encore reliés. La table sera relue par un second annotateur avant l'ouverture du lot scellé réel.

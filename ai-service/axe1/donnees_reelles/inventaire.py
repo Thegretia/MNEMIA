@@ -3,9 +3,11 @@
 Usage : ``python -m donnees_reelles.inventaire --source <dossier des PDF> --prive <dossier privé>``.
 
 Les doublons sont regroupés avant tout partage (copie exacte par SHA-256,
-quasi-copie par le texte de couverture, signature retenue en D1). Chaque
-groupe reste entier du même côté. Le lot scellé reçoit sa propre empreinte,
-publiée avant toute évaluation.
+quasi-copie par le texte de couverture, signature retenue en D1). Les
+parties d'un même mémoire déposées en fichiers distincts (couverture seule et
+corps, natif et scan) sont reliées par le fichier privé ``liens_memoire.csv``
+tenu par les annotateurs (décision D15). Chaque mémoire reste entier du même
+côté. Le lot scellé reçoit sa propre empreinte, publiée avant toute évaluation.
 """
 
 from __future__ import annotations
@@ -33,7 +35,19 @@ from sous_axe_1_1_corpus.doublons import normaliser_signature_texte
 from sous_axe_1_1_corpus.scan import compter_pages, rendre_pages
 
 SORTIE_PUBLIQUE = RACINE_AXE1 / "resultats" / "donnees_reelles"
-COLONNES_MANIFESTE = ["doc_id", "fichier", "sha256", "octets", "nb_pages", "type_pdf", "groupe", "representant", "partie", "erreur"]
+COLONNES_MANIFESTE = [
+    "doc_id",
+    "fichier",
+    "sha256",
+    "octets",
+    "nb_pages",
+    "type_pdf",
+    "groupe",
+    "memoire",
+    "representant",
+    "partie",
+    "erreur",
+]
 journal = configurer_journal("inventaire_reel")
 
 
@@ -50,6 +64,7 @@ class Fiche:
 
 
 FICHIER_REGISTRE = "registre_identifiants.json"
+FICHIER_LIENS = "liens_memoire.csv"
 
 
 def identifiant(sha256: str, registre: RegistreIdentifiants) -> str:
@@ -125,8 +140,53 @@ def grouper(fiches: list[Fiche], seuil: float, longueur_min: int = 0) -> dict[st
     return {f.doc_id: racine(f.doc_id) for f in fiches}
 
 
+def charger_liens(chemin: Path) -> dict[str, list[str]]:
+    """Lit ``memoire,doc_id`` (une ligne par document) ; renvoie {mémoire : [doc_id, ...]}.
+
+    Le fichier reste dans le dossier privé : il ne contient que des
+    identifiants MNM, mais il est établi en lisant les couvertures.
+    """
+    if not chemin.exists():
+        return {}
+    liens: dict[str, list[str]] = defaultdict(list)
+    with chemin.open(newline="", encoding="utf-8") as flux:
+        for ligne in csv.DictReader(flux):
+            liens[ligne["memoire"].strip()].append(ligne["doc_id"].strip())
+    return dict(liens)
+
+
+def lier_memoires(groupes: dict[str, str], liens: dict[str, list[str]]) -> dict[str, str]:
+    """Fusionne les groupes de copies qui appartiennent à un même mémoire (D15).
+
+    Renvoie {doc_id : mémoire}, le mémoire étant le plus petit groupe fusionné.
+    Un identifiant absent de l'inventaire est ignoré avec un avertissement.
+    """
+    parent = {groupe: groupe for groupe in set(groupes.values())}
+
+    def racine(x: str) -> str:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for memoire, documents in sorted(liens.items()):
+        connus = [groupes[d] for d in documents if d in groupes]
+        if len(connus) < len(documents):
+            journal.warning("lien %s : %d identifiant(s) absent(s) de l'inventaire", memoire, len(documents) - len(connus))
+        for autre in connus[1:]:
+            ra, rb = racine(connus[0]), racine(autre)
+            if ra != rb:
+                parent[max(ra, rb)] = min(ra, rb)
+    return {doc_id: racine(groupe) for doc_id, groupe in groupes.items()}
+
+
 def partager(groupes: dict[str, str], types: dict[str, str], proportion_scelle: float, graine: int) -> dict[str, str]:
-    """Tire les groupes entiers, stratifiés par type de PDF, vers « developpement » ou « scelle »."""
+    """Tire les groupes entiers, stratifiés par type de PDF, vers « developpement » ou « scelle ».
+
+    ``groupes`` associe chaque document à son groupe ; depuis D15, on lui passe
+    les mémoires reliés, de sorte que toutes les parties d'un mémoire tombent
+    du même côté.
+    """
     generateur = np.random.default_rng(graine)
     groupes_par_type: dict[str, list[str]] = defaultdict(list)
     for groupe in sorted(set(groupes.values())):
@@ -162,7 +222,9 @@ def inventorier(source: Path, prive: Path, config: Configuration) -> dict[str, A
     lisibles = [f for f in uniques if not f.erreur]
     groupes = grouper(lisibles, parametres["seuil_doublon_texte"], parametres["longueur_min_signature"])
     types = {f.doc_id: f.type_pdf for f in lisibles}
-    parties = partager(groupes, types, parametres["proportion_scelle"], parametres["graine_partage"])
+    liens = charger_liens(prive / FICHIER_LIENS)
+    memoires = lier_memoires(groupes, liens)
+    parties = partager(memoires, types, parametres["proportion_scelle"], parametres["graine_partage"])
     prive.mkdir(parents=True, exist_ok=True)
     with (prive / "manifeste_prive.csv").open("w", newline="", encoding="utf-8") as flux:
         ecrivain = csv.DictWriter(flux, fieldnames=COLONNES_MANIFESTE)
@@ -178,6 +240,7 @@ def inventorier(source: Path, prive: Path, config: Configuration) -> dict[str, A
                     "nb_pages": fiche.nb_pages,
                     "type_pdf": fiche.type_pdf,
                     "groupe": groupe,
+                    "memoire": memoires.get(fiche.doc_id, ""),
                     "representant": "oui" if groupe == fiche.doc_id and fiche is copies_par_id[fiche.doc_id][0] else "non",
                     "partie": parties.get(fiche.doc_id, ""),
                     "erreur": fiche.erreur,
@@ -188,6 +251,7 @@ def inventorier(source: Path, prive: Path, config: Configuration) -> dict[str, A
     for fiche in representants:
         sha_par_partie[parties[fiche.doc_id]].append(fiche.sha256)
     taille_groupes = Counter(groupes.values())
+    taille_memoires = Counter(memoires[f.doc_id] for f in representants)
     pages = np.array([f.nb_pages for f in representants], dtype=float)
     resume: dict[str, Any] = {
         "fichiers_pdf": len(fiches_brutes),
@@ -198,6 +262,9 @@ def inventorier(source: Path, prive: Path, config: Configuration) -> dict[str, A
         "documents_retenus": len(representants),
         "par_type": dict(Counter(f.type_pdf for f in representants)),
         "pages": {"mediane": float(np.median(pages)), "minimum": int(pages.min()), "maximum": int(pages.max())} if pages.size else {},
+        "memoires_en_plusieurs_fichiers": sum(1 for n in taille_memoires.values() if n > 1),
+        "documents_relies_a_un_autre": sum(n for n in taille_memoires.values() if n > 1),
+        "memoires_distincts": len(taille_memoires),
         "parties": {partie: len(liste) for partie, liste in sorted(sha_par_partie.items())},
         "empreinte_lot_scelle_reel": empreinte_lot(sha_par_partie["scelle"]),
         "seuil_doublon_texte": parametres["seuil_doublon_texte"],

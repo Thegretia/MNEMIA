@@ -12,7 +12,17 @@ from commun.config import Configuration, charger_configuration
 from commun.fichiers_json import ecrire_json
 from donnees_reelles import evaluation
 from donnees_reelles.evaluation import OuvertureRefusee, evaluer, verifier_ouverture
-from donnees_reelles.inventaire import Fiche, empreinte_lot, grouper, inventorier, partager, texte_signature
+from donnees_reelles.inventaire import (
+    FICHIER_LIENS,
+    Fiche,
+    charger_liens,
+    empreinte_lot,
+    grouper,
+    inventorier,
+    lier_memoires,
+    partager,
+    texte_signature,
+)
 
 
 @pytest.fixture
@@ -91,6 +101,26 @@ def test_partage_garde_les_groupes_entiers_et_reproductible() -> None:
     for i in range(0, 20, 2):
         assert premier[f"R{i}"] == premier[f"R{i + 1}"]
     assert set(premier.values()) == {"developpement", "scelle"}
+
+
+def test_lier_memoires_fusionne_couverture_et_corps(tmp_path: Path) -> None:
+    groupes = {"MNM-400001": "MNM-400001", "MNM-400002": "MNM-400002", "MNM-400003": "MNM-400003", "MNM-400004": "MNM-400003"}
+    chemin = tmp_path / FICHIER_LIENS
+    chemin.write_text("memoire,doc_id\nM1,MNM-400002\nM1,MNM-400004\nM2,MNM-400001\nM2,MNM-499999\n", encoding="utf-8")
+    memoires = lier_memoires(groupes, charger_liens(chemin))
+    assert memoires["MNM-400002"] == memoires["MNM-400003"] == memoires["MNM-400004"] == "MNM-400002"
+    assert memoires["MNM-400001"] == "MNM-400001"
+    assert charger_liens(tmp_path / "absent.csv") == {}
+
+
+def test_partage_ne_coupe_pas_un_memoire_relie() -> None:
+    groupes = {f"MNM-4000{i:02d}": f"MNM-4000{i:02d}" for i in range(40)}
+    liens = {f"M{i}": [f"MNM-4000{i:02d}", f"MNM-4000{i + 20:02d}"] for i in range(20)}
+    memoires = lier_memoires(groupes, liens)
+    types = {m: "numerique" for m in set(memoires.values())}
+    parties = partager(memoires, types, 0.4, 20261216)
+    for i in range(20):
+        assert parties[f"MNM-4000{i:02d}"] == parties[f"MNM-4000{i + 20:02d}"]
 
 
 def test_empreinte_lot_independante_de_l_ordre() -> None:

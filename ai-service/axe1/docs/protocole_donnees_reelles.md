@@ -17,7 +17,7 @@ Vérifier que la version figée v0.5.0, conçue et réglée sur le corpus synth�
 ## 3 Inventaire et partage
 
 1. Les copies exactes (même SHA-256) sont fusionnées.
-2. Les quasi-copies sont regroupées par le texte de couverture, avec le seuil 0,0482 retenu en D1. Depuis D14 (19 décembre 2026), la signature est prise sur la première des trois premières pages qui compte au moins 100 caractères, pour ne pas confondre deux pages de dédicace. Ce seuil a été mesuré sur le synthétique ; le nombre de groupes formés sur les vrais mémoires sera relu à la main sur un échantillon avant l'annotation.
+2. Les quasi-copies sont regroupées par le texte de couverture, avec le seuil 0,0482 retenu en D1. Depuis D14 (19 décembre 2026), la signature est prise sur la première des trois premières pages qui compte au moins 100 caractères, pour ne pas confondre deux pages de dédicace. Ce seuil a été mesuré sur le synthétique ; le nombre de groupes formés sur les vrais mémoires sera relu à la main sur un échantillon avant l'annotation. Depuis D15, les fichiers d'un même mémoire (couverture seule et corps, natif et scan) sont reliés dans le fichier privé `liens_memoire.csv` et le partage se fait par mémoire.
 3. Les groupes entiers sont tirés, stratifiés par type de PDF, vers le développement (60 %) ou le lot scellé réel (40 %), graine 20261216.
 4. L'empreinte du lot scellé réel est commitée avant toute annotation de ce lot. Elle se recalcule depuis le manifeste ; l'évaluation refuse de s'ouvrir si elle diffère.
 

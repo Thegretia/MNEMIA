@@ -5,6 +5,9 @@ import sys
 from collections import Counter
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from commun.corpus import MOTIF_DOC_ID, RegistreIdentifiants, doc_id_depuis_nom, plage_de
+
 try:  # python -m sous_axe_1_1_corpus.manifeste.verifier_manifeste
     from .inventaire import COLONNES, calculer_sha256, lister_fichiers
 except ImportError:  # python sous_axe_1_1_corpus/manifeste/verifier_manifeste.py
@@ -14,13 +17,15 @@ ETATS = {"ok", "illisible", "protege", "inaccessible",
          "a_convertir", "a_extraire", "non_pris_en_charge"}
 ANOMALIES = {"doublon", "pdf_corrompu", "pdf_protege", "pdf_repare",
              "fichier_vide", "acces_impossible", "image_corrompue",
-             "format_non_pdf", "archive", "format_inconnu"}
+             "format_non_pdf", "archive", "format_inconnu", "identifiant_hors_contrat"}
 VALEURS = {"source_kind": {"", "real", "synthetic"},
            "document_type": {"", "memoire", "autre", "incertain"},
            "split": {"", "train", "validation", "test"}}
 
 
-def verifier(dossier, manifeste):
+def verifier(dossier, manifeste, registre=None):
+    """``registre`` (RegistreIdentifiants, facultatif) : l'identifiant d'un document réel doit y être
+    associé à son SHA-256."""
     with open(manifeste, newline="", encoding="utf-8-sig") as f:
         lecteur = csv.DictReader(f)
         if lecteur.fieldnames != COLONNES:
@@ -57,8 +62,17 @@ def verifier(dossier, manifeste):
         if l["etat_lecture"] != "inaccessible":
             if not re.fullmatch(r"[0-9a-f]{64}", sha):
                 erreur("sha256 mal forme")
-            if l["document_id"] != "DOC-" + sha[:16]:
-                erreur("document_id different de DOC- + sha256[:16]")
+            identifiant = l["document_id"]
+            if l["source_kind"] == "synthetic":
+                attendu = doc_id_depuis_nom(l["nom_fichier"]) or ""
+                if identifiant != attendu:
+                    erreur("document_id different de l'identifiant du nom de fichier")
+                if not attendu and "identifiant_hors_contrat" not in codes:
+                    erreur("nom sans identifiant MNM-XXXXXX non signale")
+            elif not MOTIF_DOC_ID.match(identifiant) or plage_de(identifiant) != "reel":
+                erreur("document_id hors de la plage des documents reels (MNM-400001 a MNM-499999)")
+            elif registre is not None and registre.par_sha.get(sha) != identifiant:
+                erreur("document_id absent du registre ou associe a un autre contenu")
         if (compteur[sha] > 1) != ("doublon" in codes):
             erreur("signalement doublon incorrect")
 
@@ -81,6 +95,15 @@ def verifier(dossier, manifeste):
                 erreur(f"sha256 different : {relatif}")
         except OSError:
             erreur(f"acces impossible : {relatif}")
+
+    # Deux copies exactes d'un document reel partagent le meme identifiant
+    ids_par_sha = {}
+    for l in lignes:
+        if l["sha256"] and l["source_kind"] != "synthetic" and l["document_id"]:
+            ids_par_sha.setdefault(l["sha256"], set()).add(l["document_id"])
+    for sha, ids in ids_par_sha.items():
+        if len(ids) > 1:
+            erreurs.append(f"copies exactes avec des identifiants differents ({sha[:16]})")
 
     # Deux contenus differents ne doivent pas partager un identifiant
     paires = {(l["document_id"], l["sha256"]) for l in lignes if l["document_id"]}
@@ -110,13 +133,15 @@ def main():
     parser = argparse.ArgumentParser(description="Verification du manifeste")
     parser.add_argument("--entree", default="donnees_test", help="dossier des PDF")
     parser.add_argument("--manifeste", default="manifest.csv")
+    parser.add_argument("--registre", help="registre prive des documents reels (facultatif)")
     args = parser.parse_args()
 
     dossier, manifeste = Path(args.entree), Path(args.manifeste)
     if not dossier.is_dir() or not manifeste.is_file():
         parser.error("dossier d'entree ou manifeste introuvable")
 
-    erreurs, total = verifier(dossier, manifeste)
+    registre = RegistreIdentifiants(Path(args.registre)) if args.registre else None
+    erreurs, total = verifier(dossier, manifeste, registre)
     print("Lignes verifiees :", total)
     print("Erreurs :", len(erreurs))
     for e in erreurs:

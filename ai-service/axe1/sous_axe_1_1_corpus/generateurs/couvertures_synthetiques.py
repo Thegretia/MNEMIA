@@ -1,21 +1,26 @@
 """Générateur de couvertures de mémoire SYNTHÉTIQUES (Axe 1 · sous-axe 1.1).
 
 Tout est fictif : noms, thèmes, établissements. Aucune donnée réelle.
-Sortie, pour chaque document :
-  images/SYN-MEM-0001.png      page 1240 x 1754 px, RGB, portrait (A4 ~150 dpi)
-  labels/SYN-MEM-0001.txt      boîtes YOLO (classe cx cy w h, normalisées)
-  fields/SYN-MEM-0001.json     texte de chaque champ + boîtes en pixels
+Sortie, pour chaque document (identifiant de la chaîne, lot 10 par défaut : MNM-210001, MNM-210002…) :
+  images/MNM-210001.png        page 1240 x 1754 px, RGB, portrait (A4 ~150 dpi)
+  labels/MNM-210001.txt        boîtes YOLO (classe cx cy w h, normalisées)
+  fields/MNM-210001.json       texte de chaque champ + boîtes en pixels
   index.csv                    doc_id, source_kind=synthetic, fichiers
+Un autre lot (--lot, 0 à 99, voir commun/corpus.py) donne une autre plage : deux lots ne partagent
+jamais un identifiant.
 
 Classes YOLO : 0=THEME 1=AUTEURS 2=ENCADRANTS 3=ANNEE
 
 Usage :
-  python couvertures_synthetiques.py --n 60 --seed 42 --out ../data_synthetique
+  python couvertures_synthetiques.py --n 60 --seed 42 --out ../data_synthetique [--lot 10]
   python couvertures_synthetiques.py --check ../data_synthetique
 """
 import argparse, csv, json, random, sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from commun.corpus import LOTS, MOTIF_DOC_ID, id_lot
 
 W, H = 1240, 1754
 CLASSES = ["THEME", "AUTEURS", "ENCADRANTS", "ANNEE"]
@@ -393,14 +398,14 @@ def to_yolo(box):
     x0, y0, x1, y1 = box
     return ((x0 + x1) / 2 / W, (y0 + y1) / 2 / H, (x1 - x0) / W, (y1 - y0) / H)
 
-def generate(n, seed, out, prefix="SYN-MEM", box_mode="value", style="mixte"):
+def generate(n, seed, out, lot=LOTS["couvertures"], box_mode="value", style="mixte"):
     out = Path(out)
     for s in ("images", "labels", "fields"):
         (out / s).mkdir(parents=True, exist_ok=True)
     rows = []
     for i in range(1, n + 1):
         rng = random.Random(seed * 100000 + i)
-        doc_id = f"{prefix}-{i:04d}"
+        doc_id = id_lot(lot, i)
         st = style if style != "mixte" else ("enspd" if random.Random(seed * 7919 + i).random() < .5 else "classique")
         img, fields = render(doc_id, rng, box_mode, st)
         img.save(out / "images" / f"{doc_id}.png")
@@ -431,6 +436,7 @@ def check(out):
     for r in rows:
         did = r["doc_id"]
         if did in seen: errs.append(f"{did}: doc_id en double")
+        if not MOTIF_DOC_ID.match(did): errs.append(f"{did}: identifiant hors contrat (attendu MNM-XXXXXX)")
         seen.add(did)
         if r["source_kind"] != "synthetic": errs.append(f"{did}: source_kind != synthetic")
         for k in ("image", "yolo", "fields"):
@@ -461,7 +467,8 @@ if __name__ == "__main__":
     ap.add_argument("--n", type=int, default=60)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", default="data_synthetique")
-    ap.add_argument("--prefix", default="SYN-MEM", help="préfixe du doc_id (défaut SYN-MEM -> SYN-MEM-0001)")
+    ap.add_argument("--lot", type=int, default=LOTS["couvertures"],
+                    help="numéro de lot 0 à 99 (défaut 10 -> MNM-210001, MNM-210002…)")
     ap.add_argument("--box-mode", choices=["value", "label"], default="value",
                     help="value = boîte sur le nom seul (défaut) ; label = inclut « Présenté par : »")
     ap.add_argument("--style", choices=["mixte", "classique", "enspd"], default="mixte",
@@ -472,4 +479,4 @@ if __name__ == "__main__":
         e = check(a.check)
         print("\n".join(e) if e else "CONTRÔLE OK")
         sys.exit(1 if e else 0)
-    print(f"{generate(a.n, a.seed, a.out, a.prefix, a.box_mode, a.style)} couvertures générées dans {a.out}")
+    print(f"{generate(a.n, a.seed, a.out, a.lot, a.box_mode, a.style)} couvertures générées dans {a.out}")

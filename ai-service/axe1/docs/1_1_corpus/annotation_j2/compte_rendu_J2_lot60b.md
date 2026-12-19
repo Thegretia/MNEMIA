@@ -1,4 +1,10 @@
 # Compte rendu Jour 2 — registre des lots et échantillon contrôlé (lot60b)
+
+> Note du 18/12/2026 : les identifiants cités ici (`SYN-MEM-…`, `DOC-…`, `_SCAN`) sont ceux de l'époque. Ils ont été
+> remplacés par ceux de la chaîne (`MNM-XXXXXX`) ; la correspondance est dans
+> `resultats/1_1_corpus/correspondance_anciens_identifiants.csv` (lot60b : `SYN-MEM-0007` -> `MNM-202007`,
+> `SYN-MEM-0007_SCAN` -> `MNM-702007`).
+
 Sous-axe 1.1 — 17/12/2026 — données : lot60b, 100 % synthétique (niveau N0). Registre nominatif : en pièce jointe du ticket JIRA.
 
 ## 1. Décision de règle (17/12)

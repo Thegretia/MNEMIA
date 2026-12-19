@@ -1,5 +1,11 @@
 # Validation des tâches du jour 1 (16/12/2026)
 
+> Note du 18/12/2026 : les identifiants cités ici (`SYN-MEM-…`, `DOC-…`, `_SCAN`) sont ceux de l'époque. Ils ont été
+> remplacés par ceux de la chaîne (`MNM-XXXXXX`) ; la correspondance est dans
+> `resultats/1_1_corpus/correspondance_anciens_identifiants.csv` (lot60b : `SYN-MEM-0007` -> `MNM-202007`,
+> `SYN-MEM-0007_SCAN` -> `MNM-702007`).
+
+
 État au 18/12/2026, après la reprise des tâches J1 et l'intégration des branches en attente. Pour chaque tâche du plan de l'axe 1 : le livrable attendu, ce qui le prouve dans le dépôt, la mesure qui le valide, et ce qui reste éventuellement hors du dépôt.
 
 Critère retenu : une tâche est **validée** quand son livrable est dans `ai-service/axe1/`, qu'un test automatique ou une mesure reproductible confirme ce qu'il annonce, et que la suite complète (`ruff check`, `ruff format --check`, `mypy`, `pytest`) passe.

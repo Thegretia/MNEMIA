@@ -93,24 +93,54 @@ def test_page_inexistante(tmp_path):
 def test_dossier_isole_le_fichier_casse(tmp_path):
     src, out = tmp_path / "src", tmp_path / "out"
     src.mkdir()
-    fabriquer_png(src / "ok.png")
-    (src / "casse.pdf").write_bytes(b"pas un pdf")
+    fabriquer_png(src / "MNM-000001_p1.png")
+    (src / "MNM-000002.pdf").write_bytes(b"pas un pdf")
     pi.traiter_dossier(src, out)
     with open(out / "index_images_224.csv", newline="", encoding="utf-8") as f:
-        lignes = {r["fichier"]: r["alertes"] for r in csv.DictReader(f)}
-    assert lignes["ok.png"] == "ok"
-    assert lignes["casse.pdf"].startswith("ERREUR")
+        lignes = {r["fichier"]: r for r in csv.DictReader(f)}
+    assert lignes["MNM-000001_p1.png"]["alertes"] == "ok"
+    assert lignes["MNM-000001_p1.png"]["doc_id"] == "MNM-000001"
+    assert lignes["MNM-000002.pdf"]["alertes"].startswith("ERREUR")
 
 
-def test_document_id_absent_du_manifeste(tmp_path):
+def test_nom_hors_contrat_signale(tmp_path):
     src, out = tmp_path / "src", tmp_path / "out"
     src.mkdir()
-    fabriquer_png(src / "ok.png")
+    fabriquer_png(src / "DOC-0123456789abcdef.png")
+    pi.traiter_dossier(src, out)
+    with open(out / "index_images_224.csv", newline="", encoding="utf-8") as f:
+        ligne = next(csv.DictReader(f))
+    assert ligne["doc_id"] == "" and "doc_id_hors_contrat" in ligne["alertes"]
+
+
+def test_doc_id_absent_du_manifeste(tmp_path):
+    src, out = tmp_path / "src", tmp_path / "out"
+    src.mkdir()
+    fabriquer_png(src / "MNM-000001.png")
     manifeste = tmp_path / "m.csv"
-    manifeste.write_text("document_id\nDOC-0000000000000000\n", encoding="utf-8")
+    manifeste.write_text("doc_id\nMNM-000099\n", encoding="utf-8")
     pi.traiter_dossier(src, out, manifest=manifeste)
     with open(out / "index_images_224.csv", newline="", encoding="utf-8") as f:
-        assert "document_id_absent_du_manifeste" in next(csv.DictReader(f))["alertes"]
+        assert "doc_id_absent_du_manifeste" in next(csv.DictReader(f))["alertes"]
+
+
+def test_corpus_de_la_chaine_en_portrait(tmp_path, monkeypatch):
+    from outils_corpus_mnm import creer_corpus
+
+    creer_corpus(tmp_path / "d", n=6)
+    monkeypatch.setenv("MNEMIA_AXE1_DONNEES", str(tmp_path / "d"))
+    lignes = pi.traiter_corpus(tmp_path / "out", taille=pi.FORME_PORTRAIT)
+    assert [ligne["doc_id"] for ligne in lignes] == [f"MNM-{i:06d}" for i in range(1, 7)]
+    assert all(ligne["forme"] == "3x320x224" and ligne["alertes"] == "ok" for ligne in lignes)
+    assert {ligne["split"] for ligne in lignes} == {"entrainement", "validation"}
+    assert (tmp_path / "out" / "index_images_320x224.csv").is_file()
+
+
+def test_letterbox_portrait_sans_deformation():
+    image = Image.new("RGB", (1241, 1755), (0, 0, 0))
+    cible = pi.redimensionner(image, taille=pi.FORME_PORTRAIT, mode="letterbox")
+    assert cible.size == (224, 320)
+    assert pi.controler(pi.normaliser(Image.new("RGB", (224, 320), (9, 9, 9))), pi.FORME_PORTRAIT) == ["page_quasi_uniforme"]
 
 
 def test_stretch_identique_a_la_branche_entrainee(tmp_path):

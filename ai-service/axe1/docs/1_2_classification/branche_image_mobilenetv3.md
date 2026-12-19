@@ -1,5 +1,43 @@
 # Branche image · MobileNetV3 (Axe 1 · 1.2)
 
+## Mise à jour du 18/12 : corpus de la chaîne et protocole commun
+
+**Statut** : hors chaîne pour l'instant (la v0.5.0 utilise `pixels_lr`, la variante désignée est `mobilenetv3_std_aug`).
+La branche lit maintenant le même corpus que la chaîne et se mesure avec le même protocole.
+
+| | Valeur |
+|---|---|
+| Entrée | page 1 de chaque document du développement (`rows_from_corpus` : identifiants `MNM-XXXXXX`, pli 0 = validation) |
+| Sortie `train` | `mobilenetv3_cnn.pt`, `config.json` (taille, augmentation, époque, seuil), `scores_val.csv` (`doc_id, label, score_cnn`) |
+| Sortie `cv` | `hors_pli.json` (`{graine: {doc_id: score}}`, format de `probabilites_hors_pli.json`), `metriques.json` |
+| Réglage retenu par NOUMEDEM | portrait 320 x 224, pas d'augmentation, 2 derniers blocs dégelés, lr 3e-4 (`REGLAGE_PORTRAIT_DEGEL2`) |
+| Choix du checkpoint | meilleure AUC de validation (branche `noumedem-entrainement-mnm`, fusionnée le 18/12) |
+
+```
+python -m sous_axe_1_2_classification.branche_image_mobilenetv3 train --corpus --portrait --no-augment \
+    --unfreeze-last 2 --lr 3e-4 --epochs 30 --out <dossier privé>
+python -m sous_axe_1_2_classification.branche_image_mobilenetv3 cv --portrait --no-augment \
+    --unfreeze-last 2 --lr 3e-4 --epochs 21 --out <dossier privé>
+```
+
+`cv` reproduit le protocole de `experiences.py` : chaque pli est prédit par un modèle entraîné sur les quatre
+autres, graines 11, 22 et 33, nombre d'époques fixé d'avance. Le tronc gelé est calculé une fois par page,
+ce qui rend la mesure faisable sur CPU.
+
+**Comparaison au pli 0** (`resultats/1_2_classification/comparaison_pli0_branches_image.json`) :
+
+| Branche | AUC pli 0 | Époque choisie sur le pli 0 |
+|---|---|---|
+| NOUMEDEM, portrait + 2 blocs dégelés | 0,930 | oui (estimation optimiste) |
+| `pixels_lr` (v0.5.0) | 0,846 | non |
+| `mobilenetv3_std_aug` (désignée) | 0,836 (0,806 à 0,883 selon la graine) | non |
+| `mobilenetv3` d'origine | 0,537 | non |
+
+L'écart de 0,09 est grand, mais l'époque de NOUMEDEM a été choisie sur le pli qui sert à la mesurer.
+La décision se prendra sur `cv` (5 plis x 3 graines, 21 époques fixées). Si la branche gagne, elle entre dans
+`modeles.FABRIQUES` avec un cache d'images RVB 320 x 224, puis dans le gel v0.6.0.
+
+
 Responsable : NOU MEDEM Nerge · Code : `ai-service/axe1/sous_axe_1_2_classification/branche_image_mobilenetv3.py` · Notebook : `ai-service/axe1/notebooks/1_2_mobilenetv3_entrainement.ipynb`
 
 ## Rôle

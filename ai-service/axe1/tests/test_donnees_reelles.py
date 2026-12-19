@@ -47,12 +47,13 @@ def test_inventaire_retire_copies_et_quasi_copies(tmp_path: Path, config: Config
         lignes = list(csv.DictReader(flux))
     groupe_a = {ligne["groupe"] for ligne in lignes if ligne["fichier"].startswith("a")}
     assert len(groupe_a) == 1
-    assert all(ligne["doc_id"].startswith("R") and "a.pdf" not in ligne["doc_id"] for ligne in lignes)
+    assert all(ligne["doc_id"].startswith("MNM-4") and "a.pdf" not in ligne["doc_id"] for ligne in lignes)
+    assert (tmp_path / "prive" / "registre_identifiants.json").is_file()
 
 
 def test_grouper_ignore_les_signatures_vides() -> None:
-    fiches = [Fiche("R1", "x", "1", 1, signature=""), Fiche("R2", "y", "2", 1, signature="")]
-    assert grouper(fiches, 0.05) == {"R1": "R1", "R2": "R2"}
+    fiches = [Fiche("MNM-400001", "x", "1", 1, signature=""), Fiche("MNM-400002", "y", "2", 1, signature="")]
+    assert grouper(fiches, 0.05) == {"MNM-400001": "MNM-400001", "MNM-400002": "MNM-400002"}
 
 
 def test_partage_garde_les_groupes_entiers_et_reproductible() -> None:

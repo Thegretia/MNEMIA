@@ -1,5 +1,25 @@
 # Sous-axe 1.3 · Détection des zones bibliographiques
 
+## Mise à jour du 18/12 : contrat et découpage de la chaîne
+
+Les outils de `yolo/` lisent maintenant le corpus de la chaîne tel quel :
+
+| Outil | Entrée acceptée en plus | Sortie |
+|---|---|---|
+| `common.load_annotations` | `annotations.json` de la chaîne (x0, y0, x1, y1 ; `THEME`…) | format interne `[x, y, w, h]`, classes `titre`… |
+| `common.load_split_ids` | `decoupage.json` (`train`/`entrainement`, `val`/`validation`) | identifiants ; le test est refusé |
+| `contract_to_yolo.py --corpus` | annotations, pages et découpage de `MNEMIA_AXE1_DONNEES` | jeu YOLO, mémoires seulement (`--fonds-autres` ajoute les « autre » au train) |
+| `predict.py` | fichiers nommés `MNM-XXXXXX`, ou `--split decoupage.json --split-nom validation` | `predictions.json` au contrat (bloc `detection`, `--format contrat`, défaut) ; `--format liste` garde l'ancien format |
+| `eval_map.py` | les deux formats de prédictions, `decoupage.json` | mAP@0,5 et AP par classe, mémoires seulement |
+
+Un nom de fichier sans identifiant, ou un identifiant en double, est rejeté dans le rapport de `predict.py` ;
+il n'est plus renommé. `make_toy_dataset.py` numérote ses pages à partir de `MNM-350001`.
+
+Contrôle du 18/12 (`resultats/1_3_detection/yolo_depuis_corpus.json`) : `contract_to_yolo.py --corpus` produit
+181 pages d'entraînement et 45 de validation, et les 226 fichiers d'étiquettes sont identiques à ceux de
+`donnees_detection.exporter_yolo` (écart maximal 0). Les deux exports sont donc interchangeables.
+
+
 **But** : localiser sur chaque page de garde de mémoire 4 zones (`titre`, `auteurs`, `encadrants`, `annee`) avec YOLOv8n, ou un repli documenté, et atteindre **mAP@0,5 ≥ 0,40** sur le jeu scellé (objectif O3).
 **Reçoit** de 1.1 : `annotations.json` + `splits/`. **Fournit** à 1.4 et 2.3 : poids, boîtes (`predictions.json`), mAP, `docs/1_3_detection/repli_detection.md`.
 **Équipe** : TCHAKOENG DANDE S. F., TCHATCHOUANG DJUICHI A., DILANGUE F. A. R., DJONTU MOAFO G.-R. ; renfort de 1.2 dès le jeudi.

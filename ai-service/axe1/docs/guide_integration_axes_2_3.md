@@ -36,7 +36,7 @@ Depuis Python, la fonction `integration_recette.pipeline.executer(chemins, sorti
 
 Contraintes d'entrée :
 
-- le nom du fichier sans extension devient le `doc_id` et doit respecter le motif `MNM-` suivi de six chiffres (par exemple `MNM-000123.pdf`), faute de quoi la validation du schéma échoue ;
+- le `doc_id` est lu dans le nom du fichier (`MNM-000123.pdf`, motif `MNM-` suivi de six chiffres). Un PDF dont le nom ne porte pas d'identifiant n'est pas traité : il est listé dans `erreurs.json` (`IdentifiantHorsContrat`). Pour des documents réels déposés sous leur nom d'origine, l'option `--registre <dossier privé>/registre_identifiants.json` leur attribue un identifiant `MNM-4xxxxx` d'après leur contenu (deux copies exactes reçoivent le même) ; le registre reste privé ;
 - seuls les PDF sont traités ; la conversion des images JPG et PNG en PDF est à faire en amont ;
 - l'axe 1 ne contrôle pas la taille de 50 Mo ni le type MIME : ces contrôles appartiennent à l'API.
 

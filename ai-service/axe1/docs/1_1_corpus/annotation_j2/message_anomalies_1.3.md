@@ -1,5 +1,11 @@
 Objet : Lot60b – registre prêt, règle unique et 7 points à trancher
 
+> Note du 18/12/2026 : les identifiants cités ici (`SYN-MEM-…`, `DOC-…`, `_SCAN`) sont ceux de l'époque. Ils ont été
+> remplacés par ceux de la chaîne (`MNM-XXXXXX`) ; la correspondance est dans
+> `resultats/1_1_corpus/correspondance_anciens_identifiants.csv` (lot60b : `SYN-MEM-0007` -> `MNM-202007`,
+> `SYN-MEM-0007_SCAN` -> `MNM-702007`).
+
+
 Bonjour,
 
 Le registre d'assignation du lot60b est prêt (60 pages, 4 lots de 15). Je double-annote tout LOT01 en tant que contrôleur. Pour que tout le monde annote de la même façon, la règle suivante s'applique à tous : au plus une boîte par classe et par page, et un accord entre deux annotations dès que l'IoU est supérieur ou égal à 0,80.

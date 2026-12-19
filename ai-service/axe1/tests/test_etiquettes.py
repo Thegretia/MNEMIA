@@ -29,13 +29,13 @@ def manifeste(tmp_path: Path) -> Path:
     return ecrire(
         tmp_path / "manifest.csv",
         [
-            {**base, "document_id": "DOC-0000000000000001", "chemin_relatif": "memoire/a.pdf"},
-            {**base, "document_id": "DOC-0000000000000002", "chemin_relatif": "autre/b.pdf"},
-            {**base, "document_id": "DOC-0000000000000001", "chemin_relatif": "autre/copie_de_a.pdf"},
-            {**base, "document_id": "DOC-0000000000000003", "chemin_relatif": "c.pdf"},
+            {**base, "document_id": "MNM-400001", "chemin_relatif": "memoire/a.pdf"},
+            {**base, "document_id": "MNM-400002", "chemin_relatif": "autre/b.pdf"},
+            {**base, "document_id": "MNM-400001", "chemin_relatif": "autre/copie_de_a.pdf"},
+            {**base, "document_id": "MNM-400003", "chemin_relatif": "c.pdf"},
             {
                 **base,
-                "document_id": "DOC-0000000000000004",
+                "document_id": "MNM-400004",
                 "chemin_relatif": "memoire/vide.pdf",
                 "etat_lecture": "illisible",
                 "anomalie": "fichier_vide",
@@ -51,12 +51,12 @@ def test_apport_par_dossier_signale_sans_deviner(tmp_path: Path) -> None:
     assert resultat.returncode == 1, "des points restent à traiter"
     with open(tmp_path / "apport.csv", newline="", encoding="utf-8") as flux:
         apport = {r["document_id"]: r["document_type"] for r in csv.DictReader(flux)}
-    assert apport == {"DOC-0000000000000002": "autre"}, "copies contradictoires et document sans dossier exclus"
+    assert apport == {"MNM-400002": "autre"}, "copies contradictoires et document sans dossier exclus"
     assert "contradictoires" in resultat.stdout and "sans étiquette" in resultat.stdout and "non étiqueté" in resultat.stdout
 
 
 def test_enrichir_init_puis_check(tmp_path: Path) -> None:
-    source = ecrire(tmp_path / "m.csv", [{"document_id": f"DOC-{i:016d}", "chemin_relatif": f"{i}.pdf"} for i in range(4)])
+    source = ecrire(tmp_path / "m.csv", [{"document_id": f"MNM-{400001 + i}", "chemin_relatif": f"{i}.pdf"} for i in range(4)])
     assert lancer(ENRICHIR, "init", "--in", source, "--out", tmp_path / "e.csv").returncode == 0
     with open(tmp_path / "e.csv", newline="", encoding="utf-8") as flux:
         lignes = list(csv.DictReader(flux))

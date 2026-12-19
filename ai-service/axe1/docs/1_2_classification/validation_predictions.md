@@ -60,7 +60,7 @@ Tests : `pytest ai-service/axe1/tests/test_verifier_predictions.py`.
 
 - Le schéma du dépôt diffère du CDC §8.3 (objet racine avec `version_contrat`, scores imbriqués dans `classification`, pas de décision `a_verifier`, `modeles` libre au lieu de `versions`). Le dépôt fait foi pour ce contrôle.
 - Le schéma est permissif : seul `doc_id` est obligatoire dans un document, les champs inconnus sont acceptés, les scores `score_cnn` et `score_texte` n'ont pas de bornes. Le script compense sans modifier le contrat.
-- **Identifiants incohérents** : `regles_identifiants.md` définit `DOC-<sha256[:16]>`, alors que `predictions.schema.json` et `documents.schema.json` imposent `MNM-NNNNNN`. `correspondance_ids.csv` ne relie que `DOC-…` à `SYN-MEM-000x` (6 exemples), pas à `MNM-…`.
+- **Identifiants incohérents** (résolu le 18/12 : un seul format, `MNM-XXXXXX`, voir `docs/1_1_corpus/regles_identifiants.md`) : `regles_identifiants.md` définit `DOC-<sha256[:16]>`, alors que `predictions.schema.json` et `documents.schema.json` imposent `MNM-NNNNNN`. `correspondance_ids.csv` ne relie que `DOC-…` à `SYN-MEM-000x` (6 exemples), pas à `MNM-…`.
 - `documents.json` n'a pas de champ `split` : le jeu à couvrir doit être fourni autrement.
 
 ## 5. Limites et points ouverts

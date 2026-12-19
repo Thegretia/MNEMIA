@@ -4,12 +4,24 @@ score_cnn = P(« memoire ») entre 0 et 1, pour UNE page (la page de garde).
 Le backbone pré-entraîné (ImageNet) est gelé ; seule la dernière couche est entraînée.
 
 Fonctions principales
-  load_rows / audit_rows / provisional_split   préparer les données
+  rows_from_corpus()                           corpus de la chaîne : identifiants MNM-XXXXXX, découpage de l'équipe
+  load_rows / audit_rows / provisional_split   préparer les données (index CSV)
   train(...)                                   entraîner, choisir le checkpoint sur la VALIDATION
+  cross_validate(...)                          protocole de la chaîne : 5 plis x 3 graines, nombre d'époques FIXE,
+                                               probabilités hors pli au format de probabilites_hors_pli.json
   image_predict(path)                          score_cnn d'une image (CPU), None si illisible
   predict_batch / predict_dataset              scores par lot / par doc_id
 
+Réglage retenu sur la validation par NOUMEDEM (18/12) : page en portrait 320 x 224, pas d'augmentation,
+deux derniers blocs dégelés, lr 3e-4 (« portrait_degel2 »). Il est exposé sous REGLAGE_PORTRAIT_DEGEL2.
+
 Règles du projet : jamais de split fait ici (sauf provisoire), jamais d'accès au test scellé.
+
+Usage (depuis ai-service/axe1, MNEMIA_AXE1_DONNEES défini) :
+  python -m sous_axe_1_2_classification.branche_image_mobilenetv3 train --corpus --portrait --unfreeze-last 2 \
+      --lr 3e-4 --epochs 30 --no-augment --out <dossier privé>
+  python -m sous_axe_1_2_classification.branche_image_mobilenetv3 cv --portrait --unfreeze-last 2 --lr 3e-4 \
+      --epochs 21 --no-augment --out <dossier privé>
 """
 import argparse, csv, datetime, hashlib, json, logging, os, platform, random, sys, time
 from pathlib import Path
@@ -23,6 +35,10 @@ from torchvision import models, transforms
 
 log = logging.getLogger("image_branch")
 IMG_SIZE = 224
+IMG_PORTRAIT = (320, 224)  # hauteur, largeur
+GRAINES_CHAINE = (11, 22, 33)  # mêmes graines que experiences.py
+NOM_CHAINE = "mobilenetv3_large_imagenet"
+REGLAGE_PORTRAIT_DEGEL2 = {"img_size": IMG_PORTRAIT, "unfreeze_last": 2, "lr": 3e-4, "augment": False}
 MEAN, STD = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]  # normalisation ImageNet
 CLASSES = ["autre", "memoire"]  # indice 0 = autre, 1 = memoire ; score = P(memoire)
 DEFAULT_WEIGHTS_DIR = Path(os.environ.get("MNEMIA_CNN_DIR", Path(__file__).parent / "weights" / "mobilenetv3_cnn"))
@@ -56,20 +72,37 @@ class _AddNoise:
         return (t + torch.randn_like(t) * self.std).clamp(0, 1) if random.random() < self.p else t
 
 
-def make_transforms(train: bool, size: int = IMG_SIZE, mean=MEAN, std=STD):
+def _hw(size):
+    """224 -> (224, 224) ; (320, 224) ou [320, 224] -> (320, 224) (hauteur, largeur)."""
+    return (int(size), int(size)) if isinstance(size, (int, float)) else (int(size[0]), int(size[1]))
+
+
+def make_transforms(train: bool, size=IMG_SIZE, mean=MEAN, std=STD, augment: bool = True):
     """Même prétraitement partout. L'augmentation n'existe qu'à l'entraînement :
-    les vrais scans sont penchés, sombres, flous ou bruités."""
+    les vrais scans sont penchés, sombres, flous ou bruités. ``size`` : entier (carré) ou (hauteur, largeur)."""
     norm = transforms.Normalize(mean=mean, std=std)
-    if not train:
-        return transforms.Compose([transforms.Resize((size, size)), transforms.ToTensor(), norm])
+    size = _hw(size)
+    if not train or not augment:
+        return transforms.Compose([transforms.Resize(size), transforms.ToTensor(), norm])
     return transforms.Compose([
         transforms.RandomRotation(4, fill=(255, 255, 255)),
         transforms.ColorJitter(brightness=0.3, contrast=0.3),
         transforms.RandomApply([transforms.GaussianBlur(3, sigma=(0.1, 1.2))], p=0.3),
-        transforms.Resize((size, size)), transforms.ToTensor(), _AddNoise(), norm])
+        transforms.Resize(size), transforms.ToTensor(), _AddNoise(), norm])
 
 
 # ------------------------------------------------------------------ données
+def rows_from_corpus(config=None):
+    """(train_rows, val_rows) depuis le corpus de la chaîne : pli 0 = validation, plis 1 à 4 = entraînement.
+    Chaque ligne : doc_id (MNM-XXXXXX), label, path (page 1), pli. Le test scellé n'est jamais lu."""
+    from commun.corpus import charger_corpus, du_split
+
+    docs = charger_corpus(config)
+    rows = {d.doc_id: {"doc_id": d.doc_id, "label": d.label, "path": str(d.page1), "pli": d.pli} for d in docs}
+    return ([rows[d.doc_id] for d in du_split(docs, "entrainement")],
+            [rows[d.doc_id] for d in du_split(docs, "validation")])
+
+
 def load_rows(index_csvs) -> List[dict]:
     """Lit un ou plusieurs index.csv (colonnes doc_id, label, image). Le chemin image est relatif au CSV."""
     if isinstance(index_csvs, (str, Path)):
@@ -193,12 +226,22 @@ def selection_key(m05, val_loss, min_precision=0.7):
     return (m05["precision"] >= min_precision, round(m05["recall"], 6), round(m05["precision"], 6), -val_loss)
 
 
+def selection_key_auc(auc, val_loss):
+    """Choix du checkpoint indépendant du seuil : meilleure AUC de validation, puis plus petite perte.
+    Un modèle qui répond « memoire » à tout a une AUC de 0,5 : il ne peut plus gagner, quelle que soit
+    la précision atteinte (sur le corpus MNEMIA, aucune époque n'atteint la précision 0,7 de l'ancienne règle).
+    Le seuil se choisit ensuite sur cette même validation (choose_threshold, rappel cible)."""
+    a = -1.0 if auc is None or auc != auc else round(float(auc), 4)
+    return (a, -val_loss)
+
+
 def _fingerprint(rows):
     return hashlib.sha256("\n".join(sorted(r["doc_id"] for r in rows)).encode()).hexdigest()[:16]
 
 
 def train(train_rows, val_rows, out_dir, epochs=12, batch_size=16, lr=1e-3, seed=42, pretrained=True,
-          unfreeze_last=0, target_recall=0.90, min_precision=0.7, num_workers=0, device=None, split_source="inconnu", log_fn=print) -> dict:
+          unfreeze_last=0, target_recall=0.90, min_precision=0.7, selection="auc", num_workers=0, device=None, split_source="inconnu", log_fn=print,
+          img_size=IMG_SIZE, augment=True) -> dict:
     """Entraîne la tête, garde le checkpoint au MEILLEUR RAPPEL de validation
     (égalité : meilleure précision, puis plus petite perte). Écrit poids, config.json, courbes, scores de validation."""
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
@@ -210,9 +253,9 @@ def train(train_rows, val_rows, out_dir, epochs=12, batch_size=16, lr=1e-3, seed
     if not val_rows:
         raise ValueError("Validation vide.")
     gen = torch.Generator().manual_seed(seed)
-    tl = torch.utils.data.DataLoader(DocImageDataset(train_rows, make_transforms(True)), batch_size=batch_size,
+    tl = torch.utils.data.DataLoader(DocImageDataset(train_rows, make_transforms(True, img_size, augment=augment)), batch_size=batch_size,
                                      shuffle=True, generator=gen, num_workers=num_workers)
-    vl = torch.utils.data.DataLoader(DocImageDataset(val_rows, make_transforms(False)), batch_size=batch_size, num_workers=num_workers)
+    vl = torch.utils.data.DataLoader(DocImageDataset(val_rows, make_transforms(False, img_size)), batch_size=batch_size, num_workers=num_workers)
     model = build_model(pretrained, unfreeze_last).to(device)
     pos_weight = torch.tensor([n_neg / n_pos], device=device)
     loss_fn = nn.BCEWithLogitsLoss(pos_weight=pos_weight)
@@ -238,7 +281,7 @@ def train(train_rows, val_rows, out_dir, epochs=12, batch_size=16, lr=1e-3, seed
                "val_precision": m05["precision"], "val_f1": m05["f1"], "val_auc": auc_score(y_v, s_v), "seconds": round(time.time() - t0, 1)}
         hist.append(row)
         log_fn("ép {epoch:02d} | perte train {train_loss:.4f} val {val_loss:.4f} | rappel {val_recall:.3f} précision {val_precision:.3f} AUC {val_auc:.3f} | {seconds}s".format(**row))
-        key = selection_key(m05, vloss, min_precision)
+        key = selection_key_auc(row["val_auc"], vloss) if selection == "auc" else selection_key(m05, vloss, min_precision)
         if best_key is None or key > best_key:
             best_key, best = key, ep
             torch.save(model.state_dict(), out / WEIGHTS_FILE)
@@ -264,9 +307,9 @@ def train(train_rows, val_rows, out_dir, epochs=12, batch_size=16, lr=1e-3, seed
     cfg = {
         "architecture": "mobilenet_v3_large", "init_weights": "torchvision MobileNet_V3_Large_Weights.DEFAULT (ImageNet)" if pretrained else "aléatoire (test)",
         "head": "classifier[3] = Linear(1280, 1)", "unfreeze_last_blocks": unfreeze_last,
-        "img_size": IMG_SIZE, "mean": MEAN, "std": STD, "classes": CLASSES, "positive_class": "memoire",
+        "img_size": list(_hw(img_size)), "augmentation": bool(augment), "mean": MEAN, "std": STD, "classes": CLASSES, "positive_class": "memoire",
         "score": "sigmoid(logit) = P(memoire)", "seed": seed, "epochs": epochs, "batch_size": batch_size, "lr": lr,
-        "pos_weight": float(pos_weight), "best_epoch": best, "selection_rule": f"précision val >= {min_precision}, puis meilleur rappel val, puis précision, puis perte", "min_precision": min_precision,
+        "pos_weight": float(pos_weight), "best_epoch": best, "selection_rule": ("meilleure AUC de validation, puis plus petite perte" if selection == "auc" else f"précision val >= {min_precision}, puis meilleur rappel val, puis précision, puis perte"), "selection": selection, "min_precision": min_precision,
         "threshold_val": thr, "threshold_target_recall": target_recall, "threshold_target_reached": reached,
         "metrics_val_at_0.5": binary_metrics(y_v, s_v, 0.5), "metrics_val_at_threshold": binary_metrics(y_v, s_v, thr), "auc_val": auc_score(y_v, s_v),
         "n_train": len(train_rows), "n_val": len(val_rows), "train_fingerprint": _fingerprint(train_rows), "val_fingerprint": _fingerprint(val_rows),
@@ -278,6 +321,111 @@ def train(train_rows, val_rows, out_dir, epochs=12, batch_size=16, lr=1e-3, seed
     _MODEL_CACHE.clear()
     log_fn(f"Meilleure époque : {best} | rappel val @0,5 = {cfg['metrics_val_at_0.5']['recall']:.3f} | seuil val = {thr:.3f} (cible atteinte : {reached})")
     return cfg
+
+
+# ------------------------------------------------------------------ protocole de la chaîne (validation croisée)
+class _PartieEntrainable(nn.Module):
+    """Blocs dégelés + tête : ce qui s'entraîne au-dessus des sorties (figées) du tronc gelé."""
+
+    def __init__(self, model: nn.Module, unfreeze_last: int):
+        super().__init__()
+        n = len(model.features)
+        self.blocs = nn.Sequential(*list(model.features)[n - unfreeze_last:]) if unfreeze_last > 0 else nn.Identity()
+        self.pool, self.classifier = model.avgpool, model.classifier
+
+    def forward(self, x):
+        return self.classifier(torch.flatten(self.pool(self.blocs(x)), 1))
+
+
+def _tronc(model: nn.Module, unfreeze_last: int) -> nn.Module:
+    n = len(model.features)
+    return nn.Sequential(*list(model.features)[: n - unfreeze_last]) if unfreeze_last > 0 else model.features
+
+
+def trunk_features(rows, img_size, unfreeze_last, pretrained=True, batch_size=16, device="cpu") -> torch.Tensor:
+    """Sorties du tronc gelé (BatchNorm en évaluation) pour chaque page, calculées une seule fois.
+    Exact sans augmentation : le tronc ne change pas d'un pli ou d'une graine à l'autre."""
+    model = build_model(pretrained, unfreeze_last).to(device).eval()
+    tronc = _tronc(model, unfreeze_last)
+    loader = torch.utils.data.DataLoader(DocImageDataset(rows, make_transforms(False, img_size)), batch_size=batch_size)
+    sorties = []
+    with torch.inference_mode():
+        for x, _, _ in loader:
+            sorties.append(tronc(x.to(device)).cpu())
+    return torch.cat(sorties)
+
+
+def _entrainer_tete(feats, y, base_state, unfreeze_last, epochs, lr, seed, batch_size, pretrained):
+    set_seed(seed)
+    model = build_model(False, unfreeze_last)
+    if pretrained:
+        model.load_state_dict(base_state, strict=False)  # tronc et blocs : ImageNet ; tête : tirée par la graine
+    partie = _PartieEntrainable(model, unfreeze_last)
+    for m in partie.modules():
+        if isinstance(m, nn.BatchNorm2d):
+            m.eval()
+    n_pos = float(y.sum()); n_neg = float(len(y) - n_pos)
+    loss_fn = nn.BCEWithLogitsLoss(pos_weight=torch.tensor([n_neg / n_pos]))
+    opt = torch.optim.Adam([p for p in partie.parameters() if p.requires_grad], lr=lr)
+    gen = torch.Generator().manual_seed(seed)
+    for _ in range(epochs):
+        partie.train()
+        for m in partie.modules():
+            if isinstance(m, nn.BatchNorm2d):
+                m.eval()
+        ordre = torch.randperm(len(y), generator=gen)
+        for k in range(0, len(y), batch_size):
+            idx = ordre[k:k + batch_size]
+            opt.zero_grad()
+            loss = loss_fn(partie(feats[idx]).squeeze(1), y[idx])
+            loss.backward(); opt.step()
+    return partie.eval()
+
+
+def cross_validate(rows, out_dir, epochs=21, seeds=GRAINES_CHAINE, img_size=IMG_PORTRAIT, unfreeze_last=2, lr=3e-4,
+                   batch_size=16, pretrained=True, augment=False, log_fn=print) -> dict:
+    """Protocole de la chaîne (experiences.py) : chaque pli est prédit par un modèle entraîné sur les 4 autres,
+    pour chaque graine, avec un nombre d'époques FIXÉ d'avance (aucun choix de checkpoint sur le pli évalué).
+    ``rows`` porte la colonne ``pli``. Écrit hors_pli.json ({graine: {doc_id: score}}, format de
+    probabilites_hors_pli.json) et metriques.json (AUC par graine, tous plis et plis 1 à 4)."""
+    if augment:
+        raise ValueError("cross_validate suppose une entrée sans augmentation (tronc calculé une fois).")
+    out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    feats = trunk_features(rows, img_size, unfreeze_last, pretrained)
+    log_fn(f"tronc gelé : {tuple(feats.shape)} en {time.time() - t0:.0f} s")
+    base_state = None
+    if pretrained:  # tout sauf la tête finale, qui est tirée par la graine de chaque pli
+        base_state = {k: v for k, v in build_model(True, unfreeze_last).state_dict().items() if not k.startswith("classifier.3.")}
+    y = torch.tensor([float(r["label"] == "memoire") for r in rows])
+    plis = np.array([int(r["pli"]) for r in rows])
+    ids = [r["doc_id"] for r in rows]
+    hors_pli, metriques = {}, {}
+    for seed in seeds:
+        scores = np.zeros(len(rows))
+        for pli in sorted(set(plis.tolist())):
+            tr, ev = np.where(plis != pli)[0], np.where(plis == pli)[0]
+            partie = _entrainer_tete(feats[tr], y[tr], base_state, unfreeze_last, epochs, lr, seed + pli, batch_size, pretrained)
+            with torch.inference_mode():
+                scores[ev] = torch.sigmoid(partie(feats[ev]).squeeze(1)).numpy()
+        yy = y.numpy()
+        hors_pli[str(seed)] = {i: round(float(s), 6) for i, s in zip(ids, scores)}
+        hors_0 = plis != 0
+        metriques[str(seed)] = {"auc_tous_plis": auc_score(yy, scores), "auc_plis_1_4": auc_score(yy[hors_0], scores[hors_0]),
+                                "auc_par_pli": {str(k): auc_score(yy[plis == k], scores[plis == k]) for k in sorted(set(plis.tolist()))}}
+        log_fn(f"graine {seed} : AUC hors pli {metriques[str(seed)]['auc_tous_plis']:.3f} ({time.time() - t0:.0f} s)")
+    aucs = [m["auc_tous_plis"] for m in metriques.values()]
+    resume = {
+        "modele": NOM_CHAINE, "protocole": "5 plis de decoupage.json x graines, époques fixes, aucun choix sur le pli évalué",
+        "img_size": list(_hw(img_size)), "unfreeze_last": unfreeze_last, "lr": lr, "epochs": epochs, "augmentation": augment,
+        "init_weights": "ImageNet (torchvision DEFAULT)" if pretrained else "aléatoire (test)",
+        "n": len(rows), "graines": list(map(int, seeds)), "auc_moyenne": float(np.mean(aucs)), "auc_ecart_type": float(np.std(aucs)),
+        "par_graine": metriques, "test_scelle_utilise": False, "secondes": round(time.time() - t0, 1),
+        "torch": torch.__version__, "date": datetime.datetime.now().isoformat(timespec="seconds"),
+    }
+    (out / "hors_pli.json").write_text(json.dumps({NOM_CHAINE: hors_pli}, indent=1), encoding="utf-8")
+    (out / "metriques.json").write_text(json.dumps(resume, indent=2, ensure_ascii=False), encoding="utf-8")
+    return resume
 
 
 # ------------------------------------------------------------------ inférence (CPU)
@@ -342,17 +490,38 @@ def _main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     t = sub.add_parser("train")
-    t.add_argument("--index", action="append", required=True, help="index.csv (répétable : mémoires, autres)")
+    t.add_argument("--corpus", action="store_true", help="corpus de la chaîne (MNM-, decoupage.json) au lieu d'index CSV")
+    t.add_argument("--index", action="append", help="index.csv (répétable : mémoires, autres)")
     t.add_argument("--train-ids", help="train.txt ou .csv"); t.add_argument("--val-ids", help="validation.txt ou .csv")
     t.add_argument("--provisional-split", action="store_true")
     t.add_argument("--out", default=str(DEFAULT_WEIGHTS_DIR)); t.add_argument("--epochs", type=int, default=12)
     t.add_argument("--batch-size", type=int, default=16); t.add_argument("--lr", type=float, default=1e-3)
     t.add_argument("--seed", type=int, default=42); t.add_argument("--unfreeze-last", type=int, default=0)
     t.add_argument("--no-pretrained", action="store_true")
+    c = sub.add_parser("cv", help="protocole de la chaîne sur le corpus (5 plis x 3 graines, époques fixes)")
+    c.add_argument("--out", required=True); c.add_argument("--epochs", type=int, default=21)
+    c.add_argument("--lr", type=float, default=3e-4); c.add_argument("--unfreeze-last", type=int, default=2)
+    c.add_argument("--no-pretrained", action="store_true")
+    for sp in (t, c):
+        sp.add_argument("--portrait", action="store_true", help="320 x 224 (hauteur x largeur) au lieu de 224 x 224")
+        sp.add_argument("--no-augment", action="store_true")
     p = sub.add_parser("predict"); p.add_argument("image"); p.add_argument("--weights", default=None)
     a = ap.parse_args()
     if a.cmd == "predict":
         print(image_predict(a.image, a.weights)); return
+    taille = IMG_PORTRAIT if a.portrait else IMG_SIZE
+    if a.cmd == "cv":
+        tr, va = rows_from_corpus()
+        cross_validate(tr + va, a.out, a.epochs, img_size=taille, unfreeze_last=a.unfreeze_last, lr=a.lr,
+                       pretrained=not a.no_pretrained, augment=not a.no_augment)
+        return
+    if a.corpus:
+        tr, va = rows_from_corpus()
+        train(tr, va, a.out, a.epochs, a.batch_size, a.lr, a.seed, not a.no_pretrained, a.unfreeze_last,
+              split_source="decoupage.json (pli 0 = validation)", img_size=taille, augment=not a.no_augment)
+        return
+    if not a.index:
+        ap.error("fournir --corpus ou --index")
     rows = load_rows(a.index)
     if a.provisional_split:
         tr, va = provisional_split(rows, seed=a.seed); src = "provisoire (par document)"
@@ -361,7 +530,8 @@ def _main():
         ti, vi = read_split_ids(a.train_ids), read_split_ids(a.val_ids)
         if ti & vi: raise SystemExit(f"FUITE : {len(ti & vi)} doc_id à la fois dans train et validation")
         tr, va = [r for r in rows if r["doc_id"] in ti], [r for r in rows if r["doc_id"] in vi]; src = "fichiers de split fournis"
-    train(tr, va, a.out, a.epochs, a.batch_size, a.lr, a.seed, not a.no_pretrained, a.unfreeze_last, split_source=src)
+    train(tr, va, a.out, a.epochs, a.batch_size, a.lr, a.seed, not a.no_pretrained, a.unfreeze_last, split_source=src,
+          img_size=taille, augment=not a.no_augment)
 
 
 if __name__ == "__main__":

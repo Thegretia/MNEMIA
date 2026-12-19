@@ -1,5 +1,30 @@
 # Protocole : lot de scans synthétiques traçables (sous-axe 1.1, jour 1)
 
+## Mise à jour du 18/12 : identifiants de la chaîne et lot tiré du corpus
+
+* Le scan de `MNM-000123` s'appelle `MNM-500123` (numéro source + 500 000). Le suffixe `_SCAN` et les
+  identifiants `SYN_M_` ne sont plus produits ; un fichier source dont le nom n'est pas un identifiant
+  `MNM-XXXXXX` est refusé. `generer_pdf_demo.py` numérote ses PDF à partir de `MNM-300001`.
+* Toutes les pages sont écrites en PNG au nommage de la chaîne (`pages/MNM-500123_p1.png`) ; le manifeste
+  donne pour chaque page `image`, `largeur`, `hauteur` et `sha256`.
+* `--corpus` tire les PDF numériques du développement (jamais le test), au `dpi_rendu` de la chaîne, et écrit
+  en plus `manifest/documents.json` et `manifest/annotations.json` validés par le contrat. Chaque scan garde
+  le `groupe` de sa source : un document et son scan restent du même côté d'un découpage.
+
+| | Valeur |
+|---|---|
+| Entrée | `--corpus` (MNEMIA_AXE1_DONNEES) ou `--sources` (dossier `MNM-XXXXXX.pdf`) |
+| Sortie | `pdf/`, `pages/`, `scans_manifest.json`, et avec `--corpus` `manifest/documents.json`, `manifest/annotations.json` |
+| Commande | `python sous_axe_1_1_corpus/generateurs/scans_synthetiques/simuler_scans.py --corpus --n 20 --out <dossier>` |
+| Contrôle | `verifier_scans.py --sources <données>/corpus/pdf --scans <dossier>` |
+
+Résultat du 18/12 (`resultats/1_1_corpus/scans_simules_corpus_controle.json`) : 20 scans, 20/20 conformes,
+contrats valides ; sur les 8 mémoires, l'heuristique de détection de la chaîne retrouve les quatre zones
+recalculées avec une mAP@0,5 de 1,0.
+
+Les lots historiques `lot60` et `lot60b` ci-dessous gardent leurs anciens identifiants ; ils ne sont pas régénérés.
+
+
 Responsable : DJONTU MOAFO Géraud-René · Date : 16 déc. 2026 · Niveau de données : **N0 (100 % synthétique)**
 
 ## But

@@ -4,6 +4,9 @@ Tâche J1 du sous-axe 1.1 de MENEHENOUE Cyrielle (16/12/2026). Converti le 18/12
 l'export de son notebook Colab (lignes ``!pip`` et ``%%writefile`` retirées) : mêmes
 règles, même sortie, sans pandas.
 
+Identifiant : celui de la chaîne (MNM-XXXXXX), lu dans le nom du PDF ; l'image est nommée
+<doc_id>_p<page>.jpg. Un nom sans identifiant garde son nom de fichier et reçoit l'alerte doc_id_hors_contrat.
+
 Usage (depuis ai-service/axe1) :
     python -m sous_axe_1_1_corpus.generateurs.rendu_couvertures --src <dossier_pdf> --out <dossier_privé>
 
@@ -26,6 +29,8 @@ import cv2
 import numpy as np
 import pymupdf
 
+from commun.corpus import doc_id_depuis_nom
+
 MOTS = [
     "memoire",
     "mémoire",
@@ -42,7 +47,7 @@ MOTS = [
     "annee",
 ]
 DPI, NB = 300, 6
-COLONNES = ["fichier", "pages", "page_couverture", "type", "score", "nettete", "luminosite", "contraste", "alertes"]
+COLONNES = ["doc_id", "fichier", "pages", "page_couverture", "type", "score", "nettete", "luminosite", "contraste", "alertes"]
 
 
 def score(texte: str) -> int:
@@ -96,8 +101,13 @@ def rendre(pdf: pathlib.Path, out: pathlib.Path) -> dict[str, Any]:
     nettete = float(cv2.Laplacian(gris, cv2.CV_64F).var())
     luminosite, contraste = float(gris.mean()), float(gris.std())
     alertes = alertes_qualite(type_page, score_page, nettete, luminosite, contraste, pix.w > pix.h)
-    cv2.imwrite(str(out / f"{pdf.stem}_p{page + 1}.jpg"), cv2.cvtColor(image, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 92])
+    doc_id = doc_id_depuis_nom(pdf.name)
+    if doc_id is None:
+        alertes.append("doc_id_hors_contrat")
+    nom = f"{doc_id or pdf.stem}_p{page + 1}.jpg"
+    cv2.imwrite(str(out / nom), cv2.cvtColor(image, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 92])
     return {
+        "doc_id": doc_id or "",
         "fichier": pdf.name,
         "pages": nb_pages,
         "page_couverture": page + 1,
@@ -118,7 +128,7 @@ def main(src: str | pathlib.Path, out: str | pathlib.Path) -> list[dict[str, Any
         try:
             lignes.append(rendre(pdf, out))
         except Exception as erreur:  # un PDF fautif est consigné, le lot continue
-            lignes.append({"fichier": pdf.name, "alertes": f"ERREUR: {erreur}"})
+            lignes.append({"doc_id": doc_id_depuis_nom(pdf.name) or "", "fichier": pdf.name, "alertes": f"ERREUR: {erreur}"})
     with open(out / "controle_qualite.csv", "w", newline="", encoding="utf-8") as flux:
         ecrivain = csv.DictWriter(flux, fieldnames=COLONNES, restval="")
         ecrivain.writeheader()

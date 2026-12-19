@@ -6,15 +6,20 @@ tant que les PDF synthétiques de l'équipe ne sont pas disponibles. Chaque page
 
     python sous_axe_1_1_corpus/generateurs/scans_synthetiques/generer_pdf_demo.py --out data/synthetique/pdf --n 12
 Produit : <out>/<doc_id>.pdf et <out>/../annotations_sources.json (boîtes [x,y,w,h] à 200 dpi).
+Identifiants : MNM-300001 et suivants (plage réservée aux démonstrations, voir commun/corpus.py).
 """
 from __future__ import annotations
 
 import argparse
 import json
 import random
+import sys
 from pathlib import Path
 
 import pymupdf as fitz  # PyMuPDF (AGPL-3.0)
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from commun.corpus import PLAGE_DEMO, doc_id_de_numero
 
 A4 = fitz.paper_rect("a4")  # 595 x 842 points
 DPI = 200
@@ -125,13 +130,17 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--n", type=int, default=12)
     ap.add_argument("--seed", type=int, default=2026)
-    ap.add_argument("--prefixe", default="SYN_M_")
+    ap.add_argument("--premier", type=int, default=PLAGE_DEMO[0],
+                    help="numéro du premier identifiant (plage MNM-300001 à MNM-349999 réservée aux démonstrations)")
     a = ap.parse_args()
     rng = random.Random(a.seed)
     a.out.mkdir(parents=True, exist_ok=True)
     ann = []
     for i in range(1, a.n + 1):
-        doc_id = f"{a.prefixe}{i:04d}"
+        n = a.premier + i - 1
+        if not PLAGE_DEMO[0] <= n <= PLAGE_DEMO[1]:
+            raise SystemExit(f"numéro {n} hors de la plage des démonstrations {PLAGE_DEMO}")
+        doc_id = doc_id_de_numero(n)
         doc = fitz.open()
         boites = page_de_garde(doc, rng)
         for _ in range(rng.randint(1, 2)):

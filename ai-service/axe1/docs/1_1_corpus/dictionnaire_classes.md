@@ -43,7 +43,7 @@ Les valeurs sont celles contrôlées par `verifier_manifeste.py`. Toute autre va
 
 | Manifeste (`manifest.csv`) | Splits (`documents.json`) | Remarque |
 |---|---|---|
-| `document_id` (forme `DOC-` + 16 caractères) | `doc_id` | doivent être identiques |
+| `document_id` (forme `MNM-XXXXXX`, depuis le 18/12) | `doc_id` | doivent être identiques |
 | `document_type` | `label` | `incertain` est exclu |
 | aucune colonne | `groupe` | défini par le découpage : copies et variantes d'un même document partagent un groupe et restent dans la même partie (`decoupage.py`, `decoupage_reel.py`) |
 | `split` | sortie du script | rempli après les splits |

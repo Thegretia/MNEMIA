@@ -15,6 +15,9 @@ Chaque pull request de l'axe ajoute au moins une ligne dans la section « Non pu
 - `commun/corpus.py` et `docs/1_1_corpus/identifiants_chaine.md` : lecteur commun du corpus (identifiants `MNM-XXXXXX`, découpage de l'équipe, boîtes au contrat) et plages d'identifiants réservées (démonstration, jouets, scans simulés).
 - Travaux hors chaîne alignés sur le corpus de la chaîne (le 18/12, auteur `aurelien-sema`) : index du classifieur sur les 490 documents du développement ; pipeline image identifié par le nom de fichier, mode `--corpus` et forme portrait 320 x 224 ; branche MobileNetV3 lisant le corpus, sous-commande `cv` au protocole de `experiences.py` ; scans simulés en `MNM-5xxxxx` à `MNM-8xxxxx` avec manifeste et annotations au contrat ; `yolo/` lisant le contrat et `decoupage.json` et écrivant `predictions.json` au contrat ; contrôle de la normalisation GRU sur les 392 textes d'entraînement.
 - Branche `noumedem-entrainement-mnm` (sous-axe `1.2`, auteur : voir `git log`) : choix du checkpoint par AUC de validation, notebook d'entraînement sur le corpus MNM (AUC 0,930 au pli 0, époque choisie sur ce pli).
+- Branche `axe1/1.2-evengue-cnn-rnn` (tâches J2 à J5 d'EVENGUE Philomène, intégrées aux entrées et sorties de la chaîne par `aurelien-sema` le 18/12) : fusion, calibration et seuil sur la validation (`sous_axe_1_2_classification/pilotage_fusion_validation.py`, configuration figée par SHA-256) ; grille par classe et seuils de confiance de la détection (`sous_axe_1_3_detection/evaluation_zones_yolo.py`) ; rapport d'exactitude O3 par catégorie d'erreur (`sous_axe_1_4_extraction/rapport_exactitude_o3.py`, 95,11 % en validation, égal au chiffre de la chaîne) ; recette O1 de la fusion figée sur les sorties du test gardées en privé (`integration_recette/recette_o1_test_scelle.py`) ; `evaluer_test_scelle.py` conserve ces sorties dans `<données>/scelle/evaluation_<version>/` ; tests `tests/test_evengue_evaluation.py`.
+
+- Branche `axe1/1.1-dassi-splits` (sous-axe `1.1`, autrice : voir `git log`, Git `Riostelle-Delaure`) : procédure des splits et du test scellé, liste de contrôle et `sous_axe_1_1_corpus/splits_dassi/generer_splits_mnemia.py` ; intégration (auteur `aurelien-sema`) : entrées au contrat (`documents.json`, `MNM-`, `groupe`), proportions de `configs/axe1.yaml`, archive tar déterministe comme `decoupage.py`, sortie refusée dans le dépôt, 9 tests, essai sur le développement.
 
 ### Modifié
 
@@ -46,6 +49,12 @@ Passe 2, le 17 décembre 2026 : branches poussées avant le gel de 14 h, intégr
 - `axe1/1.2-halimatou-manifeste-index` (sous-axe `1.2`, auteur Git sous son nom complet) : index d'entrée du classifieur (`sous_axe_1_2_classification/construire_index.py`), index et manifeste des exemples dans `resultats/1_2_classification/`, rapport, tests.
 - `feature/AX1-annotation-regle-unique-lots-controle-j2` (sous-axe `1.1`, auteur `KonoTJ`) : règle unique v1.1 (une boîte par classe), scripts de répartition des lots, d'alignement des labels, de contrôle d'export, d'accord inter-annotateurs et de renommage vers les `document_id` ; livrables J2 dans `docs/1_1_corpus/annotation_j2/`.
 - `prudencia-typologie-texte-natif` (sous-axe `1.4`, auteur Git sous son nom complet) : script d'analyse de la typologie du texte natif (`sous_axe_1_4_extraction/analyse_texte_natif.py`), script de mesure de l'exactitude des champs (`mesure_exactitude.py`) et rapport (`docs/1_4_extraction/rapport_typologie_texte_natif.pdf`, agrégats seulement).
+
+Reprise des tâches J3 à J5 de DASSI (branche `axe1/1.1-dassi-reprise-j3-j5`) :
+
+- `sous_axe_1_3_detection/controle_decoupages_detection.py` (sous-axe `1.3`) : contrôle des découpages du jeu de détection (parties disjointes, absence de document du test, doublons, étiquettes, `data.yaml`) et gel de la configuration par empreintes, avec sa documentation et ses tests.
+- `integration_recette/reference_recette.py` (recette) : référence figée de la recette (`resultats/recette/reference_recette.json`) et contrôle des conditions d'ouverture du test scellé sans l'ouvrir, avec sa documentation et ses tests.
+- Intégration (auteur `aurelien-sema`) : noms de classes comparés sous leur forme canonique (`THEME` = `titre`) dans le contrôle et dans `yolo/detecteur.py`, qui refusait les poids entraînés sur l'export de la chaîne ; configuration de détection figée et contrôle exécutés sur le corpus (VALIDE, 181 + 45) ; référence de recette régénérée ; contrôle avant ouverture du 18/12 : NON PRET (archive d'origine, promotion).
 
 Outillage et documentation :
 

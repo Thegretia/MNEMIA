@@ -1,0 +1,18 @@
+==========================================================================
+FUSION, CALIBRATION ET CHOIX DU SEUIL — VALIDATION (MOBILENETV3 + GRU)
+==========================================================================
+Échantillons validation : 98
+Poids fusion          : CNN=0.50 | GRU=0.50 | biais=0.0000
+Calibration           : platt
+Seuil retenu          : 0.5500
+Config figée          : fusion_seuil_config.json (SHA-256=b5090c7c96dc...)
+
+--- JUSTIFICATION ---
+Seuil retenu à 0.5500 sur validation (n=98) via le critère 'f1' (poids CNN=0.50, GRU=0.50, calibration='platt', coûts FP=1.0/FN=1.0) : F1=1.0000, précision=1.0000, rappel=1.0000, Brier=0.0987.
+
+--- COMPARAISON DES BRANCHES AU SEUIL RETENU ---
+  MobileNetV3 seul : F1=0.6061 | P=0.9524 | R=0.4444 | Brier=0.1969
+  GRU seul         : F1=1.0000 | P=1.0000 | R=1.0000 | Brier=0.0000
+  Fusion calibrée  : F1=1.0000 | P=1.0000 | R=1.0000 | Brier=0.0987
+  Matrice conf.    : TP=45, FP=0, TN=53, FN=0
+==========================================================================

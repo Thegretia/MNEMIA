@@ -98,6 +98,20 @@ def evaluer(sortie: Path, extrait: Path) -> dict[str, Any]:
     }
 
 
+def conserver_sorties(config: Configuration, sortie: Path, extrait: Path, version: str) -> Path:
+    """Garde, dans le dossier privé du scellé, les prédictions du test et sa vérité, pour les analyses qui
+    suivent l'unique ouverture (recette O1 de la fusion figée) sans rouvrir l'archive."""
+    dossier = config.chemin("scelle") / f"evaluation_{version}"
+    dossier.mkdir(parents=True, exist_ok=True)
+    for nom in ("predictions.json", "extraction.json", "temps.json"):
+        if (sortie / nom).is_file():
+            (dossier / nom).write_bytes((sortie / nom).read_bytes())
+    for nom in ("documents.json", "annotations.json"):
+        if (extrait / "manifest" / nom).is_file():
+            (dossier / nom).write_bytes((extrait / "manifest" / nom).read_bytes())
+    return dossier
+
+
 def main() -> None:
     analyseur = argparse.ArgumentParser(description=__doc__)
     analyseur.add_argument("--autorise-par", required=True, help="nom du responsable technique")
@@ -123,6 +137,7 @@ def main() -> None:
         pdfs = sorted((extrait / config.brute["chemins"]["pdf"]).glob("*.pdf"))
         executer(pdfs, sortie, config, arguments.version, alimenter_file=False)
         resultats = evaluer(sortie, extrait)
+        conserver_sorties(config, sortie, extrait, arguments.version)
     resultats["version"] = arguments.version
     resultats["autorise_par"] = arguments.autorise_par
     resultats["date"] = maintenant.isoformat(timespec="seconds")

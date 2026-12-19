@@ -1,0 +1,57 @@
+{
+  "version": "v0.5.0",
+  "publie_le": "2026-12-19T11:00:49+01:00",
+  "publie_par": "LINAMOU Guy Aristide",
+  "origine": "resultats, paire regle",
+  "composants": {
+    "classification": {
+      "poids_image": 0.0,
+      "seuil": 0.5094635000000001,
+      "seuil_image_seule": 0.082143,
+      "image": {
+        "nom": "pixels_lr",
+        "dossier": "v0.5.0/classification/pixels_lr",
+        "empreintes": {
+          "pixels_lr.joblib": "7766fd791638abebecd85a7042c0452a38fa3e8295ba1c3bd4693efa88b8b266"
+        }
+      },
+      "texte": {
+        "nom": "tfidf_lr",
+        "dossier": "v0.5.0/classification/tfidf_lr",
+        "empreintes": {
+          "tfidf_lr.joblib": "7e6764234f2380556008971edcbe74f0ce1769325d1f15999751e9943fd1d9c5"
+        }
+      }
+    },
+    "detection": {
+      "methode": "heuristique"
+    },
+    "extraction": {
+      "moteur": "tesseract",
+      "marge": 0.005,
+      "pretraitement": "fond"
+    }
+  },
+  "metriques": {
+    "fusion_hors_pli": {
+      "rappel": 1.0,
+      "precision": 1.0,
+      "f1": 1.0,
+      "exactitude": 1.0,
+      "vp": 226,
+      "fp": 0,
+      "fn": 0,
+      "vn": 264
+    },
+    "fusion_seuil_imbrique": {
+      "rappel": 1.0,
+      "precision": 1.0,
+      "f1": 1.0,
+      "exactitude": 1.0,
+      "vp": 226,
+      "fp": 0,
+      "fn": 0,
+      "vn": 264
+    }
+  }
+}

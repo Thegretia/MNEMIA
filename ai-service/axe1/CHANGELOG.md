@@ -39,6 +39,7 @@ Branches intégrées le 17 décembre 2026 par `git merge --no-ff`, dans cet ordr
 - `philomene_coherence_labels` (sous-axe `1.2` d'après le plan, code rangé en `1.1`, auteur : voir `git log`) : audit de cohérence des labels du corpus synthétique (`verifier_labels.py`) et sa documentation. Contenu de son CHANGELOG repris plus bas.
 - `axe1/Tsague_nydhelle` (sous-axe `1.1`, auteur `tsaguenydhelle-ctrl`) : dictionnaire d'étiquettes et des classes, préparation de `apport.csv`, enrichissement du manifeste.
 - `albane-ocr-preparation` (sous-axe `1.4`, auteur `albane614`) : rapport de préparation OCR du premier jour.
+- `axe1/1.3-halimatou-controle-coherence-ids` (sous-axes `1.3` à `1.4` et recette, auteure : HALIMATOU Sadiya) : contrôle de cohérence des `doc_id` du dataset de détection, de `extraction.json` et de `catalogue.csv`, et inventaire final avec SHA-256 (`verifier_coherence.py`), documentation et 10 tests.
 
 Passe 2, le 17 décembre 2026 : branches poussées avant le gel de 14 h, intégrées de la même façon (`git merge --no-ff`, auteurs conservés).
 

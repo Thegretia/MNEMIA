@@ -97,6 +97,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 
 | Document | Contenu |
 |---|---|
+| [1_3_detection/controle_coherence_ids.md](1_3_detection/controle_coherence_ids.md) | Mode d'emploi du contrôle de cohérence des doc_id (dataset de détection, extraction et catalogue) et de l'inventaire final avec SHA-256, avec ses limites. |
 | [1_3_detection/annotation_boites.md](1_3_detection/annotation_boites.md) | Explique où trouver les classes YOLO figées, le vérificateur d'export et l'exemple synthétique pour annoter les champs des pages de garde. |
 | [1_3_detection/lot_temoin.md](1_3_detection/lot_temoin.md) | Présente le lot témoin de cinq pages de garde fictives annotées : contenu des dossiers, classes, format des lignes et règles d'annotation. |
 | [1_3_detection/protocole_annotation_boites.md](1_3_detection/protocole_annotation_boites.md) | Règles d'annotation des pages de garde en version 1.1 : classes figées et leur source unique, une boîte par classe, règles de coordonnées YOLO, nommage des fichiers et contrôle d'export. |

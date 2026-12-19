@@ -20,6 +20,7 @@ import pdfplumber
 
 from commun.pretraitement_image import VARIANTES
 from sous_axe_1_1_corpus.scan import rendre_pages
+from sous_axe_1_3_detection.format_yolo.regles_boites import nom_canonique
 from sous_axe_1_4_extraction.normalisation import (
     normaliser_annee,
     normaliser_personnes,
@@ -101,7 +102,9 @@ def extraire_natif(chemin_pdf: Path, zones: list[dict[str, Any]], p: ParametresE
         couverture = pdf.pages[0]
         marge = p.marge_crop * float(couverture.height)
         for zone in zones:
-            champ = CHAMP_PAR_ZONE[zone["classe"]]
+            champ = CHAMP_PAR_ZONE.get(nom_canonique(str(zone["classe"])).upper())
+            if champ is None:
+                continue  # classe hors contrat : zone ignorée
             boite = (
                 max(0.0, zone["x0"] * echelle - marge),
                 max(0.0, zone["y0"] * echelle - marge),
@@ -128,7 +131,9 @@ def extraire_ocr(chemin_pdf: Path, zones: list[dict[str, Any]], moteur: MoteurOC
     echelle = p.dpi_ocr / p.dpi_rendu
     marge = p.marge_crop * hauteur
     for zone in zones:
-        champ = CHAMP_PAR_ZONE[zone["classe"]]
+        champ = CHAMP_PAR_ZONE.get(nom_canonique(str(zone["classe"])).upper())
+        if champ is None:
+            continue  # classe hors contrat : zone ignorée
         y0 = int(max(0, zone["y0"] * echelle - marge))
         y1 = int(min(hauteur, zone["y1"] * echelle + marge))
         x0 = int(max(0, zone["x0"] * echelle - marge))

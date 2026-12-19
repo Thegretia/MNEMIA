@@ -88,6 +88,10 @@ boucle:
 donnees_reelles:
   # Seuil de distance du texte de couverture retenu en D1 sur le corpus synthétique.
   seuil_doublon_texte: 0.0482
+  # D14 : signature de couverture plus courte exclue du regroupement approché (minimum mesuré sur le synthétique : 197).
+  longueur_min_signature: 100
+  # D14 : si la page 1 est trop courte (dédicace), la signature est prise sur la page suivante, au plus jusqu'à la 3e.
+  pages_max_signature: 3
   dpi_signature: 150
   proportion_scelle: 0.4
   graine_partage: 20261216

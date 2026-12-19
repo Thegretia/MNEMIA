@@ -58,30 +58,51 @@ def identifiant(sha256: str, registre: RegistreIdentifiants) -> str:
     return registre.identifiant(sha256)
 
 
-def texte_signature(chemin: Path, type_pdf: str, dpi: int) -> str:
-    if type_pdf == "numerique":
-        with pdfplumber.open(chemin) as pdf:
-            return normaliser_signature_texte(pdf.pages[0].extract_text() or "")
+def texte_signature(chemin: Path, type_pdf: str, dpi: int, longueur_min: int = 0, pages_max: int = 1) -> str:
+    """Signature de couverture : texte normalisé de la première page assez longue parmi les ``pages_max`` premières.
+
+    Sur les vrais mémoires, la page 1 est parfois une dédicace de quelques mots
+    (D14) : on passe alors à la page suivante. Sur le corpus synthétique, la
+    page 1 dépasse toujours la longueur minimale, la signature est inchangée.
+    """
     from sous_axe_1_4_extraction.ocr import MoteurTesseract
 
-    image = np.asarray(rendre_pages(chemin, dpi, 1)[0])
-    return normaliser_signature_texte(MoteurTesseract("fra", psm=3).reconnaitre(normaliser_fond(image)).texte)
+    signature = ""
+    if type_pdf == "numerique":
+        with pdfplumber.open(chemin) as pdf:
+            for page in pdf.pages[:pages_max]:
+                signature = normaliser_signature_texte(page.extract_text() or "")
+                if len(signature) >= longueur_min:
+                    return signature
+        return signature
+    for image in rendre_pages(chemin, dpi, pages_max):
+        texte = MoteurTesseract("fra", psm=3).reconnaitre(normaliser_fond(np.asarray(image))).texte
+        signature = normaliser_signature_texte(texte)
+        if len(signature) >= longueur_min:
+            return signature
+    return signature
 
 
-def decrire(chemin: Path, racine: Path, dpi: int, registre: RegistreIdentifiants) -> Fiche:
+def decrire(chemin: Path, racine: Path, dpi: int, registre: RegistreIdentifiants, longueur_min: int = 0, pages_max: int = 1) -> Fiche:
     sha = sha256_fichier(chemin)
     fiche = Fiche(identifiant(sha, registre), chemin.relative_to(racine).as_posix(), sha, chemin.stat().st_size)
     try:
         fiche.nb_pages = compter_pages(chemin)
         fiche.type_pdf = detecter_type(chemin)
-        fiche.signature = texte_signature(chemin, fiche.type_pdf, dpi)
+        fiche.signature = texte_signature(chemin, fiche.type_pdf, dpi, longueur_min, pages_max)
     except Exception as erreur:  # un PDF illisible est consigné, pas bloquant
         fiche.erreur = type(erreur).__name__
     return fiche
 
 
-def grouper(fiches: list[Fiche], seuil: float) -> dict[str, str]:
-    """Renvoie {doc_id : groupe} ; deux fiches sont liées si même SHA-256 ou textes de couverture proches."""
+def grouper(fiches: list[Fiche], seuil: float, longueur_min: int = 0) -> dict[str, str]:
+    """Renvoie {doc_id : groupe} ; deux fiches sont liées si même SHA-256 ou textes de couverture proches.
+
+    Une signature de moins de ``longueur_min`` caractères (page de dédicace,
+    page presque vide) ne départage pas deux documents : elle est exclue de la
+    comparaison approchée (décision D14). Les copies exactes restent fusionnées
+    par leur identifiant, qui dérive du SHA-256.
+    """
     parent = {f.doc_id: f.doc_id for f in fiches}
 
     def racine(x: str) -> str:
@@ -96,7 +117,7 @@ def grouper(fiches: list[Fiche], seuil: float) -> dict[str, str]:
             parent[max(ra, rb)] = min(ra, rb)
 
     # Même contenu, même identifiant : les copies exactes sont fusionnées d'office.
-    exploitables = [f for f in fiches if f.signature]
+    exploitables = [f for f in fiches if f.signature and len(f.signature) >= longueur_min]
     for i, a in enumerate(exploitables):
         for b in exploitables[i + 1 :]:
             if Indel.normalized_distance(a.signature, b.signature) <= seuil:
@@ -128,7 +149,10 @@ def inventorier(source: Path, prive: Path, config: Configuration) -> dict[str, A
     parametres = config.section("donnees_reelles")
     chemins = sorted(p for p in source.rglob("*") if p.suffix.lower() == ".pdf")
     registre = RegistreIdentifiants(prive / FICHIER_REGISTRE)
-    fiches_brutes = [decrire(c, source, parametres["dpi_signature"], registre) for c in chemins]
+    fiches_brutes = [
+        decrire(c, source, parametres["dpi_signature"], registre, parametres["longueur_min_signature"], parametres["pages_max_signature"])
+        for c in chemins
+    ]
     registre.enregistrer()
     journal.info("%d fichiers PDF décrits", len(fiches_brutes))
     copies_par_id: dict[str, list[Fiche]] = defaultdict(list)
@@ -136,7 +160,7 @@ def inventorier(source: Path, prive: Path, config: Configuration) -> dict[str, A
         copies_par_id[fiche.doc_id].append(fiche)
     uniques = [copies[0] for copies in copies_par_id.values()]
     lisibles = [f for f in uniques if not f.erreur]
-    groupes = grouper(lisibles, parametres["seuil_doublon_texte"])
+    groupes = grouper(lisibles, parametres["seuil_doublon_texte"], parametres["longueur_min_signature"])
     types = {f.doc_id: f.type_pdf for f in lisibles}
     parties = partager(groupes, types, parametres["proportion_scelle"], parametres["graine_partage"])
     prive.mkdir(parents=True, exist_ok=True)
@@ -177,6 +201,8 @@ def inventorier(source: Path, prive: Path, config: Configuration) -> dict[str, A
         "parties": {partie: len(liste) for partie, liste in sorted(sha_par_partie.items())},
         "empreinte_lot_scelle_reel": empreinte_lot(sha_par_partie["scelle"]),
         "seuil_doublon_texte": parametres["seuil_doublon_texte"],
+        "longueur_min_signature": parametres["longueur_min_signature"],
+        "signatures_trop_courtes": sum(1 for f in lisibles if len(f.signature) < parametres["longueur_min_signature"]),
         "python": platform.python_version(),
     }
     ecrire_json(prive / "inventaire.json", resume)

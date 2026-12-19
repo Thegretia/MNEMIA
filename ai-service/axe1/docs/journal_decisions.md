@@ -171,3 +171,19 @@ Choix : resceller avec l'empreinte de l'archive régénérée sur Colab, par d�
 Limites : l'identité octet pour octet des 82 documents avec ceux de l'archive d'origine n'est pas démontrée. La nouvelle empreinte n'existait pas au moment des entraînements ; la garantie que le test n'a servi à aucun réglage repose sur la disjonction des identifiants, sur les effectifs identiques et sur l'historique du dépôt, pas sur une preuve cryptographique antérieure. Deux régénérations sur deux machines ayant déjà donné deux empreintes, la reproductibilité de l'archive d'une machine à l'autre n'est pas acquise. L'archive de Colab contient les dates de sa propre génération (Pillow écrit CreationDate et ModDate avec l'heure courante) : son empreinte ne se reproduira pas, et seul le fichier conservé fait foi.
 
 Alternative écartée : attendre la découverte de l'archive d'origine, qui bloquait la recette du 20 décembre.
+
+## D14 Signature des quasi-copies sur les vrais mémoires
+
+Contexte : premier passage de l'inventaire sur un sous-ensemble des vrais mémoires (133 PDF de 10 Mo au plus, 19 décembre 2026), avant toute annotation et sans regarder les prédictions. La signature de D1 est le texte de la page 1. Sur ce sous-ensemble, 24 PDF commencent par une page de dédicace de quelques mots (signature de 23 à 26 caractères). Leurs distances deux à deux sont proches du seuil de 0,0482 et le regroupement transitif a réuni 13 mémoires distincts en 2 groupes, dont 12 auraient été retirés comme quasi-copies. Le troisième groupe (2 scans dont la page de garde est identique à l'OCR, distance 0) est une vraie copie.
+
+Mesure de contrôle sur le corpus synthétique régénéré avec la graine globale : longueur de la signature de la page 1, minimum 204 caractères sur les 335 PDF numériques, 197 sur un échantillon de 60 scans ; aucune signature sous 100 caractères.
+
+Options : (a) garder D1 tel quel ; (b) exclure du regroupement approché les signatures de moins de 100 caractères ; (c) en plus de (b), prendre la signature sur la première page assez longue parmi les trois premières.
+
+Critère : ne fusionner que des documents dont la couverture est réellement la même, sans laisser de doublon non détecté de part et d'autre du partage, et sans changer le résultat de D1 sur le synthétique.
+
+Résultat sur le sous-ensemble : (a) 3 groupes, 12 documents retirés ; (b) 1 groupe, 1 document retiré, 24 documents sans signature exploitable ; (c) 1 groupe, 1 document retiré, 1 document sans signature exploitable. Sur le synthétique, (b) et (c) donnent les mêmes signatures que D1, toutes les pages 1 dépassant 100 caractères.
+
+Choix : (c), paramètres `longueur_min_signature: 100` (environ la moitié du minimum synthétique) et `pages_max_signature: 3`. Alternative écartée : (b), qui laisse 24 documents hors de la détection des quasi-copies et donc un risque de fuite entre développement et lot scellé.
+
+Limites : la longueur minimale n'est pas réglée, elle est fixée par rapport au minimum synthétique. Le partage et l'empreinte du lot scellé réel ne sont pas publiés tant que l'inventaire ne porte pas sur le corpus complet (extraits des premières pages préparés sur Colab pour les PDF de plus de 10 Mo).

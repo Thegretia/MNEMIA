@@ -79,10 +79,11 @@ extraction:
   # Pages parcourues au plus pour trouver le résumé (borne de calcul pour les vrais mémoires).
   pages_max_resume: 10
   # Remise à l'endroit des pages scannées tournées (OSD de Tesseract), règle 10 de regles_decision.md.
-  # Inactive dans la version figée ; seuil de confiance fixé avant la mesure.
+  # Valeur par défaut, inactive comme dans la version figée v0.5.0 ; une version qui déclare
+  # « orientation » dans ses composants d'extraction l'emporte (seuil 0,5 confirmé le 19/12).
   orientation:
     active: false
-    confiance_min: 2.0
+    confiance_min: 0.5
 
 boucle:
   seuil_confiance_verification: 0.7

@@ -61,6 +61,7 @@ class ModelesCharges:
     moteur: MoteurOCR
     extraction: ParametresExtraction
     seuil_texte_seul: float | None = None
+    orientation: dict[str, Any] | None = None
 
     def decision(self) -> ParametresDecision:
         return ParametresDecision(self.poids_image, self.seuil, self.seuil_image_seule, self.seuil_texte_seul)
@@ -132,6 +133,8 @@ def charger_version(config: Configuration, version: str | None = None, source: s
         moteur,
         parametres_extraction,
         c.get("seuil_texte_seul"),
+        # Remise à l'endroit : propre à la version quand elle la déclare, sinon celle de la configuration.
+        e.get("orientation", ex.get("orientation", {"active": False})),
     )
 
 
@@ -151,7 +154,7 @@ def traiter_document(
     type_pdf = detecter_type(chemin_pdf)
     pages = rendre_pages(chemin_pdf, dpi, PAGES_LUES)
     rotations = [0] * len(pages)
-    orientation = config.section("extraction").get("orientation", {})
+    orientation = modeles.orientation or {}
     if type_pdf == "scan" and orientation.get("active", False):
         # Pages photographiées ou tournées : remises à l'endroit avant classification, détection et OCR (règle 10).
         corrigees = [remettre_a_l_endroit(page, float(orientation["confiance_min"])) for page in pages]

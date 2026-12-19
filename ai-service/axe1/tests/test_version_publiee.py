@@ -99,3 +99,9 @@ def test_pipeline_sans_registre_charge_la_version_publiee(tmp_path: Path, monkey
         pipeline.entree_de_version(config, None, "registre")
     with pytest.raises(ValueError):
         pipeline.entree_de_version(config, None, "inconnue")
+
+
+def test_orientation_par_defaut_inactive_pour_la_version_figee(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MNEMIA_AXE1_DONNEES", str(tmp_path))
+    modeles = pipeline.charger_version(charger_configuration(), "v0.5.0", "publiee")
+    assert modeles.orientation is not None and modeles.orientation["active"] is False

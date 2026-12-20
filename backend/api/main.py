@@ -6,6 +6,7 @@ from backend.api.routers import (       # toutes les routes
     auth,
     chatbot,
     health,
+    imports,
     memories,
     memory_access,
     memory_publication,
@@ -39,6 +40,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:    # construit l'ap
             "Authorization",
             "Content-Type",
             "X-CSRF-Token",
+            "Idempotency-Key",
             "Range",
             "If-Range",
         ],
@@ -50,6 +52,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:    # construit l'ap
             "Accept-Ranges",
             "Content-Range",
             "ETag",
+            "Location",
         ],
     )
     application.include_router(health.router)
@@ -60,6 +63,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:    # construit l'ap
     application.include_router(admin.router, prefix="/api/v1")
     application.include_router(memory_access.router, prefix="/api/v1")
     application.include_router(memory_review.router, prefix="/api/v1")
+    application.include_router(imports.router, prefix="/api/v1")
     application.include_router(memories.router, prefix="/api/v1")
     application.include_router(memory_publication.router, prefix="/api/v1")
     application.include_router(recherche_page.router, prefix="/api/v1")    # ma route

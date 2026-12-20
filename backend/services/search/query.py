@@ -196,11 +196,20 @@ def page_statement(
     page: int,
     page_size: int,
 ) -> Select:
+    return (
+        search_statement(criteria, conditions)
+        .limit(page_size)
+        .offset((page - 1) * page_size)
+    )
+
+
+def search_statement(
+    criteria: SearchCriteria, conditions: list[ColumnElement[bool]]
+) -> Select:
+    """Complete ordered result set, shared by detail/list/export use cases."""
     score = score_expression(criteria.keywords).label("score")
     return (
         select(Memory, score, has_pdf_expression().label("has_pdf"))
         .where(and_(*conditions))
         .order_by(score.desc(), Memory.year.desc().nulls_last(), Memory.id)
-        .limit(page_size)
-        .offset((page - 1) * page_size)
     )

@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     database_user: str = "mnemia"
     database_password: SecretStr = SecretStr("mnemia")
     redis_url: str = "redis://localhost:6379/0"
+    celery_broker_url: str | None = None
     # OpenRouter fournit le chat; FastEmbed calcule localement les vecteurs.
     chat_provider: Literal["openrouter", "groq", "ollama", "mistral"] = "openrouter"
     embedding_provider: Literal["fastembed", "ollama", "mistral"] = "fastembed"
@@ -81,6 +82,8 @@ class Settings(BaseSettings):
     )
     storage_root: Path = PROJECT_ROOT / "backend" / "var" / "documents"
     max_upload_bytes: int = 50 * 1024 * 1024
+    max_import_files_per_batch: int = 20
+    max_import_batch_bytes: int = 200 * 1024 * 1024
     # Comptes : liens envoyés par e-mail (confirmation d’adresse, réinitialisation).
     frontend_base_url: str = "http://localhost:5173"
     frontend_confirm_email_path: str = "/confirmer-email"
@@ -136,6 +139,14 @@ class Settings(BaseSettings):
             raise ValueError("GROQ_MAX_COMPLETION_TOKENS doit être compris entre 100 et 4 000.")
         if self.fastembed_threads < 1:
             raise ValueError("FASTEMBED_THREADS doit être supérieur à zéro.")
+        if not 1 <= self.max_upload_bytes <= 50 * 1024 * 1024:
+            raise ValueError("MAX_UPLOAD_BYTES doit être compris entre 1 octet et 50 Mio.")
+        if not 1 <= self.max_import_files_per_batch <= 50:
+            raise ValueError("MAX_IMPORT_FILES_PER_BATCH doit être compris entre 1 et 50.")
+        if self.max_import_batch_bytes < self.max_upload_bytes:
+            raise ValueError("MAX_IMPORT_BATCH_BYTES doit être au moins égal à MAX_UPLOAD_BYTES.")
+        if self.max_import_batch_bytes > 1024 * 1024 * 1024:
+            raise ValueError("MAX_IMPORT_BATCH_BYTES ne peut pas dépasser 1 Gio.")
         if not 16 <= self.fastembed_max_input_tokens <= 112:
             raise ValueError("FASTEMBED_MAX_INPUT_TOKENS doit être compris entre 16 et 112 pour rester sous la limite du MiniLM configuré.")
         if self.ollama_timeout_seconds < 1:
@@ -189,6 +200,11 @@ class Settings(BaseSettings):
             f"c{self.chat_chunk_chars}-o{self.chat_chunk_overlap_chars}-"
             f"t{self.fastembed_max_input_tokens if self.embedding_provider == 'fastembed' else 0}"
         )
+
+    @property
+    def active_celery_broker_url(self) -> str:
+        """Use a dedicated broker URL when configured; otherwise reuse Redis locally."""
+        return self.celery_broker_url or self.redis_url
 
     @property
     def sqlalchemy_database_url(self) -> str:

@@ -7,15 +7,19 @@ Le nombre de requêtes SQL ne dépend pas du nombre de résultats.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date
+from uuid import UUID
 
 from sqlalchemy import func, select
+from sqlalchemy.sql.elements import ColumnElement
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from backend.db.models.catalog import Memory, MemoryParticipant, Program
 from backend.db.models.identity import User
-from backend.domain.enums import PublicationStatus
+from backend.db.models.reference import Teacher
+from backend.domain.enums import ParticipantType, PublicationStatus
 from backend.services.search.errors import ForbiddenFilter
 from backend.services.search.params import (
     API_BY_STATUS,
@@ -29,7 +33,9 @@ from backend.services.search.query import (
     SearchCriteria,
     build_conditions,
     count_statement,
+    has_pdf_expression,
     page_statement,
+    search_statement,
 )
 from backend.services.search.visibility import is_staff, visible_memory_condition
 
@@ -115,11 +121,17 @@ def catalogue_counts(session: Session) -> dict[str, int]:
     return counts
 
 
-def search_memories(
-    session: Session, user: User, request: SearchRequest, today: date
-) -> SearchPage:
-    _forbid_reserved_filters(request, user)
+def _load_options():
+    return (
+        joinedload(Memory.program),
+        selectinload(Memory.participants).joinedload(MemoryParticipant.person),
+    )
 
+
+def _build_search(
+    session: Session, user: User, request: SearchRequest, today: date
+) -> tuple[SearchFilters, SearchCriteria, list[ColumnElement[bool]]]:
+    _forbid_reserved_filters(request, user)
     programs = session.scalars(select(Program).order_by(Program.code)).all()
     filters = parse_request(request, {p.code.casefold(): p.code for p in programs}, today)
     prepared = prepare_query(
@@ -128,15 +140,18 @@ def search_memories(
         today,
     )
     criteria = _merge(prepared, filters)
-
     conditions = build_conditions(criteria, visible_memory_condition(user, today))
+    return filters, criteria, conditions
+
+
+def search_memories(
+    session: Session, user: User, request: SearchRequest, today: date
+) -> SearchPage:
+    filters, criteria, conditions = _build_search(session, user, request, today)
     total = session.scalar(count_statement(conditions)) or 0
     rows = session.execute(
         page_statement(criteria, conditions, page=filters.page, page_size=filters.page_size)
-        .options(
-            joinedload(Memory.program),
-            selectinload(Memory.participants).joinedload(MemoryParticipant.person),
-        )
+        .options(*_load_options())
     ).all()
     hits = tuple(
         SearchHit(memory=memory, score=float(score or 0.0), has_pdf=bool(has_pdf))
@@ -150,6 +165,73 @@ def search_memories(
         interpretation=_interpretation(criteria),
         counts=catalogue_counts(session) if is_staff(user) else None,
     )
+
+
+def get_visible_memory(
+    session: Session, user: User, memory_id: UUID, today: date
+) -> SearchHit | None:
+    conditions = [Memory.id == memory_id, visible_memory_condition(user, today)]
+    row = session.execute(
+        search_statement(SearchCriteria(), conditions).options(*_load_options())
+    ).one_or_none()
+    if row is None:
+        return None
+    memory, score, has_pdf = row
+    return SearchHit(memory=memory, score=float(score or 0.0), has_pdf=bool(has_pdf))
+
+
+def supervised_memories(
+    session: Session,
+    user: User,
+    today: date,
+    *,
+    limit: int,
+    offset: int,
+) -> tuple[SearchHit, ...]:
+    supervised_ids = (
+        select(MemoryParticipant.memory_id)
+        .join(Teacher, Teacher.person_id == MemoryParticipant.person_id)
+        .where(
+            Teacher.user_id == user.id,
+            Teacher.is_active.is_(True),
+            MemoryParticipant.participant_type == ParticipantType.SUPERVISOR,
+        )
+    )
+    rows = session.execute(
+        search_statement(
+            SearchCriteria(),
+            [Memory.id.in_(supervised_ids), visible_memory_condition(user, today)],
+        )
+        .options(*_load_options())
+        .limit(limit)
+        .offset(offset)
+    ).all()
+    return tuple(
+        SearchHit(memory=memory, score=float(score or 0.0), has_pdf=bool(has_pdf))
+        for memory, score, has_pdf in rows
+    )
+
+
+def iter_search_hits(
+    session: Session,
+    user: User,
+    request: SearchRequest,
+    today: date,
+    *,
+    batch_size: int = 100,
+) -> Iterator[SearchHit]:
+    """Iterate every filtered, visible result for CSV without loading the whole catalogue."""
+    _, criteria, conditions = _build_search(session, user, request, today)
+    result = session.execute(
+        search_statement(criteria, conditions)
+        .options(*_load_options())
+        .execution_options(yield_per=batch_size)
+    )
+    try:
+        for memory, score, has_pdf in result:
+            yield SearchHit(memory=memory, score=float(score or 0.0), has_pdf=bool(has_pdf))
+    finally:
+        result.close()
 
 
 def get_references(session: Session, user: User, today: date) -> References:

@@ -18,8 +18,11 @@ services:
 
   redis:
     image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
     ports:
       - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -41,6 +44,7 @@ services:
     restart: unless-stopped
 
   api:
+    image: mnemia-backend:local
     build:
       context: ./backend
       dockerfile: Dockerfile
@@ -53,6 +57,10 @@ services:
       DATABASE_USER: ${POSTGRES_USER}
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
       REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://redis:6379/1}
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-52428800}
+      MAX_IMPORT_FILES_PER_BATCH: ${MAX_IMPORT_FILES_PER_BATCH:-20}
+      MAX_IMPORT_BATCH_BYTES: ${MAX_IMPORT_BATCH_BYTES:-209715200}
       CHAT_PROVIDER: ${CHAT_PROVIDER:-openrouter}
       EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-fastembed}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
@@ -125,8 +133,44 @@ services:
       start_period: 20s
     restart: unless-stopped
 
+  worker:
+    image: mnemia-backend:local
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command:
+      ["celery", "-A", "backend.worker:celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+    environment:
+      APP_NAME: MNEMIA API
+      APP_ENV: ${APP_ENV:-development}
+      MNEMIA_SKIP_STARTUP_INIT: "true"
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Configure JWT_SECRET_KEY dans .env}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      DATABASE_HOST: db
+      DATABASE_PORT: 5432
+      DATABASE_NAME: ${POSTGRES_DB}
+      DATABASE_USER: ${POSTGRES_USER}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://redis:6379/1}
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-52428800}
+      MAX_IMPORT_FILES_PER_BATCH: ${MAX_IMPORT_FILES_PER_BATCH:-20}
+      MAX_IMPORT_BATCH_BYTES: ${MAX_IMPORT_BATCH_BYTES:-209715200}
+      STORAGE_ROOT: /app/backend/var/documents
+    volumes:
+      - document-files:/app/backend/var/documents
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   db-data:
+  redis-data:
   document-files:
   ollama-models:
   fastembed-model-cache:

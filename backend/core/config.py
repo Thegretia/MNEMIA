@@ -28,6 +28,44 @@ class Settings(BaseSettings):
     database_user: str = "mnemia"
     database_password: SecretStr = SecretStr("mnemia")
     redis_url: str = "redis://localhost:6379/0"
+    # OpenRouter fournit le chat; FastEmbed calcule localement les vecteurs.
+    chat_provider: Literal["openrouter", "groq", "ollama", "mistral"] = "openrouter"
+    embedding_provider: Literal["fastembed", "ollama", "mistral"] = "fastembed"
+    openrouter_api_key: SecretStr | None = None
+    openrouter_api_base_url: str = "https://openrouter.ai/api/v1"
+    openrouter_chat_model: str = "google/gemma-4-31b-it:free"
+    openrouter_fallback_models: str = "z-ai/glm-5.3:free,nvidia/nemotron-3-ultra-550b-a55b:free"
+    openrouter_reasoning_effort: Literal["low", "medium", "high"] = "low"
+    openrouter_timeout_seconds: int = 90
+    openrouter_max_tokens: int = 3000
+    openrouter_deny_provider_data_collection: bool = True
+    groq_api_key: SecretStr | None = None
+    groq_api_base_url: str = "https://api.groq.com/openai/v1"
+    groq_chat_model: str = "openai/gpt-oss-120b"
+    groq_timeout_seconds: int = 90
+    groq_max_completion_tokens: int = 1000
+    fastembed_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    fastembed_cache_dir: Path = PROJECT_ROOT / "backend" / "var" / "models" / "fastembed"
+    fastembed_threads: int = 2
+    fastembed_max_input_tokens: int = 112
+    fastembed_package_version: str = "0.10.0"
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_chat_model: str = "qwen3:4b"
+    ollama_embedding_model: str = "bge-m3"
+    ollama_timeout_seconds: int = 300
+    ollama_max_tokens: int = 256
+    # Mistral remains an optional provider when an account has API access.
+    mistral_api_key: SecretStr | None = None
+    mistral_api_base_url: str = "https://api.mistral.ai/v1"
+    mistral_chat_model: str = "mistral-small-latest"
+    mistral_embedding_model: str = "mistral-embed"
+    mistral_timeout_seconds: int = 45
+    chat_retrieval_top_k: int = 5
+    chat_chunk_chars: int = 500
+    chat_chunk_overlap_chars: int = 80
+    chat_min_similarity: float = 0.32
+    chat_history_messages: int = 4
+    chat_history_message_chars: int = 1200
     jwt_secret_key: SecretStr = SecretStr(
         "development-only-secret-change-this-before-deployment-2026"
     )
@@ -37,7 +75,10 @@ class Settings(BaseSettings):
     csrf_cookie_name: str = "mnemia_csrf"
     auth_cookie_secure: bool = False
     auth_cookie_samesite: Literal["lax", "strict", "none"] = "lax"
-    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    cors_origins: str = (
+        "http://localhost:5173,http://127.0.0.1:5173,"
+        "http://localhost:8000,http://127.0.0.1:8000"
+    )
     storage_root: Path = PROJECT_ROOT / "backend" / "var" / "documents"
     max_upload_bytes: int = 50 * 1024 * 1024
     # Comptes : liens envoyés par e-mail (confirmation d’adresse, réinitialisation).
@@ -69,6 +110,38 @@ class Settings(BaseSettings):
                 raise ValueError("En production, JWT_SECRET_KEY doit être une clé unique d’au moins 32 caractères.")
             if not self.auth_cookie_secure:
                 raise ValueError("En production, AUTH_COOKIE_SECURE doit être true (HTTPS requis).")
+        if not 1 <= self.chat_retrieval_top_k <= 20:
+            raise ValueError("CHAT_RETRIEVAL_TOP_K doit être compris entre 1 et 20.")
+        if not 400 <= self.chat_chunk_chars <= 10_000:
+            raise ValueError("CHAT_CHUNK_CHARS doit être compris entre 400 et 10 000.")
+        if not 0 <= self.chat_chunk_overlap_chars < self.chat_chunk_chars:
+            raise ValueError("CHAT_CHUNK_OVERLAP_CHARS doit être inférieur à CHAT_CHUNK_CHARS.")
+        if not 0 <= self.chat_min_similarity <= 1:
+            raise ValueError("CHAT_MIN_SIMILARITY doit être compris entre 0 et 1.")
+        if not 0 <= self.chat_history_messages <= 20:
+            raise ValueError("CHAT_HISTORY_MESSAGES doit être compris entre 0 et 20.")
+        if not 100 <= self.chat_history_message_chars <= 4000:
+            raise ValueError("CHAT_HISTORY_MESSAGE_CHARS doit être compris entre 100 et 4 000.")
+        if len(self.openrouter_fallback_model_list) > 3:
+            raise ValueError("OPENROUTER_FALLBACK_MODELS accepte au plus trois modèles de secours.")
+        if any(not model.endswith(":free") for model in self.openrouter_fallback_model_list):
+            raise ValueError("OPENROUTER_FALLBACK_MODELS doit contenir uniquement des modèles gratuits (:free).")
+        if self.openrouter_timeout_seconds < 1:
+            raise ValueError("OPENROUTER_TIMEOUT_SECONDS doit être supérieur à zéro.")
+        if not 100 <= self.openrouter_max_tokens <= 4000:
+            raise ValueError("OPENROUTER_MAX_TOKENS doit être compris entre 100 et 4 000.")
+        if self.groq_timeout_seconds < 1:
+            raise ValueError("GROQ_TIMEOUT_SECONDS doit être supérieur à zéro.")
+        if not 100 <= self.groq_max_completion_tokens <= 4000:
+            raise ValueError("GROQ_MAX_COMPLETION_TOKENS doit être compris entre 100 et 4 000.")
+        if self.fastembed_threads < 1:
+            raise ValueError("FASTEMBED_THREADS doit être supérieur à zéro.")
+        if not 16 <= self.fastembed_max_input_tokens <= 112:
+            raise ValueError("FASTEMBED_MAX_INPUT_TOKENS doit être compris entre 16 et 112 pour rester sous la limite du MiniLM configuré.")
+        if self.ollama_timeout_seconds < 1:
+            raise ValueError("OLLAMA_TIMEOUT_SECONDS doit être supérieur à zéro.")
+        if not 100 <= self.ollama_max_tokens <= 1000:
+            raise ValueError("OLLAMA_MAX_TOKENS doit être compris entre 100 et 1 000.")
         return self
 
     def frontend_url(self, path: str, **query: str) -> str:
@@ -78,6 +151,44 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @property
+    def openrouter_fallback_model_list(self) -> list[str]:
+        return [
+            model
+            for model in dict.fromkeys(
+                model.strip()
+                for model in self.openrouter_fallback_models.split(",")
+                if model.strip() and model.strip() != self.openrouter_chat_model
+            )
+        ]
+
+    @property
+    def active_chat_model(self) -> str:
+        if self.chat_provider == "openrouter":
+            return f"openrouter:{self.openrouter_chat_model}"
+        if self.chat_provider == "groq":
+            return f"groq:{self.groq_chat_model}"
+        if self.chat_provider == "ollama":
+            return f"ollama:{self.ollama_chat_model}"
+        return f"mistral:{self.mistral_chat_model}"
+
+    @property
+    def active_embedding_model(self) -> str:
+        if self.embedding_provider == "fastembed":
+            return f"fastembed:{self.fastembed_package_version}:{self.fastembed_model}"
+        if self.embedding_provider == "ollama":
+            return f"ollama:{self.ollama_embedding_model}"
+        return f"mistral:{self.mistral_embedding_model}"
+
+    @property
+    def active_index_profile(self) -> str:
+        """Separate vectors created with different model or chunking settings."""
+        return (
+            f"{self.active_embedding_model}:chunks-v2-"
+            f"c{self.chat_chunk_chars}-o{self.chat_chunk_overlap_chars}-"
+            f"t{self.fastembed_max_input_tokens if self.embedding_provider == 'fastembed' else 0}"
+        )
 
     @property
     def sqlalchemy_database_url(self) -> str:

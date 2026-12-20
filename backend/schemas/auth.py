@@ -25,3 +25,9 @@ class RoleRead(BaseModel):
     name: str
     description: str | None
     parent_role_id: UUID | None
+
+
+class CsrfTokenRead(BaseModel):
+    cookie_name: str
+    header_name: str
+    csrf_token: str

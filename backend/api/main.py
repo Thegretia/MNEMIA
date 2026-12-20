@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware      # pour autoriser le fron
 from backend.api.routers import (       # toutes les routes
     admin,
     auth,
+    chatbot,
     health,
     memories,
     memory_access,
@@ -35,9 +36,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:    # construit l'ap
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "X-CSRF-Token"],
+        expose_headers=[
+            "Retry-After",
+            "X-RateLimit-Limit",
+            "X-RateLimit-Remaining",
+            "X-RateLimit-Reset",
+        ],
     )
     application.include_router(health.router)
     application.include_router(auth.router, prefix="/api/v1")
+    application.include_router(chatbot.router, prefix="/api/v1")
     application.include_router(registration.router, prefix="/api/v1")
     application.include_router(profile.router, prefix="/api/v1")
     application.include_router(admin.router, prefix="/api/v1")

@@ -35,12 +35,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:    # construit l'ap
         allow_origins=settings.cors_origin_list,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type", "X-CSRF-Token"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "X-CSRF-Token",
+            "Range",
+            "If-Range",
+        ],
         expose_headers=[
             "Retry-After",
             "X-RateLimit-Limit",
             "X-RateLimit-Remaining",
             "X-RateLimit-Reset",
+            "Accept-Ranges",
+            "Content-Range",
+            "ETag",
         ],
     )
     application.include_router(health.router)

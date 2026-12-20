@@ -11,10 +11,10 @@ frontend React / Vite
 FastAPI (Uvicorn)
    ├── PostgreSQL + pgvector : comptes, rôles, catalogue, états, audit
    ├── stockage privé       : PDF et images, référencés par storage_key
-   └── Redis → Celery        : traitements longs, worker IA à raccorder
+   └── Redis → Celery        : traitements longs; worker à raccorder
 ```
 
-Le worker IA restera un processus distinct. L’API enregistre un traitement et le délègue à Celery; PostgreSQL conserve l’état durable du traitement. Les embeddings sont séparés des passages et stockent leur nom de modèle et leur dimension. L’index vectoriel spécialisé sera ajouté après le choix du modèle d’embedding, afin de ne pas figer prématurément sa dimension.
+Celery n’est pas encore raccordé. Le pilote du chatbot fait l’indexation et les réponses depuis l’API; pour les gros volumes, ces opérations devront passer dans un worker Celery. Les embeddings sont séparés des passages et stockent leur nom de modèle et leur dimension. La recherche pgvector utilise une comparaison exacte adaptée aux cinq mémoires du pilote; un index approximatif pourra être ajouté lorsque le volume le justifiera.
 
 ## Organisation des dossiers : où travailler
 
@@ -33,7 +33,7 @@ backend/
 ├── domain/                  # Vocabulaire métier partagé (énumérations, règles pures)
 ├── schemas/                 # Contrats JSON d’entrée et de sortie (Pydantic)
 ├── services/                # Cas d’usage et règles métier réutilisables
-├── storage/                 # Adaptateurs de stockage de fichiers à implémenter
+├── storage/                 # Adaptateurs de stockage privé des fichiers
 └── tests/                   # Tests du backend et de ses migrations
 ```
 
@@ -42,7 +42,7 @@ backend/
 | Dossier | Ce qu’on y met | Fichiers déjà présents / consigne |
 |---|---|---|
 | `api/` | Adaptation HTTP : paramètres, dépendances, codes de réponse et liaison des routes. | `main.py` crée l’application, installe les middlewares et enregistre les routeurs. `dependencies.py` contient la résolution de l’utilisateur connecté et les contrôles de rôle; la session SQLAlchemy est fournie par `db/session.py`. |
-| `api/routers/` | Endpoints regroupés par fonctionnalité; un fichier par domaine lorsque le nombre de routes augmente. | `auth.py` (connexion), `registration.py` (inscription, confirmation, mot de passe oublié), `profile.py` (profil), `admin.py` et `health.py`. Les routes devraient rester courtes et déléguer les règles métier aux services. Enregistrer tout nouveau routeur dans `api/main.py`. |
+| `api/routers/` | Endpoints regroupés par fonctionnalité; un fichier par domaine lorsque le nombre de routes augmente. | `auth.py` (connexion), `registration.py` (inscription, confirmation, mot de passe oublié), `profile.py` (profil), `admin.py`, `health.py` et `chatbot.py` (indexation, conversation, historique, évaluation). Les routes devraient rester courtes et déléguer les règles métier aux services. Enregistrer tout nouveau routeur dans `api/main.py`. |
 | `core/` | Configuration globale et mécanismes transversaux qui ne dépendent pas d’un domaine particulier. | `config.py` lit `.env` et les variables d’environnement; `security.py` gère le hachage des mots de passe et les jetons. N’y placer ni routes ni modèles métier. |
 | `db/` | Tout ce qui concerne la persistance et les outils de base de données. | `base.py` définit la base ORM, les UUID et les horodatages; `session.py` crée les moteurs et sessions; `seed.py` initialise les rôles et le super administrateur; `export_schema.py` génère le snapshot SQL; `schema.sql` est le résultat généré, à ne pas modifier à la main. |
 | `db/models/` | Classes SQLAlchemy, colonnes, contraintes et relations persistées en base. | `identity.py` pour comptes/rôles, `catalog.py` pour mémoires/personnes/passages, `ingestion.py` pour documents/imports/traitements, `assistant.py` pour conversations, `audit.py` pour audit/notifications. Enregistrer chaque nouveau module modèle dans `models/__init__.py`. |
@@ -50,7 +50,7 @@ backend/
 | `domain/` | Types et règles métier indépendants de FastAPI et de SQLAlchemy. | `enums.py` définit les statuts et catégories partagés. Ajouter ici les règles pures qui n’ont pas besoin d’accéder à la base ou au réseau. |
 | `schemas/` | Modèles Pydantic utilisés pour valider les requêtes et façonner les réponses JSON. | `auth.py` contient les contrats d’authentification et de lecture utilisateur. Créer ou compléter un schéma plutôt que de renvoyer directement un objet SQLAlchemy. |
 | `services/` | Cas d’usage : orchestration des règles, contrôles métier et opérations réutilisables par plusieurs routes. | `roles.py` calcule les rôles effectifs par héritage; `accounts.py` porte les règles des comptes; `email.py` envoie les e-mails; `audit.py` écrit le journal des actions sensibles. Les opérations catalogue, import et traitement IA pourront être ajoutées dans des modules dédiés ici. |
-| `storage/` | Code d’accès aux fichiers : interface de stockage et implémentations locale ou distante. | Le dossier est actuellement un emplacement réservé. Les fichiers PDF ne doivent pas être ajoutés au dépôt : le chemin de données est piloté par `STORAGE_ROOT` (par défaut `backend/var/documents`, volume Docker `document-files`). |
+| `storage/` | Code d’accès aux fichiers privés. | `filesystem.py` stocke les fichiers avec une clé générée, empêche les chemins qui sortent de `STORAGE_ROOT` et applique des permissions privées. Les PDF ne doivent pas être ajoutés au dépôt; Docker utilise le volume `document-files`. |
 | `alembic/` | Outil et historique des évolutions du schéma PostgreSQL. | `env.py` configure Alembic; `versions/` contient les migrations appliquées et à appliquer. Ne pas réécrire une migration déjà partagée. |
 | `tests/` | Tests unitaires et d’intégration du backend. | `conftest.py` prépare la base temporaire et le client API; les fichiers `test_*.py` couvrent une fonctionnalité. Ajouter les tests près du sujet testé. |
 
@@ -226,7 +226,7 @@ Le seeder est idempotent : il crée les cinq rôles, puis le compte initial et s
 4. Exécute `GET /api/v1/auth/me` pour voir le compte et ses rôles effectifs.
 5. Exécute `GET /api/v1/admin/roles` pour vérifier les rôles et l’autorisation administrateur.
 
-Les routes d’écriture authentifiées requièrent également `X-CSRF-Token`, comparé au cookie CSRF et au claim signé de la session. Le cookie de session est `HttpOnly`; en production, HTTPS et `AUTH_COOKIE_SECURE=true` sont obligatoires.
+Les routes d’écriture authentifiées requièrent `X-CSRF-Token`, que l’API compare au cookie CSRF et au claim signé de la session. Après connexion, `GET /api/v1/auth/csrf` renvoie le jeton courant pour faciliter Swagger; le cookie de session, lui, reste `HttpOnly`. En production, HTTPS et `AUTH_COOKIE_SECURE=true` sont obligatoires.
 
 ### Routes disponibles dans ce socle
 
@@ -236,6 +236,7 @@ Les routes d’écriture authentifiées requièrent également `X-CSRF-Token`, c
 | `GET /health/ready` | Public | Vérifie la connexion PostgreSQL. |
 | `POST /api/v1/auth/login` | Public | Authentifie le compte et pose les cookies. |
 | `GET /api/v1/auth/me` | Session | Retourne le compte et ses rôles hérités. |
+| `GET /api/v1/auth/csrf` | Session | Renvoie le jeton CSRF courant pour l’utiliser dans Swagger. |
 | `POST /api/v1/auth/logout` | Session + CSRF | Révoque les sessions et efface les cookies. |
 | `GET /api/v1/admin/roles` | Administrateur | Liste les rôles de référence. |
 | `POST /api/v1/auth/register` | Public | BF01 : inscription étudiant (matricule) ou enseignant (grade); compte `pending`. |
@@ -247,7 +248,7 @@ Les routes d’écriture authentifiées requièrent également `X-CSRF-Token`, c
 | `PATCH /api/v1/profile` | Session + CSRF | BF05 : modifier nom, matricule ou grade. |
 | `POST /api/v1/profile/password` | Session + CSRF | BF05 : changer son mot de passe; les autres sessions sont fermées. |
 
-Les routes catalogue/import seront ajoutées par les prochains chantiers à partir des mêmes modèles et contrats.
+Les routes du catalogue et de vérification des fiches sont regroupées dans `api/routers/`; les traitements d’import asynchrones seront raccordés ensuite à Celery.
 
 ## Comptes : inscription, confirmation, mot de passe et profil
 
@@ -324,3 +325,113 @@ python -m compileall -q backend
 ```
 
 Les tests utilisent un fichier SQLite temporaire pour tester rapidement le seeder, les relations, le login, l’héritage des rôles, le verrouillage après cinq échecs et la protection CSRF. PostgreSQL avec pgvector reste la base d’exécution réelle; les migrations doivent aussi être appliquées et vérifiées sur une base PostgreSQL de développement avant partage.
+
+## Chatbot documentaire (RAG) — OpenRouter ou Ollama + FastEmbed
+
+Le chatbot est intégré à FastAPI (`services/chatbot/` et `api/routers/chatbot.py`). OpenRouter sert à générer les réponses en ligne; Ollama peut générer localement. FastEmbed calcule localement les vecteurs par défaut. PostgreSQL/pgvector conserve les passages et vecteurs.
+
+Le modèle principal est `google/gemma-4-31b-it:free`. Les modèles de secours sont `z-ai/glm-5.3:free` puis `nvidia/nemotron-3-ultra-550b-a55b:free` : ils viennent de fournisseurs différents du modèle principal afin qu'une limitation de Google ne neutralise pas tous les essais de secours. Ils restent gratuits et la configuration refuse tout modèle de secours sans suffixe `:free`. Le niveau de raisonnement demandé est `low` et le routage exige des endpoints compatibles avec les paramètres envoyés. OpenRouter peut alors essayer un modèle de secours après une erreur du modèle principal, mais aucun fournisseur gratuit ne garantit une disponibilité continue; une réponse de secours peut aussi avoir un style différent. Les variantes gratuites sont soumises à une limite publiée de 20 requêtes/minute et 50/jour, et les tentatives échouées comptent dans le plafond journalier. Consulte la [fiche Gemma 4 31B](https://openrouter.ai/google/gemma-4-31b-it:free), la [fiche GLM 5.3 gratuit](https://openrouter.ai/z-ai/glm-5.3:free), la [fiche Nemotron 3 Ultra gratuit](https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b:free), les [modèles gratuits](https://openrouter.ai/collections/free-models) et les [limites OpenRouter](https://openrouter.ai/docs/api_reference/limits).
+
+FastEmbed utilise `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, modèle multilingue à 384 dimensions. La dépendance est épinglée à `fastembed==0.10.0` sous Python 3.12; les poids sont conservés dans le volume `fastembed-model-cache`. Le modèle tronque les entrées longues autour de 128 tokens : les passages sont découpés avec son tokenizer et une limite prudente de 112 tokens.
+
+### Flux et confidentialité
+
+1. Le PDF reste dans le stockage privé MNEMIA. Pour un PDF numérique, `pypdf` extrait localement le texte page par page. Le backend découpe ce texte et FastEmbed calcule les vecteurs localement; PostgreSQL/pgvector conserve passages, pages et profil d’index.
+2. À chaque question, l’API vérifie les droits sur le mémoire, retrouve seulement ses passages et envoie à OpenRouter la question, l’historique récent et ces extraits — jamais le PDF brut. Les requêtes demandent d’écarter les fournisseurs qui déclarent collecter les entrées. Cela reste une restriction de routage, pas une garantie contre une erreur ou une compromission d’un fournisseur : OpenRouter a publié en novembre 2026 un avis sur des incidents chez des fournisseurs et a retiré des fournisseurs et des endpoints de sa liste ZDR. Les données quittent l’installation MNEMIA. N’utilise que des documents dont la transmission est autorisée, et jamais de mémoire confidentiel/sous embargo sans autorisation. Voir les [règles de routage des données OpenRouter](https://openrouter.ai/docs/guides/get-started/sovereign-ai) et son [avis sur les incidents de traitement](https://openrouter.ai/blog/announcements/data-processing-incidents-on-inference-providers/).
+3. Si aucun fournisseur gratuit ne satisfait cette règle, l’appel échoue plutôt que de relâcher la protection. Essaie un autre modèle gratuit ou utilise Ollama localement.
+4. Le modèle reçoit la consigne de répondre à partir des passages retrouvés et de citer les pages. Le backend retire les citations inconnues; s’il omet le format de citation, l’API conserve sa réponse et ajoute les pages des passages retrouvés. Cela réduit les réponses perdues à cause d’un format oublié sans garantir la vérité : vérifie chaque réponse dans le PDF.
+5. Un PDF scanné renvoie `ocr_required`. Le backend ne fait pas l’OCR : l’axe 1, ou un OCR de test, doit transmettre le texte reconnu page par page à `index-pages`.
+
+Changer le modèle d’embeddings ou le découpage crée un profil d’index distinct. Après un changement de ce type, réindexe le PDF; aucune migration Alembic n’est requise.
+
+### Lancer avec Docker et OpenRouter
+
+À la racine du dépôt, copie `.env.example` vers `.env` si nécessaire. Crée un compte OpenRouter et une clé sur [openrouter.ai/keys](https://openrouter.ai/keys). Dans `.env`, ajoute la clé sans guillemets :
+
+```dotenv
+CHAT_PROVIDER=openrouter
+OPENROUTER_API_KEY=ta_cle_openrouter
+OPENROUTER_CHAT_MODEL=google/gemma-4-31b-it:free
+OPENROUTER_FALLBACK_MODELS=z-ai/glm-5.3:free,nvidia/nemotron-3-ultra-550b-a55b:free
+OPENROUTER_REASONING_EFFORT=low
+OPENROUTER_DENY_PROVIDER_DATA_COLLECTION=true
+EMBEDDING_PROVIDER=fastembed
+FASTEMBED_MODEL=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+```
+
+Ne partage pas la clé, ne la colle pas dans Swagger ou dans le frontend, et ne committe jamais `.env`. Après modification, reconstruis l’image API :
+
+```bash
+docker compose config --quiet
+docker compose up --build -d api
+docker compose ps
+docker compose logs --tail=100 api
+```
+
+Compose démarre PostgreSQL, Redis puis l’API. Les migrations et le seeder s’exécutent au démarrage. FastEmbed télécharge ses poids à la première indexation; il faut Internet et quelques centaines de Mo libres. Swagger : `http://127.0.0.1:8000/docs`.
+
+### Lancer sans Docker
+
+Depuis la racine, active le venv et installe les dépendances :
+
+```bash
+source backend/.venv/bin/activate
+python -m pip install -r backend/requirements.txt
+```
+
+Il faut PostgreSQL avec pgvector et Redis démarrés. Dans `.env`, configure `DATABASE_URL`, `CHAT_PROVIDER=openrouter`, `OPENROUTER_API_KEY` et `EMBEDDING_PROVIDER=fastembed`. Puis lance :
+
+```bash
+alembic -c backend/alembic.ini upgrade head
+python -m backend.db.seed
+uvicorn backend.api.main:app --reload
+```
+
+Swagger est disponible à `http://127.0.0.1:8000/docs`. FastEmbed conserve ses poids dans `backend/var/models/fastembed`.
+
+### Tester le pipeline dans Swagger
+
+1. Ouvre `/docs` et connecte-toi avec un compte personnel ou super administrateur. Après `POST /api/v1/auth/login`, exécute `GET /api/v1/auth/csrf`; copie `csrf_token` dans l’en-tête `X-CSRF-Token` des requêtes qui modifient les données.
+2. Dans `GET /api/v1/staff/memories`, récupère l’UUID du mémoire qui correspond au PDF. Si sa fiche n’existe pas, crée-la avec `POST /api/v1/staff/memories`.
+3. Envoie un PDF numérique à `POST /api/v1/staff/memories/{memory_id}/chat/index-pdf`. Au premier appel, attends le téléchargement local de FastEmbed. Le résultat attendu est `status: "ready"` avec `pages_indexed` et `chunks_indexed` supérieurs à zéro. Si le statut est `ocr_required`, transmets les pages OCR via `POST /api/v1/staff/memories/{memory_id}/chat/index-pages`.
+4. Pose une question via `POST /api/v1/memoires/{memory_id}/chat/messages` :
+
+   ```json
+   {"question": "Quelle est la problématique principale de ce mémoire ?"}
+   ```
+
+   La réponse contient `answer` et `sources` avec les pages et extraits utilisés. Vérifie les citations dans le PDF, puis pose une question dont la réponse n’y figure pas pour vérifier que le chatbot sait s’abstenir.
+5. Répète sur les cinq mémoires. Pour évaluer les réponses, note la page de référence, les éléments attendus, les citations correctes, les oublis et les affirmations fausses. Le quota OpenRouter est partagé entre toutes les personnes qui utilisent cette clé.
+
+Le frontend transmettra l’identifiant du mémoire ouvert avec chaque question; `sources[].page_number` permet d’ouvrir la page citée dans le lecteur PDF.
+
+### Déploiement en ligne
+
+Sur la plateforme qui héberge le backend, configure ses variables secrètes : `CHAT_PROVIDER=openrouter`, `OPENROUTER_API_KEY`, `OPENROUTER_CHAT_MODEL=google/gemma-4-31b-it:free`, `OPENROUTER_FALLBACK_MODELS=z-ai/glm-5.3:free,nvidia/nemotron-3-ultra-550b-a55b:free`, `OPENROUTER_REASONING_EFFORT=low`, `OPENROUTER_DENY_PROVIDER_DATA_COLLECTION=true` et `EMBEDDING_PROVIDER=fastembed`. Les modèles de secours diversifient les familles de modèles, mais l'offre gratuite reste limitée et ne fournit pas de garantie de service public. L’hébergement doit permettre les connexions HTTPS sortantes vers OpenRouter et fournir du stockage persistant pour les fichiers et le cache FastEmbed. La clé reste uniquement dans les variables du backend, jamais dans le dépôt ou le frontend.
+
+Ollama en production exige un serveur qui maintient le processus et les modèles disponibles, assez de RAM et de disque, et éventuellement un GPU. Un hébergement gratuit qui s’endort ou manque de mémoire n’est pas un hébergement fiable pour un modèle. Il faut un serveur dédié avec volume persistant, ou une machine Ollama séparée accessible par `OLLAMA_BASE_URL`.
+
+### Dépannage
+
+- `OPENROUTER_API_KEY n’est pas configurée` : vérifie le nom dans `.env`, puis reconstruis l’API avec `docker compose up --build -d api`.
+- HTTP 401/403 : clé invalide, révoquée ou accès non autorisé.
+- HTTP 402 : modèle ou compte exige un accès payant; vérifie que le nom du modèle finit par `:free`.
+- HTTP 503 avec détail de limitation : le modèle ou son fournisseur est temporairement limité; respecte `Retry-After`. Si `X-RateLimit-Remaining: 0`, le quota global OpenRouter est épuisé. Le backend transmet ces indicateurs au frontend.
+- Aucun fournisseur admissible : garde la restriction de données pour les mémoires sensibles, choisis un autre modèle gratuit ou passe à Ollama.
+- HTTP 503 : fournisseur ou modèle momentanément indisponible. Consulte `docker compose logs --tail=100 api` sans publier de clé ni de texte privé.
+- HTTP 409 « pas indexé avec le modèle configuré » : réexécute `index-pdf` après un changement d’embedding ou de découpage.
+- `ocr_required` : le PDF n’a pas de couche texte; un OCR doit transmettre le contenu à `index-pages`.
+
+### Variante Ollama locale
+
+Pour que la génération et les embeddings restent locaux, configure `CHAT_PROVIDER=ollama` et `EMBEDDING_PROVIDER=ollama`, puis lance :
+
+```bash
+docker compose --profile ollama up --build -d api ollama
+docker compose exec ollama ollama pull qwen3:4b
+docker compose exec ollama ollama pull bge-m3
+```
+
+Les modèles sont conservés dans le volume `ollama-models`. Prévois de l’espace disque et de la mémoire; le premier chargement peut être lent. Réindexe les mémoires après ce changement de modèle d’embedding. `OLLAMA_MAX_TOKENS` limite la taille de chaque réponse (256 par défaut pour garder un délai raisonnable sur une machine sans GPU). Si Ollama atteint cette limite, l’API conserve seulement les phrases complètes déjà générées; l’utilisateur peut ensuite demander la suite dans la même conversation.
+
+L’indexation pilote reste synchrone et limitée à 1 000 passages par appel; les imports volumineux devront passer par Celery/Redis.

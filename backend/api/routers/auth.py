@@ -1,19 +1,20 @@
 from datetime import UTC, datetime, timedelta
+from hmac import compare_digest
 from secrets import token_urlsafe
 from typing import Annotated
 
 import jwt
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from backend.api.dependencies import CurrentUser
 from backend.core.config import Settings, get_settings
-from backend.core.security import create_access_token, verify_password
+from backend.core.security import create_access_token, decode_access_token, verify_password
 from backend.db.models.identity import User, UserRole
 from backend.db.session import get_db
 from backend.domain.enums import AccountStatus
-from backend.schemas.auth import LoginRequest, UserRead
+from backend.schemas.auth import CsrfTokenRead, LoginRequest, UserRead
 from backend.services.roles import effective_role_codes
 
 
@@ -156,3 +157,38 @@ def logout(
 @router.get("/me", response_model=UserRead, summary="Consulter la session active")
 def read_current_user(user: CurrentUser) -> UserRead:
     return serialize_user(user)
+
+
+@router.get(
+    "/csrf",
+    response_model=CsrfTokenRead,
+    summary="Lire le jeton CSRF courant pour Swagger",
+    description=(
+        "Après connexion, renvoie le contenu du cookie CSRF sous authentification. "
+        "Copie `csrf_token` dans l’en-tête `X-CSRF-Token` des requêtes POST/PATCH/DELETE."
+    ),
+)
+def read_csrf_token(
+    request: Request,
+    response: Response,
+    _: CurrentUser,
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> CsrfTokenRead:
+    access_token = request.cookies.get(settings.auth_cookie_name, "")
+    csrf_token = request.cookies.get(settings.csrf_cookie_name, "")
+    try:
+        claims = decode_access_token(access_token, settings)
+    except jwt.InvalidTokenError as exc:
+        raise HTTPException(status_code=401, detail="Session invalide ou expirée.") from exc
+    signed_csrf = str(claims.get("csrf", ""))
+    if not csrf_token or not compare_digest(csrf_token, signed_csrf):
+        raise HTTPException(
+            status_code=403,
+            detail="Cookie CSRF absent ou désynchronisé; reconnecte-toi.",
+        )
+    response.headers["Cache-Control"] = "no-store"
+    return CsrfTokenRead(
+        cookie_name=settings.csrf_cookie_name,
+        header_name="X-CSRF-Token",
+        csrf_token=csrf_token,
+    )

@@ -7,11 +7,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY requirements.txt /app/backend/requirements.txt
-RUN pip install --no-cache-dir -r /app/backend/requirements.txt
+RUN pip install --no-cache-dir --index-url https://pypi.org/simple -r /app/backend/requirements.txt
 
 COPY . /app/backend
 RUN useradd --create-home --uid 10001 mnemia \
-    && mkdir -p /app/backend/var/documents \
+    && mkdir -p /app/backend/var/documents /app/backend/var/models/fastembed \
     && chown -R mnemia:mnemia /app/backend/var \
     && chmod +x /app/backend/entrypoint.sh
 

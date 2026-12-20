@@ -167,7 +167,7 @@ def has_pdf_expression() -> ColumnElement[bool]:
         .where(
             DocumentSource.memory_id == Memory.id,
             DocumentSource.kind == DocumentKind.MEMORY_PDF,
-            DocumentSource.status == DocumentStatus.READY,
+            DocumentSource.status.in_([DocumentStatus.RECEIVED, DocumentStatus.READY]),
         )
         .correlate(Memory)
         .exists()

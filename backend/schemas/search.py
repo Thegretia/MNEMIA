@@ -32,7 +32,7 @@ class MemoryItem(BaseModel):
     embargo_until: date | None
     created_at: datetime
     pdf_url: str | None = Field(
-        description="Lien vers la route PDF (autre lot) ; null s'il n'existe pas de PDF prêt."
+        description="Lien vers le PDF privé accessible; null si aucun PDF n'est stocké."
     )
 
 

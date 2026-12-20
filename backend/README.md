@@ -247,6 +247,9 @@ Les routes d’écriture authentifiées requièrent `X-CSRF-Token`, que l’API 
 | `GET /api/v1/profile` | Session | BF05 : consulter son profil (matricule, grade, rôles, confirmation). |
 | `PATCH /api/v1/profile` | Session + CSRF | BF05 : modifier nom, matricule ou grade. |
 | `POST /api/v1/profile/password` | Session + CSRF | BF05 : changer son mot de passe; les autres sessions sont fermées. |
+| `GET /api/v1/memoires/{memory_id}/pdf` | Session + droits de lecture | Sert le PDF privé; accepte les plages `Range` du lecteur PDF. |
+| `PUT /api/v1/staff/memories/{memory_id}/pdf` | Personnel + CSRF | Remplace le PDF, supprime ses anciennes références et stocke le nouveau fichier privé. |
+| `DELETE /api/v1/staff/memories/{memory_id}/pdf` | Personnel + CSRF | Supprime le PDF privé et ses passages, vecteurs et traitements associés. |
 
 Les routes du catalogue et de vérification des fiches sont regroupées dans `api/routers/`; les traitements d’import asynchrones seront raccordés ensuite à Celery.
 
@@ -255,6 +258,12 @@ Les routes du catalogue et de vérification des fiches sont regroupées dans `ap
 `POST /api/v1/recherche/page` accepte un fichier `fichier` (PNG, JPG ou PDF) et cherche les mémoires publiés auxquels le compte connecté a accès. Le fichier est traité en mémoire et n’est pas ajouté au catalogue. Pour une page image ou un PDF scanné, l’OCR utilise Tesseract en français et en anglais. L’image Docker de l’API installe Tesseract ainsi que les données `fra` et `eng`; en lancement local sous Ubuntu, installe-les avec `sudo apt install tesseract-ocr tesseract-ocr-fra tesseract-ocr-eng`.
 
 La date de fin d’embargo est incluse dans la période de restriction : un mémoire devient visible le lendemain de `embargo_until`, selon la date locale `Africa/Douala`. Les fichiers refusés ou illisibles renvoient `422` (format non accepté : `415`); si Tesseract ou ses données de langue sont indisponibles, la route renvoie `503`.
+
+### PDF privé
+
+La recherche du catalogue renvoie `pdf_url` lorsqu’un PDF est stocké. Le lecteur appelle cette URL avec la session courante; chaque requête, y compris une requête `Range`, vérifie à nouveau la publication, la confidentialité, l’embargo et le rôle du compte. Le navigateur peut donc demander des morceaux du PDF sans qu’un lien public ou une clé de stockage soit exposé.
+
+Le personnel remplace le fichier avec `PUT /api/v1/staff/memories/{memory_id}/pdf` (champ multipart `file`) ou le retire avec `DELETE /api/v1/staff/memories/{memory_id}/pdf`. Une nouvelle version efface les documents précédents, leurs passages/embeddings et leurs traitements. Après remplacement, l’indexation RAG se relance via `POST /api/v1/staff/memories/{memory_id}/chat/index-pdf`.
 
 ## Comptes : inscription, confirmation, mot de passe et profil
 

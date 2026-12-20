@@ -6,7 +6,10 @@ from sqlalchemy import select           # pour interroger la base
 from sqlalchemy.orm import Session      # la connexion à la base
 
 from backend.db.models.catalog import Memory        # la table des mémoires
-from backend.domain.enums import AccessLevel, PublicationStatus, ReviewStatus   # les statuts
+from backend.db.models.identity import User
+from backend.domain.enums import PublicationStatus, ReviewStatus   # les statuts
+from backend.services.memory_access import check_access
+from backend.services.search.visibility import local_today
 
 SEUIL = 0.5     # la moitié des mots du thème au minimum
 
@@ -17,24 +20,19 @@ def mots(texte: str) -> set[str]:       # les mots utiles d'un texte
     return {m for m in re.findall(r"[a-z0-9]+", propre) if len(m) > 3}      # sans les petits mots
 
 
-def visible(memoire: Memory) -> bool:   # a-t-on le droit de le montrer ?
-    if memoire.access_level == AccessLevel.NORMAL:      # accès normal
-        return True
-    if memoire.access_level == AccessLevel.EMBARGOED:   # sous embargo
-        return memoire.embargo_until < date.today()     # visible après la date
-    return False                                        # confidentiel : toujours caché
-
-
-def chercher(fiche: dict, session: Session) -> list[dict]:     # recherche dans la base
+def chercher(
+    fiche: dict, session: Session, user: User, today: date | None = None
+) -> list[dict]:     # recherche dans la base
     mots_page = mots(fiche["texte"])                    # les mots lus sur la page
+    today = today or local_today()
     requete = select(Memory).where(                     # seulement les mémoires
         Memory.publication_status == PublicationStatus.PUBLISHED,   # publiés
         Memory.review_status == ReviewStatus.APPROVED,              # et approuvés
     )
     resultats = []
     for memoire in session.scalars(requete):            # je les parcours
-        mots_theme = mots(memoire.theme)                # les mots du thème
-        if not visible(memoire) or not mots_theme:      # interdit ou thème vide
+        mots_theme = mots(memoire.theme or "")          # les mots du thème
+        if not check_access(user, memoire, today).allowed or not mots_theme:
             continue
         score = len(mots_theme & mots_page) / len(mots_theme)   # part des mots retrouvés
         if score >= SEUIL:

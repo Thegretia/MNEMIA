@@ -11,6 +11,7 @@ from backend.db.models.identity import User
 from backend.domain.enums import AccessLevel, PublicationStatus
 from backend.schemas.memory_access import AccessCheck, AccessUpdate, MemoryAccessRead
 from backend.services.roles import effective_role_codes
+from backend.services.search.visibility import local_today
 
 STAFF_ROLES = {"admin_staff", "administrator", "super_admin"}
 
@@ -20,8 +21,8 @@ def is_staff(user: User) -> bool:
 
 
 def embargo_is_over(memory: Memory, today: date | None = None) -> bool:
-    today = today or date.today()
-    return memory.embargo_until is not None and memory.embargo_until <= today
+    today = today or local_today()
+    return memory.embargo_until is not None and memory.embargo_until < today
 
 
 def check_access(user: User, memory: Memory, today: date | None = None) -> AccessCheck:
@@ -55,14 +56,14 @@ def visible_filter(user: User, today: date | None = None):
     """Condition SQL à ajouter aux requêtes de recherche et de liste."""
     if is_staff(user):
         return true()
-    today = today or date.today()
+    today = today or local_today()
     return and_(
         Memory.publication_status == PublicationStatus.PUBLISHED,
         or_(
             Memory.access_level == AccessLevel.NORMAL,
             and_(
                 Memory.access_level == AccessLevel.EMBARGOED,
-                Memory.embargo_until <= today,
+                Memory.embargo_until < today,
             ),
         ),
     )

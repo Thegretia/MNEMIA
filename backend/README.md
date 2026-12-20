@@ -250,6 +250,12 @@ Les routes d’écriture authentifiées requièrent `X-CSRF-Token`, que l’API 
 
 Les routes du catalogue et de vérification des fiches sont regroupées dans `api/routers/`; les traitements d’import asynchrones seront raccordés ensuite à Celery.
 
+### Recherche par page de garde
+
+`POST /api/v1/recherche/page` accepte un fichier `fichier` (PNG, JPG ou PDF) et cherche les mémoires publiés auxquels le compte connecté a accès. Le fichier est traité en mémoire et n’est pas ajouté au catalogue. Pour une page image ou un PDF scanné, l’OCR utilise Tesseract en français et en anglais. L’image Docker de l’API installe Tesseract ainsi que les données `fra` et `eng`; en lancement local sous Ubuntu, installe-les avec `sudo apt install tesseract-ocr tesseract-ocr-fra tesseract-ocr-eng`.
+
+La date de fin d’embargo est incluse dans la période de restriction : un mémoire devient visible le lendemain de `embargo_until`, selon la date locale `Africa/Douala`. Les fichiers refusés ou illisibles renvoient `422` (format non accepté : `415`); si Tesseract ou ses données de langue sont indisponibles, la route renvoie `503`.
+
 ## Comptes : inscription, confirmation, mot de passe et profil
 
 Parcours d’un nouveau compte (BF01 à BF03, BF05) :

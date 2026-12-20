@@ -6,6 +6,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        tesseract-ocr \
+        tesseract-ocr-eng \
+        tesseract-ocr-fra \
+    && rm -rf /var/lib/apt/lists/* \
+    && tesseract --list-langs 2>/dev/null | grep -Fxq fra
+
 COPY requirements.txt /app/backend/requirements.txt
 RUN pip install --no-cache-dir --index-url https://pypi.org/simple -r /app/backend/requirements.txt
 

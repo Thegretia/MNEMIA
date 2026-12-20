@@ -1,5 +1,6 @@
 import csv
 import io
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
@@ -30,6 +31,7 @@ from backend.services.imports import (
     JobNotRetryable,
     ProcessingOutput,
     create_import,
+    requeue_stale_jobs,
     retry_job,
     run_batch,
     run_job,
@@ -488,3 +490,47 @@ def test_retry_of_a_finished_job_is_refused_with_409(client, admin):
 
     response = client.post(f"/api/v1/imports/jobs/{job_id}/retry", headers=csrf)
     assert response.status_code == 409
+
+
+# --------------------------------------------------------------------------
+# Reprise après interruption (RG10)
+# --------------------------------------------------------------------------
+
+
+def test_interrupted_job_is_resumed_without_duplicate(session, settings, admin):
+    batch, results = create_import(
+        session, settings, admin, [("a.pdf", pdf("A")), ("b.pdf", pdf("B"))]
+    )
+    session.commit()
+    first_id, second_id = results[0].job_id, results[1].job_id
+
+    # Le premier fichier est traité normalement ; le serveur « plante » pendant le second.
+    run_job(session, settings, first_id, content_based_processor)
+    stuck = session.get(ProcessingJob, second_id)
+    stuck.status = JobStatus.RUNNING
+    stuck.started_at = datetime.now(UTC) - timedelta(hours=1)
+    session.commit()
+
+    assert requeue_stale_jobs(session, batch.id) == 1
+    session.commit()
+    run_batch(session, settings, batch.id, content_based_processor)
+
+    jobs = list(session.scalars(select(ProcessingJob)))
+    assert len(jobs) == 2
+    assert all(job.status == JobStatus.SUCCEEDED for job in jobs)
+    # Aucun doublon : une fiche et un résultat par document.
+    assert count(session, Memory) == 2
+    assert count(session, ExtractionResult) == 2
+
+
+def test_recently_started_job_is_not_taken_over(session, settings, admin):
+    batch, results = create_import(session, settings, admin, [("a.pdf", pdf("A"))])
+    session.commit()
+
+    job = session.get(ProcessingJob, results[0].job_id)
+    job.status = JobStatus.RUNNING
+    job.started_at = datetime.now(UTC) - timedelta(minutes=1)  # encore en cours, a priori
+    session.commit()
+
+    assert requeue_stale_jobs(session, batch.id) == 0
+    assert session.get(ProcessingJob, job.id).status == JobStatus.RUNNING

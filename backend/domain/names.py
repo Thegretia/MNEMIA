@@ -1,10 +1,12 @@
 """Normalisation des noms de personnes pour les comparaisons et la déduplication."""
 
-import unicodedata
+from backend.domain.text import normalize_text
 
 
 def normalize_person_name(full_name: str) -> str:
-    """Minuscules, sans accents ni espaces superflus : « Dr  Éric NANA » → « dr eric nana »."""
-    decomposed = unicodedata.normalize("NFKD", full_name)
-    without_accents = "".join(char for char in decomposed if not unicodedata.combining(char))
-    return " ".join(without_accents.casefold().split())
+    """Valeur à écrire dans ``people.normalized_name`` : « Dr  Éric NANA » → « dr eric nana ».
+
+    C'est la normalisation de la recherche (``docs/contrat-donnees.md``) : écrite autrement,
+    la personne serait introuvable.
+    """
+    return normalize_text(full_name)

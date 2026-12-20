@@ -26,7 +26,7 @@ class MemoryAccessRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
-    theme: str
+    theme: str | None
     publication_status: PublicationStatus
     access_level: AccessLevel
     embargo_until: date | None

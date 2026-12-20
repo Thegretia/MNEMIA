@@ -42,7 +42,8 @@ def _author_ids(memory: Memory) -> set[UUID]:
 
 
 def find_duplicates(session: Session, memory: Memory) -> list[DuplicateCandidate]:
-    theme_key = normalize_text(memory.theme)
+    # Deux thèmes manquants ne font pas un doublon.
+    theme_key = normalize_text(memory.theme or "")
     authors = _author_ids(memory)
     others = session.scalars(
         select(Memory)
@@ -54,7 +55,7 @@ def find_duplicates(session: Session, memory: Memory) -> list[DuplicateCandidate
     ).all()
     found: list[DuplicateCandidate] = []
     for other in others:
-        if normalize_text(other.theme) == theme_key:
+        if theme_key and normalize_text(other.theme or "") == theme_key:
             reason = "Même thème"
         elif (
             memory.year is not None

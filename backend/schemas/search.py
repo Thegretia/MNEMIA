@@ -21,7 +21,7 @@ class ProgramRead(BaseModel):
 
 class MemoryItem(BaseModel):
     id: UUID
-    theme: str
+    theme: str | None = Field(description="null si le thème reste à compléter (personnel seulement)")
     resume: str | None
     annee: int | None
     filiere: ProgramRead | None

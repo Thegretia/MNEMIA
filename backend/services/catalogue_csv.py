@@ -35,7 +35,9 @@ def _doc_id(job: ProcessingJob, used: set[str]) -> str:
     return stem
 
 
-def build_rows(session: Session, batch_id: UUID | None = None) -> list[dict[str, str]]:
+def build_rows(
+    session: Session, batch_id: UUID | None = None, job_ids: list[UUID] | None = None
+) -> list[dict[str, str]]:
     """Une ligne par document traité. Les traitements échoués n'ont pas de ligne :
     leur statut et leur erreur restent consultables sur le traitement lui-même."""
     query = (
@@ -52,6 +54,9 @@ def build_rows(session: Session, batch_id: UUID | None = None) -> list[dict[str,
     )
     if batch_id is not None:
         query = query.where(ProcessingJob.batch_id == batch_id)
+
+    if job_ids is not None:
+        query = query.where(ProcessingJob.id.in_(job_ids))
 
     rows: list[dict[str, str]] = []
     used_ids: set[str] = set()
@@ -86,9 +91,10 @@ def write_catalogue(
     output_path: Path,
     batch_id: UUID | None = None,
     excel: bool = False,
+    job_ids: list[UUID] | None = None,
 ) -> int:
     """Écrit catalogue.csv et renvoie le nombre de lignes."""
-    rows = build_rows(session, batch_id)
+    rows = build_rows(session, batch_id, job_ids)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_bytes(csv_bytes(rows, excel))
     return len(rows)

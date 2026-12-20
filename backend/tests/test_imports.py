@@ -7,6 +7,7 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import sessionmaker
 
+from backend import cli as cli_module
 from backend.api.routers import imports as imports_router
 from backend.db.models.catalog import Memory
 from backend.db.models.identity import User
@@ -534,3 +535,40 @@ def test_recently_started_job_is_not_taken_over(session, settings, admin):
 
     assert requeue_stale_jobs(session, batch.id) == 0
     assert session.get(ProcessingJob, job.id).status == JobStatus.RUNNING
+
+
+# --------------------------------------------------------------------------
+# Commande dossier -> catalogue.csv
+# --------------------------------------------------------------------------
+
+
+def test_cli_turns_a_folder_into_catalogue_and_is_rerunnable(
+    monkeypatch, session, engine, settings, admin, tmp_path
+):
+    factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    monkeypatch.setattr(cli_module, "get_session_factory", lambda: factory)
+    monkeypatch.setattr(cli_module, "get_settings", lambda: settings)
+
+    folder = tmp_path / "entree"
+    folder.mkdir()
+    (folder / "these1.pdf").write_bytes(pdf("A"))
+    (folder / "facture.pdf").write_bytes(pdf("AUTRE"))
+    (folder / "note.txt").write_bytes(b"bonjour")  # refusé : ni PDF, ni image
+    output = tmp_path / "sortie" / "catalogue.csv"
+
+    code = cli_module.run(folder, output, ADMIN_EMAIL, processor=content_based_processor)
+
+    assert code == 0
+    lines = output.read_text(encoding="utf-8").splitlines()
+    assert lines[0] == CATALOGUE_HEADER
+    assert len(lines) == 3  # en-tête + 2 documents ; le .txt n'a pas de ligne
+    rows = {line.split(",")[0]: line for line in lines[1:]}
+    assert rows["these1"].endswith(",memoire")
+    assert rows["facture"].endswith(",autre")
+
+    # Relancer la commande : même catalogue, aucun doublon.
+    first_content = output.read_text(encoding="utf-8")
+    assert cli_module.run(folder, output, ADMIN_EMAIL, processor=content_based_processor) == 0
+    assert output.read_text(encoding="utf-8") == first_content
+    assert count(session, ProcessingJob) == 2
+    assert count(session, Memory) == 1

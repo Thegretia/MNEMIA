@@ -11,10 +11,10 @@ frontend React / Vite
 FastAPI (Uvicorn)
    ├── PostgreSQL + pgvector : comptes, rôles, catalogue, états, audit
    ├── stockage privé       : PDF et images, référencés par storage_key
-   └── Redis → Celery        : traitements longs; worker à raccorder
+   └── Redis → Celery worker : validation des PDF importés et suivi des lots
 ```
 
-Celery n’est pas encore raccordé. Le pilote du chatbot fait l’indexation et les réponses depuis l’API; pour les gros volumes, ces opérations devront passer dans un worker Celery. Les embeddings sont séparés des passages et stockent leur nom de modèle et leur dimension. La recherche pgvector utilise une comparaison exacte adaptée aux cinq mémoires du pilote; un index approximatif pourra être ajouté lorsque le volume le justifiera.
+Celery et Redis traitent les imports PDF en arrière-plan. Le worker contrôle la lisibilité du PDF et crée une fiche vide « à vérifier »; il ne lance ni OCR ni classification. Ces résultats attendront le contrat de l’axe 1. L’indexation du chatbot reste exécutée par l’API pour le moment. Les embeddings sont séparés des passages et stockent leur nom de modèle et leur dimension. La recherche pgvector utilise une comparaison exacte adaptée aux cinq mémoires du pilote; un index approximatif pourra être ajouté lorsque le volume le justifiera.
 
 ## Organisation des dossiers : où travailler
 
@@ -42,14 +42,14 @@ backend/
 | Dossier | Ce qu’on y met | Fichiers déjà présents / consigne |
 |---|---|---|
 | `api/` | Adaptation HTTP : paramètres, dépendances, codes de réponse et liaison des routes. | `main.py` crée l’application, installe les middlewares et enregistre les routeurs. `dependencies.py` contient la résolution de l’utilisateur connecté et les contrôles de rôle; la session SQLAlchemy est fournie par `db/session.py`. |
-| `api/routers/` | Endpoints regroupés par fonctionnalité; un fichier par domaine lorsque le nombre de routes augmente. | `auth.py` (connexion), `registration.py` (inscription, confirmation, mot de passe oublié), `profile.py` (profil), `admin.py`, `health.py` et `chatbot.py` (indexation, conversation, historique, évaluation). Les routes devraient rester courtes et déléguer les règles métier aux services. Enregistrer tout nouveau routeur dans `api/main.py`. |
+| `api/routers/` | Endpoints regroupés par fonctionnalité; un fichier par domaine lorsque le nombre de routes augmente. | `auth.py` (connexion), `registration.py` (inscription, confirmation, mot de passe oublié), `profile.py` (profil), `imports.py` (import unitaire/lot, état, reprise, CSV), `admin.py`, `health.py` et `chatbot.py` (indexation, conversation, historique, évaluation). Les routes devraient rester courtes et déléguer les règles métier aux services. Enregistrer tout nouveau routeur dans `api/main.py`. |
 | `core/` | Configuration globale et mécanismes transversaux qui ne dépendent pas d’un domaine particulier. | `config.py` lit `.env` et les variables d’environnement; `security.py` gère le hachage des mots de passe et les jetons. N’y placer ni routes ni modèles métier. |
 | `db/` | Tout ce qui concerne la persistance et les outils de base de données. | `base.py` définit la base ORM, les UUID et les horodatages; `session.py` crée les moteurs et sessions; `seed.py` initialise les rôles et le super administrateur; `export_schema.py` génère le snapshot SQL; `schema.sql` est le résultat généré, à ne pas modifier à la main. |
 | `db/models/` | Classes SQLAlchemy, colonnes, contraintes et relations persistées en base. | `identity.py` pour comptes/rôles, `catalog.py` pour mémoires/personnes/passages, `ingestion.py` pour documents/imports/traitements, `assistant.py` pour conversations, `audit.py` pour audit/notifications. Enregistrer chaque nouveau module modèle dans `models/__init__.py`. |
 | `db/repositories/` | Lecture et écriture des données, sans HTTP, sans droits et sans `commit`. | `memories.py`, `people.py` et `programs.py` pour le catalogue. Contrat et exemple d’import : `docs/contrat-donnees.md`. |
 | `domain/` | Types et règles métier indépendants de FastAPI et de SQLAlchemy. | `enums.py` définit les statuts et catégories partagés. Ajouter ici les règles pures qui n’ont pas besoin d’accéder à la base ou au réseau. |
 | `schemas/` | Modèles Pydantic utilisés pour valider les requêtes et façonner les réponses JSON. | `auth.py` contient les contrats d’authentification et de lecture utilisateur. Créer ou compléter un schéma plutôt que de renvoyer directement un objet SQLAlchemy. |
-| `services/` | Cas d’usage : orchestration des règles, contrôles métier et opérations réutilisables par plusieurs routes. | `roles.py` calcule les rôles effectifs par héritage; `accounts.py` porte les règles des comptes; `email.py` envoie les e-mails; `audit.py` écrit le journal des actions sensibles. Les opérations catalogue, import et traitement IA pourront être ajoutées dans des modules dédiés ici. |
+| `services/` | Cas d’usage : orchestration des règles, contrôles métier et opérations réutilisables par plusieurs routes. | `roles.py` calcule les rôles effectifs par héritage; `accounts.py` porte les règles des comptes; `email.py` envoie les e-mails; `audit.py` écrit le journal des actions sensibles; `imports/` gère le stockage, les états, la validation PDF et les tâches Celery. |
 | `storage/` | Code d’accès aux fichiers privés. | `filesystem.py` stocke les fichiers avec une clé générée, empêche les chemins qui sortent de `STORAGE_ROOT` et applique des permissions privées. Les PDF ne doivent pas être ajoutés au dépôt; Docker utilise le volume `document-files`. |
 | `alembic/` | Outil et historique des évolutions du schéma PostgreSQL. | `env.py` configure Alembic; `versions/` contient les migrations appliquées et à appliquer. Ne pas réécrire une migration déjà partagée. |
 | `tests/` | Tests unitaires et d’intégration du backend. | `conftest.py` prépare la base temporaire et le client API; les fichiers `test_*.py` couvrent une fonctionnalité. Ajouter les tests près du sujet testé. |
@@ -57,7 +57,8 @@ backend/
 ### Fichiers de lancement et de configuration
 
 - `requirements.txt` : dépendances d’exécution de l’API; `requirements-dev.txt` ajoute les dépendances de test.
-- `Dockerfile` et `entrypoint.sh` : construction et démarrage du conteneur API; l’entrypoint applique les migrations puis lance le seeder avant Uvicorn.
+- `Dockerfile` et `entrypoint.sh` : construction et démarrage de l’image commune; l’API applique les migrations puis le seeder avant Uvicorn, tandis que le service worker lance sa commande Celery sans relancer l’initialisation.
+- `worker.py` : configuration Celery commune au worker, avec Redis comme broker.
 - `alembic.ini` : configuration Alembic utilisée par les commandes de migration.
 - `.dockerignore` et `.gitignore` : fichiers exclus de l’image Docker et du contrôle de version.
 - `README.md` : guide de travail et de lancement.
@@ -72,7 +73,7 @@ Les dossiers `.venv/`, `__pycache__/` et `.pytest_cache/` peuvent apparaître ap
 | Ajouter un endpoint | `schemas/` pour valider l’entrée et la sortie → `services/` pour le cas d’usage → `api/routers/` pour l’endpoint → `tests/` pour ses scénarios. |
 | Ajouter ou modifier des données persistées | `db/models/` et `db/models/__init__.py` → nouvelle migration dans `alembic/versions/` → tests → régénération de `db/schema.sql`. |
 | Modifier un rôle ou un contrôle d’accès | `domain/` si un nouveau type métier est requis → `services/roles.py` ou `api/dependencies.py` → route concernée → tests. |
-| Ajouter le stockage ou le traitement d’un document | Modèle d’état dans `db/models/ingestion.py` → adaptateur de fichier dans `storage/` → orchestration dans `services/` → endpoints et schémas → tests. Le traitement OCR/IA reste un worker séparé à raccorder via Redis/Celery. |
+| Ajouter le stockage ou le traitement d’un document | Modèle d’état dans `db/models/ingestion.py` → adaptateur de fichier dans `storage/` → orchestration dans `services/imports/` → tâches dans `services/imports/tasks.py` → endpoints et schémas. L’OCR/classification de l’axe 1 viendra se brancher dans le worker une fois son contrat connu. |
 
 Pour un changement de base, les modèles décrivent l’état courant, mais **la migration Alembic est le mécanisme qui applique ce changement**. Il faut générer et relire une nouvelle migration; ne pas utiliser `Base.metadata.create_all()` dans l’application ni modifier `schema.sql` manuellement.
 
@@ -105,7 +106,7 @@ Un utilisateur peut cumuler plusieurs rôles. L’héritage est parcouru par le 
 - Python 3.12 (ou une version compatible avec les dépendances épinglées).
 - PostgreSQL 16 ou 17 avec l’extension serveur **pgvector** installée.
 - Docker Compose v2 pour le lancement conteneurisé.
-- Redis sera utilisé lorsque les tâches Celery seront raccordées; le service est déjà présent dans Compose.
+- Redis 7 est utilisé comme broker Celery; le worker et l’API partagent le volume privé des PDF.
 
 Le dépôt fournit deux modes de lancement. Docker Compose est le moyen le plus reproductible, notamment parce que son image PostgreSQL contient pgvector. Le mode local peut utiliser ton serveur PostgreSQL Desktop sur Ubuntu.
 
@@ -173,24 +174,34 @@ Lance l’API :
 uvicorn backend.api.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
+Dans un second terminal, à la racine du dépôt avec le même environnement virtuel, lance le worker :
+
+```bash
+celery -A backend.worker:celery_app worker --loglevel=INFO --concurrency=2
+```
+
+Pour le lancement local, Redis doit être joignable par `REDIS_URL` (par défaut `redis://localhost:6379/0`). Tu peux démarrer le Redis du Compose depuis la racine avec `docker compose up -d redis`. `CELERY_BROKER_URL` peut rester vide : Celery reprend `REDIS_URL`.
+
 - Swagger : <http://127.0.0.1:8000/docs>
 - OpenAPI JSON : <http://127.0.0.1:8000/openapi.json>
 - Santé API/base : <http://127.0.0.1:8000/health/ready>
 
 ## Lancement avec Docker Compose
 
-Le Compose racine lance PostgreSQL/pgvector, Redis et l’API. L’API attend que les services soient prêts, applique les migrations et lance le seeder avant de démarrer Uvicorn.
+Le Compose racine lance PostgreSQL/pgvector, Redis, l’API et le worker Celery. L’API applique les migrations et lance le seeder; le worker attend que l’API soit prête et partage le volume privé des documents.
 
 ```bash
 cp .env.example .env
 # Édite .env : remplace les valeurs CHANGE_ME et choisis les mots de passe.
 docker compose up --build -d
 docker compose logs -f api
+# Dans un autre terminal, observe les traitements asynchrones :
+docker compose logs -f worker
 ```
 
 Swagger reste disponible sur <http://127.0.0.1:8000/docs>. Si PostgreSQL Desktop utilise déjà le port hôte 5432, définis `POSTGRES_PORT=5433` dans `.env`. L’API dans Docker continuera à joindre le service `db` sur son port interne 5432.
 
-Les données persistent dans les volumes Docker `db-data` et `document-files`. Le mot de passe du super admin vient de `SEED_SUPERADMIN_PASSWORD`; remplace la valeur exemple avant le premier lancement. Aucun identifiant de connexion par défaut n’est inscrit dans le code.
+Les données persistent dans `db-data` (PostgreSQL), `redis-data` (file Celery et AOF) et `document-files` (PDF privés). Le mot de passe du super admin vient de `SEED_SUPERADMIN_PASSWORD`; remplace la valeur exemple avant le premier lancement. Aucun identifiant de connexion par défaut n’est inscrit dans le code.
 
 ## Seeder du super administrateur
 
@@ -247,11 +258,32 @@ Les routes d’écriture authentifiées requièrent `X-CSRF-Token`, que l’API 
 | `GET /api/v1/profile` | Session | BF05 : consulter son profil (matricule, grade, rôles, confirmation). |
 | `PATCH /api/v1/profile` | Session + CSRF | BF05 : modifier nom, matricule ou grade. |
 | `POST /api/v1/profile/password` | Session + CSRF | BF05 : changer son mot de passe; les autres sessions sont fermées. |
+| `POST /api/v1/staff/imports/single` | Personnel + CSRF + `Idempotency-Key` | Stocke un PDF privé et lance sa validation asynchrone. |
+| `POST /api/v1/staff/imports/batch` | Personnel + CSRF + `Idempotency-Key` | Lance un lot de PDF; les erreurs restent propres à chaque fichier. |
+| `GET /api/v1/staff/imports/{batch_id}` | Personnel, créateur du lot | Consulte l’avancement et l’état de chaque fichier. |
+| `POST /api/v1/staff/imports/jobs/{job_id}/retry` | Personnel, créateur du lot + CSRF | Relance un échec temporaire de worker ou de file Redis. |
+| `GET /api/v1/staff/imports/{batch_id}/catalogue.csv` | Personnel, créateur du lot | Génère `catalogue.csv` depuis les fiches disponibles du lot. |
+| `GET /api/v1/memoires` | Session | Recherche filtrée; applique les droits de visibilité avant le comptage et la pagination. |
+| `GET /api/v1/memoires/{memory_id}` | Session + droits de lecture | Renvoie la fiche détaillée; une fiche invisible répond comme une fiche inexistante. |
+| `GET /api/v1/enseignants/me/memoires-encadres` | Enseignant connecté | Liste les mémoires où le profil enseignant actif lié au compte est encadrant. |
+| `GET /api/v1/memoires/export.csv` | Session | Exporte tous les résultats correspondant aux filtres de recherche, avec les mêmes droits. |
 | `GET /api/v1/memoires/{memory_id}/pdf` | Session + droits de lecture | Sert le PDF privé; accepte les plages `Range` du lecteur PDF. |
 | `PUT /api/v1/staff/memories/{memory_id}/pdf` | Personnel + CSRF | Remplace le PDF, supprime ses anciennes références et stocke le nouveau fichier privé. |
 | `DELETE /api/v1/staff/memories/{memory_id}/pdf` | Personnel + CSRF | Supprime le PDF privé et ses passages, vecteurs et traitements associés. |
 
-Les routes du catalogue et de vérification des fiches sont regroupées dans `api/routers/`; les traitements d’import asynchrones seront raccordés ensuite à Celery.
+Les routes du catalogue, de vérification et d’import sont regroupées dans `api/routers/`; les règles d’import et les tâches Celery vivent dans `services/imports/`.
+
+### Imports de PDF avec Celery
+
+Les endpoints d’import sont réservés au personnel et exigent la session, `X-CSRF-Token` et une clé `Idempotency-Key`. Réutilise cette clé uniquement si tu renvoies exactement le même fichier ou lot après une coupure; le même contenu renvoie le lot existant, tandis qu’un contenu différent renvoie `409`. Chaque requête accepte jusqu’à 20 fichiers et 200 Mio cumulés; chaque PDF est limité à 50 Mio.
+
+L’API valide le nom/type déclaré, la taille et la signature `%PDF-`, puis écrit le fichier dans le stockage privé partagé. Le worker Celery vérifie ensuite qu’il peut lire le PDF avec pypdf. Un PDF lisible reçoit une fiche vide en état `needs_review` et `not_reviewed`; son `memory_id` apparaît dans l’état du lot après la réussite du job. Le personnel peut saisir les métadonnées avec `PATCH /api/v1/staff/memories/{memory_id}`. Le worker ne fait actuellement ni OCR, ni classification, ni proposition automatique de champs.
+
+Les erreurs de type, de signature, de taille ou de lecture sont rattachées au fichier concerné et n’annulent pas les autres imports du lot. Les erreurs de worker/Redis sont réessayées automatiquement jusqu’à trois fois; après épuisement, `POST /api/v1/staff/imports/jobs/{job_id}/retry` relance les seuls échecs techniques dont le PDF reste stocké. Un fichier rejeté doit être corrigé puis envoyé de nouveau. La progression du lot agrège les pourcentages des fichiers; chaque fichier passe à 10 % pendant sa validation puis à 100 % à son état final.
+
+`GET /api/v1/staff/imports/{batch_id}/catalogue.csv` génère à la demande un CSV UTF-8 avec BOM et séparateur `;`, contenant les fiches créées par les PDF lisibles ainsi que les métadonnées saisies depuis. Le fichier n’est pas conservé sur disque; il reflète les données au moment du téléchargement.
+
+Dans Swagger, connecte-toi avec un compte du personnel, récupère le jeton CSRF comme pour les autres routes protégées, puis exécute `POST /api/v1/staff/imports/single` ou `/batch` avec un `Idempotency-Key` unique (par exemple `import-test-001`). La réponse fournit le `batch_id` et le `job_id`; consulte ensuite `GET /api/v1/staff/imports/{batch_id}` jusqu’à `completed`, `completed_with_errors` ou `failed`. Pour un PDF lisible, récupère son `memory_id`, complète la fiche avec `PATCH /api/v1/staff/memories/{memory_id}`, puis télécharge le CSV du lot. Si un envoi échoue techniquement, relance son `job_id` avec `/jobs/{job_id}/retry`.
 
 ### Recherche par page de garde
 
@@ -262,6 +294,8 @@ La date de fin d’embargo est incluse dans la période de restriction : un mém
 ### PDF privé
 
 La recherche du catalogue renvoie `pdf_url` lorsqu’un PDF est stocké. Le lecteur appelle cette URL avec la session courante; chaque requête, y compris une requête `Range`, vérifie à nouveau la publication, la confidentialité, l’embargo et le rôle du compte. Le navigateur peut donc demander des morceaux du PDF sans qu’un lien public ou une clé de stockage soit exposé.
+
+La fiche détaillée se consulte avec `GET /api/v1/memoires/{memory_id}`. `GET /api/v1/enseignants/me/memoires-encadres` utilise le profil `Teacher` actif lié au compte enseignant; si aucun profil n’est lié, la liste est vide. Les deux routes appliquent les mêmes droits de visibilité que la recherche. `GET /api/v1/memoires/export.csv` reprend ses filtres (`q`, `theme`, `auteur`, `encadrant`, `annee` et `filiere`, ainsi que `statut`/`acces` pour le personnel) et ses autorisations, puis exporte tous les résultats, sans limiter le fichier à la page affichée. Le fichier est en UTF-8 avec BOM et séparateur point-virgule; `page` et `page_size` sont validés mais ignorés pour l’export.
 
 Le personnel remplace le fichier avec `PUT /api/v1/staff/memories/{memory_id}/pdf` (champ multipart `file`) ou le retire avec `DELETE /api/v1/staff/memories/{memory_id}/pdf`. Une nouvelle version efface les documents précédents, leurs passages/embeddings et leurs traitements. Après remplacement, l’indexation RAG se relance via `POST /api/v1/staff/memories/{memory_id}/chat/index-pdf`.
 
@@ -449,4 +483,4 @@ docker compose exec ollama ollama pull bge-m3
 
 Les modèles sont conservés dans le volume `ollama-models`. Prévois de l’espace disque et de la mémoire; le premier chargement peut être lent. Réindexe les mémoires après ce changement de modèle d’embedding. `OLLAMA_MAX_TOKENS` limite la taille de chaque réponse (256 par défaut pour garder un délai raisonnable sur une machine sans GPU). Si Ollama atteint cette limite, l’API conserve seulement les phrases complètes déjà générées; l’utilisateur peut ensuite demander la suite dans la même conversation.
 
-L’indexation pilote reste synchrone et limitée à 1 000 passages par appel; les imports volumineux devront passer par Celery/Redis.
+L’indexation pilote du chatbot reste synchrone et limitée à 1 000 passages par appel. Les imports PDF, eux, passent maintenant par Celery/Redis.

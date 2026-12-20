@@ -12,6 +12,7 @@ pgvector==0.5.1
 pwdlib[argon2]==0.4.2
 PyJWT==2.15.1
 fastembed==0.10.0
+celery[redis]==5.7.0
 
 pillow          # ouvrir les images
 pypdf           # lire les PDF

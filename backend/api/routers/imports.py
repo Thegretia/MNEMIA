@@ -157,3 +157,33 @@ def retry_job_route(
     session.commit()
     background.add_task(_run_job_task, job.id, processor)
     return RetryResult(job_id=job.id, status=job.status)
+
+
+@router.post(
+    "/{batch_id}/resume",
+    response_model=BatchRead,
+    status_code=status.HTTP_202_ACCEPTED,
+    summary="Reprendre un import interrompu",
+    description=(
+        "Relance les traitements restés en attente ou abandonnés (serveur arrêté en cours de route). "
+        "Les traitements déjà terminés ne sont jamais refaits. "
+        "Avec force=true, tout traitement « en cours » est repris sans attendre le délai de sécurité."
+    ),
+)
+def resume_batch_route(
+    batch_id: UUID,
+    _: StaffUser,
+    session: Annotated[Session, Depends(get_db)],
+    processor: Annotated[Processor, Depends(get_processor)],
+    background: BackgroundTasks,
+    force: bool = False,
+) -> ImportBatch:
+    batch = session.get(ImportBatch, batch_id)
+    if batch is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Lot introuvable.")
+    requeue_stale_jobs(session, batch_id, timedelta(0) if force else STALE_AFTER)
+    session.commit()
+    session.refresh(batch)
+    if any(job.status == JobStatus.QUEUED for job in batch.jobs):
+        background.add_task(_run_batch_task, batch_id, processor)
+    return batch

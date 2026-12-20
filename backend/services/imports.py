@@ -6,7 +6,7 @@ import hashlib
 import unicodedata                                   
 from collections.abc import Callable                 
 from dataclasses import dataclass, field             
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any                               
 from uuid import UUID                                
@@ -412,3 +412,47 @@ def retry_job(session: Session, job_id: UUID) -> ProcessingJob:
     if job.batch is not None:
         refresh_batch(session, job.batch)
     return job
+
+
+# Un traitement « en cours » depuis plus longtemps que ce délai est considéré comme
+# abandonné (serveur arrêté ou planté en plein travail).
+STALE_AFTER = timedelta(minutes=10)
+
+
+def requeue_stale_jobs(
+    session: Session, batch_id: UUID, stale_after: timedelta = STALE_AFTER
+) -> int:
+    """Remet en file les traitements abandonnés d'un lot (reprise après interruption, RG10).
+
+    Les traitements déjà terminés ne sont jamais touchés : aucun doublon.
+    Renvoie le nombre de traitements remis en file.
+    """
+    limit = datetime.now(UTC) - stale_after
+    running = session.scalars(
+        select(ProcessingJob).where(
+            ProcessingJob.batch_id == batch_id, ProcessingJob.status == JobStatus.RUNNING
+        )
+    ).all()
+
+    requeued = 0
+    for job in running:
+        started = job.started_at
+        if started is not None and started.tzinfo is None:  # SQLite renvoie des dates naïves
+            started = started.replace(tzinfo=UTC)
+        if started is not None and started > limit:
+            continue  # démarré récemment : probablement encore en cours
+        if job.extraction_result is not None:
+            session.delete(job.extraction_result)
+        job.status = JobStatus.QUEUED
+        job.progress = 0
+        job.error_code = None
+        job.error_message = None
+        job.started_at = None
+        job.finished_at = None
+        requeued += 1
+
+    session.flush()
+    batch = session.get(ImportBatch, batch_id)
+    if batch is not None:
+        refresh_batch(session, batch)
+    return requeued

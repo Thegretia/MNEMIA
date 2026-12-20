@@ -4,6 +4,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.api.routers import admin, auth, health
 from backend.core.config import Settings, get_settings
 
+from backend.api.routers import admin, auth, health, imports
+
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
@@ -28,6 +30,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(health.router)
     application.include_router(auth.router, prefix="/api/v1")
     application.include_router(admin.router, prefix="/api/v1")
+    application.include_router(imports.router, prefix="/api/v1")
 
     @application.get("/", include_in_schema=False)
     def root() -> dict[str, str]:

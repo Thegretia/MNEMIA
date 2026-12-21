@@ -8,11 +8,13 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import pytest
 import torch
 from PIL import Image
+from torch import nn
 
 from commun.hachage import sha256_fichier
 from sous_axe_1_2_classification import branche_image_mobilenetv3 as bim
@@ -40,7 +42,8 @@ def test_assembler_reprend_les_blocs_et_la_tete() -> None:
     partie = bim._PartieEntrainable(modele, 2)
     complet = ti.assembler(partie, 2)
     assert complet.classifier is partie.classifier
-    assert complet.features[-1] is partie.blocs[-1]
+    dernier = dict(complet.named_modules())[f"features.{len(list(cast(nn.Module, complet.features).children())) - 1}"]
+    assert dernier is list(cast(nn.Module, partie.blocs).children())[-1]
     assert not complet.training
 
 

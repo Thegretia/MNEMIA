@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 from PIL import Image
@@ -52,7 +53,7 @@ def test_regles_de_l_experience() -> None:
     assert rotation_finale(90, 270, 3.0, 2.0) == 0
     assert rotation_finale(90, 270, 1.0, 2.0) == 90
     assert rotation_finale(0, 180, 3.0, 2.0) == 180
-    mesures = [
+    mesures: list[dict[str, Any]] = [
         {"angle": 0, "rotation": 0, "confiance": 5.0},
         {"angle": 90, "rotation": 270, "confiance": 5.0},
         {"angle": 180, "rotation": None, "confiance": None},

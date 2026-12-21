@@ -1,0 +1,261 @@
+"""Private document storage with a local filesystem or private S3-compatible bucket."""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path, PurePosixPath
+from uuid import uuid4
+
+from backend.core.config import Settings, get_settings
+from backend.storage.filesystem import (
+    _safe_path,
+    delete_private_file as delete_local_file,
+    read_private_file as read_local_file,
+    restore_private_file as restore_local_file,
+    save_private_file as save_local_file,
+    stage_private_file as stage_local_file,
+)
+
+
+def _safe_key(storage_key: str) -> str:
+    key = PurePosixPath(storage_key)
+    if key.is_absolute() or any(part in {"", ".", ".."} for part in key.parts):
+        raise ValueError("Clé de stockage invalide.")
+    return key.as_posix()
+
+
+@lru_cache(maxsize=8)
+def _s3_client(endpoint: str, region: str, access_key: str, secret_key: str):
+    from boto3 import client
+    from botocore.config import Config
+
+    return client(
+        "s3",
+        endpoint_url=endpoint,
+        region_name=region,
+        aws_access_key_id=access_key,
+        aws_secret_access_key=secret_key,
+        config=Config(
+            s3={"addressing_style": "path"},
+            retries={"mode": "standard", "max_attempts": 4},
+            connect_timeout=5,
+            read_timeout=30,
+        ),
+    )
+
+
+def _client(settings: Settings):
+    if settings.storage_backend != "s3":
+        raise RuntimeError("Le stockage S3 n’est pas configuré.")
+    if not all(
+        [
+            settings.s3_bucket,
+            settings.s3_endpoint_url,
+            settings.s3_region,
+            settings.s3_access_key_id,
+            settings.s3_secret_access_key,
+        ]
+    ):
+        raise RuntimeError("La configuration S3 est incomplète.")
+    return _s3_client(
+        settings.s3_endpoint_url,
+        settings.s3_region,
+        settings.s3_access_key_id.get_secret_value(),
+        settings.s3_secret_access_key.get_secret_value(),
+    )
+
+
+def _raise_if_missing_object(error: Exception) -> None:
+    from botocore.exceptions import ClientError
+
+    if isinstance(error, ClientError) and error.response.get("ResponseMetadata", {}).get(
+        "HTTPStatusCode"
+    ) == 404:
+        raise FileNotFoundError("Fichier privé introuvable.") from error
+
+
+def private_file_path(root: Path, storage_key: str, settings: Settings | None = None) -> Path:
+    settings = settings or get_settings()
+    if settings.storage_backend == "s3":
+        raise RuntimeError("Un objet S3 n’a pas de chemin local; utilisez read_private_file().")
+    return _safe_path(root, storage_key)
+
+
+def save_private_file(
+    root: Path, storage_key: str, content: bytes, settings: Settings | None = None
+) -> Path | None:
+    settings = settings or get_settings()
+    key = _safe_key(storage_key)
+    if settings.storage_backend == "filesystem":
+        return save_local_file(root, key, content)
+    _client(settings).put_object(
+        Bucket=settings.s3_bucket,
+        Key=key,
+        Body=content,
+        ContentType="application/pdf" if key.casefold().endswith(".pdf") else "application/octet-stream",
+        CacheControl="private, no-store",
+    )
+    return None
+
+
+def save_private_file_from_path(
+    root: Path, storage_key: str, source: Path, settings: Settings | None = None
+) -> None:
+    settings = settings or get_settings()
+    key = _safe_key(storage_key)
+    if settings.storage_backend == "filesystem":
+        destination = _safe_path(root, key)
+        destination.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        temporary = destination.with_name(f".{destination.name}.{uuid4().hex}.tmp")
+        try:
+            temporary.write_bytes(source.read_bytes())
+            temporary.chmod(0o600)
+            temporary.replace(destination)
+        finally:
+            temporary.unlink(missing_ok=True)
+        return
+    with source.open("rb") as body:
+        _client(settings).put_object(
+            Bucket=settings.s3_bucket,
+            Key=key,
+            Body=body,
+            ContentLength=source.stat().st_size,
+            ContentType="application/pdf",
+            CacheControl="private, no-store",
+        )
+
+
+def delete_private_file(root: Path, storage_key: str, settings: Settings | None = None) -> None:
+    settings = settings or get_settings()
+    key = _safe_key(storage_key)
+    if settings.storage_backend == "filesystem":
+        delete_local_file(root, key)
+    else:
+        _client(settings).delete_object(Bucket=settings.s3_bucket, Key=key)
+
+
+def read_private_file(root: Path, storage_key: str, settings: Settings | None = None) -> bytes:
+    settings = settings or get_settings()
+    key = _safe_key(storage_key)
+    if settings.storage_backend == "filesystem":
+        return read_local_file(root, key)
+    try:
+        response = _client(settings).get_object(Bucket=settings.s3_bucket, Key=key)
+    except Exception as error:
+        _raise_if_missing_object(error)
+        raise
+    body = response["Body"]
+    try:
+        return body.read()
+    finally:
+        body.close()
+
+
+def private_file_size(root: Path, storage_key: str, settings: Settings | None = None) -> int:
+    settings = settings or get_settings()
+    key = _safe_key(storage_key)
+    if settings.storage_backend == "filesystem":
+        return _safe_path(root, key).stat().st_size
+    try:
+        response = _client(settings).head_object(Bucket=settings.s3_bucket, Key=key)
+    except Exception as error:
+        _raise_if_missing_object(error)
+        raise
+    return int(response["ContentLength"])
+
+
+def read_private_file_range(
+    root: Path,
+    storage_key: str,
+    start: int,
+    end: int,
+    settings: Settings | None = None,
+) -> bytes:
+    settings = settings or get_settings()
+    if start < 0 or end < start:
+        raise ValueError("Intervalle d’octets invalide.")
+    key = _safe_key(storage_key)
+    if settings.storage_backend == "filesystem":
+        path = _safe_path(root, key)
+        with path.open("rb") as body:
+            body.seek(start)
+            return body.read(end - start + 1)
+    try:
+        response = _client(settings).get_object(
+            Bucket=settings.s3_bucket, Key=key, Range=f"bytes={start}-{end}"
+        )
+    except Exception as error:
+        _raise_if_missing_object(error)
+        raise
+    body = response["Body"]
+    try:
+        return body.read()
+    finally:
+        body.close()
+
+
+def stage_private_file(
+    root: Path, storage_key: str, settings: Settings | None = None
+) -> str | None:
+    settings = settings or get_settings()
+    key = _safe_key(storage_key)
+    if settings.storage_backend == "filesystem":
+        return stage_local_file(root, key)
+    client = _client(settings)
+    try:
+        client.head_object(Bucket=settings.s3_bucket, Key=key)
+    except Exception as error:
+        # A missing source is expected when a stale document row remains; other
+        # object-store failures should surface so the database transaction rolls back.
+        from botocore.exceptions import ClientError
+
+        if isinstance(error, ClientError) and error.response.get("ResponseMetadata", {}).get("HTTPStatusCode") == 404:
+            return None
+        raise
+    staged_key = f".trash/{uuid4().hex}"
+    client.copy_object(
+        Bucket=settings.s3_bucket,
+        Key=staged_key,
+        CopySource={"Bucket": settings.s3_bucket, "Key": key},
+    )
+    try:
+        client.delete_object(Bucket=settings.s3_bucket, Key=key)
+    except Exception:
+        client.delete_object(Bucket=settings.s3_bucket, Key=staged_key)
+        raise
+    return staged_key
+
+
+def restore_private_file(
+    root: Path, staged_key: str, storage_key: str, settings: Settings | None = None
+) -> None:
+    settings = settings or get_settings()
+    staged = _safe_key(staged_key)
+    destination = _safe_key(storage_key)
+    if settings.storage_backend == "filesystem":
+        restore_local_file(root, staged, destination)
+        return
+    client = _client(settings)
+    try:
+        client.head_object(Bucket=settings.s3_bucket, Key=staged)
+    except Exception as error:
+        from botocore.exceptions import ClientError
+
+        if isinstance(error, ClientError) and error.response.get("ResponseMetadata", {}).get("HTTPStatusCode") == 404:
+            return
+        raise
+    try:
+        client.head_object(Bucket=settings.s3_bucket, Key=destination)
+    except Exception as error:
+        from botocore.exceptions import ClientError
+
+        if not isinstance(error, ClientError) or error.response.get("ResponseMetadata", {}).get("HTTPStatusCode") != 404:
+            raise
+    else:
+        raise FileExistsError("Le fichier privé à restaurer existe déjà.")
+    client.copy_object(
+        Bucket=settings.s3_bucket,
+        Key=destination,
+        CopySource={"Bucket": settings.s3_bucket, "Key": staged},
+    )
+    client.delete_object(Bucket=settings.s3_bucket, Key=staged)

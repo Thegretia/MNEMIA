@@ -28,6 +28,7 @@ Les données réelles et les secrets ne doivent jamais être ajoutés au dépôt
 ├── infra/                  # Docker, GitHub Actions
 ├── .env.example            # modèle de configuration à copier en .env
 ├── docker-compose.yml      # PostgreSQL, Redis, API, worker
+├── render.yaml             # mise en ligne de démonstration (Render + Neon)
 └── requirements.txt        # toutes les dépendances Python du dépôt
 ```
 
@@ -61,7 +62,9 @@ uvicorn backend.api.main:app --reload --host 127.0.0.1 --port 8000
 celery -A backend.worker:celery_app worker --loglevel=INFO   # dans un 2e terminal, Redis démarré
 ```
 
-Détails (variables, e-mails, chatbot, Redis) : [backend/README.md](backend/README.md).
+Redis doit tourner aussi pour se connecter : il sert à limiter les essais de connexion, d'inscription et d'import. Sans lui, l'API répond « service de limitation indisponible ». En développement seulement, `RATE_LIMIT_ENABLED=false` dans `.env` désactive cette limite.
+
+Détails (variables, e-mails, chatbot, Redis, mise en ligne sur Render) : [backend/README.md](backend/README.md).
 
 ### 2. Frontend (http://localhost:5173)
 

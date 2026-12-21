@@ -13,7 +13,8 @@ pwdlib[argon2]==0.4.2
 PyJWT==2.15.1
 fastembed==0.10.0
 celery[redis]==5.7.0
+boto3==1.45.5
 
-pillow==13.0.0      # ouvrir les images
-pypdf==7.4.1        # lire les PDF
-pytesseract==0.3.13 # lire le texte des images (Tesseract fra et eng installé sur la machine)
+Pillow==13.0.0
+pypdf==7.4.2
+pytesseract==0.3.13

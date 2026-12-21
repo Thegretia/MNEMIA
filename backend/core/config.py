@@ -1,10 +1,11 @@
 from email.utils import parseaddr
 from functools import lru_cache
+from ipaddress import ip_address
 from pathlib import Path
 from typing import Literal
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
-from pydantic import SecretStr, model_validator
+from pydantic import AliasChoices, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
@@ -12,17 +13,47 @@ from sqlalchemy.engine import URL
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
+def _is_non_public_ip(hostname: str) -> bool:
+    try:
+        return not ip_address(hostname).is_global
+    except ValueError:
+        return False
+
+
+def _is_public_https_origin(origin: str) -> bool:
+    try:
+        parsed = urlsplit(origin)
+        parsed.port
+    except ValueError:
+        return False
+    hostname = (parsed.hostname or "").casefold().rstrip(".")
+    return bool(
+        parsed.scheme == "https"
+        and hostname
+        and hostname not in {"localhost", "example", "invalid", "test"}
+        and not hostname.endswith((".localhost", ".local", ".localdomain", ".example", ".invalid", ".test"))
+        and not _is_non_public_ip(hostname)
+        and parsed.username is None
+        and parsed.password is None
+        and parsed.path in {"", "/"}
+        and not parsed.query
+        and not parsed.fragment
+    )
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",
         env_file_encoding="utf-8",
         case_sensitive=False,
+        populate_by_name=True,
         extra="ignore",
     )
 
     app_name: str = "MNEMIA API"
     app_env: Literal["development", "test", "production"] = "development"
     database_url: str | None = None
+    migration_database_url: str | None = None
     database_host: str = "localhost"
     database_port: int = 5432
     database_name: str = "mnemia"
@@ -82,9 +113,39 @@ class Settings(BaseSettings):
         "http://localhost:8000,http://127.0.0.1:8000"
     )
     storage_root: Path = PROJECT_ROOT / "backend" / "var" / "documents"
+    storage_backend: Literal["filesystem", "s3"] = "filesystem"
+    s3_bucket: str | None = None
+    s3_endpoint_url: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("S3_ENDPOINT_URL", "AWS_ENDPOINT_URL_S3"),
+    )
+    s3_region: str | None = Field(
+        default=None, validation_alias=AliasChoices("S3_REGION", "AWS_REGION")
+    )
+    s3_access_key_id: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("S3_ACCESS_KEY_ID", "AWS_ACCESS_KEY_ID")
+    )
+    s3_secret_access_key: SecretStr | None = Field(
+        default=None,
+        validation_alias=AliasChoices("S3_SECRET_ACCESS_KEY", "AWS_SECRET_ACCESS_KEY"),
+    )
     max_upload_bytes: int = 50 * 1024 * 1024
     max_import_files_per_batch: int = 20
     max_import_batch_bytes: int = 200 * 1024 * 1024
+    rate_limit_enabled: bool = True
+    auth_rate_limit_per_ip: int = 30
+    auth_rate_limit_per_email: int = 10
+    auth_rate_window_seconds: int = 900
+    registration_rate_limit_per_ip: int = 5
+    registration_rate_limit_per_email: int = 3
+    registration_rate_window_seconds: int = 3600
+    email_rate_limit_per_ip: int = 10
+    email_rate_limit_per_email: int = 3
+    email_rate_window_seconds: int = 3600
+    import_rate_limit_per_ip: int = 30
+    import_rate_limit_per_user: int = 10
+    import_rate_window_seconds: int = 3600
+    rate_limit_client_ip_header: Literal["socket", "cf-connecting-ip"] = "socket"
     # Comptes : liens envoyés par e-mail (confirmation d’adresse, réinitialisation).
     frontend_base_url: str = "http://localhost:5173"
     frontend_confirm_email_path: str = "/confirmer-email"
@@ -110,12 +171,68 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production_security(self) -> "Settings":
+        if self.storage_backend == "s3":
+            if not self.s3_bucket or not self.s3_bucket.strip():
+                raise ValueError("S3_BUCKET est obligatoire avec STORAGE_BACKEND=s3.")
+            if not self.s3_endpoint_url or not self.s3_endpoint_url.startswith("https://"):
+                raise ValueError("AWS_ENDPOINT_URL_S3 doit contenir l’endpoint HTTPS fourni par Neon.")
+            if not self.s3_region or not self.s3_region.strip():
+                raise ValueError("AWS_REGION est obligatoire avec STORAGE_BACKEND=s3.")
+            if not self.s3_access_key_id or not self.s3_access_key_id.get_secret_value().strip():
+                raise ValueError("AWS_ACCESS_KEY_ID doit contenir l’identifiant d’accès S3 Neon.")
+            if not self.s3_secret_access_key or not self.s3_secret_access_key.get_secret_value().strip():
+                raise ValueError("AWS_SECRET_ACCESS_KEY doit contenir la clé secrète S3 Neon.")
         if self.app_env == "production":
             secret = self.jwt_secret_key.get_secret_value()
-            if len(secret) < 32 or "change_me" in secret.casefold():
+            folded_secret = secret.strip().casefold()
+            unsafe_markers = (
+                "development-only-secret",
+                "dev-secret",
+                "change_me",
+                "change-me",
+                "change-this",
+                "replace-this",
+                "example-secret",
+                "your-secret",
+                "placeholder",
+            )
+            if len(secret.strip()) < 32 or any(marker in folded_secret for marker in unsafe_markers):
                 raise ValueError("En production, JWT_SECRET_KEY doit être une clé unique d’au moins 32 caractères.")
+            if not self.rate_limit_enabled:
+                raise ValueError("En production, RATE_LIMIT_ENABLED doit rester true.")
+            if self.rate_limit_client_ip_header != "cf-connecting-ip":
+                raise ValueError(
+                    "En production sur Render, RATE_LIMIT_CLIENT_IP_HEADER doit être cf-connecting-ip."
+                )
             if not self.auth_cookie_secure:
                 raise ValueError("En production, AUTH_COOKIE_SECURE doit être true (HTTPS requis).")
+            frontend = urlsplit(self.frontend_base_url)
+            try:
+                frontend.port
+            except ValueError as exc:
+                raise ValueError("FRONTEND_BASE_URL contient un port invalide.") from exc
+            hostname = (frontend.hostname or "").casefold().rstrip(".")
+            try:
+                frontend_ip = ip_address(hostname)
+            except ValueError:
+                frontend_ip = None
+            if (
+                frontend.scheme != "https"
+                or not hostname
+                or hostname in {"localhost", "example", "invalid", "test"}
+                or hostname.endswith((".localhost", ".local", ".localdomain", ".example", ".invalid", ".test"))
+                or (frontend_ip is not None and not frontend_ip.is_global)
+                or frontend.username is not None
+                or frontend.password is not None
+                or frontend.query
+                or frontend.fragment
+            ):
+                raise ValueError(
+                    "En production, FRONTEND_BASE_URL doit être une URL HTTPS publique sans identifiants, query ni fragment."
+                )
+            origins = self.cors_origin_list
+            if not origins or any(not _is_public_https_origin(origin) for origin in origins):
+                raise ValueError("En production, CORS_ORIGINS doit contenir uniquement des origines HTTPS publiques.")
             if self.mail_backend not in {"smtp", "brevo"}:
                 raise ValueError(
                     "En production, configure MAIL_BACKEND=smtp ou MAIL_BACKEND=brevo "
@@ -131,6 +248,34 @@ class Settings(BaseSettings):
                 raise ValueError("MAIL_FROM doit contenir une adresse expéditeur valide pour Brevo.")
             if not self.brevo_api_base_url.startswith("https://"):
                 raise ValueError("BREVO_API_BASE_URL doit utiliser HTTPS.")
+        if self.app_env == "production":
+            sender = parseaddr(self.mail_from)[1]
+            sender_domain = sender.rsplit("@", 1)[-1].casefold() if "@" in sender else ""
+            if sender_domain in {"localhost", "example", "example.org", "example.com", "example.net", "invalid", "test"} or sender_domain.endswith((".local", ".localhost", ".localdomain", ".example", ".invalid", ".test", ".example.org", ".example.com", ".example.net")):
+                raise ValueError("MAIL_FROM doit utiliser une adresse d’expéditeur réelle en production.")
+            smtp_host = self.smtp_host.casefold().rstrip(".")
+            if self.mail_backend == "smtp" and (
+                smtp_host in {"localhost", "127.0.0.1", "::1", "smtp.example.org", "smtp.example.com", "smtp.example.net"}
+                or smtp_host.endswith((".localhost", ".local", ".localdomain"))
+            ):
+                raise ValueError("SMTP_HOST doit désigner un relais réel en production.")
+        positive_limits = {
+            "AUTH_RATE_LIMIT_PER_IP": self.auth_rate_limit_per_ip,
+            "AUTH_RATE_LIMIT_PER_EMAIL": self.auth_rate_limit_per_email,
+            "AUTH_RATE_WINDOW_SECONDS": self.auth_rate_window_seconds,
+            "REGISTRATION_RATE_LIMIT_PER_IP": self.registration_rate_limit_per_ip,
+            "REGISTRATION_RATE_LIMIT_PER_EMAIL": self.registration_rate_limit_per_email,
+            "REGISTRATION_RATE_WINDOW_SECONDS": self.registration_rate_window_seconds,
+            "EMAIL_RATE_LIMIT_PER_IP": self.email_rate_limit_per_ip,
+            "EMAIL_RATE_LIMIT_PER_EMAIL": self.email_rate_limit_per_email,
+            "EMAIL_RATE_WINDOW_SECONDS": self.email_rate_window_seconds,
+            "IMPORT_RATE_LIMIT_PER_IP": self.import_rate_limit_per_ip,
+            "IMPORT_RATE_LIMIT_PER_USER": self.import_rate_limit_per_user,
+            "IMPORT_RATE_WINDOW_SECONDS": self.import_rate_window_seconds,
+        }
+        for setting_name, value in positive_limits.items():
+            if value < 1:
+                raise ValueError(f"{setting_name} doit être supérieur à zéro.")
         if not 1 <= self.smtp_port <= 65535:
             raise ValueError("SMTP_PORT doit être compris entre 1 et 65535.")
         if not 1 <= self.smtp_timeout_seconds <= 60:
@@ -247,7 +392,7 @@ class Settings(BaseSettings):
     @property
     def sqlalchemy_database_url(self) -> str:
         if self.database_url:
-            return self.database_url
+            return self._normalize_postgres_url(self.database_url)
         return URL.create(
             "postgresql+psycopg",
             username=self.database_user,
@@ -256,6 +401,21 @@ class Settings(BaseSettings):
             port=self.database_port,
             database=self.database_name,
         ).render_as_string(hide_password=False)
+
+    @property
+    def sqlalchemy_migration_database_url(self) -> str:
+        """Prefer Neon direct connections for Alembic; runtime may use a pooler URL."""
+        return self._normalize_postgres_url(self.migration_database_url or self.sqlalchemy_database_url)
+
+    @staticmethod
+    def _normalize_postgres_url(value: str) -> str:
+        # Neon and Render commonly provide `postgres://` or `postgresql://`; this
+        # project installs psycopg 3, not psycopg2.
+        if value.startswith("postgres://"):
+            return "postgresql+psycopg://" + value.removeprefix("postgres://")
+        if value.startswith("postgresql://"):
+            return "postgresql+psycopg://" + value.removeprefix("postgresql://")
+        return value
 
 
 @lru_cache

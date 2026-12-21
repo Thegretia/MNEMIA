@@ -16,6 +16,7 @@ from backend.db.session import get_db
 from backend.domain.enums import AccountStatus
 from backend.schemas.auth import CsrfTokenRead, LoginRequest, UserRead
 from backend.services.roles import effective_role_codes
+from backend.services.rate_limit import enforce_rate_limit
 
 
 router = APIRouter(prefix="/auth", tags=["Authentification"])
@@ -58,14 +59,32 @@ def set_session_cookies(
     response.headers["Cache-Control"] = "no-store"
 
 
-@router.post("/login", response_model=UserRead, summary="Ouvrir une session")
+@router.post(
+    "/login",
+    response_model=UserRead,
+    summary="Ouvrir une session",
+    responses={
+        429: {"description": "Limite de connexions atteinte; consulter Retry-After."},
+        503: {"description": "Redis, requis pour limiter les essais, est indisponible."},
+    },
+)
 def login(
     payload: LoginRequest,
+    request: Request,
     response: Response,
     session: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> UserRead:
     normalized_email = str(payload.email).strip().casefold()
+    enforce_rate_limit(
+        request,
+        settings,
+        action="login",
+        ip_limit=settings.auth_rate_limit_per_ip,
+        subject=normalized_email,
+        subject_limit=settings.auth_rate_limit_per_email,
+        window_seconds=settings.auth_rate_window_seconds,
+    )
     user = session.scalar(
         select(User)
         .where(User.email == normalized_email)

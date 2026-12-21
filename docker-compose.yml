@@ -51,6 +51,8 @@ services:
     environment:
       APP_NAME: MNEMIA API
       APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: ${DATABASE_URL:-}
+      MIGRATION_DATABASE_URL: ${MIGRATION_DATABASE_URL:-}
       DATABASE_HOST: db
       DATABASE_PORT: 5432
       DATABASE_NAME: ${POSTGRES_DB}
@@ -61,6 +63,20 @@ services:
       MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-52428800}
       MAX_IMPORT_FILES_PER_BATCH: ${MAX_IMPORT_FILES_PER_BATCH:-20}
       MAX_IMPORT_BATCH_BYTES: ${MAX_IMPORT_BATCH_BYTES:-209715200}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+      AUTH_RATE_LIMIT_PER_IP: ${AUTH_RATE_LIMIT_PER_IP:-30}
+      AUTH_RATE_LIMIT_PER_EMAIL: ${AUTH_RATE_LIMIT_PER_EMAIL:-10}
+      AUTH_RATE_WINDOW_SECONDS: ${AUTH_RATE_WINDOW_SECONDS:-900}
+      REGISTRATION_RATE_LIMIT_PER_IP: ${REGISTRATION_RATE_LIMIT_PER_IP:-5}
+      REGISTRATION_RATE_LIMIT_PER_EMAIL: ${REGISTRATION_RATE_LIMIT_PER_EMAIL:-3}
+      REGISTRATION_RATE_WINDOW_SECONDS: ${REGISTRATION_RATE_WINDOW_SECONDS:-3600}
+      EMAIL_RATE_LIMIT_PER_IP: ${EMAIL_RATE_LIMIT_PER_IP:-10}
+      EMAIL_RATE_LIMIT_PER_EMAIL: ${EMAIL_RATE_LIMIT_PER_EMAIL:-3}
+      EMAIL_RATE_WINDOW_SECONDS: ${EMAIL_RATE_WINDOW_SECONDS:-3600}
+      IMPORT_RATE_LIMIT_PER_IP: ${IMPORT_RATE_LIMIT_PER_IP:-30}
+      IMPORT_RATE_LIMIT_PER_USER: ${IMPORT_RATE_LIMIT_PER_USER:-10}
+      IMPORT_RATE_WINDOW_SECONDS: ${IMPORT_RATE_WINDOW_SECONDS:-3600}
+      RATE_LIMIT_CLIENT_IP_HEADER: ${RATE_LIMIT_CLIENT_IP_HEADER:-socket}
       CHAT_PROVIDER: ${CHAT_PROVIDER:-openrouter}
       EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-fastembed}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
@@ -103,6 +119,12 @@ services:
       AUTH_COOKIE_SAMESITE: ${AUTH_COOKIE_SAMESITE:-lax}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000,http://127.0.0.1:8000}
       STORAGE_ROOT: /app/backend/var/documents
+      STORAGE_BACKEND: ${STORAGE_BACKEND:-filesystem}
+      S3_BUCKET: ${S3_BUCKET:-}
+      AWS_ENDPOINT_URL_S3: ${AWS_ENDPOINT_URL_S3:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_REGION: ${AWS_REGION:-us-east-2}
       FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-http://localhost:5173}
       MAIL_BACKEND: ${MAIL_BACKEND:-console}
       MAIL_FROM: ${MAIL_FROM:-MNEMIA <no-reply@mnemia.local>}
@@ -150,6 +172,11 @@ services:
       MNEMIA_SKIP_STARTUP_INIT: "true"
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Configure JWT_SECRET_KEY dans .env}
       AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000,http://127.0.0.1:8000}
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-http://localhost:5173}
+      RATE_LIMIT_CLIENT_IP_HEADER: ${RATE_LIMIT_CLIENT_IP_HEADER:-socket}
+      DATABASE_URL: ${DATABASE_URL:-}
+      MIGRATION_DATABASE_URL: ${MIGRATION_DATABASE_URL:-}
       DATABASE_HOST: db
       DATABASE_PORT: 5432
       DATABASE_NAME: ${POSTGRES_DB}
@@ -171,6 +198,12 @@ services:
       SMTP_SSL: ${SMTP_SSL:-false}
       SMTP_TIMEOUT_SECONDS: ${SMTP_TIMEOUT_SECONDS:-10}
       STORAGE_ROOT: /app/backend/var/documents
+      STORAGE_BACKEND: ${STORAGE_BACKEND:-filesystem}
+      S3_BUCKET: ${S3_BUCKET:-}
+      AWS_ENDPOINT_URL_S3: ${AWS_ENDPOINT_URL_S3:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_REGION: ${AWS_REGION:-us-east-2}
     volumes:
       - document-files:/app/backend/var/documents
     depends_on:
@@ -180,6 +213,12 @@ services:
         condition: service_healthy
       api:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-m", "backend.worker_health"]
+      interval: 60s
+      timeout: 40s
+      retries: 3
+      start_period: 60s
     restart: unless-stopped
 
 volumes:

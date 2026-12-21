@@ -8,7 +8,6 @@ sinon il reste vide. Un champ non établi reste vide.
 
 from __future__ import annotations
 
-import resource
 import time
 import unicodedata
 from dataclasses import dataclass
@@ -22,6 +21,7 @@ from commun.orientation import tourner
 from commun.pretraitement_image import VARIANTES
 from sous_axe_1_1_corpus.scan import rendre_pages
 from sous_axe_1_3_detection.format_yolo.regles_boites import nom_canonique
+from sous_axe_1_4_extraction import normalisation_reelle
 from sous_axe_1_4_extraction.normalisation import (
     normaliser_annee,
     normaliser_personnes,
@@ -29,9 +29,19 @@ from sous_axe_1_4_extraction.normalisation import (
     normaliser_theme,
 )
 from sous_axe_1_4_extraction.ocr import MoteurOCR
+from sous_axe_1_4_extraction.qualite_crops import qualite, texte_sombre
+
+try:
+    import resource
+except ImportError:  # Windows : seul le temps CPU du processus Python est mesuré
+    resource = None  # type: ignore[assignment]
 
 CHAMP_PAR_ZONE = {"THEME": "theme", "AUTEURS": "auteurs", "ENCADRANTS": "encadrants", "ANNEE": "annee"}
 BANDE_TITRE = 0.15
+# « figees » : règles de v0.5.0 et v1.0.0 ; « reelles » : vraies couvertures (v1.1.0, normalisation_reelle).
+REGLES = ("figees", "reelles")
+# Deux mots d'une même ligne séparés de plus de 30 points appartiennent à deux colonnes (même seuil que la détection).
+ECART_COLONNES_PT = 30
 
 
 @dataclass(frozen=True)
@@ -42,10 +52,13 @@ class ParametresExtraction:
     variante_pretraitement: str
     # Borne de calcul, pas un réglage : le corpus synthétique compte au plus 5 pages.
     pages_max_resume: int = 10
+    regles: str = "figees"
 
 
 def temps_cpu() -> float:
     """Temps CPU du processus et de ses enfants terminés (Tesseract tourne en sous-processus)."""
+    if resource is None:
+        return time.process_time()
     enfants = resource.getrusage(resource.RUSAGE_CHILDREN)
     return time.process_time() + enfants.ru_utime + enfants.ru_stime
 
@@ -78,7 +91,13 @@ def paragraphe_resume(lignes: list[str]) -> list[str] | None:
     return None
 
 
-def _valeur(champ: str, brut: str) -> str | list[str]:
+def _valeur(champ: str, brut: str, regles: str = "figees") -> str | list[str]:
+    if regles == "reelles":
+        if champ == "theme":
+            return normalisation_reelle.normaliser_theme(brut)
+        if champ in ("auteurs", "encadrants"):
+            return normalisation_reelle.normaliser_personnes(brut)
+        return normaliser_annee(brut)
     if champ == "theme":
         return normaliser_theme(brut)
     if champ in ("auteurs", "encadrants"):
@@ -94,6 +113,36 @@ def _champs_vides() -> dict[str, dict[str, Any]]:
         "annee": {"valeur": "", "brut": "", "confiance": None},
         "resume": {"valeur": "", "brut": "", "confiance": None},
     }
+
+
+def texte_par_colonnes(zone: Any) -> str:
+    """Texte d'une zone de PDF lue colonne par colonne : deux encadrants côte à côte donnent deux lignes, pas une."""
+    lignes: list[list[dict[str, Any]]] = []
+    for mot in sorted(zone.extract_words(), key=lambda m: (round(m["top"]), m["x0"])):
+        if lignes and abs(mot["top"] - lignes[-1][0]["top"]) < 3:
+            lignes[-1].append(mot)
+        else:
+            lignes.append([mot])
+    segments: list[list[dict[str, Any]]] = []
+    for ligne in lignes:
+        ligne.sort(key=lambda m: m["x0"])
+        segments.append([ligne[0]])
+        for mot in ligne[1:]:
+            if mot["x0"] - segments[-1][-1]["x1"] > ECART_COLONNES_PT:
+                segments.append([mot])
+            else:
+                segments[-1].append(mot)
+    colonnes: list[list[list[dict[str, Any]]]] = []
+    for segment in segments:
+        debut, fin = segment[0]["x0"], segment[-1]["x1"]
+        for colonne in colonnes:
+            if min(fin, max(s[-1]["x1"] for s in colonne)) > max(debut, min(s[0]["x0"] for s in colonne)):
+                colonne.append(segment)
+                break
+        else:
+            colonnes.append([segment])
+    colonnes.sort(key=lambda c: min(s[0]["x0"] for s in c))
+    return "\n".join(" ".join(m["text"] for m in s) for c in colonnes for s in c)
 
 
 def extraire_natif(chemin_pdf: Path, zones: list[dict[str, Any]], p: ParametresExtraction) -> dict[str, dict[str, Any]]:
@@ -112,8 +161,12 @@ def extraire_natif(chemin_pdf: Path, zones: list[dict[str, Any]], p: ParametresE
                 min(float(couverture.width), zone["x1"] * echelle + marge),
                 min(float(couverture.height), zone["y1"] * echelle + marge),
             )
-            brut = couverture.within_bbox(boite).extract_text() or ""
-            champs[champ] = {"valeur": _valeur(champ, brut), "brut": brut, "confiance": 1.0}
+            zone_lue = couverture.within_bbox(boite)
+            if p.regles == "reelles" and champ in ("auteurs", "encadrants"):
+                brut = texte_par_colonnes(zone_lue)
+            else:
+                brut = zone_lue.extract_text() or ""
+            champs[champ] = {"valeur": _valeur(champ, brut, p.regles), "brut": brut, "confiance": 1.0}
         for page in pdf.pages[1 : p.pages_max_resume]:
             lignes = (page.extract_text() or "").splitlines()
             corps = paragraphe_resume(lignes)
@@ -149,8 +202,18 @@ def extraire_ocr(
         x1 = int(min(largeur, zone["x1"] * echelle + marge))
         if x1 - x0 < 5 or y1 - y0 < 5:
             continue
-        resultat = moteur.reconnaitre(pretraiter(np.ascontiguousarray(couverture[y0:y1, x0:x1])))
-        champs[champ] = {"valeur": _valeur(champ, resultat.texte), "brut": resultat.texte, "confiance": resultat.confiance_moyenne}
+        crop = np.ascontiguousarray(couverture[y0:y1, x0:x1])
+        if p.regles == "reelles":
+            if qualite(crop).statut in ("trop_petit", "quasi_vide"):
+                champs[champ] = {**champs[champ], "confiance": 0.0}  # rien à lire : le champ part en vérification
+                continue
+            crop = texte_sombre(crop)
+        resultat = moteur.reconnaitre(pretraiter(crop))
+        champs[champ] = {
+            "valeur": _valeur(champ, resultat.texte, p.regles),
+            "brut": resultat.texte,
+            "confiance": resultat.confiance_moyenne,
+        }
     for page in pages[1:]:
         bande = page[: int(BANDE_TITRE * page.shape[0])]
         if not any(_est_titre_resume(ligne.texte) for ligne in moteur.reconnaitre(pretraiter(bande)).lignes):

@@ -57,3 +57,5 @@ CER de Tesseract mesuré sur les 831 pages scannées du développement (698 de p
 
 ### Contrôle OCR des scans (MATOUKAM)
 Exécution sur les 203 scans du développement (`resultats/1_1_corpus/controle_ocr_scans_20261218.csv`) : 202 exploitables, 1 non (MNM-000400 : la segmentation automatique de Tesseract ne lit rien, alors que `--psm 6` lit la page sans erreur) ; confiance médiane 94 %. 11 documents « autre » signalés à tort parce que leur couverture porte « Directeur de mémoire » : la règle du contrôle est corrigée et vérifiée sur les 490 couvertures de vérité. Détail : `docs/1_4_extraction/rapport_preparation_ocr_jour1.md` §6.
+
+L'empreinte publiée a été remplacée le 19 décembre par celle de l'archive régénérée sur Colab (D13 du journal).

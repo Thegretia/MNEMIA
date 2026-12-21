@@ -30,4 +30,4 @@ Bilan : 2 faites, 3 anticipées et validées, 3 anticipées à valider, 4 partie
 
 - Branche image de la classification : la variante retenue (`mobilenetv3_std_aug`) atteint une AUC de 0,867 en validation croisée. Le repli « image seule » passe le rappel O1 hors pli (0,894). Elle reste à figer dans le registre au prochain gel de version (J4).
 - Benchmark OCR reproductible (`sous_axe_1_4_extraction/benchmark_ocr.py`, branche de NGETCHOU) : prêt pour le J4, aucune mesure produite.
-- Recette (J4 et J5) : l'archive scellée d'origine (`055aa314…`) n'est ni sur le PC du responsable ni sur son Drive. Décision en attente : la retrouver chez LINAMOU, ou resceller.
+- Recette (J4 et J5) : l'archive scellée d'origine (`055aa314…`) n'est ni sur le PC du responsable ni sur son Drive. Décision en attente : la retrouver chez LINAMOU, ou resceller. Décision prise le 19 décembre : rescellement, voir D13 du journal.

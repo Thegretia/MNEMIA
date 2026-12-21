@@ -1,4 +1,4 @@
-# Dictionnaire d'étiquettes et de champs (référentiel v0)
+# Dictionnaire d'étiquettes et de champs du référentiel
 
 ## Étiquettes de document
 | Colonne | Valeurs | Sens |

@@ -1,20 +1,22 @@
 {
-  "images": 60,
-  "labels": 60,
+  "images": 226,
+  "labels": 226,
   "images_par_split": {
-    "(aucun)": 60
+    "train": 181,
+    "val": 45
   },
   "dimensions": {
-    "1240x1754": 60
+    "1241x1754": 134,
+    "1241x1755": 92
   },
   "orientations": {
-    "portrait": 60
+    "portrait": 226
   },
   "boites_par_classe": {
-    "theme": 60,
-    "auteurs": 60,
-    "encadrants": 60,
-    "annee": 60
+    "theme": 226,
+    "auteurs": 226,
+    "encadrants": 226,
+    "annee": 226
   },
   "erreurs": {},
   "avertissements": {},

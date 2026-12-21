@@ -1,4 +1,4 @@
-# Contrôle de la cohérence des images et labels YOLO ( J3)
+# Contrôle de la cohérence des images et labels YOLO (J3)
 
 Tâche de MENEHENOUE Cyrielle, 18/12/2026 : contrôler les dimensions des pages et la cohérence entre images et labels YOLO. Livrable : images alignées aux annotations.
 
@@ -33,7 +33,7 @@ python -m sous_axe_1_3_detection.format_yolo.controle_coherence_dataset \
 
 Les dossiers peuvent contenir un sous-dossier par split (`train`, `validation`). Code de sortie 1 au moindre écart bloquant. Tests : `tests/test_controle_coherence_dataset.py`.
 
-## Résultat sur le lot de 60 pages 
+## Résultat sur le lot de 60 pages
 
 Lot `corpus_lot60` (60 couvertures synthétiques, non versionné). Ses fichiers livrés portent encore des noms `SYN-MEM-0001` à `SYN-MEM-0060`, que le contrôle refuse (60 erreurs `identifiant_hors_convention`). Pour mesurer le reste, le contrôle a été lancé sur une copie de travail renommée en `MNM-000001` à `MNM-000060` :
 
@@ -41,10 +41,14 @@ Lot `corpus_lot60` (60 couvertures synthétiques, non versionné). Ses fichiers 
 - toutes les pages mesurent 1240 x 1754 (portrait) ;
 - 240 boîtes, soit 60 par classe (theme, auteurs, encadrants, annee).
 
-Sortie du script : `resultats/1_3_detection/controle_coherence_dataset.json`. À régénérer sur le lot réellement versionné en `MNM-`.
+## Résultat sur le corpus de la chaîne (relance du 21 décembre 2026)
+
+Le contrôle a été relancé à l'intégration sur le jeu YOLO exporté par `donnees_detection.exporter_yolo` (mémoires du développement, identifiants `MNM-`) avec `--documents documents.json` : 226 images et 226 labels (181 en entraînement, 45 en validation), 904 boîtes (226 par classe), 0 erreur, 0 avertissement, statut conforme. C'est ce bilan que contient `resultats/1_3_detection/controle_coherence_dataset.json`. Le lot témoin de 5 pages est aussi conforme (une page sans encadrant, signalée en avertissement comme prévu).
+
+| Entrée | Sortie |
+|---|---|
+| `images/{train,val}/MNM-XXXXXX.png`, `labels/{train,val}/MNM-XXXXXX.txt`, `documents.json` (facultatif) | bilan JSON sans donnée nominative : effectifs, dimensions, boîtes par classe, erreurs, avertissements, statut |
 
 ## Limites
 
 - Le script vérifie le format et la forme, pas la justesse visuelle des boîtes (revue croisée du sous-axe).
-
-

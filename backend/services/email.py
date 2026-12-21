@@ -7,12 +7,16 @@ et une erreur d’envoi est journalisée sans être renvoyée au client.
 
 from __future__ import annotations
 
+import json
 import logging
 import smtplib
 import ssl
 from dataclasses import dataclass
 from email.message import EmailMessage
+from email.utils import parseaddr
 from typing import Annotated, Protocol
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 from fastapi import Depends
 
@@ -70,14 +74,69 @@ class SmtpMailer:
             server.send_message(email)
 
 
+class BrevoMailer:
+    """Send transactional email through Brevo's HTTPS REST API."""
+
+    def __init__(self, settings: Settings) -> None:
+        self.settings = settings
+
+    def send(self, message: OutgoingEmail) -> None:
+        settings = self.settings
+        if settings.brevo_api_key is None:
+            raise RuntimeError("BREVO_API_KEY n’est pas configurée.")
+
+        sender_name, sender_email = parseaddr(settings.mail_from)
+        payload = {
+            "sender": {"name": sender_name or "MNEMIA", "email": sender_email},
+            "to": [{"email": message.to}],
+            "subject": message.subject,
+            "textContent": message.body,
+        }
+        request = Request(
+            f"{settings.brevo_api_base_url.rstrip('/')}/smtp/email",
+            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+            headers={
+                "accept": "application/json",
+                "api-key": settings.brevo_api_key.get_secret_value(),
+                "content-type": "application/json",
+            },
+            method="POST",
+        )
+
+        try:
+            with urlopen(request, timeout=settings.brevo_timeout_seconds) as response:
+                if not 200 <= response.status < 300:
+                    raise RuntimeError(
+                        f"Brevo API a renvoyé un statut HTTP inattendu ({response.status})."
+                    )
+        except HTTPError as error:
+            detail = ""
+            try:
+                response_body = json.loads(error.read(4096).decode("utf-8"))
+                detail = str(response_body.get("message") or response_body.get("code") or "")
+            except (UnicodeDecodeError, json.JSONDecodeError, AttributeError):
+                pass
+            suffix = f" : {detail[:300]}" if detail else ""
+            raise RuntimeError(
+                f"Brevo API a refusé l’envoi (HTTP {error.code}){suffix}"
+            ) from None
+        except URLError as error:
+            reason = getattr(error, "reason", None)
+            raise RuntimeError(
+                f"Connexion HTTPS à Brevo impossible ({reason or 'erreur réseau'})."
+            ) from None
+
+
 def get_mailer(settings: Annotated[Settings, Depends(get_settings)]) -> Mailer:
     if settings.mail_backend == "smtp":
         return SmtpMailer(settings)
+    if settings.mail_backend == "brevo":
+        return BrevoMailer(settings)
     return ConsoleMailer()
 
 
 def send_safely(mailer: Mailer, message: OutgoingEmail) -> None:
-    """À utiliser en tâche de fond : un échec SMTP est journalisé, jamais propagé."""
+    """À utiliser en tâche de fond : un échec du fournisseur est journalisé, jamais propagé."""
     try:
         mailer.send(message)
     except Exception:  # noqa: BLE001 - le service de messagerie est externe
@@ -132,6 +191,35 @@ def password_changed_message(*, to: str, full_name: str) -> OutgoingEmail:
             "ouvertes ont été fermées.\n\n"
             "Si tu n’es pas à l’origine de ce changement, utilise immédiatement « Mot de passe "
             "oublié » puis préviens l’administrateur du département."
+            f"{SIGNATURE}"
+        ),
+    )
+
+
+def account_validated_message(*, to: str, full_name: str) -> OutgoingEmail:
+    return OutgoingEmail(
+        to=to,
+        subject="MNEMIA — Ton compte est activé",
+        body=(
+            f"Bonjour {full_name},\n\n"
+            "Ton compte MNEMIA a été validé. Tu peux maintenant te connecter à la plateforme."
+            f"{SIGNATURE}"
+        ),
+    )
+
+
+def account_rejected_message(
+    *, to: str, full_name: str, reason: str | None
+) -> OutgoingEmail:
+    reason_text = f"\n\nMotif communiqué : {reason}" if reason else ""
+    return OutgoingEmail(
+        to=to,
+        subject="MNEMIA — Décision concernant ta demande de compte",
+        body=(
+            f"Bonjour {full_name},\n\n"
+            "Après examen, ta demande de création de compte MNEMIA n’a pas été acceptée."
+            f"{reason_text}\n\n"
+            "Si tu penses qu’il s’agit d’une erreur, contacte le secrétariat du département."
             f"{SIGNATURE}"
         ),
     )

@@ -263,6 +263,11 @@ Les routes d’écriture authentifiées requièrent `X-CSRF-Token`, que l’API 
 | `GET /api/v1/staff/imports/{batch_id}` | Personnel, créateur du lot | Consulte l’avancement et l’état de chaque fichier. |
 | `POST /api/v1/staff/imports/jobs/{job_id}/retry` | Personnel, créateur du lot + CSRF | Relance un échec temporaire de worker ou de file Redis. |
 | `GET /api/v1/staff/imports/{batch_id}/catalogue.csv` | Personnel, créateur du lot | Génère `catalogue.csv` depuis les fiches disponibles du lot. |
+| `GET /api/v1/notifications` | Session | Liste ses notifications; filtre `unread_only=true`, `page`, `page_size`. |
+| `PATCH /api/v1/notifications/{notification_id}/read` | Session + CSRF | Marque sa notification comme lue. |
+| `PATCH /api/v1/notifications/read-all` | Session + CSRF | Marque toutes ses notifications comme lues. |
+| `POST /api/v1/admin/users/{user_id}/validate` | Administrateur + CSRF | Active un compte en attente et crée une notification interne. |
+| `POST /api/v1/admin/users/{user_id}/reject` | Administrateur + CSRF | Refuse une inscription en attente et notifie le demandeur. |
 | `GET /api/v1/memoires` | Session | Recherche filtrée; applique les droits de visibilité avant le comptage et la pagination. |
 | `GET /api/v1/memoires/{memory_id}` | Session + droits de lecture | Renvoie la fiche détaillée; une fiche invisible répond comme une fiche inexistante. |
 | `GET /api/v1/enseignants/me/memoires-encadres` | Enseignant connecté | Liste les mémoires où le profil enseignant actif lié au compte est encadrant. |
@@ -283,7 +288,7 @@ Les erreurs de type, de signature, de taille ou de lecture sont rattachées au f
 
 `GET /api/v1/staff/imports/{batch_id}/catalogue.csv` génère à la demande un CSV UTF-8 avec BOM et séparateur `;`, contenant les fiches créées par les PDF lisibles ainsi que les métadonnées saisies depuis. Le fichier n’est pas conservé sur disque; il reflète les données au moment du téléchargement.
 
-Dans Swagger, connecte-toi avec un compte du personnel, récupère le jeton CSRF comme pour les autres routes protégées, puis exécute `POST /api/v1/staff/imports/single` ou `/batch` avec un `Idempotency-Key` unique (par exemple `import-test-001`). La réponse fournit le `batch_id` et le `job_id`; consulte ensuite `GET /api/v1/staff/imports/{batch_id}` jusqu’à `completed`, `completed_with_errors` ou `failed`. Pour un PDF lisible, récupère son `memory_id`, complète la fiche avec `PATCH /api/v1/staff/memories/{memory_id}`, puis télécharge le CSV du lot. Si un envoi échoue techniquement, relance son `job_id` avec `/jobs/{job_id}/retry`.
+Dans Swagger, connecte-toi avec un compte du personnel, récupère le jeton CSRF comme pour les autres routes protégées, puis exécute `POST /api/v1/staff/imports/single` ou `/batch` avec un `Idempotency-Key` unique (par exemple `import-test-001`). La réponse fournit le `batch_id` et le `job_id`; consulte ensuite `GET /api/v1/staff/imports/{batch_id}` jusqu’à `completed`, `completed_with_errors` ou `failed`. À la fin du lot, une notification interne est créée pour son auteur. Pour un PDF lisible, récupère son `memory_id`, complète la fiche avec `PATCH /api/v1/staff/memories/{memory_id}`, puis télécharge le CSV du lot. Si un envoi échoue techniquement, relance son `job_id` avec `/jobs/{job_id}/retry`.
 
 ### Recherche par page de garde
 
@@ -316,23 +321,35 @@ Règles de sécurité appliquées :
 - **Changement ou réinitialisation du mot de passe** : `token_version` est incrémenté, ce qui ferme toutes les sessions. Lors d’un changement depuis le profil, la session courante reçoit de nouveaux cookies : le frontend doit relire le cookie `mnemia_csrf`. Une réinitialisation lève aussi le blocage après cinq échecs. Un e-mail d’avertissement est envoyé dans les deux cas.
 - **Profil** : l’adresse électronique n’est pas modifiable, car elle sert d’identifiant. Le matricule reste obligatoire pour un étudiant et le grade pour un enseignant. Le matricule est unique et enregistré en majuscules.
 - **Journal** : inscription, confirmation, modification du profil, demande et réinitialisation, changement de mot de passe (y compris les échecs) sont écrits dans `audit_logs` via `services/audit.py`, sans secret.
+- **Notifications** : après validation ou refus administratif, MNEMIA conserve une notification personnelle. Une validation active le compte; un refus le met à l’état `disabled` afin de bloquer la connexion, avec la raison dans l’avis. L’administrateur peut réactiver ce compte si nécessaire. Un e-mail de décision part seulement si l’adresse est confirmée.
+
+Les notifications internes sont accessibles avec `GET /api/v1/notifications`; `unread_only=true` filtre les non lues. Utilise `PATCH /api/v1/notifications/{notification_id}/read` pour une notification et `PATCH /api/v1/notifications/read-all` pour les marquer toutes comme lues. Chaque route ne retourne ou ne modifie que les notifications du compte connecté; les écritures exigent `X-CSRF-Token`.
 
 ### Envoi des e-mails
 
-Par défaut, `MAIL_BACKEND=console` : l’e-mail et son lien sont écrits dans les journaux de l’API (`docker compose logs -f api`). Cela permet de tester la confirmation et la réinitialisation dans Swagger sans serveur de messagerie. Pour un envoi réel :
+Par défaut, `MAIL_BACKEND=console` : l’e-mail et son lien sont écrits dans les journaux de l’API (`docker compose logs -f api`). Cela permet de tester la confirmation, la réinitialisation et les décisions administratives sans serveur de messagerie. En production, la configuration refuse `MAIL_BACKEND=console`. MNEMIA accepte le relais SMTP ou l’API REST HTTPS de Brevo. Brevo est le choix prévu pour Render Free, qui bloque les ports SMTP sortants.
 
 ```dotenv
-MAIL_BACKEND=smtp
-MAIL_FROM=MNEMIA <no-reply@ton-domaine.org>
-SMTP_HOST=smtp.ton-fournisseur.org
-SMTP_PORT=587
-SMTP_USERNAME=...
-SMTP_PASSWORD=...
-SMTP_STARTTLS=true   # ou SMTP_SSL=true avec le port 465
-FRONTEND_BASE_URL=https://adresse-du-frontend
+MAIL_BACKEND=brevo
+MAIL_FROM=MNEMIA <no-reply@adresse-expediteur-verifiee.org>
+BREVO_API_KEY=ta_cle_api_brevo
+BREVO_API_BASE_URL=https://api.brevo.com/v3
+BREVO_TIMEOUT_SECONDS=15
+FRONTEND_BASE_URL=http://localhost:5173
 ```
 
-Les e-mails partent en tâche de fond : une panne SMTP est journalisée mais ne fait pas échouer l’inscription. Dans les tests, la fixture `outbox` remplace l’envoi et conserve les messages.
+Crée un expéditeur dans Brevo puis une **clé API** sous `Paramètres > SMTP & API > Clés API & MCP`. Ne crée pas une clé SMTP pour cette intégration. La clé est envoyée dans l’en-tête `api-key` à `POST https://api.brevo.com/v3/smtp/email`; elle reste côté backend et ne doit jamais être mise dans le frontend ni commitée. Un domaine d’expédition authentifié est préférable; pour un premier essai, vérifie au moins une adresse d’expéditeur à laquelle tu as accès. Les e-mails peuvent arriver dans les courriers indésirables. L’offre gratuite Brevo est actuellement limitée à 300 envois par jour et ajoute la mention « Sent with Brevo ».
+
+Après avoir renseigné `.env`, reconstruis l’API et envoie un message de diagnostic vers une boîte que tu peux lire :
+
+```bash
+docker compose up --build -d api
+docker compose exec api python -m backend.services.brevo_check ton-adresse@gmail.com
+```
+
+`Brevo OK` signifie que Brevo a accepté la demande; vérifie la boîte de réception, les indésirables et les journaux transactionnels Brevo pour confirmer la livraison. Une panne affiche le statut HTTP et le message de refus. Après ce diagnostic, teste `POST /api/v1/auth/register` dans Swagger avec une adresse destinataire accessible. La personne reçoit le lien de confirmation; le compte reste en attente jusqu’à la confirmation de l’adresse puis l’approbation par un administrateur. Le message d’activation est ensuite envoyé à l’adresse confirmée. Une panne d’envoi ne transforme pas l’inscription en erreur HTTP : elle est journalisée et l’administrateur peut faire renvoyer le lien.
+
+Le relais SMTP reste disponible avec `MAIL_BACKEND=smtp` et ses variables `SMTP_*`. La commande `python -m backend.services.smtp_check adresse@example.org` teste uniquement SMTP; pour Brevo, utilise `backend.services.brevo_check`. Dans les tests applicatifs, la fixture `outbox` remplace l’envoi réel.
 
 ## Migrations et ajout de modèles
 

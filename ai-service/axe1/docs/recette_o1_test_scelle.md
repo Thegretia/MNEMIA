@@ -57,7 +57,7 @@ Module : `integration_recette/recette_o1_test_scelle.py`. Tests : `tests/test_ev
 Procédure, le 20 décembre, après `evaluer_test_scelle` :
 
 ```bash
-python -m integration_recette.recette_o1_test_scelle --autorise-par "Nom du responsable technique" --version v0.5.0
+python -m integration_recette.recette_o1_test_scelle --autorise-par "Nom du responsable technique" --version v1.0.0
 ```
 
 Les scores lus sont ceux du bloc `classification` du pipeline : avec la version v0.5.0, `pipeline.py` construit `ParametresDecision` sans calibrateur de Platt, donc `score_cnn` et `score_texte` sont les probabilités brutes des branches, la même échelle que les scores hors pli sur lesquels la tâche J2 a figé sa fusion. Une version qui calibrerait les scores dans `decider` demanderait de les décalibrer avant cette recette.

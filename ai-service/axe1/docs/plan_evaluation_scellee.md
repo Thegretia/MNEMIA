@@ -29,12 +29,16 @@ O5 est mesuré une première fois sur le pli de validation du développement (`i
 
 ## 4 Commandes du 20 décembre
 
+Version évaluée depuis D18 : v1.0.0. Depuis un clone neuf, l'inscrire puis la faire promouvoir par une personne nommée (détail et contrôle préalable dans [reference_recette.md](reference_recette.md)) :
+
 ```bash
+python -m integration_recette.boucle_controlee.gerer_registre inscrire-publiee --version v1.0.0
+python -m integration_recette.boucle_controlee.gerer_registre promouvoir-initiale --version v1.0.0 --valide-par "Nom"
 python -m integration_recette.boucle_controlee.gerer_registre lister
 ```
 
 ```bash
-python -m integration_recette.evaluer_test_scelle --autorise-par "Nom du responsable technique" --version v0.5.0
+python -m integration_recette.evaluer_test_scelle --autorise-par "Nom du responsable technique" --version v1.0.0
 ```
 
 Les résultats sont écrits dans `resultats/recette/`. Ils sont publiés tels quels, y compris si un objectif n'est pas atteint. Tout document ajouté après cette date rejoint le développement ou forme un second lot scellé avec sa propre empreinte publiée.

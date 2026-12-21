@@ -255,3 +255,37 @@ Choix : (b), décidé par LINAMOU Guy Aristide, responsable de l'axe 1, le 19 d
 Alternative écartée : (a), qui est la plus simple et que les règles 1 et 2 de la section 4 auraient gardée, l'écart en image n'étant pas significatif ; elle ne remplit pas l'exigence de l'énoncé. Elle reste publiée (v0.5.0) et sert de retour arrière.
 
 Limite : l'avantage du transfert n'est pas significatif sur 15 mesures d'un corpus synthétique ; il reste à mesurer sur les vrais mémoires. Les poids publiés font 18 Mo.
+
+## D19 Règles de couverture pour les vrais mémoires (v1.1.0)
+
+Contexte, 21 décembre 2026 : sur la première vraie couverture examinée, v1.0.0 extrait un champ juste sur quatre. Le thème y est annoncé par un libellé, les encadrants sont sur deux colonnes avec leur fonction, et l'OCR coupe l'année académique après la première année.
+
+Options : (a) modifier l'heuristique de v1.0.0 ; (b) écrire une seconde heuristique et une seconde normalisation, choisies par le manifeste de la version.
+
+Critère : ne pas toucher à la version évaluée par le test scellé, et ne pas dégrader le corpus synthétique (comparaison appariée sur les 226 mémoires du développement).
+
+Résultat : champs exacts 0,968 pour v1.0.0 et 0,970 pour les nouvelles règles seules (4 gagnés, 2 perdus, p = 0,69).
+
+Choix : (b). `extraction.regles` vaut `figees` pour v0.5.0 et v1.0.0, `reelles` pour v1.1.0.
+
+Limite : les règles sont écrites d'après une page réelle et les motifs relevés dans le dépôt par l'équipe. Leur effet sur l'ensemble des vrais mémoires reste à mesurer.
+
+## D20 YOLOv8n en arbitre des règles, poids privés
+
+Contexte : le YOLOv8n de TCHAKOENG, appris sur des couvertures vraies et fictives, atteint une mAP@0,5 de 0,969 sur ses 27 pages de validation, mais 0,371 sur les couvertures synthétiques de la chaîne. Celui de TCHATCHOUANG, appris sur du synthétique, tombe à 0,074 sur 32 vraies pages. Aucun des deux ne peut remplacer les règles seul.
+
+Options : (a) YOLO seul ; (b) règles seules ; (c) règles prouvées par le texte d'abord, YOLO pour combler et contredire.
+
+Résultat sur les 226 mémoires synthétiques : (c) 0,976 contre 0,970 pour (b) et 0,968 pour v1.0.0 (9 gagnés, 2 perdus, p = 0,065). Sur 45 couvertures, (a) donne 0,35 de mAP@0,5.
+
+Première version de la règle, corrigée le jour même : YOLO contredisait une année lisible dans le texte et un thème bien placé avec une confiance de 0,26 (8 champs perdus). Depuis, une année lue n'est jamais contredite et une contradiction exige une confiance de 0,5.
+
+Choix : (c), dans une version candidate. Les poids ont appris de vraies pages : ils restent dans le dossier privé, seule leur empreinte est publiée. Sans eux, la version fonctionne avec les règles seules.
+
+## D21 Convention de comparaison des vrais mémoires, référence de recette sur v1.0.0
+
+Contexte : l'évaluation réelle comparait les champs caractère par caractère. Une année annotée « 2023-2024 » était toujours fausse face à « 2024 », et deux encadrants lus dans un autre ordre aussi. La référence de recette visait encore v0.5.0, alors que D18 retient v1.0.0.
+
+Choix : vérité et prédiction passent par la même mise en forme (dernière année, personnes sans titre ni ordre, thème sans libellé) ; l'ancienne mesure reste publiée sous le nom `exactitude_stricte`. La référence de recette est régénérée pour v1.0.0, avec les empreintes de son manifeste. La commande `gerer_registre inscrire-publiee` inscrit une version publiée comme candidate depuis un clone neuf ; la promotion reste nominative.
+
+État : le contrôle du 21 décembre rend NON PRET pour deux raisons qui demandent une personne : l'archive rescellée (D13) n'est pas dans l'environnement de contrôle, et v1.0.0 n'est pas promue.

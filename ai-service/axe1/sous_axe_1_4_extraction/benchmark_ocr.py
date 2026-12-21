@@ -3,7 +3,7 @@
 Question posée : combien de temps chaque moteur met-il pour lire une page de garde sur
 un CPU ordinaire, et cet écart est-il compatible avec l'objectif O5 (au plus 30 s par page) ?
 
-Protocole, justifié dans ``docs/benchmark_ocr.md`` :
+Protocole, justifié dans ``docs/1_4_extraction/benchmark_ocr.md`` :
 
 1. Le CPU est forcé et le nombre de fils fixé (défaut 1) avant tout import de PyTorch.
 2. Le jeu de pages est synthétique et déterministe (graine fixée), ou lu dans un dossier.

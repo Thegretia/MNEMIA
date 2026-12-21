@@ -9,7 +9,7 @@ Fichiers de la tâche :
 | `sous_axe_1_4_extraction/environnement_ocr.py` | force le CPU, vérifie Tesseract et EasyOCR, écrit `environnement_ocr.json` |
 | `sous_axe_1_4_extraction/benchmark_ocr.py` | génère le jeu, chronomètre les deux moteurs, écrit JSON, CSV et tableau Markdown |
 | `tests/test_benchmark_ocr.py` | 13 tests dont un test réel de Tesseract (ignoré si Tesseract est absent) |
-| `docs/benchmark_ocr.md` | ce document |
+| `docs/1_4_extraction/benchmark_ocr.md` | ce document |
 
 ## 1 Comprendre en cinq minutes
 
@@ -127,3 +127,16 @@ Référence existante dans le dépôt (`resultats/1_4_extraction/comparaison_mot
 - [ ] `pytest tests/test_benchmark_ocr.py` passe.
 - [ ] `ruff check .`, `mypy .` et `python -m integration_recette.controle_style .` passent.
 - [ ] Le tableau `benchmark_ocr_cpu.md` est collé dans le compte rendu Jira.
+
+## Mesure du 21 décembre 2026 (réglages par défaut)
+
+10 pages fabriquées et dégradées, 3 répétitions, un fil, sans GPU (Intel Xeon 2,30 GHz, 2 cœurs, Tesseract 5.3.4, EasyOCR 1.7.2).
+
+| Moteur | Mode | Médiane (s) | IC à 95 % (s) | CER moyen des zones | O5 (moins de 30 s) |
+|---|---|---|---|---|---|
+| Tesseract | zones | 0,463 | 0,456 à 0,482 | 0,023 | atteint |
+| Tesseract | page entière | 0,341 | 0,327 à 0,349 | | atteint |
+| EasyOCR | zones | 2,686 | 2,475 à 2,859 | 0,021 | atteint |
+| EasyOCR | page entière | 37,936 | 36,809 à 39,463 | | non atteint |
+
+Tesseract est environ six fois plus rapide sur les zones et cent fois plus rapide sur la page entière. Le choix de Tesseract (D9) tient donc aussi sur ce critère. Limite : d'autres calculs partageaient les deux cœurs pendant la mesure ; la variation moyenne entre répétitions est de 8 à 15 %, ce qui ne change pas l'ordre des moteurs.

@@ -131,6 +131,8 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_4_extraction/ocr_archivage.md](1_4_extraction/ocr_archivage.md) | Guide du module OCR du sous-axe `1.4` : prérequis Tesseract, rôle de chaque fichier, configuration, utilisation et mesures d'erreur de lecture. |
 | [1_4_extraction/benchmark_ocr.md](1_4_extraction/benchmark_ocr.md) | Protocole du benchmark du temps CPU de Tesseract et d'EasyOCR, champs du fichier produit et lien avec la mesure O5. |
 | [1_4_extraction/crops_natifs.md](1_4_extraction/crops_natifs.md) | Effet d'une boîte imparfaite sur le texte natif lu (FOUODJI, J3) : boîtes simulées et boîtes du détecteur, 108 zones. |
+| [1_4_extraction/benchmark_ocr.md](1_4_extraction/benchmark_ocr.md) | Benchmark du temps CPU de Tesseract et d'EasyOCR (NGETCHOU) : protocole et mesure du 21/12. |
+| [1_4_extraction/compte_rendu_1_4_benchmark_ocr.md](1_4_extraction/compte_rendu_1_4_benchmark_ocr.md) | Compte rendu de la tâche 1.4 par NGETCHOU. |
 | [1_4_extraction/crops_et_pretraitement_ocr.md](1_4_extraction/crops_et_pretraitement_ocr.md) | Découpe des zones et prétraitement avant OCR (NOUMEDEM, J4) : décisions prises, chiffres et sources. |
 | [1_4_extraction/controle_ingestion.md](1_4_extraction/controle_ingestion.md) | Contrôle de l'extraction native et de l'ingestion des vrais mémoires (MENEHENOUE, J4 et J5) : statuts de page, types de document, rendu. |
 | [1_4_extraction/export_catalogue.md](1_4_extraction/export_catalogue.md) | Assemblage de `extraction.json` et export de `catalogue.csv` (BEBEY) : contrôles, règles de fusion, commandes. |

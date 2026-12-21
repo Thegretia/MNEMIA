@@ -23,6 +23,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [environnement_reproductibilite.md](environnement_reproductibilite.md) | Contrôle des versions installées, des conflits entre les dépendances de la racine et de l'axe, du matériel et de la reproductibilité à graine fixe. |
 | [guide_integration_axes_2_3.md](guide_integration_axes_2_3.md) | Guide d'intégration du pipeline pour les axes 2 et 3 : installation, appel, sorties et correspondance avec la base, performances mesurées, limites et licences. |
 | [etat_livraison_v0.5.0.md](etat_livraison_v0.5.0.md) | État de l'axe 1 au 17 décembre 2026 : travaux terminés, étapes restantes, protocole des étapes finales et limites connues. |
+| [livraison_noumedem_jours_1_4.md](livraison_noumedem_jours_1_4.md) | Correspondance entre les livrables des jours 1 à 4 de NOUMEDEM et la chaîne, état de chacun. |
 | [reference_recette.md](reference_recette.md) | Référence figée de la recette (empreinte publiée, composition du test, seuils, preuves de validation), contrôle des conditions d'ouverture du test scellé et procédure du 20 décembre. |
 
 ## Fiches des modèles de la version figée v0.5.0 (`fiches_modeles/`)
@@ -70,6 +71,8 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_1_corpus/typologie.md](1_1_corpus/typologie.md) | Classe chaque fichier inventorié en numérique, scanné, mixte ou image, relève copies exactes, quasi-copies et défauts de lisibilité, et explique pourquoi la première page seule ne suffit pas. |
 | [1_1_corpus/decoupage_reel.md](1_1_corpus/decoupage_reel.md) | Chaîne complète des vrais mémoires, du Drive au lot scellé : groupes, exclusions, tirage stratifié, contrôles anti-fuite, archive déterministe et son SHA-256. |
 | [1_1_corpus/transcriptions.md](1_1_corpus/transcriptions.md) | Schéma des transcriptions de référence et génération de textes synthétiques reliés aux doc_id, avec les contrôles de cohérence. |
+| [1_1_corpus/referentiel.md](1_1_corpus/referentiel.md) | Référentiel des labels et transcriptions des vraies couvertures (TSAGUE, J3 à J5) : contrôle, gel, export vers l'évaluation réelle. |
+| [1_1_corpus/referentiel_dictionnaire.md](1_1_corpus/referentiel_dictionnaire.md) | Dictionnaire des colonnes du référentiel et règles de saisie. |
 | [1_1_corpus/controle_transcriptions_natives.md](1_1_corpus/controle_transcriptions_natives.md) | Contrôle des transcriptions natives des vrais mémoires (FOUODJI, J2) : 162 PDF analysés, 30 ouverts à la main, construction du dossier privé. |
 | [1_1_corpus/annotation_j2/](1_1_corpus/annotation_j2/) | Livrables J2 de l'annotation (lot60b) : compte rendu, fiche d'échantillon de contrôle, anomalies remontées au sous-axe 1.3, mode d'emploi des scripts, modèle de registre des lots. |
 | [1_1_corpus/controle_anti_fuite.md](1_1_corpus/controle_anti_fuite.md) | Contrôle anti-fuite du découpage et du test scellé : règles vérifiées, fuite trouvée dans les caches le 18/12 et sa correction, résultat sur le corpus régénéré. |
@@ -107,6 +110,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_3_detection/controle_coherence_images_labels.md](1_3_detection/controle_coherence_images_labels.md) | Contrôle de cohérence des images et des labels YOLO (MENEHENOUE, J3) : appariement, dimensions, orientation, identifiants, accord avec le manifeste. |
 | [1_3_detection/correspondance_zones_champs.md](1_3_detection/correspondance_zones_champs.md) | Table entre les quatre zones détectées et les champs de métadonnées, règle du champ vide et contrôle des noms de classes des datasets. |
 | [1_3_detection/yolo.md](1_3_detection/yolo.md) | Mode d'emploi de la chaîne YOLOv8n : conversion du contrat, entraînement, prédiction, mAP et repli. |
+| [1_3_detection/pretraitement_yolo.md](1_3_detection/pretraitement_yolo.md) | Variantes photométriques de prétraitement pour YOLOv8n (NOUMEDEM, J3) et protocole de comparaison. |
 | [1_3_detection/evaluation_zones_yolo.md](1_3_detection/evaluation_zones_yolo.md) | Grille par classe de la détection et seuils de confiance (EVENGUE, J3) : précision, rappel, F1, AP@0,5 par classe pour l'heuristique et YOLOv8n. |
 | [1_3_detection/predictions_detection.md](1_3_detection/predictions_detection.md) | Assemblage et validation d'un `predictions.json` de détection au contrat : sources acceptées, appariement au manifeste de la chaîne, jeu attendu lu dans le découpage. |
 | [1_3_detection/predictions_detection_guide.md](1_3_detection/predictions_detection_guide.md) | Guide détaillé de l'assemblage des prédictions de détection (BEBEY) : trois formats d'entrée, contrôles, options. |
@@ -123,6 +127,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_4_extraction/ocr_archivage.md](1_4_extraction/ocr_archivage.md) | Guide du module OCR du sous-axe `1.4` : prérequis Tesseract, rôle de chaque fichier, configuration, utilisation et mesures d'erreur de lecture. |
 | [1_4_extraction/benchmark_ocr.md](1_4_extraction/benchmark_ocr.md) | Protocole du benchmark du temps CPU de Tesseract et d'EasyOCR, champs du fichier produit et lien avec la mesure O5. |
 | [1_4_extraction/crops_natifs.md](1_4_extraction/crops_natifs.md) | Effet d'une boîte imparfaite sur le texte natif lu (FOUODJI, J3) : boîtes simulées et boîtes du détecteur, 108 zones. |
+| [1_4_extraction/crops_et_pretraitement_ocr.md](1_4_extraction/crops_et_pretraitement_ocr.md) | Découpe des zones et prétraitement avant OCR (NOUMEDEM, J4) : décisions prises, chiffres et sources. |
 | [1_4_extraction/controle_ingestion.md](1_4_extraction/controle_ingestion.md) | Contrôle de l'extraction native et de l'ingestion des vrais mémoires (MENEHENOUE, J4 et J5) : statuts de page, types de document, rendu. |
 | [1_4_extraction/export_catalogue.md](1_4_extraction/export_catalogue.md) | Assemblage de `extraction.json` et export de `catalogue.csv` (BEBEY) : contrôles, règles de fusion, commandes. |
 | [1_4_extraction/rapport_exactitude_o3.md](1_4_extraction/rapport_exactitude_o3.md) | Rapport d'exactitude O3 par champ et par catégorie d'erreur (EVENGUE, J4), sur l'égalité exacte de la chaîne. |

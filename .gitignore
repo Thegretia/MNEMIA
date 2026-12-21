@@ -15,3 +15,16 @@ __pycache__/
 # Node
 node_modules/
 dist/
+
+# Données privées du sous-axe 1.3 (à ajouter à la fin du .gitignore, adapte les noms à tes dossiers)
+images_reelles/
+labels_reels/
+annotation_privee/
+export_yolo*/
+export_pilote*/
+correspondance_mnm.csv
+referentiel*.csv
+runs/
+*.pt
+*.rar
+*.zip

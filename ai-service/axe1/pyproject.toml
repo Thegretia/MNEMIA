@@ -74,6 +74,9 @@ ignore = ["RUF001", "RUF002", "RUF003"]
 # Le rapport contient de longues phrases de prose française.
 "integration_recette/rapport_pdf.py" = ["E501"]
 "integration_recette/fiches_modeles.py" = ["E501"]
+# Carnet d'expérience archivé tel quel (preuve de la démarche, non exécuté par la chaîne) ; le code réutilisé en est extrait
+# dans diagnostic_zones.py et format_yolo/resserrage_boites.py, qui respectent les règles.
+"notebooks/1_3_tchatchouang_yolov8n_synthetique.ipynb" = ["ALL"]
 
 # Code intégré par la restructuration de décembre 2026 : style d'origine conservé tel quel
 # (aucune modification de contenu permise). Ces exceptions sont à résorber par les auteurs ;

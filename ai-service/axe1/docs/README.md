@@ -70,6 +70,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_1_corpus/typologie.md](1_1_corpus/typologie.md) | Classe chaque fichier inventorié en numérique, scanné, mixte ou image, relève copies exactes, quasi-copies et défauts de lisibilité, et explique pourquoi la première page seule ne suffit pas. |
 | [1_1_corpus/decoupage_reel.md](1_1_corpus/decoupage_reel.md) | Chaîne complète des vrais mémoires, du Drive au lot scellé : groupes, exclusions, tirage stratifié, contrôles anti-fuite, archive déterministe et son SHA-256. |
 | [1_1_corpus/transcriptions.md](1_1_corpus/transcriptions.md) | Schéma des transcriptions de référence et génération de textes synthétiques reliés aux doc_id, avec les contrôles de cohérence. |
+| [1_1_corpus/controle_transcriptions_natives.md](1_1_corpus/controle_transcriptions_natives.md) | Contrôle des transcriptions natives des vrais mémoires (FOUODJI, J2) : 162 PDF analysés, 30 ouverts à la main, construction du dossier privé. |
 | [1_1_corpus/annotation_j2/](1_1_corpus/annotation_j2/) | Livrables J2 de l'annotation (lot60b) : compte rendu, fiche d'échantillon de contrôle, anomalies remontées au sous-axe 1.3, mode d'emploi des scripts, modèle de registre des lots. |
 | [1_1_corpus/controle_anti_fuite.md](1_1_corpus/controle_anti_fuite.md) | Contrôle anti-fuite du découpage et du test scellé : règles vérifiées, fuite trouvée dans les caches le 18/12 et sa correction, résultat sur le corpus régénéré. |
 | [1_1_corpus/audit_images_entree.md](1_1_corpus/audit_images_entree.md) | Audit des couvertures d'entrée du classifieur (flou, cadrage, format, valeurs atypiques) : règles, résultat du 18/12 et limites de l'estimateur d'inclinaison. |
@@ -103,10 +104,12 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_3_detection/protocole_annotation_boites.md](1_3_detection/protocole_annotation_boites.md) | Règles d'annotation des pages de garde en version 1.1 : classes figées et leur source unique, une boîte par classe, règles de coordonnées YOLO, nommage des fichiers et contrôle d'export. |
 | [1_3_detection/controle_lot01.md](1_3_detection/controle_lot01.md) | Résultat du contrôle de format du lot d'annotation LOT01 du 17/12 et contrôle à refaire avec la règle outillée. |
 | [1_3_detection/controle_decoupages_detection.md](1_3_detection/controle_decoupages_detection.md) | Contrôle du jeu de détection YOLO : parties disjointes, absence de document du test, doublons, étiquettes, et gel de la configuration par empreintes. |
+| [1_3_detection/controle_coherence_images_labels.md](1_3_detection/controle_coherence_images_labels.md) | Contrôle de cohérence des images et des labels YOLO (MENEHENOUE, J3) : appariement, dimensions, orientation, identifiants, accord avec le manifeste. |
 | [1_3_detection/correspondance_zones_champs.md](1_3_detection/correspondance_zones_champs.md) | Table entre les quatre zones détectées et les champs de métadonnées, règle du champ vide et contrôle des noms de classes des datasets. |
 | [1_3_detection/yolo.md](1_3_detection/yolo.md) | Mode d'emploi de la chaîne YOLOv8n : conversion du contrat, entraînement, prédiction, mAP et repli. |
 | [1_3_detection/evaluation_zones_yolo.md](1_3_detection/evaluation_zones_yolo.md) | Grille par classe de la détection et seuils de confiance (EVENGUE, J3) : précision, rappel, F1, AP@0,5 par classe pour l'heuristique et YOLOv8n. |
 | [1_3_detection/predictions_detection.md](1_3_detection/predictions_detection.md) | Assemblage et validation d'un `predictions.json` de détection au contrat : sources acceptées, appariement au manifeste de la chaîne, jeu attendu lu dans le découpage. |
+| [1_3_detection/predictions_detection_guide.md](1_3_detection/predictions_detection_guide.md) | Guide détaillé de l'assemblage des prédictions de détection (BEBEY) : trois formats d'entrée, contrôles, options. |
 | [1_3_detection/environnement_yolo.md](1_3_detection/environnement_yolo.md) | Entraînement reproductible de YOLOv8n : installation, lancement, journal, points de contrôle, reprise et essai de fumée. |
 | [1_3_detection/colab_yolo.md](1_3_detection/colab_yolo.md) | Entraînement de YOLOv8n sur Colab, pas à pas. |
 | [1_3_detection/guide_annotation_zones.md](1_3_detection/guide_annotation_zones.md) | Règles de tracé des quatre zones pour la détection. |
@@ -119,6 +122,8 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 |---|---|
 | [1_4_extraction/ocr_archivage.md](1_4_extraction/ocr_archivage.md) | Guide du module OCR du sous-axe `1.4` : prérequis Tesseract, rôle de chaque fichier, configuration, utilisation et mesures d'erreur de lecture. |
 | [1_4_extraction/benchmark_ocr.md](1_4_extraction/benchmark_ocr.md) | Protocole du benchmark du temps CPU de Tesseract et d'EasyOCR, champs du fichier produit et lien avec la mesure O5. |
+| [1_4_extraction/crops_natifs.md](1_4_extraction/crops_natifs.md) | Effet d'une boîte imparfaite sur le texte natif lu (FOUODJI, J3) : boîtes simulées et boîtes du détecteur, 108 zones. |
+| [1_4_extraction/export_catalogue.md](1_4_extraction/export_catalogue.md) | Assemblage de `extraction.json` et export de `catalogue.csv` (BEBEY) : contrôles, règles de fusion, commandes. |
 | [1_4_extraction/rapport_exactitude_o3.md](1_4_extraction/rapport_exactitude_o3.md) | Rapport d'exactitude O3 par champ et par catégorie d'erreur (EVENGUE, J4), sur l'égalité exacte de la chaîne. |
 | [1_4_extraction/rapport_preparation_ocr_jour1.md](1_4_extraction/rapport_preparation_ocr_jour1.md) | Rapport daté du 16/12/2026 sur la préparation OCR du lot synthétique lot60b : cohérence du lot et exploitabilité prévue, sans OCR lancé. |
 | [1_4_extraction/rapport_typologie_texte_natif.pdf](1_4_extraction/rapport_typologie_texte_natif.pdf) | Rapport du 17/12/2026 : typologie du texte natif des PDF (natif ou scan), règles de routage natif / OCR et protocole de mesure de l'exactitude des champs. |

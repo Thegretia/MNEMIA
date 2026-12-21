@@ -40,6 +40,8 @@ Règles :
 
 Une courbe d'apprentissage (25 %, 50 % et 100 % de l'entraînement de chaque pli) et un découpage temporel (entraînement avant 2021, validation à partir de 2021) sont mesurés à titre de diagnostic ; ils n'entrent pas dans la règle.
 
+Amendement du 19 décembre 2026, pour la version v1.0 seulement, décidé par LINAMOU Guy Aristide, responsable de l'axe 1 (entrée D18) : le pipeline de v1.0 utilise la paire du plan, GRU pour le texte et MobileNetV3-Large en transfert ImageNet pour l'image, au lieu de la paire désignée par les règles 1 et 2. Raison : l'énoncé exige ces deux modèles fusionnés dans le pipeline livré, et aucune perte n'a été mesurée (GRU contre TF-IDF, p = 1,0 ; transfert contre pixels, différence de 0,034 en faveur du transfert, p = 0,079). Les règles 1 et 2 restent la règle de sélection pour toute version ultérieure ; la paire de la règle reste publiée (v0.5.0) et sert de retour arrière.
+
 ## 5 Fusion des scores et seuil
 
 Le poids w de la moyenne pondérée w x score_image + (1 - w) x score_texte est choisi sur la grille 0 ; 0,1 ; ... ; 1 en maximisant l'AUC des prédictions hors pli du développement. Le seuil est le plus haut seuil qui atteint un rappel de 0,90 sur ces mêmes prédictions hors pli ; la marge par rapport à l'objectif O1 (0,85) absorbe une partie de l'écart attendu entre développement et test.
@@ -81,3 +83,17 @@ Ajout du 16 décembre 2026, avant toute mesure d'extraction. Grille : 0 ; 0,0
 | Comparaison OCR | 1 h |
 
 Une expérience qui dépasse son budget est arrêtée ; le protocole réduit effectivement exécuté est décrit dans le journal de décisions.
+
+## 10 Remise à l'endroit des pages tournées
+
+Ajout du 19 décembre 2026, avant toute mesure. Contexte : sur les vrais mémoires, des couvertures photographiées ou scannées sont tournées de 90 degrés, et Tesseract n'y lit rien. Option évaluée : détection d'orientation de Tesseract (OSD, `--psm 0`) puis rotation de la page avant la classification, la détection et l'OCR, pour les PDF scannés seulement. Référence : aucune rotation (version figée v0.5.0).
+
+Protocole : 40 couvertures de mémoires scannés du développement synthétique, tirées avec la graine globale + 2, chacune présentée sous les quatre rotations 0, 90, 180 et 270 degrés, soit 160 images. Le seuil de confiance de l'OSD est fixé à 2,0 avant la mesure et n'est pas réglé ; la courbe selon le seuil est publiée à titre descriptif seulement.
+
+Critères, mesurés au seuil fixé : (a) part des images tournées (90, 180, 270) remises exactement à l'endroit ; (b) part des images droites (0) tournées à tort ; (c) temps CPU ajouté par page.
+
+Règle : la remise à l'endroit entre dans un candidat de version si la borne basse de l'intervalle de Wilson à 95 % de (a) dépasse 0,90, si la borne haute de l'intervalle de Wilson à 95 % de (b) reste sous 0,10, et si (c) reste sous 2 s par page. Sinon la version figée reste sans rotation. Son effet sur les vrais mémoires est mesuré ensuite sur leur partie développement, sans modifier ce seuil.
+
+Budget : 30 min de calcul.
+
+Amendement du 19 décembre 2026, après l'échantillon d'exploration et avant tout autre mesure. Constat sur l'exploration (40 documents, 160 images, `resultats/1_4_extraction/orientation_osd.json`) : quand l'OSD rend une estimation (152 images sur 160), elle est exacte dans tous les cas, mais sa confiance reste souvent sous 2,0 ; au seuil fixé, 80,0 % des images tournées sont remises à l'endroit (Wilson 0,720 à 0,862) et aucune image droite n'est tournée à tort (Wilson 0 à 0,088). La règle n'est pas satisfaite : la décision d'exploration est « sans rotation » et elle est publiée. Hypothèse suggérée par l'exploration : un seuil de 0,5. Règle de confirmation : sur 40 autres couvertures de mémoires scannés du développement, disjointes des premières et tirées avec la graine globale + 3, mêmes quatre rotations, mêmes critères (a), (b) et (c), seuil 0,5 fixé ici. Si les trois critères sont remplis, la remise à l'endroit avec le seuil 0,5 entre dans un candidat de version ; sinon, rien ne change. Aucun autre seuil n'est essayé.

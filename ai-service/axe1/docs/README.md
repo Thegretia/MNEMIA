@@ -111,6 +111,8 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_3_detection/correspondance_zones_champs.md](1_3_detection/correspondance_zones_champs.md) | Table entre les quatre zones détectées et les champs de métadonnées, règle du champ vide et contrôle des noms de classes des datasets. |
 | [1_3_detection/yolo.md](1_3_detection/yolo.md) | Mode d'emploi de la chaîne YOLOv8n : conversion du contrat, entraînement, prédiction, mAP et repli. |
 | [1_3_detection/yolov8n_v1_vraies_pages.md](1_3_detection/yolov8n_v1_vraies_pages.md) | YOLOv8n entraîné sur les annotations V1 (TCHAKOENG) : réglages, résultats, limites du jeu, empreinte des poids. |
+| [1_3_detection/yolov8n_synthetique_tchatchouang.md](1_3_detection/yolov8n_synthetique_tchatchouang.md) | YOLOv8n sur pages synthétiques (TCHATCHOUANG) : démarche, résultats, mesure et diagnostic sur 32 vraies pages. |
+| [1_3_detection/comparaison_poids_yolo.md](1_3_detection/comparaison_poids_yolo.md) | Heuristique et deux jeux de poids YOLOv8n comparés d'un domaine à l'autre ; mesure qui manque. |
 | [1_3_detection/annotations_v1_gel.md](1_3_detection/annotations_v1_gel.md) | Gel des annotations V1 : effectifs par zone et empreinte. |
 | [1_3_detection/pretraitement_yolo.md](1_3_detection/pretraitement_yolo.md) | Variantes photométriques de prétraitement pour YOLOv8n (NOUMEDEM, J3) et protocole de comparaison. |
 | [1_3_detection/evaluation_zones_yolo.md](1_3_detection/evaluation_zones_yolo.md) | Grille par classe de la détection et seuils de confiance (EVENGUE, J3) : précision, rappel, F1, AP@0,5 par classe pour l'heuristique et YOLOv8n. |

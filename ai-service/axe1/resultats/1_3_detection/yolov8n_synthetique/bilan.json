@@ -1,0 +1,162 @@
+{
+  "auteure": "TCHATCHOUANG Aelle",
+  "source": "Documentation_detection_YOLOv8n_MNEMIA.docx, 20/12/2026, sections 8.1, 8.2, 8.5 et 8.6",
+  "modele": "yolov8n",
+  "poids_sha256": {
+    "best": "0d7211559ed9b0e0e05eaff1aaa8f2fa2a6a533cfcd1f2f96250fd4463c2d011",
+    "last": "98bb3ab7f755fec9a25c35116144fdfa445034f19f89a8e219d33f35d0eac7cc"
+  },
+  "entrainement": {
+    "donnees": "synthetiques",
+    "pages": 200,
+    "taille_image": 640,
+    "lot": 16,
+    "epoques": 100,
+    "meilleure_epoque": 90,
+    "graine": 42,
+    "duree_s": 472
+  },
+  "validation_synthetique": {
+    "pages": 50,
+    "zones": 192,
+    "toutes": {
+      "precision": 0.997,
+      "rappel": 1.0,
+      "map50": 1.0,
+      "map50_95": 0.963
+    },
+    "theme": {
+      "precision": 0.999,
+      "rappel": 1.0,
+      "map50": 1.0,
+      "map50_95": 0.948
+    },
+    "auteurs": {
+      "precision": 0.997,
+      "rappel": 1.0,
+      "map50": 1.0,
+      "map50_95": 0.967
+    },
+    "encadrants": {
+      "precision": 0.996,
+      "rappel": 1.0,
+      "map50": 1.0,
+      "map50_95": 0.969
+    },
+    "annee": {
+      "precision": 0.996,
+      "rappel": 1.0,
+      "map50": 1.0,
+      "map50_95": 0.967
+    }
+  },
+  "test_interne_synthetique": {
+    "pages": 50,
+    "zones": 191,
+    "ouvertures": 1,
+    "toutes": {
+      "precision": 0.952,
+      "rappel": 0.933,
+      "map50": 0.98,
+      "map50_95": 0.937
+    },
+    "theme": {
+      "precision": 0.908,
+      "rappel": 1.0,
+      "map50": 0.987,
+      "map50_95": 0.901
+    },
+    "auteurs": {
+      "precision": 1.0,
+      "rappel": 0.831,
+      "map50": 0.983,
+      "map50_95": 0.951
+    },
+    "encadrants": {
+      "precision": 0.9,
+      "rappel": 0.951,
+      "map50": 0.951,
+      "map50_95": 0.911
+    },
+    "annee": {
+      "precision": 1.0,
+      "rappel": 0.95,
+      "map50": 1.0,
+      "map50_95": 0.986
+    }
+  },
+  "vraies_pages": {
+    "pages": 32,
+    "zones": 130,
+    "par_source": {
+      "pdf_natif": 12,
+      "pdf_scanne": 17,
+      "image": 3
+    },
+    "ultralytics": "8.4.227",
+    "toutes": {
+      "precision": 0.129,
+      "rappel": 0.117,
+      "map50": 0.074,
+      "map50_95": 0.043
+    },
+    "theme": {
+      "precision": 0.209,
+      "rappel": 0.346,
+      "map50": 0.179,
+      "map50_95": 0.101
+    },
+    "auteurs": {
+      "precision": 0.0,
+      "rappel": 0.0,
+      "map50": 0.004,
+      "map50_95": 0.002
+    },
+    "encadrants": {
+      "precision": 0.086,
+      "rappel": 0.029,
+      "map50": 0.01,
+      "map50_95": 0.005
+    },
+    "annee": {
+      "precision": 0.223,
+      "rappel": 0.094,
+      "map50": 0.103,
+      "map50_95": 0.065
+    },
+    "diagnostic": {
+      "seuil_confiance": 0.05,
+      "total": {
+        "trouvee": 28,
+        "autre_classe": 14,
+        "mal_placee": 20,
+        "aucune_boite": 68
+      },
+      "theme": {
+        "trouvee": 24,
+        "autre_classe": 0,
+        "mal_placee": 0,
+        "aucune_boite": 8
+      },
+      "auteurs": {
+        "trouvee": 0,
+        "autre_classe": 11,
+        "mal_placee": 0,
+        "aucune_boite": 21
+      },
+      "encadrants": {
+        "trouvee": 1,
+        "autre_classe": 1,
+        "mal_placee": 19,
+        "aucune_boite": 13
+      },
+      "annee": {
+        "trouvee": 3,
+        "autre_classe": 2,
+        "mal_placee": 1,
+        "aucune_boite": 26
+      }
+    },
+    "boites_par_page_confiance_025": 8.2
+  }
+}

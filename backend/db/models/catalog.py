@@ -55,12 +55,14 @@ class Memory(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "memories"
     __table_args__ = (
         CheckConstraint("publication_status != 'published' OR review_status = 'approved'", name="published_requires_review"),
+        CheckConstraint("publication_status != 'published' OR theme IS NOT NULL", name="published_requires_theme"),
         CheckConstraint("access_level != 'embargoed' OR embargo_until IS NOT NULL", name="embargo_requires_date"),
         Index("ix_memories_year_program", "year", "program_id"),
         Index("ix_memories_publication_access", "publication_status", "access_level"),
     )
 
-    theme: Mapped[str] = mapped_column(Text, nullable=False)
+    # Vide tant que l’extraction ou le personnel ne l’a pas trouvé (RG06).
+    theme: Mapped[str | None] = mapped_column(Text, nullable=True)
     abstract: Mapped[str | None] = mapped_column(Text, nullable=True)
     year: Mapped[int | None] = mapped_column(Integer, nullable=True)
     program_id: Mapped[UUID | None] = mapped_column(

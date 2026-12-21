@@ -1,0 +1,35 @@
+from io import BytesIO          # pour lire le fichier directement en mémoire
+from PIL import Image           # pour ouvrir les images
+from pypdf import PdfReader     # pour ouvrir les PDF
+
+TAILLE_MAX = 50 * 1024 * 1024   # 50 Mo, je convertis en octets
+
+
+class FichierRefuse(Exception):                     # mon erreur pour les fichiers refusés
+    def __init__(self, code: int, message: str):    # je donne un code et un message
+        super().__init__(message)                   # j'appelle la classe Exception
+        self.code = code                            # je garde le code
+        self.message = message                      # je garde le message
+
+
+def controler(contenu: bytes) -> str:               # je vérifie le fichier
+    if not contenu:                                 # si le fichier est vide
+        raise FichierRefuse(422, "Fichier vide.")   # je refuse
+    if len(contenu) > TAILLE_MAX:                   # s'il dépasse 50 Mo
+        raise FichierRefuse(413, "Fichier trop volumineux (50 Mo maximum).")
+    if contenu.startswith(b"%PDF-"):                # un PDF commence toujours comme ça
+        try:                                        # j'essaie de le lire
+            if not PdfReader(BytesIO(contenu)).pages:   # s'il n'a aucune page
+                raise ValueError("aucune page")         # je le considère illisible
+        except Exception:                           # si la lecture échoue
+            raise FichierRefuse(422, "PDF illisible ou protégé.")
+        return "pdf"                                # c'est un bon PDF
+    try:                                            # sinon je teste si c'est une image
+        with Image.open(BytesIO(contenu)) as image:     # j'ouvre l'image
+            format_image = image.format             # je regarde son vrai format
+            image.load()                            # je la charge en entier pour voir si elle est abîmée
+    except Exception:                               # si ça plante
+        raise FichierRefuse(422, "Image illisible. Reprenez la photo.")
+    if format_image not in ("JPEG", "PNG"):         # je n'accepte que JPG et PNG
+        raise FichierRefuse(415, "Format accepté : PDF, JPG ou PNG.")
+    return "image"                                  # c'est une bonne image

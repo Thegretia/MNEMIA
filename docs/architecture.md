@@ -39,3 +39,22 @@ L'axe 2 appelle le pipeline sur un dossier ou un fichier et importe `catalogue.c
 - Les choix de modèles ont été mesurés sur le corpus synthétique ; leur validité sur les vrais mémoires est mesurée à part (`ai-service/axe1/docs/protocole_donnees_reelles.md`).
 - La chaîne ne lit que les deux premières pages pour classer et détecter, et cherche le résumé dans les dix premières.
 - Calcul sur CPU seulement : 0,30 s par page en moyenne en validation (n = 98).
+
+# Architecture — recherche lexicale (sous-axe 2.4)
+
+Décision de la fiche : **PostgreSQL seul** (option 1). Pas de moteur dédié tant qu'une mesure ne le justifie pas.
+
+```
+GET /memoires ─► api/routers/memories.py          (court : HTTP, audit des refus)
+                   └► services/search/service.py   orchestration
+                        ├ params.py      validation (chaînes brutes → filtres typés)
+                        ├ preprocess.py  q → mots-clés pondérés + critères   (fonction pure)
+                        ├ visibility.py  droits → condition SQL              (source unique)
+                        └ query.py       WHERE + score ts_rank_cd + pagination
+```
+
+- **Normalisation** : `backend/domain/text.py` (minuscules, accents, apostrophes, élisions). Vocabulaire versionné dans `backend/domain/search_vocabulary.py`.
+- **Index** : migration `0002_memory_search` — configuration `mnemia_fr` (`french` + `unaccent`), colonne générée `memories.search_vector` (thème poids A, résumé poids B), index GIN. Absente de l'ORM : `alembic/env.py` la masque à `alembic check`.
+- **Droits** : personnel = tout ; sinon publié ET (accès normal OU embargo strictement passé, jour de Douala). Jamais appliqués après la pagination.
+- **Score** : Σ poids × `ts_rank_cd` + 0,5 × poids si un nom de participant correspond (mot ≥ 3 caractères). Un seul calcul lexical par champ.
+- **Requêtes SQL par recherche** : constantes (indépendantes du nombre de résultats).

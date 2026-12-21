@@ -41,3 +41,4 @@ registre_lots*.csv
 
 # Éditeur
 /.vscode/
+.venv/

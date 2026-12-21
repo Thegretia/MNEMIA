@@ -1,0 +1,118 @@
+{
+  "version_contrat": "1.0",
+  "configuration": {
+    "moteur": "mixte"
+  },
+  "documents": [
+    {
+      "doc_id": "MNM-000001",
+      "source": "ocr_tesseract",
+      "nb_pages": 5,
+      "temps_cpu_s": 1.47,
+      "temps_ecoule_s": 1.595,
+      "champs": {
+        "theme": {
+          "valeur": "Approche par algorithmes génétiques pour l'aide au diagnostic",
+          "brut": "Approche par algorithmes génétiques pour l'aide au\ndiagnostic",
+          "confiance": 0.96
+        },
+        "auteurs": {
+          "valeur": [
+            "PÉTÉYÉ Ance",
+            "MBAMÉNOU Ando"
+          ],
+          "brut": "PÉTÉYÉ Ance\nMBAMÉNOU Ando",
+          "confiance": 0.9
+        },
+        "encadrants": {
+          "valeur": [
+            "LOFONOU Luma"
+          ],
+          "brut": "Pr. LOFONOU Luma",
+          "confiance": 0.9066666666666667
+        },
+        "annee": {
+          "valeur": "2019",
+          "brut": "Soutenu publiquement en 2019",
+          "confiance": 0.94
+        },
+        "resume": {
+          "valeur": "",
+          "brut": "",
+          "confiance": null
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000002",
+      "source": "natif",
+      "nb_pages": 3,
+      "temps_cpu_s": 0.12,
+      "champs": {
+        "theme": {
+          "valeur": "Étude de \"l'IA\", enjeux et perspectives",
+          "brut": "Étude de \"l'IA\", enjeux et perspectives",
+          "confiance": null
+        },
+        "auteurs": {
+          "valeur": [
+            "NGONO Jean"
+          ],
+          "brut": "NGONO Jean",
+          "confiance": null
+        },
+        "encadrants": {
+          "valeur": [
+            "NOULAPEU NGAFFO Armielle",
+            "ABENA Paul"
+          ],
+          "brut": "Dr. NOULAPEU NGAFFO Armielle\nPr. ABENA Paul",
+          "confiance": null
+        },
+        "annee": {
+          "valeur": "2021",
+          "brut": "2021",
+          "confiance": null
+        },
+        "resume": {
+          "valeur": "Ce mémoire étudie l'archivage intelligent.",
+          "brut": "Ce mémoire étudie l'archivage intelligent.",
+          "confiance": null
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000003",
+      "source": "ocr_easyocr",
+      "nb_pages": 2,
+      "temps_cpu_s": 2.3,
+      "champs": {
+        "theme": {
+          "valeur": "",
+          "brut": "",
+          "confiance": null
+        },
+        "auteurs": {
+          "valeur": [],
+          "brut": "",
+          "confiance": null
+        },
+        "encadrants": {
+          "valeur": [],
+          "brut": "",
+          "confiance": null
+        },
+        "annee": {
+          "valeur": "",
+          "brut": "",
+          "confiance": null
+        },
+        "resume": {
+          "valeur": "",
+          "brut": "",
+          "confiance": null
+        }
+      }
+    }
+  ]
+}

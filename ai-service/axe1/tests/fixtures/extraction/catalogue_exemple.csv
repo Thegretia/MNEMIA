@@ -1,0 +1,4 @@
+doc_id,theme,auteurs,encadrants,annee,resume,type_pdf,source_extraction
+MNM-000001,Approche par algorithmes génétiques pour l'aide au diagnostic,PÉTÉYÉ Ance ; MBAMÉNOU Ando,LOFONOU Luma,2019,,scan,ocr_tesseract
+MNM-000002,"Étude de ""l'IA"", enjeux et perspectives",NGONO Jean,NOULAPEU NGAFFO Armielle ; ABENA Paul,2021,Ce mémoire étudie l'archivage intelligent.,numerique,natif
+MNM-000003,,,,,,scan,ocr_easyocr

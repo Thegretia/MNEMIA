@@ -8,6 +8,7 @@ Chaque pull request de l'axe ajoute au moins une ligne dans la section « Non pu
 
 ### Ajouté
 
+- Branche `axe1/1.4-bebey-cataloguecsv` (sous-axe `1.4`, auteur `loicedgerunner`) : assemblage de `extraction.json` et export de `catalogue.csv` contrôlé (`sous_axe_1_4_extraction/export_catalogue.py`), 49 tests ; à l'intégration, manifeste de la chaîne par défaut, types pour mypy, fins de ligne CRLF préservées ; essai sur 45 mémoires sans erreur.
 - Branche `prudencia-crops-natifs` (PR #72, sous-axe `1.4`, autrice `Fouodji Prudencia`) : test des crops sur les champs natifs ; à l'intégration, passage par `extraire_natif` et par les boîtes réelles du détecteur sur 27 mémoires numériques (heuristique 106 zones sur 108, YOLOv8n 107), images générées non versionnées, 4 tests.
 - Branche `prudencia-transcriptions-natives-gru` (PR #67, sous-axe `1.1`, autrice `Fouodji Prudencia`) : contrôle des transcriptions natives de 162 vrais PDF et construction du dossier privé sans doublons ; à l'intégration, scripts rangés dans `donnees_reelles/`, identifiants `MNM-4XXXXX` du registre, alerte sur les PDF de moins de 3 pages, fausses alertes de police écartées, 7 tests.
 - Branche `axe1/1.3-menehenoue-controle-coherence-dataset` (PR #73, sous-axe `1.3`, autrice `Cyrielle Mene`) : contrôle de cohérence des images et des labels YOLO (`sous_axe_1_3_detection/format_yolo/controle_coherence_dataset.py`), 8 tests ; à l'intégration, bilan relancé sur le jeu de la chaîne : 226 images, 904 boîtes, 0 erreur.

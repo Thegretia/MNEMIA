@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { studentUser } from "../test/fixtures";
+import { session, studentUser } from "../test/fixtures";
 import { renderApp } from "../test/renderApp";
 import { fakeServer, ok } from "../test/server";
 
@@ -20,7 +20,7 @@ describe("Page d'accueil (/)", () => {
   });
 
   it("envoie directement au catalogue un utilisateur déjà connecté", async () => {
-    fakeServer({ "GET /api/auth/me": ok(studentUser) });
+    fakeServer({ "GET /api/v1/auth/me": ok(session(studentUser)) });
     renderApp("/");
 
     expect(await screen.findByText(/tâche 6/)).toBeInTheDocument();

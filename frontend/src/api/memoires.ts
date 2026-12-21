@@ -1,19 +1,15 @@
-import { api, ApiError } from "./client";
+import { api, ApiError, isMissingRoute, renameFields } from "./client";
 
 /**
  * Service des interfaces 15 « Revue de fiche » et 16 « Modification d'un mémoire »
  * (personnel administratif et administrateur).
  *
- * Aucune de ces routes n'existe encore côté backend : le service est DÉSACTIVÉ par défaut.
- * Il n'envoie aucune requête et renvoie l'erreur `not_implemented`, affichée telle quelle.
+ * Routes du backend : /api/v1/staff/memories (fiche, vérification, accès, publication) et /api/v1/references.
+ * Le backend parle anglais (theme, abstract, year…) : ce fichier traduit dans les deux sens, les écrans n'ont pas à le savoir.
  *
- * Pour l'activer quand le backend aura livré les routes (contrat validé) :
- * - passer MEMOIRES_SERVER_READY à `true`, ou
- * - lancer Vite avec VITE_API_ACTIVE="memoires".
- *
- * Contrat : docs/contrat-api-interfaces-15-16.md
+ * Pas encore fourni par le backend : le nombre de pages du PDF, l'image de la page de garde,
+ * l'indice de confiance et les zones lues.
  */
-export const MEMOIRES_SERVER_READY = false;
 
 export type StatutMemoire = "a_verifier" | "publie" | "depublie" | "archive";
 export type Acces = "normal" | "confidentiel" | "embargo";
@@ -85,24 +81,24 @@ export type Memoire = AccesMemoire & {
   pdf: DocumentPdf;
 };
 
-/**
- * Résultat de la recherche par page (interface 7).
- * CONTRAT À VALIDER avec le backend : route, nom du champ de fichier et forme de la réponse.
- * `memoire` est null quand aucun mémoire ne correspond à la page.
- */
+/** Résultat de la recherche par page (interface 7). `memoire` est null quand aucun mémoire ne correspond à la page. */
 export type ResultatRecherchePage = { memoire: MemoireProche | null; travaux_proches: MemoireProche[] };
 
+const FICHES = "/v1/staff/memories";
 export const MEMOIRES_ENDPOINTS = {
-  references: "/references",
-  recherchePage: "/memoires/recherche-page",
-  revue: (id: string) => `/memoires/${id}/revue`,
-  publier: (id: string) => `/memoires/${id}/publier`,
-  refuser: (id: string) => `/memoires/${id}/refuser`,
-  creer: "/memoires",
-  memoire: (id: string) => `/memoires/${id}`,
-  pdf: (id: string) => `/memoires/${id}/pdf`,
-  acces: (id: string) => `/memoires/${id}/acces`,
-  statut: (id: string, action: ActionStatut) => `/memoires/${id}/${action}`,
+  references: "/v1/references",
+  recherchePage: "/v1/recherche/page",
+  /** Fiche du catalogue (tout compte connecté, selon ses droits ; le personnel voit tous les statuts). */
+  memoire: (id: string) => `/v1/memoires/${id}`,
+  lecturePdf: (id: string) => `/v1/memoires/${id}/pdf`,
+  creer: FICHES,
+  fiche: (id: string) => `${FICHES}/${id}`,
+  pdf: (id: string) => `${FICHES}/${id}/pdf`,
+  doublons: (id: string) => `${FICHES}/${id}/duplicates`,
+  decision: (id: string) => `${FICHES}/${id}/review`,
+  acces: (id: string) => `${FICHES}/${id}/access`,
+  statut: (id: string, action: ActionStatut) =>
+    `${FICHES}/${id}/${{ depublier: "unpublish", republier: "publish", archiver: "archive", restaurer: "restore" }[action]}`,
 } as const;
 
 export type MemoiresService = {
@@ -122,33 +118,12 @@ export type MemoiresService = {
 
 export const NOT_IMPLEMENTED = "not_implemented";
 
-export function isMemoiresServerReady(): boolean {
-  const raw = (import.meta.env.VITE_API_ACTIVE as string | undefined) ?? "";
-  return MEMOIRES_SERVER_READY || raw.split(",").map((s) => s.trim()).includes("memoires");
-}
-
-function notImplemented(): ApiError {
-  return new ApiError(501, {
-    code: NOT_IMPLEMENTED,
-    message: "La gestion des mémoires n'est pas encore disponible côté serveur. Aucune modification n'a été enregistrée.",
-  });
+function notImplemented(message = "La gestion des mémoires n'est pas encore disponible côté serveur. Aucune modification n'a été enregistrée."): ApiError {
+  return new ApiError(501, { code: NOT_IMPLEMENTED, message });
 }
 
 export function isNotImplemented(err: unknown): boolean {
   return err instanceof ApiError && err.code === NOT_IMPLEMENTED;
-}
-
-async function guarded<T>(call: () => Promise<T>): Promise<T> {
-  if (!isMemoiresServerReady()) throw notImplemented();
-  try {
-    return await call();
-  } catch (err) {
-    // 404 générique (route absente) ou 405 : on n'affiche pas un message technique.
-    if (err instanceof ApiError && (err.status === 405 || (err.status === 404 && ["http_error", "server_error"].includes(err.code)))) {
-      throw notImplemented();
-    }
-    throw err;
-  }
 }
 
 function formulaire(champs: Record<string, File | string>): FormData {
@@ -157,22 +132,223 @@ function formulaire(champs: Record<string, File | string>): FormData {
   return f;
 }
 
+/* ---------- Traduction backend <-> écrans ---------- */
+
+type FicheServeur = {
+  id: string;
+  theme: string | null;
+  abstract: string | null;
+  year: number | null;
+  program_code: string | null;
+  authors: string[];
+  supervisors: string[];
+  publication_status: "needs_review" | "published" | "unpublished" | "archived";
+  review_status: "not_reviewed" | "approved" | "needs_correction" | "rejected";
+  access_level: "normal" | "confidential" | "embargoed";
+  embargo_until: string | null;
+  missing_fields: string[];
+};
+
+const STATUTS = { needs_review: "a_verifier", published: "publie", unpublished: "depublie", archived: "archive" } as const;
+const ACCES = { normal: "normal", confidential: "confidentiel", embargoed: "embargo" } as const;
+const ACCES_SERVEUR = { normal: "normal", confidentiel: "confidential", embargo: "embargoed" } as const;
+const CHAMPS_SERVEUR: Record<ChampFiche, string> = {
+  theme: "theme", auteurs: "authors", encadrants: "supervisors", annee: "year", filiere: "program_code", resume: "abstract",
+};
+const CHAMPS_ECRAN = Object.fromEntries(Object.entries(CHAMPS_SERVEUR).map(([ecran, serveur]) => [serveur, ecran]));
+
+// L'identifiant est un UUID ; les écrans l'ont typé `number` mais ne font que le recopier dans une adresse.
+const idEcran = (id: string) => id as unknown as number;
+
+const versAcces = (f: FicheServeur): AccesMemoire => ({ acces: ACCES[f.access_level], embargo_until: f.embargo_until });
+
+const versMemoire = (f: FicheServeur): Memoire => ({
+  id: idEcran(f.id),
+  theme: f.theme ?? "",
+  auteurs: f.authors,
+  encadrants: f.supervisors,
+  annee: f.year,
+  filiere: f.program_code ? { code: f.program_code, libelle: f.program_code, affichage: f.program_code } : null,
+  resume: f.abstract ?? "",
+  status: STATUTS[f.publication_status],
+  ...versAcces(f),
+  pdf: { nom: "Informations du PDF non fournies par le serveur", pages: 0, taille_octets: 0 },
+});
+
+function versRevue(f: FicheServeur, doublon: FicheServeur | null): Revue {
+  const champ = (cle: ChampFiche, valeur: ChampRevue["valeur"]): ChampRevue => ({
+    valeur, etat: f.missing_fields.includes(CHAMPS_SERVEUR[cle]) ? "vide" : "detecte", message: null, zone: null,
+  });
+  return {
+    id: idEcran(f.id),
+    status: STATUTS[f.publication_status],
+    traitement: "termine",
+    confiance: null,
+    page_garde: null,
+    doublon: doublon && versMemoire(doublon),
+    champs: {
+      theme: champ("theme", f.theme),
+      auteurs: champ("auteurs", f.authors),
+      encadrants: champ("encadrants", f.supervisors),
+      annee: champ("annee", f.year),
+      filiere: champ("filiere", f.program_code),
+      resume: champ("resume", f.abstract),
+    },
+    ...versAcces(f),
+  };
+}
+
+/** Fiche du catalogue (GET /api/v1/memoires/{id}). */
+type FicheCatalogue = {
+  id: string;
+  theme: string | null;
+  resume: string | null;
+  annee: number | null;
+  filiere: Filiere | null;
+  auteurs: string[];
+  encadrants: string[];
+  status: StatutMemoire;
+  acces: Acces;
+  embargo_until: string | null;
+  pdf_url: string | null;
+};
+
+const versMemoireProche = (f: FicheCatalogue): MemoireProche => ({
+  id: idEcran(f.id), theme: f.theme ?? "", auteurs: f.auteurs, encadrants: f.encadrants,
+  annee: f.annee, filiere: f.filiere, resume: f.resume ?? "",
+});
+
+/**
+ * Nom et taille du PDF : le backend ne les donne pas dans la fiche, on lit donc le premier octet du PDF
+ * (la route vérifie les droits et renvoie nom et taille totale dans ses en-têtes). Le nombre de pages reste inconnu.
+ */
+async function lirePdf(url: string): Promise<DocumentPdf | null> {
+  try {
+    const res = await fetch(url, { headers: { Range: "bytes=0-0" }, credentials: "same-origin", cache: "no-store" });
+    void res.body?.cancel();
+    if (!res.ok) return null;
+    const taille = Number(res.headers.get("Content-Range")?.split("/")[1] ?? res.headers.get("Content-Length") ?? 0);
+    const disposition = res.headers.get("Content-Disposition") ?? "";
+    const utf8 = /filename\*=UTF-8''([^;]+)/i.exec(disposition)?.[1];
+    const nom = utf8 ? decodeURIComponent(utf8) : /filename="([^"]+)"/i.exec(disposition)?.[1] ?? "memoire.pdf";
+    return { nom, pages: 0, taille_octets: taille };
+  } catch {
+    return null;
+  }
+}
+
+const SANS_PDF: DocumentPdf = { nom: "Aucun PDF disponible", pages: 0, taille_octets: 0 };
+
+async function lireMemoire(id: string): Promise<Memoire> {
+  const f = await api<FicheCatalogue>(MEMOIRES_ENDPOINTS.memoire(id));
+  const pdf = f.pdf_url ? await lirePdf(f.pdf_url) : null;
+  return { ...versMemoireProche(f), status: f.status, acces: f.acces, embargo_until: f.embargo_until, pdf: pdf ?? SANS_PDF };
+}
+
+const lireMemoireProche = async (id: string) => versMemoireProche(await api<FicheCatalogue>(MEMOIRES_ENDPOINTS.memoire(id)));
+
+/* ---------- Appels ---------- */
+
+async function guarded<T>(call: () => Promise<T>): Promise<T> {
+  try {
+    return await call();
+  } catch (err) {
+    if (isMissingRoute(err)) throw notImplemented();
+    throw renameFields(err, CHAMPS_ECRAN);
+  }
+}
+
+const lire = (id: string) => api<FicheServeur>(MEMOIRES_ENDPOINTS.fiche(id));
+
+const corpsFiche = (f: Fiche) => ({
+  // Le backend refuse un thème vide : dans un brouillon, il reste inchangé.
+  theme: f.theme || undefined, abstract: f.resume || null, year: f.annee, program_code: f.filiere,
+  authors: f.auteurs, supervisors: f.encadrants,
+});
+
+const modifier = (id: string, f: Fiche) => api<FicheServeur>(MEMOIRES_ENDPOINTS.fiche(id), { method: "PATCH", json: corpsFiche(f) });
+
+const envoyerPdf = (id: string, pdf: File) => api(MEMOIRES_ENDPOINTS.pdf(id), { method: "PUT", body: formulaire({ file: pdf }) });
+
+const changerAcces = (id: string, a: AccesMemoire) =>
+  api(MEMOIRES_ENDPOINTS.acces(id), {
+    method: "PATCH",
+    json: { access_level: ACCES_SERVEUR[a.acces], embargo_until: a.acces === "embargo" ? a.embargo_until : null },
+  });
+
+/** Enregistre la fiche, puis l'accès s'il a changé (deux routes distinctes côté backend). */
+async function enregistrer(id: string, fiche: FicheRevue): Promise<FicheServeur> {
+  const f = await modifier(id, fiche);
+  const actuel = versAcces(f);
+  if (fiche.acces === actuel.acces && (fiche.acces !== "embargo" || fiche.embargo_until === actuel.embargo_until)) return f;
+  await changerAcces(id, fiche);
+  return lire(id);
+}
+
+async function lireRevue(id: string, fiche?: FicheServeur): Promise<Revue> {
+  const f = fiche ?? (await lire(id));
+  if (f.publication_status !== "needs_review") return versRevue(f, null);
+  const [premier] = await api<{ id: string }[]>(MEMOIRES_ENDPOINTS.doublons(id));
+  return versRevue(f, premier ? await lire(premier.id) : null);
+}
+
+const decider = (id: string, status: "approved" | "rejected", comment: string | null = null) =>
+  api(MEMOIRES_ENDPOINTS.decision(id), { method: "POST", json: { status, comment } });
+
+/** Le backend ne publie qu'une fiche approuvée : publier vaut approbation par la personne qui publie. */
+async function approuverEtPublier(id: string, confirmerDoublon: boolean): Promise<void> {
+  await decider(id, "approved");
+  try {
+    await api(MEMOIRES_ENDPOINTS.statut(id, "republier"), { method: "POST", json: { confirm_duplicate: confirmerDoublon } });
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 409 && "duplicates" in err.detail) {
+      throw new ApiError(409, { ...err.detail, code: "doublon_probable" });
+    }
+    throw err;
+  }
+}
+
 export const memoiresApi: MemoiresService = {
   references: () => guarded(() => api<References>(MEMOIRES_ENDPOINTS.references)),
-  lireRevue: (id) => guarded(() => api<Revue>(MEMOIRES_ENDPOINTS.revue(id))),
-  enregistrerBrouillon: (id, fiche) => guarded(() => api<Revue>(MEMOIRES_ENDPOINTS.revue(id), { method: "PUT", json: fiche })),
+  lireRevue: (id) => guarded(() => lireRevue(id)),
+  enregistrerBrouillon: (id, fiche) => guarded(async () => lireRevue(id, await enregistrer(id, fiche))),
   publier: (id, fiche, confirmerDoublon) =>
-    guarded(() => api<Memoire>(MEMOIRES_ENDPOINTS.publier(id), { method: "POST", json: { fiche, confirmer_doublon: confirmerDoublon } })),
-  refuser: (id, motif) => guarded(() => api<void>(MEMOIRES_ENDPOINTS.refuser(id), { method: "POST", json: { motif } })),
+    guarded(async () => {
+      const f = await enregistrer(id, fiche);
+      await approuverEtPublier(id, confirmerDoublon);
+      return { ...versMemoire(f), status: "publie" };
+    }),
+  refuser: (id, motif) => guarded(async () => { await decider(id, "rejected", motif || null); }),
   creerManuellement: (fiche, pdf, publier) =>
-    guarded(() => api<Memoire>(MEMOIRES_ENDPOINTS.creer, {
-      method: "POST",
-      body: formulaire({ pdf, fiche: JSON.stringify(fiche), publier: String(publier) }),
-    })),
-  lireMemoire: (id) => guarded(() => api<Memoire>(MEMOIRES_ENDPOINTS.memoire(id))),
-  modifierFiche: (id, fiche) => guarded(() => api<Memoire>(MEMOIRES_ENDPOINTS.memoire(id), { method: "PATCH", json: fiche })),
-  remplacerPdf: (id, pdf) => guarded(() => api<Memoire>(MEMOIRES_ENDPOINTS.pdf(id), { method: "PUT", body: formulaire({ pdf }) })),
-  modifierAcces: (id, acces) => guarded(() => api<Memoire>(MEMOIRES_ENDPOINTS.acces(id), { method: "PUT", json: acces })),
-  changerStatut: (id, action) => guarded(() => api<Memoire>(MEMOIRES_ENDPOINTS.statut(id, action), { method: "POST" })),
-  rechercherParPage: (page) => guarded(() => api<ResultatRecherchePage>(MEMOIRES_ENDPOINTS.recherchePage, { method: "POST", body: formulaire({ page }) })),
+    guarded(async () => {
+      const cree = await api<FicheServeur>(MEMOIRES_ENDPOINTS.creer, { method: "POST", json: corpsFiche(fiche) });
+      await envoyerPdf(cree.id, pdf);
+      if (fiche.acces !== "normal") await changerAcces(cree.id, fiche);
+      if (publier) await approuverEtPublier(cree.id, false);
+      return { ...versMemoire(cree), status: publier ? "publie" : "a_verifier" };
+    }),
+  lireMemoire: (id) => guarded(() => lireMemoire(id)),
+  modifierFiche: (id, fiche) => guarded(async () => { await modifier(id, fiche); return lireMemoire(id); }),
+  remplacerPdf: (id, pdf) => guarded(async () => { await envoyerPdf(id, pdf); return lireMemoire(id); }),
+  modifierAcces: (id, acces) => guarded(async () => { await changerAcces(id, acces); return lireMemoire(id); }),
+  changerStatut: (id, action) =>
+    guarded(async () => {
+      if (action === "republier") await approuverEtPublier(id, false);
+      else await api(MEMOIRES_ENDPOINTS.statut(id, action), { method: "POST" });
+      return lireMemoire(id);
+    }),
+  rechercherParPage: (page) =>
+    guarded(async () => {
+      let reponse: { resultats: { id: string }[] };
+      try {
+        reponse = await api(MEMOIRES_ENDPOINTS.recherchePage, { method: "POST", body: formulaire({ fichier: page }) });
+      } catch (err) {
+        // 422 : rien n'a pu être lu sur la page.
+        if (err instanceof ApiError && err.status === 422) throw new ApiError(422, { ...err.detail, code: "page_illisible" });
+        throw err;
+      }
+      // Le backend ne renvoie que l'identifiant, le thème et l'année : on lit chaque fiche (5 au plus).
+      const [memoire = null, ...travaux_proches] = await Promise.all(reponse.resultats.map((r) => lireMemoireProche(r.id)));
+      return { memoire, travaux_proches };
+    }),
 };

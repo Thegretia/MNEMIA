@@ -36,13 +36,9 @@ Les données réelles et les secrets ne doivent jamais être ajoutés au dépôt
 ## Démarrage rapide
 
 ```bash
-# Backend (http://localhost:8000, doc interactive : /docs)
-cd backend
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-python -m app.seed                 # comptes de démonstration (dev uniquement)
-uvicorn app.main:app --reload --port 8000
+# Backend (http://localhost:8000, doc interactive : /docs) : voir backend/README.md
+cp .env.example .env               # puis remplacer les valeurs CHANGE_ME
+docker compose up --build -d       # PostgreSQL, Redis, API et worker d'import
 
 # Frontend (http://localhost:5173, proxy /api vers :8000)
 cd frontend
@@ -50,4 +46,4 @@ npm ci
 npm run dev
 ```
 
-Avancement : tâches 1 (Connexion) et 2 (Inscription, confirmation, compte en attente) livrées, ainsi que le cadre de navigation. Les autres écrans sont des emplacements réservés. Détails : [docs/livraison-taches-1-2.md](docs/livraison-taches-1-2.md) et [docs/api.md](docs/api.md).
+Le frontend appelle les routes `/api/v1` du backend. Détails : [backend/README.md](backend/README.md), [frontend/README.md](frontend/README.md) et [docs/api.md](docs/api.md).

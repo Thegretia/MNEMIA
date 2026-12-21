@@ -18,6 +18,5 @@ dist/
 dev-dist/
 *.db
 
-# Stockage privé du backend (le dossier reste suivi via .gitkeep)
-backend/storage/*
-!backend/storage/.gitkeep
+# Documents privés du backend (storage_root par défaut : backend/var/documents)
+backend/var/

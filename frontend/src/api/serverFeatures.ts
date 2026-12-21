@@ -1,4 +1,4 @@
-import { ApiError } from "./client";
+import { ApiError, isMissingRoute } from "./client";
 
 /**
  * Disponibilité des fonctions côté serveur (interfaces 11 et 12).
@@ -9,19 +9,17 @@ import { ApiError } from "./client";
  *
  * Pour activer une fonction quand le backend l'aura livrée (contrat validé) :
  * - passer la valeur à `true` ci-dessous, ou
- * - lancer Vite avec VITE_API_ACTIVE="profileUpdate,passwordChange,supervisions".
+ * - lancer Vite avec VITE_API_ACTIVE="supervisions".
  *
  * Contrats proposés : docs/contrats-api-interfaces-11-12.md
  */
 export const serverFeatures = {
-  /** GET /api/auth/me : existe (branche feature/connexion). */
-  profileRead: true,
-  /** PATCH /api/users/me : route indicative du dossier de conception, non implémentée. */
-  profileUpdate: false,
-  /** Changement de mot de passe en session : aucune route définie, contrat proposé. */
-  passwordChange: false,
-  /** GET /api/enseignants/me/encadrements : route indicative, non implémentée. */
-  supervisions: false,
+  /** PATCH /api/v1/profile */
+  profileUpdate: true,
+  /** POST /api/v1/profile/password */
+  passwordChange: true,
+  /** GET /api/v1/enseignants/me/memoires-encadres */
+  supervisions: true,
 } as const;
 
 export type ServerFeature = keyof typeof serverFeatures;
@@ -58,10 +56,7 @@ export async function callServerFeature<T>(feature: ServerFeature, call: () => P
   try {
     return await call();
   } catch (err) {
-    // 404 générique de FastAPI (« Not Found » → code http_error) ou 405 : la route n'existe pas encore.
-    if (err instanceof ApiError && (err.status === 405 || (err.status === 404 && ["http_error", "server_error"].includes(err.code)))) {
-      throw notImplementedError();
-    }
+    if (isMissingRoute(err)) throw notImplementedError();
     throw err;
   }
 }

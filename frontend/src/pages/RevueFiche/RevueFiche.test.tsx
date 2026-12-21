@@ -1,47 +1,43 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { adminUser, staffUser } from "../../test/backupsFixtures";
-import { studentUser } from "../../test/fixtures";
-import { references, revueDoublon, revueNonReconnue } from "../../test/memoiresFixtures";
+import { session, studentUser } from "../../test/fixtures";
+import { ficheAVerifier, ficheDoublon, ficheVide, references } from "../../test/memoiresFixtures";
 import { renderApp } from "../../test/renderApp";
-import { fail, fakeServer, ok } from "../../test/server";
+import { fakeServer, ok, refuse } from "../../test/server";
 
-const ME = "GET /api/auth/me";
-const REFS = "GET /api/references";
-const enableApi = () => vi.stubEnv("VITE_API_ACTIVE", "memoires");
+const ME = "GET /api/v1/auth/me";
+const REFS = "GET /api/v1/references";
+const F = "/api/v1/staff/memories";
+const ficheAvecDoublon = {
+  [`GET ${F}/1`]: ok(ficheAVerifier), [`GET ${F}/1/duplicates`]: ok([{ id: "6" }]), [`GET ${F}/6`]: ok(ficheDoublon),
+};
 
 describe("Interface 15 · Revue de fiche", () => {
   it("refuse l'accès à un étudiant (page 403), sans appeler les routes des mémoires", async () => {
-    enableApi();
-    const { calls } = fakeServer({ [ME]: ok(studentUser) });
+    const { calls } = fakeServer({ [ME]: ok(session(studentUser)) });
     renderApp("/revue/1");
     expect(await screen.findByText("ERREUR 403")).toBeInTheDocument();
-    expect(calls.some((c) => c.path.startsWith("/api/memoires"))).toBe(false);
+    expect(calls.some((c) => c.path.startsWith(F))).toBe(false);
   });
 
-  it("backend absent : annonce « non disponible côté serveur » et n'envoie aucune requête", async () => {
-    const { calls } = fakeServer({ [ME]: ok(staffUser) });
+  it("backend absent : annonce « non disponible côté serveur »", async () => {
+    fakeServer({ [ME]: ok(session(staffUser)) });
     renderApp("/revue/1");
     expect(await screen.findByText(/pas encore disponible côté serveur/)).toBeInTheDocument();
-    expect(calls.filter((c) => c.path !== "/api/auth/me")).toHaveLength(0);
   });
 
-  it("affiche la fiche proposée : pastilles d'état, confiance, doublon et explications", async () => {
-    enableApi();
-    fakeServer({ [ME]: ok(staffUser), [REFS]: ok(references), "GET /api/memoires/1/revue": ok(revueDoublon) });
+  it("affiche la fiche proposée : champs vides, doublon", async () => {
+    fakeServer({ [ME]: ok(session(staffUser)), [REFS]: ok(references), ...ficheAvecDoublon });
     renderApp("/revue/1");
     expect(await screen.findByDisplayValue("Thème de test détecté")).toBeInTheDocument();
-    expect(screen.getByText("0,78")).toBeInTheDocument();
-    expect(screen.getByText(/Doublon probable/)).toBeInTheDocument();
-    expect(screen.getByText(/vérifiez l'orthographe du nom/)).toBeInTheDocument();
-    expect(screen.getByText(/Aucune section « Résumé »/)).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Page de garde du mémoire" })).toBeInTheDocument();
+    expect(screen.getByText(/« Thème déjà publié » \(2025\)/)).toBeInTheDocument();
+    expect(screen.getAllByText("Vide")).toHaveLength(3); // légende, filière, résumé
   });
 
   it("un champ modifié passe à « Corrigé » et chaque personne est saisie séparément", async () => {
-    enableApi();
-    fakeServer({ [ME]: ok(staffUser), [REFS]: ok(references), "GET /api/memoires/1/revue": ok(revueDoublon) });
+    fakeServer({ [ME]: ok(session(staffUser)), [REFS]: ok(references), ...ficheAvecDoublon });
     renderApp("/revue/1");
     const saisie = await screen.findByLabelText("Encadrants");
     await userEvent.click(screen.getByRole("button", { name: "Encadrant Test Btea" }));
@@ -55,56 +51,72 @@ describe("Interface 15 · Revue de fiche", () => {
   });
 
   it("publier une fiche incomplète : erreurs sous les champs, aucune requête de publication", async () => {
-    enableApi();
-    const { calls } = fakeServer({ [ME]: ok(staffUser), [REFS]: ok(references), "GET /api/memoires/2/revue": ok(revueNonReconnue) });
+    const { calls } = fakeServer({ [ME]: ok(session(staffUser)), [REFS]: ok(references), [`GET ${F}/2`]: ok(ficheVide), [`GET ${F}/2/duplicates`]: ok([]) });
     renderApp("/revue/2");
-    expect(await screen.findByText(/lecture automatique n'a pas abouti/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: /Publier la fiche/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /Publier la fiche/ }));
     expect(screen.getByText("Saisissez le thème du mémoire.")).toBeInTheDocument();
     expect(screen.getByText("Ajoutez au moins un auteur.")).toBeInTheDocument();
     expect(screen.getByText("Choisissez une filière.")).toBeInTheDocument();
-    expect(calls.some((c) => c.path.endsWith("/publier"))).toBe(false);
+    expect(calls.some((c) => c.method !== "GET")).toBe(false);
   });
 
-  it("doublon probable : demande une confirmation, puis publie avec confirmer_doublon", async () => {
-    enableApi();
+  it("doublon probable : demande une confirmation, puis enregistre, règle l'accès, approuve et publie", async () => {
     const { calls } = fakeServer({
-      [ME]: ok(staffUser), [REFS]: ok(references), "GET /api/memoires/1/revue": ok(revueDoublon),
-      "POST /api/memoires/1/publier": ok({ id: 1, theme: "Thème de test détecté" }),
+      [ME]: ok(session(staffUser)), [REFS]: ok(references), ...ficheAvecDoublon,
+      [`PATCH ${F}/1`]: ok(ficheAVerifier), [`PATCH ${F}/1/access`]: ok({}),
+      [`POST ${F}/1/review`]: ok({}), [`POST ${F}/1/publish`]: ok({}),
+    });
+    renderApp("/revue/1");
+    await userEvent.selectOptions(await screen.findByLabelText("Filière"), "SDIA");
+    await userEvent.selectOptions(screen.getByLabelText("Accès"), "confidentiel");
+    await userEvent.click(screen.getByRole("button", { name: /Publier la fiche/ }));
+    expect(await screen.findByText("Publier malgré le doublon probable ?")).toBeInTheDocument();
+    expect(calls.some((c) => c.method !== "GET")).toBe(false);
+    await userEvent.click(screen.getByRole("button", { name: /Publier quand même/ }));
+    expect(await screen.findByText(/est maintenant visible dans le catalogue/)).toBeInTheDocument();
+    expect(calls.filter((c) => c.method !== "GET").map((c) => [c.path, c.body])).toEqual([
+      [`${F}/1`, {
+        theme: "Thème de test détecté", abstract: null, year: 2026, program_code: "SDIA",
+        authors: ["Auteur Test Alpha"], supervisors: ["Encadrant Test Btea"],
+      }],
+      [`${F}/1/access`, { access_level: "confidential", embargo_until: null }],
+      [`${F}/1/review`, { status: "approved", comment: null }],
+      [`${F}/1/publish`, { confirm_duplicate: true }],
+    ]);
+  });
+
+  it("doublon découvert par le serveur au moment de publier : demande la confirmation", async () => {
+    fakeServer({
+      [ME]: ok(session(staffUser)), [REFS]: ok(references), [`GET ${F}/1`]: ok(ficheAVerifier), [`GET ${F}/1/duplicates`]: ok([]),
+      [`PATCH ${F}/1`]: ok(ficheAVerifier), [`POST ${F}/1/review`]: ok({}),
+      [`POST ${F}/1/publish`]: refuse(409, { message: "Doublon probable : confirmez pour publier quand même.", duplicates: [{ id: "6" }] }),
     });
     renderApp("/revue/1");
     await userEvent.selectOptions(await screen.findByLabelText("Filière"), "SDIA");
     await userEvent.click(screen.getByRole("button", { name: /Publier la fiche/ }));
     expect(await screen.findByText("Publier malgré le doublon probable ?")).toBeInTheDocument();
-    expect(calls.some((c) => c.path.endsWith("/publier"))).toBe(false);
-    await userEvent.click(screen.getByRole("button", { name: /Publier quand même/ }));
-    expect(await screen.findByText(/est maintenant visible dans le catalogue/)).toBeInTheDocument();
-    const envoi = calls.find((c) => c.path === "/api/memoires/1/publier");
-    expect(envoi?.body).toMatchObject({ confirmer_doublon: true, fiche: { filiere: "SDIA", annee: 2026, corriges: ["filiere"] } });
   });
 
   it("refuser avec un motif", async () => {
-    enableApi();
     const { calls } = fakeServer({
-      [ME]: ok(adminUser), [REFS]: ok(references), "GET /api/memoires/1/revue": ok(revueDoublon),
-      "POST /api/memoires/1/refuser": ok(),
+      [ME]: ok(session(adminUser)), [REFS]: ok(references), ...ficheAvecDoublon,
+      [`POST ${F}/1/review`]: ok({}),
     });
     renderApp("/revue/1");
     await userEvent.click(await screen.findByRole("button", { name: /^Refuser$/ }));
     await userEvent.type(screen.getByLabelText("Motif (facultatif)"), "Hors périmètre");
     await userEvent.click(screen.getByRole("button", { name: "Refuser la fiche" }));
     expect(await screen.findByText(/a quitté la file de revue/)).toBeInTheDocument();
-    expect(calls.find((c) => c.path === "/api/memoires/1/refuser")?.body).toEqual({ motif: "Hors périmètre" });
+    expect(calls.find((c) => c.path === `${F}/1/review`)?.body).toEqual({ status: "rejected", comment: "Hors périmètre" });
   });
 
   it("affiche l'erreur du serveur, et « introuvable » pour un 404", async () => {
-    enableApi();
     fakeServer({
-      [ME]: ok(staffUser), [REFS]: ok(references),
-      "GET /api/memoires/9/revue": fail(404, "not_found", "Ce mémoire n'existe pas ou a été supprimé."),
+      [ME]: ok(session(staffUser)), [REFS]: ok(references),
+      [`GET ${F}/9`]: refuse(404, "Fiche introuvable."),
     });
     renderApp("/revue/9");
     expect(await screen.findByRole("heading", { name: "Fiche introuvable" })).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByText("Ce mémoire n'existe pas ou a été supprimé.")).toBeInTheDocument());
+    expect(screen.getByText("Fiche introuvable.")).toBeInTheDocument();
   });
 });

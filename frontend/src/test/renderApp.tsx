@@ -6,7 +6,7 @@ import { ToastProvider } from "../components/Toast";
 
 /** Monte l'application réelle (routes, garde, AuthProvider) sur une URL donnée. */
 export function renderApp(path: string, { loggedIn = true } = {}) {
-  if (loggedIn) localStorage.setItem("mnemia.token", "jeton-de-test");
+  if (loggedIn) document.cookie = "mnemia_csrf=csrf-de-test; path=/";
   return render(
     <MemoryRouter initialEntries={[path]}>
       <ToastProvider>

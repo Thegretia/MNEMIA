@@ -52,15 +52,18 @@ Les noms de fichiers de pages sont en anglais (livraison de Teuda) ; un écran �
 - Ne supprimer un `.gitkeep` que lorsque le dossier contient un vrai fichier.
 - Masquer un bouton ne protège rien : les droits sont toujours vérifiés par l'API.
 
-### Administration — interfaces 19 et 20
+### Lien avec le backend
 
-Avec le serveur de la branche axe-2-backend-foundation lancé localement, depuis le dossier frontend :
+Tous les écrans appellent le backend du dossier `backend/` (axe 2), sous `/api/v1`. Depuis le dossier frontend :
 
 ```sh
-VITE_AUTH_V1=true VITE_API_TARGET=http://127.0.0.1:8000 npm run dev
+VITE_API_TARGET=http://127.0.0.1:8000 npm run dev
 ```
 
-Ouvrir /references ou /journal puis se connecter avec un compte administrator ou super_admin.
-Le proxy conserve la même origine. La connexion, la restauration de session et la déconnexion utilisent /api/v1/auth et les cookies du serveur. Les mutations relisent mnemia_csrf à chaque requête. Pour une compilation, définir VITE_AUTH_V1 au moment du build.
-Sans ce réglage, la connexion historique reste disponible pour les autres lots. Les deux écrans exigent la session v1.
-Ce réglage ne migre pas les autres services métier vers la v1.
+- La session est un cookie posé par le serveur ; aucun réglage n'est nécessaire (`VITE_AUTH_V1` n'existe plus).
+- Les fichiers de `api/` et `services/` traduisent les noms du backend (`authors`, `year`...) vers ceux des écrans (`auteurs`, `annee`...).
+- Import (`/staff/imports`) : le serveur n'a pas de route « dernier lot », l'écran garde l'identifiant du dernier envoi dans le navigateur. Le traitement demande Redis et le worker Celery (voir `backend/README.md`) ; sans eux, chaque fichier passe en « échoué » avec un message clair.
+- Seules les sauvegardes et restaurations (tâche 21) n'ont pas encore de route : l'écran l'annonce clairement.
+- Le nombre de pages d'un PDF n'est pas fourni par le serveur.
+- Les liens des e-mails ouvrent `/confirmer-email` et `/reinitialiser-mot-de-passe`.
+- `/references` et `/journal` demandent un compte administrator ou super_admin.

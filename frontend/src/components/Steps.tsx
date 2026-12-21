@@ -16,4 +16,4 @@ export function Steps({ items }: { items: StepItem[] }) {
   );
 }
 
-export const profileLabel = (p?: string) => (p === "enseignant" ? "Enseignant" : "Étudiant");
+export const profileLabel = (p?: string) => (p === "enseignant" ? "Enseignant" : p === "etudiant" ? "Étudiant" : "Compte");

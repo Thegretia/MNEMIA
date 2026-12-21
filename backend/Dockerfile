@@ -6,12 +6,20 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        tesseract-ocr \
+        tesseract-ocr-eng \
+        tesseract-ocr-fra \
+    && rm -rf /var/lib/apt/lists/* \
+    && tesseract --list-langs 2>/dev/null | grep -Fxq fra
+
 COPY requirements.txt /app/backend/requirements.txt
-RUN pip install --no-cache-dir -r /app/backend/requirements.txt
+RUN pip install --no-cache-dir --index-url https://pypi.org/simple -r /app/backend/requirements.txt
 
 COPY . /app/backend
 RUN useradd --create-home --uid 10001 mnemia \
-    && mkdir -p /app/backend/var/documents \
+    && mkdir -p /app/backend/var/documents /app/backend/var/models/fastembed \
     && chown -R mnemia:mnemia /app/backend/var \
     && chmod +x /app/backend/entrypoint.sh
 
@@ -19,3 +27,4 @@ USER mnemia
 EXPOSE 8000
 
 ENTRYPOINT ["/app/backend/entrypoint.sh"]
+CMD ["uvicorn", "backend.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

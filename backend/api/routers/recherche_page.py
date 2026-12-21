@@ -1,0 +1,50 @@
+from typing import Annotated        # pour déclarer les dépendances
+
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile   # outils FastAPI
+from sqlalchemy.orm import Session                  # la connexion à la base
+
+from backend.api.dependencies import CurrentUser    # la connexion du socle
+from backend.db.session import get_db               # la base
+from backend.services.fichier_page import TAILLE_MAX, FichierRefuse, controler  # vérification
+from backend.services.lecture_page import OCRIndisponible, lire_page  # lecture de la page
+from backend.services.recherche_page import chercher        # recherche
+
+router = APIRouter(prefix="/recherche", tags=["Recherche par page"])    # groupe dans Swagger
+
+
+@router.post(
+    "/page",
+    summary="Rechercher à partir d'une page de garde",
+    description=(
+        "Accepte un PNG, JPG ou PDF. Le fichier reste temporaire. "
+        "Les pages image et les PDF scannés sont lus par Tesseract (français/anglais); "
+        "les résultats sont filtrés selon les droits du compte connecté."
+    ),
+    responses={
+        415: {"description": "Format de fichier non accepté."},
+        422: {"description": "Fichier illisible ou aucun texte OCR détecté."},
+        503: {"description": "Tesseract ou ses données de langue sont indisponibles."},
+    },
+)
+def recherche_par_page(
+    user: CurrentUser,                              # il faut être connecté
+    session: Annotated[Session, Depends(get_db)],   # la base
+    fichier: UploadFile = File(...),                # le fichier envoyé
+):
+    contenu = fichier.file.read(TAILLE_MAX + 1)     # lecture limitée
+    try:
+        type_fichier = controler(contenu)           # je vérifie le fichier
+    except FichierRefuse as erreur:
+        raise HTTPException(status_code=erreur.code, detail=erreur.message)
+    try:
+        fiche = lire_page(contenu, type_fichier)    # je lis la page
+    except OCRIndisponible as erreur:
+        raise HTTPException(503, detail=str(erreur)) from erreur
+    if not fiche["texte"]:                          # rien n'a été lu
+        raise HTTPException(422, "Page illisible. Envoyez une meilleure image.")
+    resultats = chercher(fiche, session, user)      # je cherche selon les droits
+    return {
+        "fiche_lue": fiche,
+        "resultats": resultats,
+        "message": None if resultats else "Aucun résultat : essayez une recherche par mots.",
+    }                                               # le fichier n'est pas enregistré

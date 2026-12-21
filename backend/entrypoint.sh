@@ -1,10 +1,12 @@
 #!/bin/sh
 set -eu
 
-echo "Application des migrations Alembic..."
-alembic -c /app/backend/alembic.ini upgrade head
+if [ "${MNEMIA_SKIP_STARTUP_INIT:-false}" != "true" ]; then
+    echo "Application des migrations Alembic..."
+    alembic -c /app/backend/alembic.ini upgrade head
 
-echo "Création/vérification des rôles et du super administrateur..."
-python -m backend.db.seed
+    echo "Création/vérification des rôles et du super administrateur..."
+    python -m backend.db.seed
+fi
 
-exec uvicorn backend.api.main:app --host 0.0.0.0 --port 8000
+exec "$@"

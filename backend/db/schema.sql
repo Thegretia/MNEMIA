@@ -53,9 +53,9 @@ CREATE TABLE users (
 
 CREATE INDEX ix_users_email ON users (email);
 
-CREATE UNIQUE INDEX uq_users_email_ci ON users (lower(email));
-
 CREATE INDEX ix_users_account_status ON users (account_status);
+
+CREATE UNIQUE INDEX uq_users_email_ci ON users (lower(email));
 
 CREATE TABLE roles (
 	code VARCHAR(50) NOT NULL, 
@@ -71,8 +71,21 @@ CREATE TABLE roles (
 	CONSTRAINT fk_roles_parent_role_id_roles FOREIGN KEY(parent_role_id) REFERENCES roles (id) ON DELETE RESTRICT
 );
 
+CREATE TABLE academic_years (
+	year INTEGER NOT NULL, 
+	label VARCHAR(40) NOT NULL, 
+	is_active BOOLEAN NOT NULL, 
+	id UUID NOT NULL, 
+	created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL, 
+	updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL, 
+	CONSTRAINT pk_academic_years PRIMARY KEY (id), 
+	CONSTRAINT ck_academic_years_academic_year_range CHECK (year >= 1950 AND year <= 2100), 
+	CONSTRAINT uq_academic_years_year UNIQUE (year), 
+	CONSTRAINT uq_academic_years_label UNIQUE (label)
+);
+
 CREATE TABLE memories (
-	theme TEXT NOT NULL, 
+	theme TEXT, 
 	abstract TEXT, 
 	year INTEGER, 
 	program_id UUID, 
@@ -86,6 +99,7 @@ CREATE TABLE memories (
 	updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL, 
 	CONSTRAINT pk_memories PRIMARY KEY (id), 
 	CONSTRAINT ck_memories_published_requires_review CHECK (publication_status != 'published' OR review_status = 'approved'), 
+	CONSTRAINT ck_memories_published_requires_theme CHECK (publication_status != 'published' OR theme IS NOT NULL), 
 	CONSTRAINT ck_memories_embargo_requires_date CHECK (access_level != 'embargoed' OR embargo_until IS NOT NULL), 
 	CONSTRAINT fk_memories_program_id_programs FOREIGN KEY(program_id) REFERENCES programs (id) ON DELETE SET NULL, 
 	CONSTRAINT ck_memories_publication_status CHECK (publication_status IN ('needs_review', 'published', 'unpublished', 'archived')), 
@@ -167,6 +181,23 @@ CREATE TABLE import_batches (
 );
 
 CREATE INDEX ix_import_batches_creator_status ON import_batches (created_by_id, status);
+
+CREATE TABLE teachers (
+	person_id UUID NOT NULL, 
+	user_id UUID, 
+	grade VARCHAR(120), 
+	is_active BOOLEAN NOT NULL, 
+	id UUID NOT NULL, 
+	created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL, 
+	updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL, 
+	CONSTRAINT pk_teachers PRIMARY KEY (id), 
+	CONSTRAINT uq_teachers_person_id UNIQUE (person_id), 
+	CONSTRAINT fk_teachers_person_id_people FOREIGN KEY(person_id) REFERENCES people (id) ON DELETE RESTRICT, 
+	CONSTRAINT uq_teachers_user_id UNIQUE (user_id), 
+	CONSTRAINT fk_teachers_user_id_users FOREIGN KEY(user_id) REFERENCES users (id) ON DELETE SET NULL
+);
+
+CREATE INDEX ix_teachers_is_active ON teachers (is_active);
 
 CREATE TABLE chat_sessions (
 	user_id UUID NOT NULL, 
@@ -289,9 +320,9 @@ CREATE TABLE processing_jobs (
 	CONSTRAINT ck_processing_jobs_job_status CHECK (status IN ('queued', 'running', 'succeeded', 'not_recognized', 'failed', 'cancelled'))
 );
 
-CREATE INDEX ix_processing_jobs_document_status ON processing_jobs (document_id, status);
-
 CREATE INDEX ix_processing_jobs_batch_status ON processing_jobs (batch_id, status);
+
+CREATE INDEX ix_processing_jobs_document_status ON processing_jobs (document_id, status);
 
 CREATE TABLE passage_embeddings (
 	passage_id UUID NOT NULL, 

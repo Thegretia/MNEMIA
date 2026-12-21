@@ -18,8 +18,11 @@ services:
 
   redis:
     image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
     ports:
       - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -27,7 +30,21 @@ services:
       retries: 20
     restart: unless-stopped
 
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
   api:
+    image: mnemia-backend:local
     build:
       context: ./backend
       dockerfile: Dockerfile
@@ -40,12 +57,65 @@ services:
       DATABASE_USER: ${POSTGRES_USER}
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
       REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://redis:6379/1}
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-52428800}
+      MAX_IMPORT_FILES_PER_BATCH: ${MAX_IMPORT_FILES_PER_BATCH:-20}
+      MAX_IMPORT_BATCH_BYTES: ${MAX_IMPORT_BATCH_BYTES:-209715200}
+      CHAT_PROVIDER: ${CHAT_PROVIDER:-openrouter}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-fastembed}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_API_BASE_URL: ${OPENROUTER_API_BASE_URL:-https://openrouter.ai/api/v1}
+      OPENROUTER_CHAT_MODEL: ${OPENROUTER_CHAT_MODEL:-google/gemma-4-31b-it:free}
+      OPENROUTER_FALLBACK_MODELS: ${OPENROUTER_FALLBACK_MODELS:-z-ai/glm-5.3:free,nvidia/nemotron-3-ultra-550b-a55b:free}
+      OPENROUTER_REASONING_EFFORT: ${OPENROUTER_REASONING_EFFORT:-low}
+      OPENROUTER_TIMEOUT_SECONDS: ${OPENROUTER_TIMEOUT_SECONDS:-90}
+      OPENROUTER_MAX_TOKENS: ${OPENROUTER_MAX_TOKENS:-3000}
+      OPENROUTER_DENY_PROVIDER_DATA_COLLECTION: ${OPENROUTER_DENY_PROVIDER_DATA_COLLECTION:-true}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_API_BASE_URL: ${GROQ_API_BASE_URL:-https://api.groq.com/openai/v1}
+      GROQ_CHAT_MODEL: ${GROQ_CHAT_MODEL:-openai/gpt-oss-120b}
+      GROQ_TIMEOUT_SECONDS: ${GROQ_TIMEOUT_SECONDS:-90}
+      GROQ_MAX_COMPLETION_TOKENS: ${GROQ_MAX_COMPLETION_TOKENS:-1000}
+      FASTEMBED_MODEL: ${FASTEMBED_MODEL:-sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2}
+      FASTEMBED_CACHE_DIR: /app/backend/var/models/fastembed
+      FASTEMBED_THREADS: ${FASTEMBED_THREADS:-2}
+      FASTEMBED_MAX_INPUT_TOKENS: ${FASTEMBED_MAX_INPUT_TOKENS:-112}
+      FASTEMBED_PACKAGE_VERSION: 0.10.0
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-qwen3:4b}
+      OLLAMA_EMBEDDING_MODEL: ${OLLAMA_EMBEDDING_MODEL:-bge-m3}
+      OLLAMA_TIMEOUT_SECONDS: ${OLLAMA_TIMEOUT_SECONDS:-300}
+      OLLAMA_MAX_TOKENS: ${OLLAMA_MAX_TOKENS:-256}
+      MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
+      MISTRAL_API_BASE_URL: ${MISTRAL_API_BASE_URL:-https://api.mistral.ai/v1}
+      MISTRAL_CHAT_MODEL: ${MISTRAL_CHAT_MODEL:-mistral-small-latest}
+      MISTRAL_EMBEDDING_MODEL: ${MISTRAL_EMBEDDING_MODEL:-mistral-embed}
+      MISTRAL_TIMEOUT_SECONDS: ${MISTRAL_TIMEOUT_SECONDS:-45}
+      CHAT_RETRIEVAL_TOP_K: ${CHAT_RETRIEVAL_TOP_K:-5}
+      CHAT_CHUNK_CHARS: ${CHAT_CHUNK_CHARS:-500}
+      CHAT_CHUNK_OVERLAP_CHARS: ${CHAT_CHUNK_OVERLAP_CHARS:-80}
+      CHAT_MIN_SIMILARITY: ${CHAT_MIN_SIMILARITY:-0.32}
+      CHAT_HISTORY_MESSAGES: ${CHAT_HISTORY_MESSAGES:-4}
+      CHAT_HISTORY_MESSAGE_CHARS: ${CHAT_HISTORY_MESSAGE_CHARS:-1200}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Configure JWT_SECRET_KEY dans .env}
       JWT_ACCESS_MINUTES: ${JWT_ACCESS_MINUTES:-30}
       AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
       AUTH_COOKIE_SAMESITE: ${AUTH_COOKIE_SAMESITE:-lax}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000,http://127.0.0.1:8000}
       STORAGE_ROOT: /app/backend/var/documents
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-http://localhost:5173}
+      MAIL_BACKEND: ${MAIL_BACKEND:-console}
+      MAIL_FROM: ${MAIL_FROM:-MNEMIA <no-reply@mnemia.local>}
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      BREVO_API_BASE_URL: ${BREVO_API_BASE_URL:-https://api.brevo.com/v3}
+      BREVO_TIMEOUT_SECONDS: ${BREVO_TIMEOUT_SECONDS:-15}
+      SMTP_HOST: ${SMTP_HOST:-localhost}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+      SMTP_SSL: ${SMTP_SSL:-false}
+      SMTP_TIMEOUT_SECONDS: ${SMTP_TIMEOUT_SECONDS:-10}
       SEED_SUPERADMIN_EMAIL: ${SEED_SUPERADMIN_EMAIL:?Configure l’e-mail du super administrateur}
       SEED_SUPERADMIN_PASSWORD: ${SEED_SUPERADMIN_PASSWORD:?Configure le mot de passe du super administrateur}
       SEED_SUPERADMIN_NAME: ${SEED_SUPERADMIN_NAME:-MNEMIA Super Administrateur}
@@ -53,6 +123,7 @@ services:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     volumes:
       - document-files:/app/backend/var/documents
+      - fastembed-model-cache:/app/backend/var/models/fastembed
     depends_on:
       db:
         condition: service_healthy
@@ -66,6 +137,54 @@ services:
       start_period: 20s
     restart: unless-stopped
 
+  worker:
+    image: mnemia-backend:local
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command:
+      ["celery", "-A", "backend.worker:celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+    environment:
+      APP_NAME: MNEMIA API
+      APP_ENV: ${APP_ENV:-development}
+      MNEMIA_SKIP_STARTUP_INIT: "true"
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Configure JWT_SECRET_KEY dans .env}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      DATABASE_HOST: db
+      DATABASE_PORT: 5432
+      DATABASE_NAME: ${POSTGRES_DB}
+      DATABASE_USER: ${POSTGRES_USER}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://redis:6379/1}
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-52428800}
+      MAX_IMPORT_FILES_PER_BATCH: ${MAX_IMPORT_FILES_PER_BATCH:-20}
+      MAX_IMPORT_BATCH_BYTES: ${MAX_IMPORT_BATCH_BYTES:-209715200}
+      MAIL_BACKEND: ${MAIL_BACKEND:-console}
+      MAIL_FROM: ${MAIL_FROM:-MNEMIA <no-reply@mnemia.local>}
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      BREVO_API_BASE_URL: ${BREVO_API_BASE_URL:-https://api.brevo.com/v3}
+      BREVO_TIMEOUT_SECONDS: ${BREVO_TIMEOUT_SECONDS:-15}
+      SMTP_HOST: ${SMTP_HOST:-localhost}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+      SMTP_SSL: ${SMTP_SSL:-false}
+      SMTP_TIMEOUT_SECONDS: ${SMTP_TIMEOUT_SECONDS:-10}
+      STORAGE_ROOT: /app/backend/var/documents
+    volumes:
+      - document-files:/app/backend/var/documents
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   db-data:
+  redis-data:
   document-files:
+  ollama-models:
+  fastembed-model-cache:

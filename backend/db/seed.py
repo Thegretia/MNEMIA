@@ -54,23 +54,7 @@ def seed_initial_data(
     if not full_name.strip():
         raise ValueError("Le nom du super administrateur ne peut pas être vide.")
 
-    roles: dict[str, Role] = {}
-    roles_created = 0
-    for code, name, description, _ in ROLE_DEFINITIONS:
-        role = session.scalar(select(Role).where(Role.code == code))
-        if role is None:
-            role = Role(code=code, name=name, description=description, is_system_role=True)
-            session.add(role)
-            roles_created += 1
-        else:
-            role.name = name
-            role.description = description
-        roles[code] = role
-
-    session.flush()
-    for code, _, _, parent_code in ROLE_DEFINITIONS:
-        roles[code].parent_role = roles.get(parent_code) if parent_code else None
-
+    roles, roles_created = ensure_roles(session)
     session.flush()
     user = session.scalar(select(User).where(User.email == normalized_email))
     created = user is None
@@ -97,6 +81,29 @@ def seed_initial_data(
         created=created,
         roles_created=roles_created,
     )
+
+
+def ensure_roles(session: Session) -> tuple[dict[str, Role], int]:
+    """Idempotently create role references and restore their hierarchy."""
+    roles: dict[str, Role] = {}
+    roles_created = 0
+    for code, name, description, _ in ROLE_DEFINITIONS:
+        role = session.scalar(select(Role).where(Role.code == code))
+        if role is None:
+            role = Role(code=code, name=name, description=description, is_system_role=True)
+            session.add(role)
+            roles_created += 1
+        else:
+            role.name = name
+            role.description = description
+        roles[code] = role
+
+    session.flush()
+    for code, _, _, parent_code in ROLE_DEFINITIONS:
+        roles[code].parent_role = roles.get(parent_code) if parent_code else None
+
+    session.flush()
+    return roles, roles_created
 
 
 def run_seed(settings: Settings | None = None) -> SeedResult:

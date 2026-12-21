@@ -1,0 +1,39 @@
+{
+  "script_version": "1.2",
+  "date": "2026-12-17T01:36:03.912044+01:00",
+  "racine": "lot60b_scans",
+  "manifeste": "manifest_lot60b.csv",
+  "sha256_manifeste": "dd971276e71226d794e7cbd2e92c11f3804c4e0627ee9dd4264afbadc73ae663",
+  "documents_declares": 120,
+  "documents_lus": 120,
+  "erreurs": 0,
+  "avertissements": 4,
+  "duree_s": 2.86,
+  "verdict": "VALIDE",
+  "problemes": [
+    {
+      "niveau": "AVERT",
+      "code": "W_FORMAT_IGNORE",
+      "doc_id": "-",
+      "message": "format hors périmètre (ni PDF, JPG, PNG) : outils/controler_lot.py"
+    },
+    {
+      "niveau": "AVERT",
+      "code": "W_FORMAT_IGNORE",
+      "doc_id": "-",
+      "message": "format hors périmètre (ni PDF, JPG, PNG) : outils/generer_pdf_demo.py"
+    },
+    {
+      "niveau": "AVERT",
+      "code": "W_FORMAT_IGNORE",
+      "doc_id": "-",
+      "message": "format hors périmètre (ni PDF, JPG, PNG) : outils/simuler_scans.py"
+    },
+    {
+      "niveau": "AVERT",
+      "code": "W_FORMAT_IGNORE",
+      "doc_id": "-",
+      "message": "format hors périmètre (ni PDF, JPG, PNG) : outils/verifier_scans.py"
+    }
+  ]
+}

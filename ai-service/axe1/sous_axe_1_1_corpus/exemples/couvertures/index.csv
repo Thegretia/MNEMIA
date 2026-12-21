@@ -1,0 +1,7 @@
+doc_id,source_kind,label,style,image,yolo,fields
+MNM-200001,synthetic,memoire,enspd,images/MNM-200001.png,labels/MNM-200001.txt,fields/MNM-200001.json
+MNM-200002,synthetic,memoire,enspd,images/MNM-200002.png,labels/MNM-200002.txt,fields/MNM-200002.json
+MNM-200003,synthetic,memoire,enspd,images/MNM-200003.png,labels/MNM-200003.txt,fields/MNM-200003.json
+MNM-200004,synthetic,memoire,enspd,images/MNM-200004.png,labels/MNM-200004.txt,fields/MNM-200004.json
+MNM-200005,synthetic,memoire,classique,images/MNM-200005.png,labels/MNM-200005.txt,fields/MNM-200005.json
+MNM-200006,synthetic,memoire,classique,images/MNM-200006.png,labels/MNM-200006.txt,fields/MNM-200006.json

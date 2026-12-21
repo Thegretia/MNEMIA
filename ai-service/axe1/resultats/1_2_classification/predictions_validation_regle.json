@@ -1,0 +1,1384 @@
+{
+  "version_contrat": "1.0",
+  "jeu": "validation (pli 0 du développement)",
+  "modeles": {
+    "image": "pixels_lr",
+    "texte": "tfidf_lr",
+    "poids_image": 0.0,
+    "graine": 11
+  },
+  "documents": [
+    {
+      "doc_id": "MNM-000001",
+      "classification": {
+        "score_cnn": 0.215241,
+        "score_texte": 0.743275,
+        "score_fusion": 0.743275,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000004",
+      "classification": {
+        "score_cnn": 0.991537,
+        "score_texte": 0.942938,
+        "score_fusion": 0.942938,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000010",
+      "classification": {
+        "score_cnn": 0.54146,
+        "score_texte": 0.875157,
+        "score_fusion": 0.875157,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000015",
+      "classification": {
+        "score_cnn": 0.007963,
+        "score_texte": 0.039988,
+        "score_fusion": 0.039988,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000018",
+      "classification": {
+        "score_cnn": 0.006186,
+        "score_texte": 0.085995,
+        "score_fusion": 0.085995,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000025",
+      "classification": {
+        "score_cnn": 0.999107,
+        "score_texte": 0.880587,
+        "score_fusion": 0.880587,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000027",
+      "classification": {
+        "score_cnn": 0.998241,
+        "score_texte": 0.880002,
+        "score_fusion": 0.880002,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000037",
+      "classification": {
+        "score_cnn": 0.005748,
+        "score_texte": 0.078408,
+        "score_fusion": 0.078408,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000040",
+      "classification": {
+        "score_cnn": 0.281588,
+        "score_texte": 0.190414,
+        "score_fusion": 0.190414,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000052",
+      "classification": {
+        "score_cnn": 0.036098,
+        "score_texte": 0.059776,
+        "score_fusion": 0.059776,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000059",
+      "classification": {
+        "score_cnn": 0.984757,
+        "score_texte": 0.821728,
+        "score_fusion": 0.821728,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000063",
+      "classification": {
+        "score_cnn": 0.802516,
+        "score_texte": 0.891645,
+        "score_fusion": 0.891645,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000066",
+      "classification": {
+        "score_cnn": 0.630869,
+        "score_texte": 0.126872,
+        "score_fusion": 0.126872,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000084",
+      "classification": {
+        "score_cnn": 0.931959,
+        "score_texte": 0.939484,
+        "score_fusion": 0.939484,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000090",
+      "classification": {
+        "score_cnn": 0.449207,
+        "score_texte": 0.923486,
+        "score_fusion": 0.923486,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000094",
+      "classification": {
+        "score_cnn": 0.983202,
+        "score_texte": 0.933455,
+        "score_fusion": 0.933455,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000101",
+      "classification": {
+        "score_cnn": 0.991633,
+        "score_texte": 0.907702,
+        "score_fusion": 0.907702,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000104",
+      "classification": {
+        "score_cnn": 0.007399,
+        "score_texte": 0.944211,
+        "score_fusion": 0.944211,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000107",
+      "classification": {
+        "score_cnn": 0.979071,
+        "score_texte": 0.861128,
+        "score_fusion": 0.861128,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000124",
+      "classification": {
+        "score_cnn": 0.896325,
+        "score_texte": 0.205259,
+        "score_fusion": 0.205259,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000129",
+      "classification": {
+        "score_cnn": 2.2e-05,
+        "score_texte": 0.038122,
+        "score_fusion": 0.038122,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000139",
+      "classification": {
+        "score_cnn": 0.474027,
+        "score_texte": 0.115352,
+        "score_fusion": 0.115352,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000142",
+      "classification": {
+        "score_cnn": 0.036816,
+        "score_texte": 0.089647,
+        "score_fusion": 0.089647,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000143",
+      "classification": {
+        "score_cnn": 0.011658,
+        "score_texte": 0.121152,
+        "score_fusion": 0.121152,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000147",
+      "classification": {
+        "score_cnn": 0.0,
+        "score_texte": 0.05553,
+        "score_fusion": 0.05553,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000149",
+      "classification": {
+        "score_cnn": 0.020941,
+        "score_texte": 0.92859,
+        "score_fusion": 0.92859,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000153",
+      "classification": {
+        "score_cnn": 0.279843,
+        "score_texte": 0.186067,
+        "score_fusion": 0.186067,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000156",
+      "classification": {
+        "score_cnn": 0.318432,
+        "score_texte": 0.064041,
+        "score_fusion": 0.064041,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000164",
+      "classification": {
+        "score_cnn": 0.082297,
+        "score_texte": 0.925192,
+        "score_fusion": 0.925192,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000174",
+      "classification": {
+        "score_cnn": 0.214606,
+        "score_texte": 0.140344,
+        "score_fusion": 0.140344,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000180",
+      "classification": {
+        "score_cnn": 0.988288,
+        "score_texte": 0.890666,
+        "score_fusion": 0.890666,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000194",
+      "classification": {
+        "score_cnn": 1e-06,
+        "score_texte": 0.030827,
+        "score_fusion": 0.030827,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000198",
+      "classification": {
+        "score_cnn": 0.14735,
+        "score_texte": 0.925385,
+        "score_fusion": 0.925385,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000200",
+      "classification": {
+        "score_cnn": 0.098901,
+        "score_texte": 0.059077,
+        "score_fusion": 0.059077,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000208",
+      "classification": {
+        "score_cnn": 0.58765,
+        "score_texte": 0.746416,
+        "score_fusion": 0.746416,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000209",
+      "classification": {
+        "score_cnn": 0.153707,
+        "score_texte": 0.093291,
+        "score_fusion": 0.093291,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000211",
+      "classification": {
+        "score_cnn": 0.006216,
+        "score_texte": 0.099757,
+        "score_fusion": 0.099757,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000214",
+      "classification": {
+        "score_cnn": 0.996533,
+        "score_texte": 0.924009,
+        "score_fusion": 0.924009,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000224",
+      "classification": {
+        "score_cnn": 0.533876,
+        "score_texte": 0.07713,
+        "score_fusion": 0.07713,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000227",
+      "classification": {
+        "score_cnn": 0.749403,
+        "score_texte": 0.068025,
+        "score_fusion": 0.068025,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000232",
+      "classification": {
+        "score_cnn": 0.988872,
+        "score_texte": 0.870754,
+        "score_fusion": 0.870754,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000260",
+      "classification": {
+        "score_cnn": 0.0,
+        "score_texte": 0.028915,
+        "score_fusion": 0.028915,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000269",
+      "classification": {
+        "score_cnn": 0.019903,
+        "score_texte": 0.047449,
+        "score_fusion": 0.047449,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000272",
+      "classification": {
+        "score_cnn": 0.998403,
+        "score_texte": 0.932814,
+        "score_fusion": 0.932814,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000277",
+      "classification": {
+        "score_cnn": 0.00268,
+        "score_texte": 0.071412,
+        "score_fusion": 0.071412,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000285",
+      "classification": {
+        "score_cnn": 0.060796,
+        "score_texte": 0.90057,
+        "score_fusion": 0.90057,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000293",
+      "classification": {
+        "score_cnn": 0.053456,
+        "score_texte": 0.131748,
+        "score_fusion": 0.131748,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000295",
+      "classification": {
+        "score_cnn": 0.091976,
+        "score_texte": 0.045525,
+        "score_fusion": 0.045525,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000301",
+      "classification": {
+        "score_cnn": 0.415338,
+        "score_texte": 0.11062,
+        "score_fusion": 0.11062,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000305",
+      "classification": {
+        "score_cnn": 0.741675,
+        "score_texte": 0.175431,
+        "score_fusion": 0.175431,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000307",
+      "classification": {
+        "score_cnn": 0.135822,
+        "score_texte": 0.928065,
+        "score_fusion": 0.928065,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000308",
+      "classification": {
+        "score_cnn": 0.990565,
+        "score_texte": 0.944442,
+        "score_fusion": 0.944442,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000309",
+      "classification": {
+        "score_cnn": 0.004205,
+        "score_texte": 0.029355,
+        "score_fusion": 0.029355,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000315",
+      "classification": {
+        "score_cnn": 0.0,
+        "score_texte": 0.027556,
+        "score_fusion": 0.027556,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000324",
+      "classification": {
+        "score_cnn": 0.0,
+        "score_texte": 0.046916,
+        "score_fusion": 0.046916,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000329",
+      "classification": {
+        "score_cnn": 0.015316,
+        "score_texte": 0.102209,
+        "score_fusion": 0.102209,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000333",
+      "classification": {
+        "score_cnn": 0.995663,
+        "score_texte": 0.89512,
+        "score_fusion": 0.89512,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000338",
+      "classification": {
+        "score_cnn": 0.177798,
+        "score_texte": 0.93106,
+        "score_fusion": 0.93106,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000341",
+      "classification": {
+        "score_cnn": 0.104665,
+        "score_texte": 0.876456,
+        "score_fusion": 0.876456,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000351",
+      "classification": {
+        "score_cnn": 0.189513,
+        "score_texte": 0.103508,
+        "score_fusion": 0.103508,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000363",
+      "classification": {
+        "score_cnn": 0.013236,
+        "score_texte": 0.879774,
+        "score_fusion": 0.879774,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000368",
+      "classification": {
+        "score_cnn": 0.0,
+        "score_texte": 0.039582,
+        "score_fusion": 0.039582,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000370",
+      "classification": {
+        "score_cnn": 1e-06,
+        "score_texte": 0.049069,
+        "score_fusion": 0.049069,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000372",
+      "classification": {
+        "score_cnn": 0.897825,
+        "score_texte": 0.862512,
+        "score_fusion": 0.862512,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000382",
+      "classification": {
+        "score_cnn": 0.653643,
+        "score_texte": 0.092103,
+        "score_fusion": 0.092103,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000383",
+      "classification": {
+        "score_cnn": 0.978046,
+        "score_texte": 0.938108,
+        "score_fusion": 0.938108,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000395",
+      "classification": {
+        "score_cnn": 0.997307,
+        "score_texte": 0.942856,
+        "score_fusion": 0.942856,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000406",
+      "classification": {
+        "score_cnn": 0.989387,
+        "score_texte": 0.936838,
+        "score_fusion": 0.936838,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000409",
+      "classification": {
+        "score_cnn": 0.999972,
+        "score_texte": 0.955907,
+        "score_fusion": 0.955907,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000413",
+      "classification": {
+        "score_cnn": 0.930655,
+        "score_texte": 0.899508,
+        "score_fusion": 0.899508,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000417",
+      "classification": {
+        "score_cnn": 0.607587,
+        "score_texte": 0.871176,
+        "score_fusion": 0.871176,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000419",
+      "classification": {
+        "score_cnn": 0.981284,
+        "score_texte": 0.958719,
+        "score_fusion": 0.958719,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000423",
+      "classification": {
+        "score_cnn": 0.582645,
+        "score_texte": 0.911305,
+        "score_fusion": 0.911305,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000424",
+      "classification": {
+        "score_cnn": 0.030846,
+        "score_texte": 0.069348,
+        "score_fusion": 0.069348,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000433",
+      "classification": {
+        "score_cnn": 0.425177,
+        "score_texte": 0.0868,
+        "score_fusion": 0.0868,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000439",
+      "classification": {
+        "score_cnn": 0.81106,
+        "score_texte": 0.132795,
+        "score_fusion": 0.132795,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000444",
+      "classification": {
+        "score_cnn": 0.999228,
+        "score_texte": 0.942738,
+        "score_fusion": 0.942738,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000449",
+      "classification": {
+        "score_cnn": 5.4e-05,
+        "score_texte": 0.045695,
+        "score_fusion": 0.045695,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000455",
+      "classification": {
+        "score_cnn": 0.156034,
+        "score_texte": 0.081699,
+        "score_fusion": 0.081699,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000457",
+      "classification": {
+        "score_cnn": 0.999494,
+        "score_texte": 0.922921,
+        "score_fusion": 0.922921,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000459",
+      "classification": {
+        "score_cnn": 0.590093,
+        "score_texte": 0.182149,
+        "score_fusion": 0.182149,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000462",
+      "classification": {
+        "score_cnn": 0.081989,
+        "score_texte": 0.033925,
+        "score_fusion": 0.033925,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000464",
+      "classification": {
+        "score_cnn": 0.969957,
+        "score_texte": 0.178114,
+        "score_fusion": 0.178114,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000468",
+      "classification": {
+        "score_cnn": 0.19078,
+        "score_texte": 0.184307,
+        "score_fusion": 0.184307,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000478",
+      "classification": {
+        "score_cnn": 0.82319,
+        "score_texte": 0.097143,
+        "score_fusion": 0.097143,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000486",
+      "classification": {
+        "score_cnn": 0.629735,
+        "score_texte": 0.952889,
+        "score_fusion": 0.952889,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000494",
+      "classification": {
+        "score_cnn": 0.828435,
+        "score_texte": 0.044651,
+        "score_fusion": 0.044651,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000496",
+      "classification": {
+        "score_cnn": 0.999913,
+        "score_texte": 0.969473,
+        "score_fusion": 0.969473,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000501",
+      "classification": {
+        "score_cnn": 0.980272,
+        "score_texte": 0.896012,
+        "score_fusion": 0.896012,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000510",
+      "classification": {
+        "score_cnn": 0.124968,
+        "score_texte": 0.044745,
+        "score_fusion": 0.044745,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000513",
+      "classification": {
+        "score_cnn": 0.952974,
+        "score_texte": 0.149249,
+        "score_fusion": 0.149249,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000526",
+      "classification": {
+        "score_cnn": 0.0,
+        "score_texte": 0.031321,
+        "score_fusion": 0.031321,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000542",
+      "classification": {
+        "score_cnn": 0.322076,
+        "score_texte": 0.90272,
+        "score_fusion": 0.90272,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000545",
+      "classification": {
+        "score_cnn": 0.002414,
+        "score_texte": 0.143278,
+        "score_fusion": 0.143278,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000546",
+      "classification": {
+        "score_cnn": 0.994468,
+        "score_texte": 0.897312,
+        "score_fusion": 0.897312,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000560",
+      "classification": {
+        "score_cnn": 0.015845,
+        "score_texte": 0.042272,
+        "score_fusion": 0.042272,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000564",
+      "classification": {
+        "score_cnn": 0.392584,
+        "score_texte": 0.059077,
+        "score_fusion": 0.059077,
+        "seuil": 0.509464,
+        "label_predit": "autre",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000569",
+      "classification": {
+        "score_cnn": 0.983202,
+        "score_texte": 0.933455,
+        "score_fusion": 0.933455,
+        "seuil": 0.509464,
+        "label_predit": "memoire",
+        "modalites": [
+          "image",
+          "texte"
+        ]
+      }
+    }
+  ]
+}

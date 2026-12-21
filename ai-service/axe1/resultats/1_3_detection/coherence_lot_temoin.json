@@ -1,0 +1,11 @@
+{
+  "controle": "detection",
+  "valide": true,
+  "compteurs": {
+    "images": 5,
+    "labels": 5,
+    "doc_id_distincts": 5
+  },
+  "erreurs": [],
+  "avertissements": []
+}

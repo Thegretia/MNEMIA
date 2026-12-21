@@ -1,0 +1,19 @@
+{
+  "version_contrat": "1.0",
+  "modeles": { "classification": "fusion v0.5.0" },
+  "jeu": "validation",
+  "documents": [
+    {
+      "doc_id": "MNM-000001",
+      "classification": { "score_cnn": 0.92, "score_texte": 0.87, "score_fusion": 0.9, "seuil": 0.5, "label_predit": "memoire", "modalites": ["image", "texte"] }
+    },
+    {
+      "doc_id": "MNM-000002",
+      "classification": { "score_cnn": 0.12, "score_texte": null, "score_fusion": 0.12, "seuil": 0.5, "label_predit": "autre", "modalites": ["image"] }
+    },
+    {
+      "doc_id": "MNM-000003",
+      "classification": { "score_cnn": 0.61, "score_texte": 0.48, "score_fusion": 0.5503, "seuil": 0.5, "label_predit": "memoire", "modalites": ["image", "texte"] }
+    }
+  ]
+}

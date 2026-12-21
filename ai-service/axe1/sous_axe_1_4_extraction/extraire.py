@@ -1,0 +1,188 @@
+"""Extraction structurée d'un mémoire : quatre champs de couverture et résumé.
+
+PDF numérique : texte natif lu dans chaque zone détectée. PDF scanné : OCR
+de la zone recadrée sur la page rendue à dpi_ocr, après le prétraitement
+retenu. Le résumé est copié depuis la section « Résumé » si elle existe ;
+sinon il reste vide. Un champ non établi reste vide.
+"""
+
+from __future__ import annotations
+
+import resource
+import time
+import unicodedata
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pdfplumber
+
+from commun.orientation import tourner
+from commun.pretraitement_image import VARIANTES
+from sous_axe_1_1_corpus.scan import rendre_pages
+from sous_axe_1_3_detection.format_yolo.regles_boites import nom_canonique
+from sous_axe_1_4_extraction.normalisation import (
+    normaliser_annee,
+    normaliser_personnes,
+    normaliser_resume,
+    normaliser_theme,
+)
+from sous_axe_1_4_extraction.ocr import MoteurOCR
+
+CHAMP_PAR_ZONE = {"THEME": "theme", "AUTEURS": "auteurs", "ENCADRANTS": "encadrants", "ANNEE": "annee"}
+BANDE_TITRE = 0.15
+
+
+@dataclass(frozen=True)
+class ParametresExtraction:
+    dpi_rendu: int
+    dpi_ocr: int
+    marge_crop: float
+    variante_pretraitement: str
+    # Borne de calcul, pas un réglage : le corpus synthétique compte au plus 5 pages.
+    pages_max_resume: int = 10
+
+
+def temps_cpu() -> float:
+    """Temps CPU du processus et de ses enfants terminés (Tesseract tourne en sous-processus)."""
+    enfants = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return time.process_time() + enfants.ru_utime + enfants.ru_stime
+
+
+def _cle(texte: str) -> str:
+    texte = unicodedata.normalize("NFKD", texte.lower())
+    return "".join(c for c in texte if not unicodedata.combining(c) and c.isalnum())
+
+
+def _est_titre_resume(ligne: str) -> bool:
+    return _cle(ligne) == "resume"
+
+
+def _est_fin_resume(ligne: str) -> bool:
+    cle = _cle(ligne)
+    return cle.startswith("motscles") or cle.startswith("abstract") or cle.startswith("keywords")
+
+
+def paragraphe_resume(lignes: list[str]) -> list[str] | None:
+    """Lignes situées entre le titre « Résumé » et « Mots-clés » (ou la fin de page) ; None si pas de titre."""
+    for i, ligne in enumerate(lignes):
+        if _est_titre_resume(ligne):
+            corps = []
+            for suivante in lignes[i + 1 :]:
+                if _est_fin_resume(suivante):
+                    break
+                if suivante.strip():
+                    corps.append(suivante)
+            return corps
+    return None
+
+
+def _valeur(champ: str, brut: str) -> str | list[str]:
+    if champ == "theme":
+        return normaliser_theme(brut)
+    if champ in ("auteurs", "encadrants"):
+        return normaliser_personnes(brut)
+    return normaliser_annee(brut)
+
+
+def _champs_vides() -> dict[str, dict[str, Any]]:
+    return {
+        "theme": {"valeur": "", "brut": "", "confiance": None},
+        "auteurs": {"valeur": [], "brut": "", "confiance": None},
+        "encadrants": {"valeur": [], "brut": "", "confiance": None},
+        "annee": {"valeur": "", "brut": "", "confiance": None},
+        "resume": {"valeur": "", "brut": "", "confiance": None},
+    }
+
+
+def extraire_natif(chemin_pdf: Path, zones: list[dict[str, Any]], p: ParametresExtraction) -> dict[str, dict[str, Any]]:
+    champs = _champs_vides()
+    echelle = 72 / p.dpi_rendu
+    with pdfplumber.open(chemin_pdf) as pdf:
+        couverture = pdf.pages[0]
+        marge = p.marge_crop * float(couverture.height)
+        for zone in zones:
+            champ = CHAMP_PAR_ZONE.get(nom_canonique(str(zone["classe"])).upper())
+            if champ is None:
+                continue  # classe hors contrat : zone ignorée
+            boite = (
+                max(0.0, zone["x0"] * echelle - marge),
+                max(0.0, zone["y0"] * echelle - marge),
+                min(float(couverture.width), zone["x1"] * echelle + marge),
+                min(float(couverture.height), zone["y1"] * echelle + marge),
+            )
+            brut = couverture.within_bbox(boite).extract_text() or ""
+            champs[champ] = {"valeur": _valeur(champ, brut), "brut": brut, "confiance": 1.0}
+        for page in pdf.pages[1 : p.pages_max_resume]:
+            lignes = (page.extract_text() or "").splitlines()
+            corps = paragraphe_resume(lignes)
+            if corps is not None:
+                champs["resume"] = {"valeur": normaliser_resume(corps), "brut": "\n".join(corps), "confiance": 1.0}
+                break
+    return champs
+
+
+def extraire_ocr(
+    chemin_pdf: Path, zones: list[dict[str, Any]], moteur: MoteurOCR, p: ParametresExtraction, rotations: list[int] | None = None
+) -> dict[str, dict[str, Any]]:
+    """``rotations`` : rotation horaire déjà appliquée à chaque page lue par le pipeline (règle 10), reportée ici
+    pour que les boîtes, exprimées sur la page remise à l'endroit, tombent sur le bon texte."""
+    champs = _champs_vides()
+    pretraiter = VARIANTES[p.variante_pretraitement]
+    rotations = rotations or []
+    pages = [
+        np.asarray(tourner(image, rotations[i]) if i < len(rotations) and rotations[i] else image)
+        for i, image in enumerate(rendre_pages(chemin_pdf, p.dpi_ocr, p.pages_max_resume))
+    ]
+    couverture = pages[0]
+    hauteur, largeur = couverture.shape
+    echelle = p.dpi_ocr / p.dpi_rendu
+    marge = p.marge_crop * hauteur
+    for zone in zones:
+        champ = CHAMP_PAR_ZONE.get(nom_canonique(str(zone["classe"])).upper())
+        if champ is None:
+            continue  # classe hors contrat : zone ignorée
+        y0 = int(max(0, zone["y0"] * echelle - marge))
+        y1 = int(min(hauteur, zone["y1"] * echelle + marge))
+        x0 = int(max(0, zone["x0"] * echelle - marge))
+        x1 = int(min(largeur, zone["x1"] * echelle + marge))
+        if x1 - x0 < 5 or y1 - y0 < 5:
+            continue
+        resultat = moteur.reconnaitre(pretraiter(np.ascontiguousarray(couverture[y0:y1, x0:x1])))
+        champs[champ] = {"valeur": _valeur(champ, resultat.texte), "brut": resultat.texte, "confiance": resultat.confiance_moyenne}
+    for page in pages[1:]:
+        bande = page[: int(BANDE_TITRE * page.shape[0])]
+        if not any(_est_titre_resume(ligne.texte) for ligne in moteur.reconnaitre(pretraiter(bande)).lignes):
+            continue
+        resultat = moteur.reconnaitre(pretraiter(page))
+        corps = paragraphe_resume([ligne.texte for ligne in resultat.lignes])
+        if corps is not None:
+            champs["resume"] = {"valeur": normaliser_resume(corps), "brut": "\n".join(corps), "confiance": resultat.confiance_moyenne}
+            break
+    return champs
+
+
+def extraire_document(
+    document: dict[str, Any],
+    racine: Path,
+    zones: list[dict[str, Any]],
+    moteur: MoteurOCR,
+    p: ParametresExtraction,
+    rotations: list[int] | None = None,
+) -> dict[str, Any]:
+    """Entrée extraction.json d'un document ; mesure le temps CPU et le temps écoulé."""
+    debut_cpu, debut = temps_cpu(), time.perf_counter()
+    chemin = racine / document["fichier"]
+    if document["type_pdf"] == "numerique":
+        champs, source = extraire_natif(chemin, zones, p), "natif"
+    else:
+        champs, source = extraire_ocr(chemin, zones, moteur, p, rotations), f"ocr_{moteur.nom}"
+    return {
+        "doc_id": document["doc_id"],
+        "source": source,
+        "nb_pages": document["nb_pages"],
+        "temps_cpu_s": round(temps_cpu() - debut_cpu, 3),
+        "temps_ecoule_s": round(time.perf_counter() - debut, 3),
+        "champs": champs,
+    }

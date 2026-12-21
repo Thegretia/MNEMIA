@@ -1,0 +1,16 @@
+# Artefacts attendus pour la livraison de l'axe 1 (un chemin relatif à ai-service/axe1 par ligne).
+# Les lignes qui commencent par # sont ignorées.
+resultats/1_2_classification/predictions_validation_regle.json
+resultats/1_2_classification/score_texte_validation_v0.6.0.json
+resultats/1_2_classification/fusion_calibree.json
+resultats/1_2_classification/rapport_classification.json
+resultats/1_3_detection/predictions_validation_heuristique.json
+resultats/1_3_detection/predictions_validation_yolov8n_graine_11.json
+resultats/1_3_detection/comparaison_detecteurs.json
+resultats/1_4_extraction/extraction_validation.json
+resultats/1_4_extraction/comparaison_moteurs.json
+resultats/recette/mesure_o5_validation.json
+resultats/version_v0.5.0.json
+# Pas encore dans le dépôt : ils doivent apparaître comme manquants tant qu'ils n'existent pas.
+resultats/catalogue.csv
+resultats/documents.json

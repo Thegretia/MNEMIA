@@ -1,0 +1,66 @@
+{
+  "livrable": "Rapport d'exactitude O3",
+  "responsable": "EVENGUE Philomene",
+  "target_exact_accuracy": 0.55,
+  "target_reached": true,
+  "documents": {
+    "total_compared": 45,
+    "missing_in_predictions": [],
+    "extra_in_predictions": []
+  },
+  "overall": {
+    "fields_evaluated": 225,
+    "exact_matches": 214,
+    "total_errors": 11,
+    "exact_accuracy": 0.9511
+  },
+  "errors_by_category": {
+    "FORMAT_OU_CASSE": 2,
+    "MANQUANT": 2,
+    "TRONCATURE_OU_BRUIT_OCR": 5,
+    "VALEUR_INCORRECTE": 2
+  },
+  "per_field": {
+    "theme": {
+      "evaluated": 45,
+      "exact_matches": 42,
+      "exact_accuracy": 0.9333,
+      "errors_by_category": {
+        "FORMAT_OU_CASSE": 2,
+        "VALEUR_INCORRECTE": 1
+      }
+    },
+    "auteurs": {
+      "evaluated": 45,
+      "exact_matches": 44,
+      "exact_accuracy": 0.9778,
+      "errors_by_category": {
+        "VALEUR_INCORRECTE": 1
+      }
+    },
+    "encadrants": {
+      "evaluated": 45,
+      "exact_matches": 43,
+      "exact_accuracy": 0.9556,
+      "errors_by_category": {
+        "TRONCATURE_OU_BRUIT_OCR": 2
+      }
+    },
+    "annee": {
+      "evaluated": 45,
+      "exact_matches": 43,
+      "exact_accuracy": 0.9556,
+      "errors_by_category": {
+        "MANQUANT": 2
+      }
+    },
+    "resume": {
+      "evaluated": 45,
+      "exact_matches": 42,
+      "exact_accuracy": 0.9333,
+      "errors_by_category": {
+        "TRONCATURE_OU_BRUIT_OCR": 3
+      }
+    }
+  }
+}

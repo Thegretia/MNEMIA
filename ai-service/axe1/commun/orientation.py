@@ -1,0 +1,68 @@
+"""Orientation d'une page scannée ou photographiée : détection par Tesseract (OSD) et rotation.
+
+Une page tournée de 90, 180 ou 270 degrés rend l'OCR et la détection des zones
+inopérants. Tesseract estime l'orientation du texte (mode ``--psm 0``, modèle
+``osd``) et renvoie l'angle de rotation qui remet la page à l'endroit, avec une
+confiance. La page n'est tournée que si la confiance atteint un seuil : une
+estimation faible laisse la page telle quelle plutôt que de la retourner à tort.
+
+La détection d'orientation est désactivée dans la version figée v0.5.0
+(``extraction.orientation.active`` dans ``configs/axe1.yaml``) ; son activation
+suit la règle de décision écrite dans ``docs/regles_decision.md`` (section 10).
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+import pytesseract
+from PIL import Image
+
+ANGLES_VALIDES = (0, 90, 180, 270)
+_RE_ROTATION = re.compile(r"Rotate:\s*(\d+)")
+_RE_CONFIANCE = re.compile(r"Orientation confidence:\s*([0-9.]+)")
+
+
+@dataclass(frozen=True)
+class Orientation:
+    """``rotation`` : angle (degrés, sens horaire) à appliquer pour remettre la page à l'endroit."""
+
+    rotation: int
+    confiance: float
+
+
+def lire_sortie_osd(sortie: str) -> Orientation:
+    """Analyse la sortie texte de ``pytesseract.image_to_osd``."""
+    rotation = _RE_ROTATION.search(sortie)
+    confiance = _RE_CONFIANCE.search(sortie)
+    if rotation is None or confiance is None:
+        raise ValueError("sortie OSD sans angle ni confiance")
+    angle = int(rotation.group(1)) % 360
+    if angle not in ANGLES_VALIDES:
+        raise ValueError(f"angle OSD inattendu : {angle}")
+    return Orientation(angle, float(confiance.group(1)))
+
+
+def estimer_orientation(image: Image.Image) -> Orientation | None:
+    """Orientation estimée, ou None quand Tesseract ne trouve pas assez de texte pour conclure."""
+    try:
+        sortie = pytesseract.image_to_osd(image.convert("L"), config="--psm 0 -c min_characters_to_try=10")
+    except pytesseract.TesseractError:
+        return None
+    return lire_sortie_osd(sortie)
+
+
+def tourner(image: Image.Image, rotation: int) -> Image.Image:
+    """Applique la rotation horaire indiquée par l'OSD ; PIL tourne dans le sens trigonométrique."""
+    if rotation % 360 == 0:
+        return image
+    return image.rotate(-rotation, expand=True)
+
+
+def remettre_a_l_endroit(image: Image.Image, confiance_min: float) -> tuple[Image.Image, int]:
+    """Page remise à l'endroit et rotation appliquée (0 si l'estimation est absente ou trop peu sûre)."""
+    orientation = estimer_orientation(image)
+    if orientation is None or orientation.confiance < confiance_min or orientation.rotation == 0:
+        return image, 0
+    return tourner(image, orientation.rotation), orientation.rotation

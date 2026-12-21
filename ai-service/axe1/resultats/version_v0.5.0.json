@@ -1,0 +1,14 @@
+{
+  "detection": {
+    "methode": "heuristique"
+  },
+  "extraction": {
+    "moteur": "tesseract",
+    "marge": 0.005,
+    "pretraitement": "fond"
+  },
+  "classification": {
+    "texte": "tfidf_lr",
+    "image": "pixels_lr"
+  }
+}

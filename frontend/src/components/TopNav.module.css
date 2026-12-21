@@ -1,0 +1,62 @@
+.shell { min-height: 100vh; padding-bottom: 0; color: var(--green); }
+.header { position: sticky; top: 0; z-index: 40; padding: 14px clamp(16px, 3vw, 38px); background: var(--bg); }
+.barre { min-height: 62px; max-width: 1390px; margin: 0 auto; padding: 7px 12px 7px 18px; display: grid; grid-template-columns: minmax(100px,1fr) auto minmax(120px,1fr); align-items: center; gap: 20px; border: 1px solid rgba(255,255,255,.12); border-radius: 17px; background: var(--green); color: #fff; box-shadow: 0 8px 24px rgba(25, 48, 43, .14); }
+.marque { grid-column: 1; grid-row: 1; justify-self: start; display: inline-flex; align-items: center; gap: 9px; flex: none; color: #fff; text-decoration: none; font-size: 15px; font-weight: 800; letter-spacing: .075em; }
+.logo { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 8px; background: #fff; }
+.logo img { display: block; width: 25px; height: 25px; object-fit: contain; }
+.navigation { grid-column: 2; grid-row: 1; display: flex; align-items: stretch; justify-content: center; gap: clamp(5px, 1.15vw, 17px); min-width: 0; height: 46px; }
+.lien, .summary { position: relative; min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 7px; border: 0; border-radius: 8px; background: transparent; color: rgba(255,255,255,.8); text-decoration: none; white-space: nowrap; font-size: 13px; font-weight: 600; cursor: pointer; }
+.lien:hover, .summary:hover { background: rgba(255,255,255,.08); color: #fff; }
+.actif { color: #fff; }
+.actif::after { position: absolute; right: 7px; bottom: 3px; left: 7px; height: 2px; border-radius: 2px; background: var(--accent); content: ""; }
+.menu { position: relative; display: flex; align-items: center; }
+.summary { list-style: none; }
+.summary::-webkit-details-marker, .compteSummary::-webkit-details-marker { display: none; }
+.summary::marker, .compteSummary::marker { content: ""; }
+.menu[open] > .summary { color: #fff; background: rgba(255,255,255,.09); }
+.dropdown { position: absolute; top: calc(100% + 5px); left: 0; z-index: 60; min-width: 208px; display: grid; gap: 3px; padding: 7px; border: 1px solid var(--border-soft); border-radius: 12px; background: var(--card); color: var(--green); box-shadow: 0 16px 40px rgba(22, 43, 38, .18); }
+.dropdown::before { position: absolute; top: -7px; right: 0; left: 0; height: 8px; content: ""; }
+.menu[open] > .dropdown { animation: menu-apparait .14s ease-out both; }
+@keyframes menu-apparait { from { opacity: .75; transform: translateY(-3px); } to { opacity: 1; transform: translateY(0); } }
+.dropdown .lien, .actionMenu { justify-content: flex-start; min-height: 39px; padding: 0 11px; color: var(--green); font-size: 13px; }
+.dropdown .lien:hover, .actionMenu:hover { background: var(--sage); color: var(--green); }
+.dropdown .actif::after { display: none; }
+.dropdownEnd { right: 0; left: auto; }
+.actions { grid-column: 3; grid-row: 1; justify-self: end; display: flex; align-items: center; gap: 7px; flex: none; }
+.iconeAction { position: relative; width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.12); border-radius: 11px; background: rgba(255,255,255,.07); color: #fff; text-decoration: none; cursor: pointer; }
+.iconeAction:hover { background: rgba(255,255,255,.15); }
+.point { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border: 1px solid var(--green); border-radius: 50%; background: var(--accent); }
+.compte { display: block; }
+.compteSummary { display: flex; align-items: center; gap: 5px; list-style: none; cursor: pointer; color: #fff; }
+.avatar { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--accent); color: var(--green); font-size: 12px; font-weight: 800; }
+.identite { display: grid; gap: 2px; padding: 8px 10px 10px; border-bottom: 1px solid var(--border-soft); margin-bottom: 3px; }
+.identite strong { font-size: 13px; }
+.identite span { color: var(--muted); font-size: 11px; text-transform: capitalize; }
+.actionMenu { display: inline-flex; align-items: center; gap: 9px; border: 0; border-radius: 8px; background: transparent; text-align: left; cursor: pointer; }
+.main { width: 100%; max-width: 1480px; margin: 0 auto; padding: 10px clamp(16px, 2.4vw, 34px) 42px; }
+.mobileNav { display: none; }
+.mobileLink { position: relative; min-width: 0; min-height: 52px; display: grid; align-content: center; justify-items: center; gap: 3px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); text-decoration: none; font-size: 10.5px; font-weight: 650; cursor: pointer; }
+.mobileActive { color: var(--green); background: var(--sage); }
+.mobileBadge { position: absolute; top: 2px; right: calc(50% - 22px); min-width: 17px; height: 17px; padding: 0 4px; display: grid; place-items: center; border-radius: 10px; background: var(--accent); color: var(--green); font-size: 10px; font-weight: 800; }
+.fermerTiroir { position: fixed; z-index: 52; top: 14px; left: 262px; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--green); color: #fff; font-size: 26px; cursor: pointer; }
+@media (max-width: 900px) {
+  .barre { gap: 14px; }
+  .navigation { gap: 6px; }
+  .lien, .summary { padding: 0 6px; font-size: 12px; }
+}
+@media (max-width: 760px) {
+  .shell { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .header { padding: 8px 10px; }
+  .barre { min-height: 54px; grid-template-columns: minmax(0,1fr) auto; gap: 8px; padding: 6px 9px 6px 12px; border-radius: 13px; }
+  .navigation { display: none; }
+  .marque { grid-column: 1; font-size: 13px; }
+  .actions { grid-column: 2; }
+  .logo { width: 28px; height: 28px; }
+  .logo img { width: 22px; height: 22px; }
+  .iconeAction { width: 34px; height: 34px; }
+  .main { padding: 8px 0 26px; }
+  .mobileNav { position: fixed; right: 0; bottom: 0; left: 0; z-index: 45; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 2px; padding: 5px 8px calc(5px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border-soft); background: var(--card); box-shadow: 0 -6px 20px rgba(27,51,46,.07); }
+  .mobileLink { min-height: 50px; }
+  .fermerTiroir { left: min(262px, calc(100vw - 55px)); }
+}
+@media (prefers-reduced-motion: reduce) { .header { scroll-behavior: auto; } .menu[open] > .dropdown { animation: none; } }

@@ -106,6 +106,7 @@ export default function Backups() {
 
   return (
     <AppShell title="Sauvegardes">
+      <div className="backups-page">
       <p className="page-eyebrow">Administration</p>
       <h2 className="page-title">Sauvegardes et restauration</h2>
       <p className="page-lead">Sauvegardez la base de données et les fichiers, ou restaurez une sauvegarde précédente.</p>
@@ -181,6 +182,7 @@ export default function Backups() {
       {target && (
         <RestoreDialog backup={target} busy={restoring} error={restoreError} onCancel={closeDialog} onConfirm={confirmRestore} />
       )}
+      </div>
     </AppShell>
   );
 }

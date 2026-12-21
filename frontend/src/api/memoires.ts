@@ -1,4 +1,4 @@
-import { api, ApiError } from "./client";
+import { api, ApiError, demoMode, tokenStore, type ApiDetail } from "./client";
 
 /**
  * Service des interfaces 15 « Revue de fiche » et 16 « Modification d'un mémoire »
@@ -118,11 +118,13 @@ export type MemoiresService = {
   modifierAcces: (id: string, acces: AccesMemoire) => Promise<Memoire>;
   changerStatut: (id: string, action: ActionStatut) => Promise<Memoire>;
   rechercherParPage: (page: File) => Promise<ResultatRecherchePage>;
+  telechargerPdf: (id: string) => Promise<Blob>;
 };
 
 export const NOT_IMPLEMENTED = "not_implemented";
 
 export function isMemoiresServerReady(): boolean {
+  if (demoMode) return true;
   const raw = (import.meta.env.VITE_API_ACTIVE as string | undefined) ?? "";
   return MEMOIRES_SERVER_READY || raw.split(",").map((s) => s.trim()).includes("memoires");
 }
@@ -175,4 +177,31 @@ export const memoiresApi: MemoiresService = {
   modifierAcces: (id, acces) => guarded(() => api<Memoire>(MEMOIRES_ENDPOINTS.acces(id), { method: "PUT", json: acces })),
   changerStatut: (id, action) => guarded(() => api<Memoire>(MEMOIRES_ENDPOINTS.statut(id, action), { method: "POST" })),
   rechercherParPage: (page) => guarded(() => api<ResultatRecherchePage>(MEMOIRES_ENDPOINTS.recherchePage, { method: "POST", body: formulaire({ page }) })),
+  telechargerPdf: (id) => guarded(async () => {
+    if (demoMode) return new Blob(["%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj\n4 0 obj<</Length 66>>stream\nBT /F1 18 Tf 72 720 Td (MNEMIA - Document de demonstration) Tj ET\nendstream endobj\n5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF"], { type: "application/pdf" });
+    const headers = new Headers();
+    const token = import.meta.env.VITE_AUTH_V1 === "true" ? null : tokenStore.get();
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+    const response = await fetch(`/api${MEMOIRES_ENDPOINTS.pdf(id)}`, {
+      headers,
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      let detail: ApiDetail | null = null;
+      try {
+        const body = await response.json() as { detail?: ApiDetail };
+        detail = body.detail ?? null;
+      } catch { /* La réponse peut être vide ou non JSON. */ }
+      throw new ApiError(response.status, detail ?? {
+        code: "http_error",
+        message: response.status === 404 ? "Document introuvable." : "Le document PDF n'a pas pu être chargé.",
+      });
+    }
+    const type = response.headers.get("content-type") ?? "";
+    if (!type.includes("application/pdf")) {
+      throw new ApiError(502, { code: "invalid_document", message: "Le serveur n'a pas renvoyé un document PDF valide." });
+    }
+    return response.blob();
+  }),
 };

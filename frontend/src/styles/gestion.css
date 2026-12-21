@@ -10,7 +10,7 @@
 }
 
 .eyebrow { font-size: 0.85rem; color: var(--couleur-muet); margin: 0; }
-.titre-page { font-size: 1.5rem; margin: 2px 0 0; }
+.titre-page { font-size: clamp(30px, 2.6vw, 34px); line-height: 1.16; letter-spacing: -0.025em; margin: 2px 0 0; }
 .chapo { color: var(--couleur-muet); margin: 10px 0 0; max-width: 60ch; }
 .actions-page { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
 

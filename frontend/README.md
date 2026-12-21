@@ -10,6 +10,17 @@ npm ci
 npm run dev
 ```
 
+### Mode démonstration frontend (sans backend)
+
+Pour parcourir les pages et corriger l'interface sans serveur API, lancer :
+
+```bash
+cd frontend
+npm run dev:demo
+```
+
+Ouvrir `http://localhost:5173`. Utiliser l'un des comptes suivants avec le mot de passe commun `mnemia-demo` : `admin@mnemia.local`, `personnel@mnemia.local`, `enseignant@mnemia.local` ou `etudiant@mnemia.local`. Ce mode est réservé au serveur de développement Vite ; les réponses et actions sont fictives et ne sont pas enregistrées dans le backend.
+
 `npm run build` produit la version finale dans `dist/` ; `npm run lint` vérifie le code.
 
 ## Où mettre ses fichiers
@@ -31,14 +42,19 @@ frontend/
     └── styles/          # couleurs de la charte et styles globaux
 ```
 
-| Tâche | Écran | Fichier | Adresse | État |
-|---|---|---|---|---|
-| 1 | Connexion | `pages/Login.tsx` | `/connexion` | livré |
-| 2 | Inscription, lien envoyé | `pages/Register.tsx`, `RegisterSent.tsx` | `/inscription` | livré |
-| 3 | Confirmation, compte en attente, compte bloqué | `ConfirmEmail.tsx`, `AccountPending.tsx`, `AccountLocked.tsx` | `/confirmation`, `/compte-en-attente`, `/compte-bloque` | livré |
-| 4 | Mot de passe oublié | `pages/Placeholders.tsx` | `/mot-de-passe-oublie` | à faire |
-| 5 | Cadre de navigation | `components/AppShell.tsx` | tous les écrans connectés | livré |
-| 6 à 21 | Catalogue, fiche, lecteur, import, revue, etc. | emplacements réservés dans `App.tsx` | voir `App.tsx` | à faire |
+| Interface | Adresse | État frontend |
+|---|---|---|
+| Accueil, connexion, inscription et récupération du compte | `/`, `/connexion`, `/inscription`, `/confirmation`, `/forgot-password`, `/reset-password` | interfaces codées |
+| Catalogue (recherche par mots ou par page) et fiche mémoire | `/catalogue`, `/memoires/:id` | interfaces codées ; les deux modes de recherche sont regroupés dans le catalogue |
+| Lecteur PDF | `/memoires/:id/lecture` | interface codée ; route PDF serveur à connecter |
+| Import, revue et gestion des mémoires | `/import`, `/revue/:id`, `/memoires` | interfaces codées ; dépendantes des routes métier |
+| Modification d'un mémoire | `/memoires/:id/modification` | interface codée ; API mémoire désactivée par défaut |
+| Profil et encadrements | `/profil`, `/encadrements` | interfaces codées ; plusieurs fonctions serveur restent indisponibles |
+| Statistiques | `/statistiques` | interface codée ; exemples fictifs en développement, API à connecter |
+| Comptes et rôles | `/comptes` | interface codée ; exemples fictifs en développement, API à connecter |
+| Administration, références, journal et sauvegardes | `/administration`, `/references`, `/journal`, `/sauvegardes` | interfaces codées ; administration v1 requise |
+
+En développement, le catalogue, les statistiques et les comptes montrent un aperçu explicitement signalé comme fictif. La recherche par page est accessible dans le catalogue, sous l'onglet « À partir d'une page ». L'ancienne adresse `/recherche-par-page` redirige vers cet onglet. En production, ces écrans n'affichent pas de données inventées.
 
 Les noms de fichiers de pages sont en anglais (livraison de Teuda) ; un écran à venir peut avoir son propre dossier `pages/<Ecran>/`.
 

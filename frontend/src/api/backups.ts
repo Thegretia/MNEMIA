@@ -1,4 +1,4 @@
-import { api, ApiError } from "./client";
+import { api, ApiError, demoMode } from "./client";
 
 /**
  * Service de l'interface 21 « Sauvegardes et restauration » (administrateur seulement).
@@ -46,6 +46,7 @@ export const BACKUP_ENDPOINTS = {
 export const NOT_IMPLEMENTED = "not_implemented";
 
 export function isBackupsServerReady(): boolean {
+  if (demoMode) return true;
   const raw = (import.meta.env.VITE_API_ACTIVE as string | undefined) ?? "";
   return BACKUPS_SERVER_READY || raw.split(",").map((s) => s.trim()).includes("backups");
 }

@@ -1,4 +1,4 @@
-import { ApiError } from "./client";
+import { ApiError, demoMode } from "./client";
 
 /**
  * Disponibilité des fonctions côté serveur (interfaces 11 et 12).
@@ -32,6 +32,7 @@ function activeFromEnv(): string[] {
 }
 
 export function isServerFeatureAvailable(feature: ServerFeature): boolean {
+  if (demoMode) return true;
   return serverFeatures[feature] || activeFromEnv().includes(feature);
 }
 

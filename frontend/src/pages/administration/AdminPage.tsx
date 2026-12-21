@@ -1,5 +1,6 @@
 import { type ReactNode } from "react";
 import { cookieSession } from "../../api/v1";
+import { demoMode } from "../../api/client";
 import { AppShell } from "../../components/AppShell";
 import { RequireAuth, RequireRole } from "../../components/Guards";
 import "./admin.css";
@@ -23,7 +24,7 @@ export function AdminPage({
               <h2>{title}</h2>
               <p>{description}</p>
             </header>
-            {cookieSession ? (
+            {cookieSession || demoMode ? (
               children
             ) : (
               <p role="alert">La session administrateur v1 est indisponible dans cette configuration.</p>

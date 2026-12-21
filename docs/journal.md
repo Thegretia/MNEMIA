@@ -48,3 +48,17 @@ La spécification fixe des listes ; ces ajouts en sont des déclinaisons minimes
 | P2 | Une fiche publiée a toujours un thème : contrôle à l'approbation et contrainte en base | à valider |
 | P3 | Une seule normalisation des noms, celle de la recherche. « Jean-Paul » était enregistré `jean-paul` mais recherché `jean paul`. La migration corrige les noms existants | à valider |
 | P4 | Deux homonymes parfaits partagent la même personne : le nom est la seule information lue sur la page de garde | à valider |
+
+## 2026-12-21 : intégration du frontend (axe 3) et du backend (axe 2)
+
+- Le backend officiel est celui de l'axe 2 (`backend/api`, préfixe `/api/v1`, session par cookie et jeton CSRF). Le premier backend de démonstration (`backend/app`, `/api/auth`) est retiré : plus aucun écran ne l'appelait. Il reste dans l'historique Git (commit 50a1877).
+- Les appels du frontend passent tous par `frontend/src/api` et `frontend/src/services`, qui traduisent les noms du backend (`authors`, `year`…) vers ceux des écrans.
+- Encore sans route backend : sauvegardes et restauration (tâche 21), image de la page de garde et zones lues pendant la revue.
+
+## 2026-12-15 : fusion du travail de Teuda (tâches 1 et 2) dans main
+
+- Backend FastAPI de Teuda placé dans `backend/app` (tests : `backend/tests`, 7 tests verts). Les dossiers `api/`, `db/`, `domain/`, `services/` de main restent vides, en attente d'une décision d'équipe.
+- Frontend TypeScript de Teuda remplace les pages JSX vides de main ; versions de main conservées (React 19, Router 7, Vite 8, oxlint) avec ajout de TypeScript. `npm run build` et `tsc --noEmit` passent.
+- Charte appliquée : couleurs via `src/styles/tokens.css` (#24423B, #E5A17E), police Manrope, icônes PWA officielles de main.
+- Routes de main sans écran livré conservées comme emplacements réservés (fiche, lecteur, import, revue, modification, administration).
+- **Décision à prendre** : Flask (README et `requirements.txt` de main) ou FastAPI (livré par Teuda).

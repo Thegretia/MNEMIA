@@ -1,0 +1,53 @@
+/*
+ * Interface 21 « Sauvegardes et restauration ».
+ * Réutilise tokens.css / app.css (charte #24423B, #E5A17E, #F8FAF9, #FFFFFF, bordures #CBD5E1 / #E2E8F0, Manrope)
+ * et les classes partagées (.card, .btn, .alert, .pill, .empty, .skeleton, .icon-tile).
+ * Importé par la page : aucune modification des styles globaux.
+ */
+.backups-stack { display: grid; gap: 18px; margin-top: 20px; }
+.backups-card { display: grid; gap: 14px; padding: 24px; }
+.backups-card + .backups-card { margin-top: 0; }
+.backups-card__head { display: flex; gap: 14px; align-items: flex-start; }
+.backups-tile { width: 48px; height: 48px; margin: 0; flex: none; border-radius: var(--rayon); color: var(--green); }
+.backups-sec { font-size: 18px; font-weight: 800; color: var(--green); }
+.backups-lead { margin-top: 4px; }
+.backups-actions { display: flex; justify-content: flex-end; }
+.backups-btn { min-width: 210px; }
+.backups-list-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.backups-skeleton { height: 160px; }
+.backups-empty { padding: 20px; border: 1px dashed var(--couleur-bordure); border-radius: var(--rayon); text-align: center; color: var(--muted); }
+
+.backups-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.backup { border: 1px solid var(--couleur-bordure-douce); border-radius: var(--rayon); padding: 14px 16px; display: grid; gap: 6px; background: var(--couleur-surface); }
+.backup__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.backup__date { font-size: 15.5px; font-weight: 700; color: var(--green); }
+.backup__meta { font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; }
+.backup__error { font-size: 13.5px; color: var(--danger); }
+.backup__actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+.backup__restore { border-color: var(--danger-border); color: var(--danger); }
+.backup__restore:disabled { border-color: var(--couleur-bordure); color: var(--muted-2); cursor: not-allowed; }
+
+/* ---------- Fenêtre de confirmation (même esprit que « Refuser la fiche ») ---------- */
+.restore-back {
+  position: fixed; inset: 0; z-index: 60; background: rgba(36, 66, 59, 0.55);
+  display: grid; place-items: center; padding: 16px;
+}
+.restore-dialog {
+  width: min(480px, 100%); max-height: calc(100vh - 32px); overflow-y: auto;
+  background: var(--couleur-surface); border-radius: var(--rayon); padding: 22px 20px;
+  box-shadow: 0 18px 40px rgba(16, 32, 28, 0.25); display: grid; gap: 12px;
+}
+.restore-dialog__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.restore-dialog__head h3 { font-size: 20px; font-weight: 800; color: var(--green); }
+.restore-dialog__close { background: none; border: 0; padding: 4px; color: var(--muted); cursor: pointer; border-radius: var(--rayon); }
+.restore-dialog__date { font-size: 14px; color: var(--muted); margin-top: -6px; }
+.restore-dialog__warn { border-radius: var(--rayon); }
+.restore-dialog__form { display: grid; gap: 14px; margin-top: 4px; }
+.restore-dialog__check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; cursor: pointer; }
+.restore-dialog__check input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--green); flex: none; }
+.restore-dialog__actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+
+@media (max-width: 420px) {
+  .backups-actions .btn, .restore-dialog__actions .btn { width: 100%; }
+  .restore-dialog__actions { flex-direction: column-reverse; }
+}

@@ -1,0 +1,766 @@
+/* Page d'accueil publique (pages/Landing.tsx).
+   Couleurs de tokens.css uniquement ; nuances obtenues par color-mix.
+   Toutes les classes commencent par "landing" pour ne pas toucher au reste de l'application. */
+
+.landing {
+  --landing-texte-secondaire: color-mix(in srgb, var(--couleur-primaire) 80%, white);
+  --landing-accent-doux: color-mix(in srgb, var(--couleur-accent) 22%, var(--couleur-surface));
+  --landing-ombre: 0 1px 2px color-mix(in srgb, var(--couleur-primaire) 6%, transparent),
+    0 12px 32px color-mix(in srgb, var(--couleur-primaire) 8%, transparent);
+  --landing-courbe: cubic-bezier(0.22, 1, 0.36, 1);
+
+  min-height: 100vh;
+  background: var(--couleur-fond);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-x: clip;
+}
+
+.landing__wait {
+  min-height: 100vh;
+  background: var(--couleur-fond);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing) {
+    scroll-behavior: smooth;
+  }
+}
+
+.landing h2 {
+  font-size: clamp(1.75rem, 3.5vw, 2.375rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.landing h3 {
+  font-weight: 600;
+}
+
+/* ---------- Barre de progression (navigateurs compatibles) ---------- */
+
+.landing__progress {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .landing__progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 10;
+    display: block;
+    height: 3px;
+    background: var(--couleur-accent);
+    transform-origin: 0 50%;
+    animation: landing-progression linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+/* ---------- En-tête central ---------- */
+
+.landing__hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: 72px 20px 112px;
+  overflow: hidden;
+  text-align: center;
+}
+
+/* Trame de points et halo chaud, volontairement très discrets. */
+.landing__hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--couleur-primaire) 8%, transparent) 1px,
+    transparent 1.6px
+  );
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse at center, black 10%, transparent 60%);
+}
+
+.landing__hero::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: min(640px, 120vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--couleur-accent) 12%, transparent),
+    transparent 65%
+  );
+  translate: -50% -58%;
+  animation: landing-respiration 10s ease-in-out infinite;
+}
+
+.landing__hero-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  max-width: 40rem;
+}
+
+.landing__brand {
+  animation: landing-entree-logo 1.1s var(--landing-courbe) both;
+}
+
+.landing__logo {
+  display: block;
+  width: clamp(210px, 42vw, 340px);
+  height: auto;
+}
+
+.landing__slogan {
+  font-size: clamp(1.125rem, 2.4vw, 1.375rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.landing__sep {
+  margin: 0 0.35em;
+  color: var(--couleur-accent);
+}
+
+.landing__lead {
+  max-width: 32rem;
+  color: var(--landing-texte-secondaire);
+  font-size: 1.0625rem;
+}
+
+.landing__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* Sur téléphone, les deux boutons prennent la même largeur. */
+@media (max-width: 480px) {
+  .landing__actions {
+    flex-direction: column;
+    width: 100%;
+    max-width: 320px;
+  }
+}
+
+.landing__enter {
+  animation: landing-entree 0.9s var(--landing-courbe) both;
+  animation-delay: calc(var(--rang, 0) * 120ms + 250ms);
+}
+
+.landing__discover {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: var(--rayon);
+  color: var(--landing-texte-secondaire);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  translate: -50% 0;
+  animation: landing-entree 0.9s var(--landing-courbe) 1s both;
+}
+
+.landing__discover svg {
+  animation: landing-flotter 2.4s ease-in-out infinite;
+}
+
+.landing__discover:hover {
+  color: var(--couleur-primaire);
+}
+
+/* L'en-tête s'efface doucement quand on le quitte (navigateurs compatibles). */
+@supports (animation-timeline: view()) {
+  .landing__hero-content {
+    animation: landing-sortie linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 90%;
+  }
+}
+
+/* ---------- Choix de la langue ---------- */
+
+.landing__langs {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 2;
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--couleur-bordure-douce);
+  border-radius: var(--rayon);
+  background: var(--couleur-surface);
+  animation: landing-entree 0.9s var(--landing-courbe) 0.2s both;
+}
+
+.landing__lang {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: calc(var(--rayon) - 2px);
+  background: transparent;
+  color: var(--landing-texte-secondaire);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.landing__lang:hover {
+  color: var(--couleur-primaire);
+}
+
+.landing__lang[aria-pressed="true"] {
+  background: var(--couleur-primaire);
+  color: var(--couleur-surface);
+}
+
+/* ---------- Boutons (survol discret : ombre légère, sans mouvement) ---------- */
+
+.landing__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1.5px solid transparent;
+  border-radius: var(--rayon);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    box-shadow 200ms ease,
+    background-color 200ms ease;
+}
+
+.landing__btn:hover {
+  box-shadow: var(--landing-ombre);
+}
+
+/* Texte en Encre forestière sur Argile solaire, comme le demande la charte. */
+.landing__btn--primary {
+  background: var(--couleur-accent);
+  color: var(--couleur-primaire);
+}
+
+.landing__btn--outline {
+  border-color: var(--couleur-primaire);
+  background: var(--couleur-surface);
+  color: var(--couleur-primaire);
+}
+
+.landing__btn--outline:hover {
+  background: var(--landing-accent-doux);
+}
+
+/* ---------- Installation de l'application ---------- */
+
+.landing__install {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.landing__install-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--rayon);
+  background: transparent;
+  color: var(--couleur-primaire);
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--couleur-primaire) 30%, transparent);
+  text-underline-offset: 4px;
+  transition:
+    background-color 200ms ease,
+    text-decoration-color 200ms ease;
+}
+
+.landing__install-btn:hover {
+  background: color-mix(in srgb, var(--couleur-accent) 18%, transparent);
+  text-decoration-color: var(--couleur-primaire);
+}
+
+.landing__install-help {
+  max-width: 22rem;
+  padding: 10px 14px;
+  border: 1px solid var(--couleur-bordure-douce);
+  border-radius: var(--rayon);
+  background: var(--couleur-surface);
+  font-size: 0.925rem;
+}
+
+.landing__inline-icon {
+  vertical-align: -3px;
+}
+
+/* ---------- Sections ---------- */
+
+.landing__section {
+  padding: clamp(72px, 10vw, 128px) 20px;
+}
+
+.landing__section--light {
+  border-top: 1px solid var(--couleur-bordure-douce);
+  background: var(--couleur-surface);
+}
+
+.landing__container {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.landing__head {
+  max-width: 40rem;
+  margin: 0 auto clamp(40px, 6vw, 64px);
+  text-align: center;
+}
+
+.landing__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  color: var(--landing-texte-secondaire);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.landing__eyebrow::before,
+.landing__eyebrow::after {
+  content: "";
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--couleur-accent);
+}
+
+.landing__intro {
+  margin-top: 12px;
+  color: var(--landing-texte-secondaire);
+  font-size: 1.0625rem;
+}
+
+.landing__nowrap {
+  white-space: nowrap;
+}
+
+/* ---------- Comment ça marche ---------- */
+
+.landing__how {
+  display: grid;
+  gap: 48px;
+  align-items: center;
+}
+
+@media (min-width: 960px) {
+  .landing__how {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 64px;
+  }
+}
+
+.landing__steps {
+  display: grid;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+/* Fil reliant les étapes : un segment sous chaque icône, jusqu'à l'icône suivante,
+   sans jamais la traverser. Il se trace au défilement quand le navigateur le permet. */
+.landing__step:not(:last-child)::before,
+.landing__step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 56px;
+  bottom: -20px;
+  left: 23px;
+  width: 2px;
+  border-radius: 2px;
+}
+
+.landing__step:not(:last-child)::before {
+  background: var(--couleur-bordure-douce);
+}
+
+.landing__step:not(:last-child)::after {
+  background: var(--couleur-accent);
+  transform-origin: top;
+}
+
+@supports (animation-timeline: view()) {
+  .landing__step:not(:last-child)::after {
+    animation: landing-tracer linear both;
+    animation-timeline: view();
+    animation-range: entry 60% cover 50%;
+  }
+}
+
+.landing__step-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid color-mix(in srgb, var(--couleur-accent) 55%, transparent);
+  border-radius: 50%;
+  background: var(--landing-accent-doux);
+  color: var(--couleur-primaire);
+}
+
+.landing__step-num {
+  color: var(--landing-texte-secondaire);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.landing__step-title {
+  font-size: 1.125rem;
+}
+
+.landing__step-text {
+  margin-top: 4px;
+  color: var(--landing-texte-secondaire);
+}
+
+.landing__video {
+  margin: 0;
+}
+
+.landing__video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 832 / 464;
+  border: 1px solid var(--couleur-bordure-douce);
+  border-radius: calc(var(--rayon) * 1.5);
+  background: var(--couleur-primaire);
+  box-shadow: var(--landing-ombre);
+}
+
+.landing__video figcaption {
+  margin-top: 12px;
+  color: var(--landing-texte-secondaire);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* ---------- Contributeurs ---------- */
+
+.landing__cards {
+  display: grid;
+  gap: 24px;
+}
+
+@media (min-width: 860px) {
+  .landing__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.landing__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 28px;
+  border: 1px solid var(--couleur-bordure-douce);
+  border-radius: calc(var(--rayon) * 1.5);
+  background: var(--couleur-fond);
+  text-align: center;
+}
+
+.landing__card:hover {
+  border-color: var(--couleur-bordure);
+  box-shadow: var(--landing-ombre);
+}
+
+@media (min-width: 560px) {
+  .landing__card {
+    flex-direction: row;
+    text-align: left;
+  }
+}
+
+.landing__portrait {
+  flex-shrink: 0;
+  width: 112px;
+  height: 112px;
+  border: 3px solid var(--couleur-surface);
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px var(--couleur-accent);
+}
+
+.landing__card-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: var(--landing-accent-doux);
+  color: var(--couleur-primaire);
+}
+
+.landing__card-label {
+  margin-bottom: 4px;
+  color: var(--landing-texte-secondaire);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.landing__card-title {
+  font-size: 1.1875rem;
+}
+
+.landing__card-text {
+  margin-top: 6px;
+  color: var(--landing-texte-secondaire);
+  font-weight: 500;
+}
+
+.landing__card-body {
+  flex: 1;
+}
+
+.landing__download {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+@media (min-width: 560px) {
+  .landing__download {
+    justify-content: flex-start;
+  }
+}
+
+.landing__icon-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon);
+  background: var(--couleur-surface);
+  color: var(--couleur-primaire);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+
+.landing__icon-btn:hover {
+  border-color: var(--couleur-accent);
+  background: var(--landing-accent-doux);
+}
+
+/* ---------- Pied de page ---------- */
+
+.landing__footer {
+  padding: 48px 20px 28px;
+  background: var(--couleur-primaire);
+  color: var(--couleur-surface);
+}
+
+.landing__footer :focus-visible {
+  outline-color: var(--couleur-accent);
+}
+
+.landing__footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+
+.landing__footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.landing__footer-name {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.landing__footer-text {
+  color: color-mix(in srgb, var(--couleur-surface) 78%, var(--couleur-primaire));
+  font-size: 0.875rem;
+}
+
+.landing__footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+}
+
+.landing__footer-links a {
+  padding: 6px 0;
+  border-bottom: 2px solid transparent;
+  color: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 200ms ease;
+}
+
+.landing__footer-links a:hover {
+  border-bottom-color: var(--couleur-accent);
+}
+
+.landing__footer-legal {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid color-mix(in srgb, var(--couleur-surface) 15%, transparent);
+  color: color-mix(in srgb, var(--couleur-surface) 78%, var(--couleur-primaire));
+  font-size: 0.8125rem;
+}
+
+/* ---------- Apparitions au défilement (voir hooks/useReveal.ts) ---------- */
+
+.landing [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  /* Garde aussi les transitions de survol des cartes (sans délai). */
+  transition:
+    opacity 800ms var(--landing-courbe) calc(var(--rang, 0) * 120ms),
+    transform 800ms var(--landing-courbe) calc(var(--rang, 0) * 120ms),
+    box-shadow 300ms ease,
+    border-color 300ms ease;
+}
+
+.landing [data-reveal="left"] {
+  transform: translateX(-32px);
+}
+
+.landing [data-reveal="right"] {
+  transform: translateX(32px);
+}
+
+.landing [data-reveal="zoom"] {
+  transform: translateY(24px) scale(0.96);
+}
+
+.landing [data-reveal][data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Animations ---------- */
+
+@keyframes landing-progression {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes landing-entree {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes landing-entree-logo {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.94);
+  }
+}
+
+@keyframes landing-respiration {
+  50% {
+    scale: 1.04;
+    opacity: 0.8;
+  }
+}
+
+@keyframes landing-flotter {
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes landing-sortie {
+  to {
+    opacity: 0;
+    transform: translateY(-56px) scale(0.97);
+  }
+}
+
+@keyframes landing-tracer {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Réduction des animations demandée par le système : contenu affiché sans mouvement. */
+@media (prefers-reduced-motion: reduce) {
+  .landing *,
+  .landing *::before,
+  .landing *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .landing [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .landing__progress {
+    display: none !important;
+  }
+}

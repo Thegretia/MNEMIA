@@ -1,0 +1,1287 @@
+{
+  "regle": "docs/regles_decision.md, section 10",
+  "documents": 40,
+  "images": 160,
+  "graine": 20261218,
+  "au_seuil_de_la_regle": {
+    "seuil": 2.0,
+    "tournees_remises": {
+      "n": 120,
+      "succes": 96,
+      "taux": 0.8,
+      "wilson95": [
+        0.7196332649371805,
+        0.8617552352115975
+      ]
+    },
+    "droites_tournees_a_tort": {
+      "n": 40,
+      "cas": 0,
+      "taux": 0.0,
+      "wilson95": [
+        0.0,
+        0.08762160119728662
+      ]
+    }
+  },
+  "temps_cpu_s_par_page": {
+    "moyenne": 0.18496625,
+    "max": 0.3383
+  },
+  "decision_regle": {
+    "remise_a_l_endroit_retenue": false
+  },
+  "courbe_descriptive": [
+    {
+      "seuil": 0.0,
+      "tournees_remises": {
+        "n": 120,
+        "succes": 114,
+        "taux": 0.95,
+        "wilson95": [
+          0.8951971146376327,
+          0.9768856355855342
+        ]
+      },
+      "droites_tournees_a_tort": {
+        "n": 40,
+        "cas": 0,
+        "taux": 0.0,
+        "wilson95": [
+          0.0,
+          0.08762160119728662
+        ]
+      }
+    },
+    {
+      "seuil": 0.5,
+      "tournees_remises": {
+        "n": 120,
+        "succes": 114,
+        "taux": 0.95,
+        "wilson95": [
+          0.8951971146376327,
+          0.9768856355855342
+        ]
+      },
+      "droites_tournees_a_tort": {
+        "n": 40,
+        "cas": 0,
+        "taux": 0.0,
+        "wilson95": [
+          0.0,
+          0.08762160119728662
+        ]
+      }
+    },
+    {
+      "seuil": 1.0,
+      "tournees_remises": {
+        "n": 120,
+        "succes": 112,
+        "taux": 0.9333333333333333,
+        "wilson95": [
+          0.8739486959646966,
+          0.9658346931390936
+        ]
+      },
+      "droites_tournees_a_tort": {
+        "n": 40,
+        "cas": 0,
+        "taux": 0.0,
+        "wilson95": [
+          0.0,
+          0.08762160119728662
+        ]
+      }
+    },
+    {
+      "seuil": 2.0,
+      "tournees_remises": {
+        "n": 120,
+        "succes": 96,
+        "taux": 0.8,
+        "wilson95": [
+          0.7196332649371805,
+          0.8617552352115975
+        ]
+      },
+      "droites_tournees_a_tort": {
+        "n": 40,
+        "cas": 0,
+        "taux": 0.0,
+        "wilson95": [
+          0.0,
+          0.08762160119728662
+        ]
+      }
+    },
+    {
+      "seuil": 3.0,
+      "tournees_remises": {
+        "n": 120,
+        "succes": 67,
+        "taux": 0.5583333333333333,
+        "wilson95": [
+          0.4690452309131966,
+          0.6440025330046214
+        ]
+      },
+      "droites_tournees_a_tort": {
+        "n": 40,
+        "cas": 0,
+        "taux": 0.0,
+        "wilson95": [
+          0.0,
+          0.08762160119728662
+        ]
+      }
+    },
+    {
+      "seuil": 5.0,
+      "tournees_remises": {
+        "n": 120,
+        "succes": 6,
+        "taux": 0.05,
+        "wilson95": [
+          0.023114364414465793,
+          0.10480288536236734
+        ]
+      },
+      "droites_tournees_a_tort": {
+        "n": 40,
+        "cas": 0,
+        "taux": 0.0,
+        "wilson95": [
+          0.0,
+          0.08762160119728662
+        ]
+      }
+    }
+  ],
+  "sans_estimation": 8,
+  "duree_reelle_s": 65.9,
+  "mesures": [
+    {
+      "doc_id": "MNM-000336",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 4.09,
+      "temps_cpu_s": 0.0671
+    },
+    {
+      "doc_id": "MNM-000336",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 4.6,
+      "temps_cpu_s": 0.0683
+    },
+    {
+      "doc_id": "MNM-000336",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 5.41,
+      "temps_cpu_s": 0.0649
+    },
+    {
+      "doc_id": "MNM-000336",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 6.06,
+      "temps_cpu_s": 0.0672
+    },
+    {
+      "doc_id": "MNM-000016",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 1.84,
+      "temps_cpu_s": 0.2037
+    },
+    {
+      "doc_id": "MNM-000016",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 1.81,
+      "temps_cpu_s": 0.2071
+    },
+    {
+      "doc_id": "MNM-000016",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 1.21,
+      "temps_cpu_s": 0.2047
+    },
+    {
+      "doc_id": "MNM-000016",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 2.13,
+      "temps_cpu_s": 0.209
+    },
+    {
+      "doc_id": "MNM-000471",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 4.91,
+      "temps_cpu_s": 0.2701
+    },
+    {
+      "doc_id": "MNM-000471",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 5.0,
+      "temps_cpu_s": 0.2645
+    },
+    {
+      "doc_id": "MNM-000471",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 1.78,
+      "temps_cpu_s": 0.2696
+    },
+    {
+      "doc_id": "MNM-000471",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 3.29,
+      "temps_cpu_s": 0.2658
+    },
+    {
+      "doc_id": "MNM-000223",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 5.75,
+      "temps_cpu_s": 0.2382
+    },
+    {
+      "doc_id": "MNM-000223",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 4.35,
+      "temps_cpu_s": 0.2389
+    },
+    {
+      "doc_id": "MNM-000223",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 4.38,
+      "temps_cpu_s": 0.2414
+    },
+    {
+      "doc_id": "MNM-000223",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 5.0,
+      "temps_cpu_s": 0.2392
+    },
+    {
+      "doc_id": "MNM-000230",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 2.51,
+      "temps_cpu_s": 0.1069
+    },
+    {
+      "doc_id": "MNM-000230",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 3.4,
+      "temps_cpu_s": 0.1091
+    },
+    {
+      "doc_id": "MNM-000230",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 1.91,
+      "temps_cpu_s": 0.1302
+    },
+    {
+      "doc_id": "MNM-000230",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 1.58,
+      "temps_cpu_s": 0.1094
+    },
+    {
+      "doc_id": "MNM-000028",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 1.96,
+      "temps_cpu_s": 0.2818
+    },
+    {
+      "doc_id": "MNM-000028",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 3.19,
+      "temps_cpu_s": 0.2781
+    },
+    {
+      "doc_id": "MNM-000028",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 3.28,
+      "temps_cpu_s": 0.2823
+    },
+    {
+      "doc_id": "MNM-000028",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 3.47,
+      "temps_cpu_s": 0.2799
+    },
+    {
+      "doc_id": "MNM-000241",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 3.25,
+      "temps_cpu_s": 0.1485
+    },
+    {
+      "doc_id": "MNM-000241",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 4.55,
+      "temps_cpu_s": 0.1491
+    },
+    {
+      "doc_id": "MNM-000241",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 4.22,
+      "temps_cpu_s": 0.1428
+    },
+    {
+      "doc_id": "MNM-000241",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 3.88,
+      "temps_cpu_s": 0.1486
+    },
+    {
+      "doc_id": "MNM-000380",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 2.49,
+      "temps_cpu_s": 0.2565
+    },
+    {
+      "doc_id": "MNM-000380",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 2.74,
+      "temps_cpu_s": 0.2602
+    },
+    {
+      "doc_id": "MNM-000380",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 3.54,
+      "temps_cpu_s": 0.2581
+    },
+    {
+      "doc_id": "MNM-000380",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 3.49,
+      "temps_cpu_s": 0.2598
+    },
+    {
+      "doc_id": "MNM-000393",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 4.41,
+      "temps_cpu_s": 0.1414
+    },
+    {
+      "doc_id": "MNM-000393",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 3.96,
+      "temps_cpu_s": 0.1412
+    },
+    {
+      "doc_id": "MNM-000393",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 3.72,
+      "temps_cpu_s": 0.141
+    },
+    {
+      "doc_id": "MNM-000393",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 5.07,
+      "temps_cpu_s": 0.1421
+    },
+    {
+      "doc_id": "MNM-000112",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 2.38,
+      "temps_cpu_s": 0.1976
+    },
+    {
+      "doc_id": "MNM-000112",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 3.02,
+      "temps_cpu_s": 0.2053
+    },
+    {
+      "doc_id": "MNM-000112",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 4.48,
+      "temps_cpu_s": 0.1978
+    },
+    {
+      "doc_id": "MNM-000112",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 3.8,
+      "temps_cpu_s": 0.199
+    },
+    {
+      "doc_id": "MNM-000204",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 1.76,
+      "temps_cpu_s": 0.1859
+    },
+    {
+      "doc_id": "MNM-000204",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 2.5,
+      "temps_cpu_s": 0.1876
+    },
+    {
+      "doc_id": "MNM-000204",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 1.7,
+      "temps_cpu_s": 0.1871
+    },
+    {
+      "doc_id": "MNM-000204",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 1.16,
+      "temps_cpu_s": 0.1859
+    },
+    {
+      "doc_id": "MNM-000572",
+      "angle": 0,
+      "rotation": null,
+      "confiance": null,
+      "temps_cpu_s": 0.2923
+    },
+    {
+      "doc_id": "MNM-000572",
+      "angle": 90,
+      "rotation": null,
+      "confiance": null,
+      "temps_cpu_s": 0.2863
+    },
+    {
+      "doc_id": "MNM-000572",
+      "angle": 180,
+      "rotation": null,
+      "confiance": null,
+      "temps_cpu_s": 0.2929
+    },
+    {
+      "doc_id": "MNM-000572",
+      "angle": 270,
+      "rotation": null,
+      "confiance": null,
+      "temps_cpu_s": 0.2925
+    },
+    {
+      "doc_id": "MNM-000406",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 2.78,
+      "temps_cpu_s": 0.1173
+    },
+    {
+      "doc_id": "MNM-000406",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 3.55,
+      "temps_cpu_s": 0.1243
+    },
+    {
+      "doc_id": "MNM-000406",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 3.05,
+      "temps_cpu_s": 0.1162
+    },
+    {
+      "doc_id": "MNM-000406",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 3.56,
+      "temps_cpu_s": 0.1231
+    },
+    {
+      "doc_id": "MNM-000346",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 1.99,
+      "temps_cpu_s": 0.0249
+    },
+    {
+      "doc_id": "MNM-000346",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 1.6,
+      "temps_cpu_s": 0.0251
+    },
+    {
+      "doc_id": "MNM-000346",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 2.64,
+      "temps_cpu_s": 0.0253
+    },
+    {
+      "doc_id": "MNM-000346",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 1.84,
+      "temps_cpu_s": 0.0247
+    },
+    {
+      "doc_id": "MNM-000145",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 2.53,
+      "temps_cpu_s": 0.1213
+    },
+    {
+      "doc_id": "MNM-000145",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 1.64,
+      "temps_cpu_s": 0.1298
+    },
+    {
+      "doc_id": "MNM-000145",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 1.64,
+      "temps_cpu_s": 0.1202
+    },
+    {
+      "doc_id": "MNM-000145",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 1.6,
+      "temps_cpu_s": 0.1257
+    },
+    {
+      "doc_id": "MNM-000435",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 1.41,
+      "temps_cpu_s": 0.1673
+    },
+    {
+      "doc_id": "MNM-000435",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 2.72,
+      "temps_cpu_s": 0.1611
+    },
+    {
+      "doc_id": "MNM-000435",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 0.73,
+      "temps_cpu_s": 0.1684
+    },
+    {
+      "doc_id": "MNM-000435",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 2.07,
+      "temps_cpu_s": 0.1686
+    },
+    {
+      "doc_id": "MNM-000023",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 5.38,
+      "temps_cpu_s": 0.2466
+    },
+    {
+      "doc_id": "MNM-000023",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 2.98,
+      "temps_cpu_s": 0.2396
+    },
+    {
+      "doc_id": "MNM-000023",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 4.57,
+      "temps_cpu_s": 0.2385
+    },
+    {
+      "doc_id": "MNM-000023",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 4.67,
+      "temps_cpu_s": 0.2354
+    },
+    {
+      "doc_id": "MNM-000101",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 3.99,
+      "temps_cpu_s": 0.2461
+    },
+    {
+      "doc_id": "MNM-000101",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 3.7,
+      "temps_cpu_s": 0.2501
+    },
+    {
+      "doc_id": "MNM-000101",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 4.89,
+      "temps_cpu_s": 0.2543
+    },
+    {
+      "doc_id": "MNM-000101",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 2.92,
+      "temps_cpu_s": 0.2497
+    },
+    {
+      "doc_id": "MNM-000542",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 2.51,
+      "temps_cpu_s": 0.1121
+    },
+    {
+      "doc_id": "MNM-000542",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 2.35,
+      "temps_cpu_s": 0.1129
+    },
+    {
+      "doc_id": "MNM-000542",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 3.02,
+      "temps_cpu_s": 0.1125
+    },
+    {
+      "doc_id": "MNM-000542",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 3.05,
+      "temps_cpu_s": 0.1131
+    },
+    {
+      "doc_id": "MNM-000246",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 3.23,
+      "temps_cpu_s": 0.1846
+    },
+    {
+      "doc_id": "MNM-000246",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 3.5,
+      "temps_cpu_s": 0.1857
+    },
+    {
+      "doc_id": "MNM-000246",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 3.98,
+      "temps_cpu_s": 0.2019
+    },
+    {
+      "doc_id": "MNM-000246",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 4.62,
+      "temps_cpu_s": 0.1867
+    },
+    {
+      "doc_id": "MNM-000126",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 3.65,
+      "temps_cpu_s": 0.1166
+    },
+    {
+      "doc_id": "MNM-000126",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 4.48,
+      "temps_cpu_s": 0.1167
+    },
+    {
+      "doc_id": "MNM-000126",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 4.38,
+      "temps_cpu_s": 0.1152
+    },
+    {
+      "doc_id": "MNM-000126",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 4.38,
+      "temps_cpu_s": 0.1228
+    },
+    {
+      "doc_id": "MNM-000467",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 2.49,
+      "temps_cpu_s": 0.1005
+    },
+    {
+      "doc_id": "MNM-000467",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 3.67,
+      "temps_cpu_s": 0.0981
+    },
+    {
+      "doc_id": "MNM-000467",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 3.19,
+      "temps_cpu_s": 0.0987
+    },
+    {
+      "doc_id": "MNM-000467",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 3.15,
+      "temps_cpu_s": 0.0979
+    },
+    {
+      "doc_id": "MNM-000342",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 3.57,
+      "temps_cpu_s": 0.146
+    },
+    {
+      "doc_id": "MNM-000342",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 3.59,
+      "temps_cpu_s": 0.1475
+    },
+    {
+      "doc_id": "MNM-000342",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 3.3,
+      "temps_cpu_s": 0.1468
+    },
+    {
+      "doc_id": "MNM-000342",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 2.85,
+      "temps_cpu_s": 0.1478
+    },
+    {
+      "doc_id": "MNM-000208",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 4.74,
+      "temps_cpu_s": 0.1553
+    },
+    {
+      "doc_id": "MNM-000208",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 4.2,
+      "temps_cpu_s": 0.1541
+    },
+    {
+      "doc_id": "MNM-000208",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 4.16,
+      "temps_cpu_s": 0.1526
+    },
+    {
+      "doc_id": "MNM-000208",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 2.26,
+      "temps_cpu_s": 0.1504
+    },
+    {
+      "doc_id": "MNM-000531",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 1.9,
+      "temps_cpu_s": 0.1603
+    },
+    {
+      "doc_id": "MNM-000531",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 2.07,
+      "temps_cpu_s": 0.1585
+    },
+    {
+      "doc_id": "MNM-000531",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 1.88,
+      "temps_cpu_s": 0.1623
+    },
+    {
+      "doc_id": "MNM-000531",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 2.17,
+      "temps_cpu_s": 0.1669
+    },
+    {
+      "doc_id": "MNM-000270",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 4.83,
+      "temps_cpu_s": 0.1381
+    },
+    {
+      "doc_id": "MNM-000270",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 4.38,
+      "temps_cpu_s": 0.1408
+    },
+    {
+      "doc_id": "MNM-000270",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 4.76,
+      "temps_cpu_s": 0.1431
+    },
+    {
+      "doc_id": "MNM-000270",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 4.38,
+      "temps_cpu_s": 0.1358
+    },
+    {
+      "doc_id": "MNM-000146",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 1.56,
+      "temps_cpu_s": 0.1138
+    },
+    {
+      "doc_id": "MNM-000146",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 1.5,
+      "temps_cpu_s": 0.1166
+    },
+    {
+      "doc_id": "MNM-000146",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 2.77,
+      "temps_cpu_s": 0.1173
+    },
+    {
+      "doc_id": "MNM-000146",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 2.15,
+      "temps_cpu_s": 0.1174
+    },
+    {
+      "doc_id": "MNM-000107",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 4.88,
+      "temps_cpu_s": 0.2326
+    },
+    {
+      "doc_id": "MNM-000107",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 3.73,
+      "temps_cpu_s": 0.2365
+    },
+    {
+      "doc_id": "MNM-000107",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 3.01,
+      "temps_cpu_s": 0.2305
+    },
+    {
+      "doc_id": "MNM-000107",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 2.45,
+      "temps_cpu_s": 0.2377
+    },
+    {
+      "doc_id": "MNM-000111",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 2.41,
+      "temps_cpu_s": 0.256
+    },
+    {
+      "doc_id": "MNM-000111",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 2.81,
+      "temps_cpu_s": 0.253
+    },
+    {
+      "doc_id": "MNM-000111",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 2.27,
+      "temps_cpu_s": 0.256
+    },
+    {
+      "doc_id": "MNM-000111",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 3.41,
+      "temps_cpu_s": 0.2523
+    },
+    {
+      "doc_id": "MNM-000423",
+      "angle": 0,
+      "rotation": null,
+      "confiance": null,
+      "temps_cpu_s": 0.12
+    },
+    {
+      "doc_id": "MNM-000423",
+      "angle": 90,
+      "rotation": null,
+      "confiance": null,
+      "temps_cpu_s": 0.1319
+    },
+    {
+      "doc_id": "MNM-000423",
+      "angle": 180,
+      "rotation": null,
+      "confiance": null,
+      "temps_cpu_s": 0.1229
+    },
+    {
+      "doc_id": "MNM-000423",
+      "angle": 270,
+      "rotation": null,
+      "confiance": null,
+      "temps_cpu_s": 0.1288
+    },
+    {
+      "doc_id": "MNM-000477",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 3.18,
+      "temps_cpu_s": 0.3383
+    },
+    {
+      "doc_id": "MNM-000477",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 3.43,
+      "temps_cpu_s": 0.3218
+    },
+    {
+      "doc_id": "MNM-000477",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 2.38,
+      "temps_cpu_s": 0.3348
+    },
+    {
+      "doc_id": "MNM-000477",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 3.07,
+      "temps_cpu_s": 0.3218
+    },
+    {
+      "doc_id": "MNM-000485",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 3.45,
+      "temps_cpu_s": 0.1189
+    },
+    {
+      "doc_id": "MNM-000485",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 3.83,
+      "temps_cpu_s": 0.1188
+    },
+    {
+      "doc_id": "MNM-000485",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 3.24,
+      "temps_cpu_s": 0.1172
+    },
+    {
+      "doc_id": "MNM-000485",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 3.44,
+      "temps_cpu_s": 0.117
+    },
+    {
+      "doc_id": "MNM-000456",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 2.89,
+      "temps_cpu_s": 0.2743
+    },
+    {
+      "doc_id": "MNM-000456",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 2.63,
+      "temps_cpu_s": 0.2707
+    },
+    {
+      "doc_id": "MNM-000456",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 2.56,
+      "temps_cpu_s": 0.2647
+    },
+    {
+      "doc_id": "MNM-000456",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 3.23,
+      "temps_cpu_s": 0.2634
+    },
+    {
+      "doc_id": "MNM-000569",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 3.18,
+      "temps_cpu_s": 0.1898
+    },
+    {
+      "doc_id": "MNM-000569",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 2.1,
+      "temps_cpu_s": 0.1889
+    },
+    {
+      "doc_id": "MNM-000569",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 2.27,
+      "temps_cpu_s": 0.1951
+    },
+    {
+      "doc_id": "MNM-000569",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 3.05,
+      "temps_cpu_s": 0.202
+    },
+    {
+      "doc_id": "MNM-000397",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 2.24,
+      "temps_cpu_s": 0.1138
+    },
+    {
+      "doc_id": "MNM-000397",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 2.68,
+      "temps_cpu_s": 0.1182
+    },
+    {
+      "doc_id": "MNM-000397",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 3.06,
+      "temps_cpu_s": 0.1142
+    },
+    {
+      "doc_id": "MNM-000397",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 2.48,
+      "temps_cpu_s": 0.1228
+    },
+    {
+      "doc_id": "MNM-000314",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 1.54,
+      "temps_cpu_s": 0.3117
+    },
+    {
+      "doc_id": "MNM-000314",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 2.51,
+      "temps_cpu_s": 0.3093
+    },
+    {
+      "doc_id": "MNM-000314",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 1.77,
+      "temps_cpu_s": 0.3122
+    },
+    {
+      "doc_id": "MNM-000314",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 0.88,
+      "temps_cpu_s": 0.3122
+    },
+    {
+      "doc_id": "MNM-000378",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 4.23,
+      "temps_cpu_s": 0.1599
+    },
+    {
+      "doc_id": "MNM-000378",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 4.97,
+      "temps_cpu_s": 0.1612
+    },
+    {
+      "doc_id": "MNM-000378",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 4.75,
+      "temps_cpu_s": 0.1585
+    },
+    {
+      "doc_id": "MNM-000378",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 3.71,
+      "temps_cpu_s": 0.1615
+    },
+    {
+      "doc_id": "MNM-000128",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 3.17,
+      "temps_cpu_s": 0.2961
+    },
+    {
+      "doc_id": "MNM-000128",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 1.21,
+      "temps_cpu_s": 0.299
+    },
+    {
+      "doc_id": "MNM-000128",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 2.02,
+      "temps_cpu_s": 0.2993
+    },
+    {
+      "doc_id": "MNM-000128",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 2.66,
+      "temps_cpu_s": 0.2993
+    },
+    {
+      "doc_id": "MNM-000374",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 4.13,
+      "temps_cpu_s": 0.1853
+    },
+    {
+      "doc_id": "MNM-000374",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 3.71,
+      "temps_cpu_s": 0.1885
+    },
+    {
+      "doc_id": "MNM-000374",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 2.31,
+      "temps_cpu_s": 0.183
+    },
+    {
+      "doc_id": "MNM-000374",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 3.86,
+      "temps_cpu_s": 0.192
+    },
+    {
+      "doc_id": "MNM-000116",
+      "angle": 0,
+      "rotation": 0,
+      "confiance": 5.83,
+      "temps_cpu_s": 0.2406
+    },
+    {
+      "doc_id": "MNM-000116",
+      "angle": 90,
+      "rotation": 270,
+      "confiance": 4.85,
+      "temps_cpu_s": 0.2369
+    },
+    {
+      "doc_id": "MNM-000116",
+      "angle": 180,
+      "rotation": 180,
+      "confiance": 4.45,
+      "temps_cpu_s": 0.2381
+    },
+    {
+      "doc_id": "MNM-000116",
+      "angle": 270,
+      "rotation": 90,
+      "confiance": 5.82,
+      "temps_cpu_s": 0.2374
+    }
+  ],
+  "test_scelle_utilise": false
+}

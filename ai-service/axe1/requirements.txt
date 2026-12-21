@@ -25,6 +25,8 @@ PyYAML==6.0.5
 RapidFuzz==3.14.7
 jsonschema==4.26.0
 joblib==1.6.0
+# Chiffrement de l'archive du test scellé (sous_axe_1_1_corpus/chiffrer_scelle.py) ; déjà requis par pdfminer.six.
+cryptography==50.0.1
 
 # Outils de qualité
 ruff==0.17.7

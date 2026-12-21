@@ -12,7 +12,17 @@ from commun.config import Configuration, charger_configuration
 from commun.fichiers_json import ecrire_json
 from donnees_reelles import evaluation
 from donnees_reelles.evaluation import OuvertureRefusee, evaluer, verifier_ouverture
-from donnees_reelles.inventaire import Fiche, empreinte_lot, grouper, inventorier, partager
+from donnees_reelles.inventaire import (
+    FICHIER_LIENS,
+    Fiche,
+    charger_liens,
+    empreinte_lot,
+    grouper,
+    inventorier,
+    lier_memoires,
+    partager,
+    texte_signature,
+)
 
 
 @pytest.fixture
@@ -33,11 +43,13 @@ def ecrire_pdf(chemin: Path, lignes: list[str]) -> None:
 
 def test_inventaire_retire_copies_et_quasi_copies(tmp_path: Path, config: Configuration) -> None:
     source = tmp_path / "source"
-    texte_a = ["Universite de Douala", "Classification des courriers administratifs", "Memoire de Master", "Annee 2024"]
-    texte_b = ["Universite de Douala", "Detection de zones sur des couvertures", "Memoire de Master", "Annee 2023"]
+    # Couvertures complètes : leur signature dépasse la longueur minimale de D14 (100 caractères).
+    entete = ["Universite de Douala", "Ecole Nationale Superieure Polytechnique"]
+    texte_a = [*entete, "Classification des courriers administratifs", "Memoire de Master", "Annee 2024"]
+    texte_b = [*entete, "Detection de zones sur des couvertures", "Memoire de Master", "Annee 2023"]
     ecrire_pdf(source / "a.pdf", texte_a)
     shutil.copy(source / "a.pdf", source / "a - Copie.pdf")
-    ecrire_pdf(source / "a_bis.pdf", [*texte_a[:3], "Annee 2024."])
+    ecrire_pdf(source / "a_bis.pdf", [*texte_a[:4], "Annee 2024."])
     ecrire_pdf(source / "b.pdf", texte_b)
     resume = inventorier(source, tmp_path / "prive", config)
     assert resume["fichiers_pdf"] == 4
@@ -56,6 +68,31 @@ def test_grouper_ignore_les_signatures_vides() -> None:
     assert grouper(fiches, 0.05) == {"MNM-400001": "MNM-400001", "MNM-400002": "MNM-400002"}
 
 
+def test_grouper_ignore_les_signatures_trop_courtes() -> None:
+    """D14 : deux pages de dédicace presque identiques ne font pas de deux mémoires une quasi-copie."""
+    courtes = [
+        Fiche("MNM-400001", "x", "1", 1, signature="dedicace a ma famille i"),
+        Fiche("MNM-400002", "y", "2", 1, signature="dedicace a ma famille"),
+    ]
+    assert grouper(courtes, 0.1, longueur_min=100) == {"MNM-400001": "MNM-400001", "MNM-400002": "MNM-400002"}
+    longue = "memoire de master " * 10
+    longues = [Fiche("MNM-400003", "x", "3", 1, signature=longue), Fiche("MNM-400004", "y", "4", 1, signature=longue + "i")]
+    assert grouper(longues, 0.05, longueur_min=100)["MNM-400004"] == "MNM-400003"
+
+
+def test_signature_prise_apres_une_page_de_dedicace(tmp_path: Path) -> None:
+    """D14 : une page 1 trop courte cède la place à la première page assez longue."""
+    chemin = tmp_path / "dedicace.pdf"
+    page = canvas.Canvas(str(chemin))
+    page.drawString(72, 760, "Dedicace a ma famille")
+    page.showPage()
+    for rang, ligne in enumerate(["Universite de Douala", "Ecole Nationale Superieure Polytechnique", "Memoire de Master", "Annee 2024"]):
+        page.drawString(72, 760 - 20 * rang, ligne)
+    page.save()
+    assert texte_signature(chemin, "numerique", 150) == "dedicace a ma famille"
+    assert texte_signature(chemin, "numerique", 150, longueur_min=60, pages_max=3).startswith("universite de douala")
+
+
 def test_partage_garde_les_groupes_entiers_et_reproductible() -> None:
     groupes = {f"R{i}": f"R{i - i % 2}" for i in range(20)}
     types = {g: "scan" if int(g[1:]) % 4 == 0 else "numerique" for g in set(groupes.values())}
@@ -64,6 +101,26 @@ def test_partage_garde_les_groupes_entiers_et_reproductible() -> None:
     for i in range(0, 20, 2):
         assert premier[f"R{i}"] == premier[f"R{i + 1}"]
     assert set(premier.values()) == {"developpement", "scelle"}
+
+
+def test_lier_memoires_fusionne_couverture_et_corps(tmp_path: Path) -> None:
+    groupes = {"MNM-400001": "MNM-400001", "MNM-400002": "MNM-400002", "MNM-400003": "MNM-400003", "MNM-400004": "MNM-400003"}
+    chemin = tmp_path / FICHIER_LIENS
+    chemin.write_text("memoire,doc_id\nM1,MNM-400002\nM1,MNM-400004\nM2,MNM-400001\nM2,MNM-499999\n", encoding="utf-8")
+    memoires = lier_memoires(groupes, charger_liens(chemin))
+    assert memoires["MNM-400002"] == memoires["MNM-400003"] == memoires["MNM-400004"] == "MNM-400002"
+    assert memoires["MNM-400001"] == "MNM-400001"
+    assert charger_liens(tmp_path / "absent.csv") == {}
+
+
+def test_partage_ne_coupe_pas_un_memoire_relie() -> None:
+    groupes = {f"MNM-4000{i:02d}": f"MNM-4000{i:02d}" for i in range(40)}
+    liens = {f"M{i}": [f"MNM-4000{i:02d}", f"MNM-4000{i + 20:02d}"] for i in range(20)}
+    memoires = lier_memoires(groupes, liens)
+    types = {m: "numerique" for m in set(memoires.values())}
+    parties = partager(memoires, types, 0.4, 20261216)
+    for i in range(20):
+        assert parties[f"MNM-4000{i:02d}"] == parties[f"MNM-4000{i + 20:02d}"]
 
 
 def test_empreinte_lot_independante_de_l_ordre() -> None:

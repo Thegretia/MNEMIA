@@ -29,6 +29,9 @@ journal = configurer_journal("mesure_o5")
 def main() -> None:
     analyseur = argparse.ArgumentParser(description=__doc__)
     analyseur.add_argument("--version", required=True)
+    analyseur.add_argument(
+        "--suffixe", default="", help="suffixe des fichiers de sortie, pour mesurer une autre version sans écraser la mesure de référence"
+    )
     arguments = analyseur.parse_args()
     config = charger_configuration()
     decoupage = lire_json(config.chemin("decoupages") / "decoupage.json")
@@ -63,8 +66,8 @@ def main() -> None:
     synthese["global_s_par_document"] = par_document.__dict__
     synthese["global_s_par_document_max"] = float(max(t["temps_cpu_s"] for t in temps))
     synthese["objectif_s_par_page"] = config.section("extraction")["temps_cible_s_par_page"]
-    ecrire_json(RACINE_AXE1 / "resultats" / "recette" / "mesure_o5_validation.json", synthese)
-    ecrire_json(RACINE_AXE1 / "resultats" / "recette" / "mesure_o5_par_document.json", temps)
+    ecrire_json(RACINE_AXE1 / "resultats" / "recette" / f"mesure_o5_validation{arguments.suffixe}.json", synthese)
+    ecrire_json(RACINE_AXE1 / "resultats" / "recette" / f"mesure_o5_par_document{arguments.suffixe}.json", temps)
     journal.info("O5 : %.3f s CPU par page en moyenne, maximum %.3f s", global_s.moyenne, float(np.max(tous)))
 
 

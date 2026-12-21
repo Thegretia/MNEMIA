@@ -43,6 +43,8 @@ sous_axe_1_1_corpus/manifeste/*.zip
 sous_axe_1_3_detection/yolo/runs/
 sous_axe_1_3_detection/yolo/weights/
 *.pt
+# Poids publiés d'une version, désignés par leur empreinte dans version.json : versionnés.
+!modeles_publies/**/*.pt
 *.pkl
 *.cache
 

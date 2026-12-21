@@ -34,7 +34,7 @@ Durée de génération mesurée : 3 min 22 s sur 4 cœurs CPU.
 
 1. Détection des doublons avant tout découpage, par la distance de texte de couverture (seuil 0,0482, voir le journal de décisions, décision D1). Les groupes de doublons ne sont jamais séparés.
 2. Test scellé : environ 15 % des groupes, tirés par StratifiedGroupKFold sur la strate classe x type de PDF ; 82 documents (autre numérique 26, autre scan 18, mémoire numérique 22, mémoire scan 16). Archive tar déterministe ; son empreinte SHA-256 est publiée dans `sous_axe_1_1_corpus/scelle/test_scelle_v1.sha256` :
-   `055aa314671a6f0b9f9ec68d7827538cca9b63c10adc18266f0a1d9a16de62e9`. Les fichiers du test sont retirés physiquement du corpus de travail.
+   `766953742b59c4b78a8e9a5399743b142ead41ea8fec15768d7139129dcfa47f`. Les fichiers du test sont retirés physiquement du corpus de travail.
 3. Développement : 490 documents (153, 111, 134 et 92 dans le même ordre de strates), en 5 plis groupés et stratifiés d'environ 98 documents. Le pli 0 sert de validation pour la détection et l'extraction.
 4. Découpage temporel de diagnostic : entraînement avant 2021 (331 documents), validation à partir de 2021 (159 documents).
 

@@ -3,7 +3,7 @@
 # (à défaut : <racine du dépôt>/data/axe1, dossier exclu de Git).
 
 projet:
-  version: "0.5.0"
+  version: "1.0.0"
   graine_globale: 20261216
   fuseau: "Africa/Douala"
 
@@ -78,6 +78,12 @@ extraction:
   temps_cible_s_par_page: 30.0
   # Pages parcourues au plus pour trouver le résumé (borne de calcul pour les vrais mémoires).
   pages_max_resume: 10
+  # Remise à l'endroit des pages scannées tournées (OSD de Tesseract), règle 10 de regles_decision.md.
+  # Valeur par défaut, inactive comme dans la version figée v0.5.0 ; une version qui déclare
+  # « orientation » dans ses composants d'extraction l'emporte (seuil 0,5 confirmé le 19/12).
+  orientation:
+    active: false
+    confiance_min: 0.5
 
 boucle:
   seuil_confiance_verification: 0.7
@@ -88,6 +94,10 @@ boucle:
 donnees_reelles:
   # Seuil de distance du texte de couverture retenu en D1 sur le corpus synthétique.
   seuil_doublon_texte: 0.0482
+  # D14 : signature de couverture plus courte exclue du regroupement approché (minimum mesuré sur le synthétique : 197).
+  longueur_min_signature: 100
+  # D14 : si la page 1 est trop courte (dédicace), la signature est prise sur la page suivante, au plus jusqu'à la 3e.
+  pages_max_signature: 3
   dpi_signature: 150
   proportion_scelle: 0.4
   graine_partage: 20261216

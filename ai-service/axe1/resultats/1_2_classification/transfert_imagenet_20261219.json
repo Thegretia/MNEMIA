@@ -1,0 +1,227 @@
+{
+  "modele": "mobilenetv3_imagenet",
+  "documents": 490,
+  "memoires": 226,
+  "auc_cv": {
+    "n": 15,
+    "moyenne": 0.8898905038691749,
+    "ecart_type": 0.032004919998418764,
+    "ic_bas": 0.8721667699347903,
+    "ic_haut": 0.9076142378035595
+  },
+  "auc_par_graine_et_pli": {
+    "11|0": 0.9039832285115303,
+    "11|1": 0.8804347826086956,
+    "11|2": 0.8607966457023062,
+    "11|3": 0.9329140461215932,
+    "11|4": 0.9010482180293501,
+    "22|0": 0.9052410901467505,
+    "22|1": 0.8561872909698997,
+    "22|2": 0.8553459119496856,
+    "22|3": 0.9534591194968554,
+    "22|4": 0.8947589098532495,
+    "33|0": 0.8763102725366877,
+    "33|1": 0.858695652173913,
+    "33|2": 0.8461215932914046,
+    "33|3": 0.9287211740041929,
+    "33|4": 0.8943396226415095
+  },
+  "references_auc_cv": {
+    "pixels_lr": {
+      "n": 15,
+      "moyenne": 0.8556156,
+      "ecart_type": 0.028803821105144067,
+      "ic_bas": 0.8396645755454347,
+      "ic_haut": 0.8715666244545653
+    },
+    "mobilenetv3_std_aug": {
+      "n": 15,
+      "moyenne": 0.8673172000000001,
+      "ecart_type": 0.028493034342248827,
+      "ic_bas": 0.8515382835180888,
+      "ic_haut": 0.8830961164819114
+    },
+    "mobilenetv3": {
+      "n": 15,
+      "moyenne": 0.5825268,
+      "ecart_type": 0.0698741104990151,
+      "ic_bas": 0.5438318073723815,
+      "ic_haut": 0.6212217926276186
+    }
+  },
+  "comparaisons": {
+    "mobilenetv3_imagenet_contre_pixels_lr": {
+      "n": 15,
+      "difference_moyenne": 0.034274903869174866,
+      "t": 1.8931496546410347,
+      "p": 0.07919449682531161
+    },
+    "mobilenetv3_imagenet_contre_mobilenetv3_std_aug": {
+      "n": 15,
+      "difference_moyenne": 0.02257330386917492,
+      "t": 0.9109308964418491,
+      "p": 0.3777495412933733
+    },
+    "mobilenetv3_imagenet_contre_mobilenetv3": {
+      "n": 15,
+      "difference_moyenne": 0.30736370386917494,
+      "t": 6.628649759168388,
+      "p": 1.1349737175618579e-05
+    }
+  },
+  "regle_4_2": {
+    "enonce": "MobileNetV3 retenu seulement s'il dépasse significativement pixels + RL (t corrigé, alpha 0,05)",
+    "retenu_par_defaut": false
+  },
+  "fusion_plan_gru": {
+    "methode": "Platt hors pli par branche, moyenne pondérée, poids par perte logarithmique, seuil au rappel de réglage",
+    "rappel_reglage": 0.9,
+    "calibrateurs": {
+      "image": {
+        "a": 0.5028660572053665,
+        "b": -0.12676773015466508
+      },
+      "texte": {
+        "a": 1.6644417930688629,
+        "b": -0.015170495462789611
+      }
+    },
+    "poids_image": 0.0,
+    "seuils": {
+      "fusion": 0.5001418165720465,
+      "image_seule": 0.3015138300489653,
+      "texte_seul": 0.5001418165720465
+    },
+    "courbe_poids_perte_log": {
+      "0.00": 1.119684978131211e-05,
+      "0.05": 0.01374632348588741,
+      "0.10": 0.027853565058705693,
+      "0.15": 0.04235820073834906,
+      "0.20": 0.057288690948687604,
+      "0.25": 0.07267708598591706,
+      "0.30": 0.08855971347040223,
+      "0.35": 0.10497805011256368,
+      "0.40": 0.12197984360971524,
+      "0.45": 0.13962058080804474,
+      "0.50": 0.15796544623592434,
+      "0.55": 0.17709199358731853,
+      "0.60": 0.19709388617202653,
+      "0.65": 0.21808629990636139,
+      "0.70": 0.240214029399036,
+      "0.75": 0.2636642381830682,
+      "0.80": 0.28868777306844384,
+      "0.85": 0.3156378425482627,
+      "0.90": 0.3450490083487506,
+      "0.95": 0.3778321266143737,
+      "1.00": 0.4159752209354813
+    },
+    "avant_calibration": {
+      "image": {
+        "auc": 0.888307857334406,
+        "perte_log": 0.4670551094657619,
+        "brier": 0.14644645278338253,
+        "ece": 0.09551219523809526
+      },
+      "texte": {
+        "auc": 1.0,
+        "perte_log": 0.0006510187265969604,
+        "brier": 1.149426860770974e-06,
+        "ece": 0.0006504421768707253
+      }
+    },
+    "apres_calibration": {
+      "image": {
+        "auc": 0.8828104049342987,
+        "perte_log": 0.4159752209354813,
+        "brier": 0.1395893441645265,
+        "ece": 0.032920000874394416
+      },
+      "texte": {
+        "auc": 1.0,
+        "perte_log": 1.119684978131211e-05,
+        "brier": 1.3549185413681286e-09,
+        "ece": 1.1055556809034972e-05
+      }
+    },
+    "fusion_hors_pli_au_seuil": {
+      "rappel": 1.0,
+      "precision": 1.0,
+      "f1": 1.0,
+      "exactitude": 1.0,
+      "vp": 226,
+      "fp": 0,
+      "fn": 0,
+      "vn": 264
+    },
+    "image_seule_hors_pli_au_seuil": {
+      "rappel": 0.9026548672566371,
+      "precision": 0.6666666666666666,
+      "f1": 0.7669172932330827,
+      "exactitude": 0.746938775510204,
+      "vp": 204,
+      "fp": 102,
+      "fn": 22,
+      "vn": 162
+    },
+    "texte_seul_hors_pli_au_seuil": {
+      "rappel": 1.0,
+      "precision": 1.0,
+      "f1": 1.0,
+      "exactitude": 1.0,
+      "vp": 226,
+      "fp": 0,
+      "fn": 0,
+      "vn": 264
+    },
+    "imbrique": {
+      "poids_par_pli": {
+        "0": 0.0,
+        "1": 0.0,
+        "2": 0.0,
+        "3": 0.0,
+        "4": 0.0
+      },
+      "probabilites": {
+        "auc": 1.0,
+        "perte_log": 1.119684978131211e-05,
+        "brier": 1.3549185413681286e-09,
+        "ece": 1.1055556809034972e-05
+      },
+      "decisions": {
+        "rappel": 1.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "exactitude": 1.0,
+        "vp": 226,
+        "fp": 0,
+        "fn": 0,
+        "vn": 264
+      }
+    }
+  },
+  "test_scelle_utilise": false,
+  "parametres_run": {
+    "img_size": [
+      320,
+      224
+    ],
+    "unfreeze_last": 2,
+    "lr": 0.0003,
+    "epochs": 21,
+    "augmentation": false,
+    "init_weights": "ImageNet (torchvision DEFAULT)",
+    "secondes": 276.4,
+    "torch": "2.14.1+cu130"
+  },
+  "controle_meme_donnees": {
+    "constat": "corpus régénéré le 19 décembre 2026 (graine 20261216) : mêmes 490 documents et mêmes plis que l'index du classifieur ; 154 images de page identiques octet pour octet, les autres diffèrent par l'encodage PNG",
+    "pixels_lr_remesure_sur_le_corpus_regenere": {
+      "n": 15,
+      "moyenne": 0.8556156,
+      "ecart_type": 0.028803821105144067,
+      "ic_bas": 0.8396645755454347,
+      "ic_haut": 0.8715666244545653
+    },
+    "conclusion": "AUC de pixels_lr identique à celle d'executions.csv sur les 15 mesures : la comparaison porte sur les mêmes données"
+  }
+}

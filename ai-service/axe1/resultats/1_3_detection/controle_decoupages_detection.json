@@ -1,0 +1,11 @@
+{
+  "verdict": "VALIDE",
+  "erreurs": [],
+  "avertissements": [],
+  "mesures": {
+    "images_train": 181,
+    "images_val": 45,
+    "fonds_train": 0,
+    "etiquettes_controlees": 226
+  }
+}

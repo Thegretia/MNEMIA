@@ -49,6 +49,7 @@ def creer_corpus(racine: Path, n: int = 10, pli_validation: int = 0) -> dict:
                 boites.append({"classe": classe, "x0": x0, "y0": y0, "x1": x1, "y1": y1})
         else:
             dessin.rectangle((20 + i, 40, 290, 60 + 5 * i), fill="gray")
+        dessin.rectangle((10 + (7 * i) % 280, 420, 14 + (7 * i) % 280, 424), fill="black")  # page unique par document
         png = pages / f"{doc_id}_p1.png"
         image.save(png)
         pdf = pdfs / f"{doc_id}.pdf"

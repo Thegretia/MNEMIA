@@ -1,0 +1,26 @@
+{
+  "version_contrat": "1.0",
+  "modeles": { "detection": "yolov8n v0.5.0" },
+  "jeu": "validation",
+  "documents": [
+    {
+      "doc_id": "MNM-000001",
+      "detection": {
+        "page": 1, "methode": "yolo",
+        "boites": [
+          { "classe": "THEME", "x0": 305, "y0": 975, "x1": 1575, "y1": 1305, "confiance": 0.95 },
+          { "classe": "AUTEURS", "x0": 415, "y0": 1495, "x1": 1325, "y1": 1680, "confiance": 0.91 },
+          { "classe": "ENCADRANTS", "x0": 410, "y0": 1750, "x1": 1410, "y1": 1950, "confiance": 0.88 },
+          { "classe": "ANNEE", "x0": 1100, "y0": 2100, "x1": 1380, "y1": 2210, "confiance": 0.97 }
+        ]
+      }
+    },
+    {
+      "doc_id": "MNM-000003",
+      "detection": {
+        "page": 1, "methode": "yolo",
+        "boites": [ { "classe": "THEME", "x0": 300, "y0": 960, "x1": 1500, "y1": 1300, "confiance": 0.52 } ]
+      }
+    }
+  ]
+}

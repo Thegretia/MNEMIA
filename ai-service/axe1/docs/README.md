@@ -10,6 +10,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [regles_decision.md](regles_decision.md) | Règles de décision préenregistrées avant les expériences : principes statistiques communs, seuils, critères et ordre de simplicité pour chaque choix technique. |
 | [journal_decisions.md](journal_decisions.md) | Historique daté des décisions techniques de l'axe 1 : options comparées, critères, résultats chiffrés avec incertitude, choix retenu et alternative écartée. |
 | [plan_evaluation_scellee.md](plan_evaluation_scellee.md) | Plan de l'évaluation scellée : conditions d'ouverture de l'archive de test, calendrier, mesures, critères de réussite et procédure d'exécution. |
+| [recette_o1_test_scelle.md](recette_o1_test_scelle.md) | Recette O1 de la fusion figée (EVENGUE, J5) : garde-fous, sorties privées et résumé publié sans identifiant, après l'unique ouverture du test. |
 | [protocole_donnees_reelles.md](protocole_donnees_reelles.md) | Protocole daté pour tester la version figée sur les vrais mémoires du département : confidentialité, inventaire, annotation, mesures et règles de décision. |
 | [fiche_donnees.md](fiche_donnees.md) | Fiche du corpus synthétique v1 : nature, composition, processus de génération, dégradations simulées et limites d'usage des 572 documents générés. |
 | [licences.md](licences.md) | Tableau des licences, versions et dates de publication des outils et poids utilisés par l'axe 1, relevés le 16 décembre 2026. |
@@ -22,6 +23,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [environnement_reproductibilite.md](environnement_reproductibilite.md) | Contrôle des versions installées, des conflits entre les dépendances de la racine et de l'axe, du matériel et de la reproductibilité à graine fixe. |
 | [guide_integration_axes_2_3.md](guide_integration_axes_2_3.md) | Guide d'intégration du pipeline pour les axes 2 et 3 : installation, appel, sorties et correspondance avec la base, performances mesurées, limites et licences. |
 | [etat_livraison_v0.5.0.md](etat_livraison_v0.5.0.md) | État de l'axe 1 au 17 décembre 2026 : travaux terminés, étapes restantes, protocole des étapes finales et limites connues. |
+| [reference_recette.md](reference_recette.md) | Référence figée de la recette (empreinte publiée, composition du test, seuils, preuves de validation), contrôle des conditions d'ouverture du test scellé et procédure du 20 décembre. |
 
 ## Fiches des modèles de la version figée v0.5.0 (`fiches_modeles/`)
 
@@ -61,6 +63,8 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_1_corpus/regles_identifiants.md](1_1_corpus/regles_identifiants.md) | Règles de construction des document_id, gestion des doublons, nommage des fichiers dérivés, valeurs autorisées du manifeste et confidentialité. |
 | [1_1_corpus/rendu_pages.md](1_1_corpus/rendu_pages.md) | Explique comment installer et lancer le script de rendu des PDF synthétiques en images, avec ses options et le format de pages_index.csv. |
 | [1_1_corpus/verification_labels.md](1_1_corpus/verification_labels.md) | Mode d'emploi du script d'audit des labels du corpus synthétique : critères vérifiés, entrées attendues, exécution et détection des fuites entre splits. |
+| [1_1_corpus/splits_dassi_procedure.md](1_1_corpus/splits_dassi_procedure.md) | Procédure de DASSI pour découper un nouveau corpus complet (entraînement, validation, test scellé) par groupes, avec l'outil `splits_dassi/generer_splits_mnemia.py`. |
+| [1_1_corpus/splits_dassi_checklist.md](1_1_corpus/splits_dassi_checklist.md) | Liste de contrôle des splits et du scellement, à remplir à chaque découpage. |
 | [1_1_corpus/identifiants_chaine.md](1_1_corpus/identifiants_chaine.md) | Format unique des identifiants (MNM-XXXXXX), plages réservées, lecteur commun du corpus et travaux alignés le 18/12. |
 | [1_1_corpus/scans_synthetiques.md](1_1_corpus/scans_synthetiques.md) | Simulation de scans traçables à partir de PDF synthétiques : dégradations, rattachement aux identifiants, contrôle de lot. |
 | [1_1_corpus/typologie.md](1_1_corpus/typologie.md) | Classe chaque fichier inventorié en numérique, scanné, mixte ou image, relève copies exactes, quasi-copies et défauts de lisibilité, et explique pourquoi la première page seule ne suffit pas. |
@@ -81,6 +85,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_2_classification/rapport_pipeline_image.md](1_2_classification/rapport_pipeline_image.md) | Pipeline image pour MobileNetV3 : étapes, choix de 224 x 224 et de la normalisation ImageNet, mode stretch aligné sur l'entraînement, mesures sur le lot60b et limites. |
 | [1_2_classification/validation_predictions.md](1_2_classification/validation_predictions.md) | Contrôle d'un `predictions.json` de classification : schéma, règles du cahier des charges non encodées dans le schéma, appariement par `doc_id`. |
 | [1_2_classification/fusion_calibree.md](1_2_classification/fusion_calibree.md) | Fusion calibrée MobileNetV3 + GRU : calibration de Platt hors pli, poids par perte logarithmique, seuils de fusion et de repli, résultat du 18/12 (poids de l'image nul). |
+| [1_2_classification/pilotage_fusion_validation.md](1_2_classification/pilotage_fusion_validation.md) | Contrôle indépendant de la fusion sur la validation (EVENGUE, J2) : calibration, seuil sous rappel de réglage, configuration figée par SHA-256 appliquée par la recette O1. |
 | [1_2_classification/rapport_classification.md](1_2_classification/rapport_classification.md) | Rapport de classification hors pli : rappel, précision, matrices de confusion par configuration et par type de PDF, analyse des erreurs. |
 | [1_2_classification/branche_gru.md](1_2_classification/branche_gru.md) | Branche texte GRU : chaîne du texte au score, entraînement v0.6.0 sur l'entraînement du développement, résultats de validation, empreintes des poids hors dépôt. |
 | [1_2_classification/robustesse_texte.md](1_2_classification/robustesse_texte.md) | Robustesse du nettoyage et de la tokenisation (défauts corrigés le 18/12) et stabilité du score GRU sous bruit d'OCR, mots supprimés et texte tronqué. |
@@ -92,12 +97,16 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 
 | Document | Contenu |
 |---|---|
+| [1_3_detection/controle_coherence_ids.md](1_3_detection/controle_coherence_ids.md) | Mode d'emploi du contrôle de cohérence des doc_id (dataset de détection, extraction et catalogue) et de l'inventaire final avec SHA-256, avec ses limites. |
 | [1_3_detection/annotation_boites.md](1_3_detection/annotation_boites.md) | Explique où trouver les classes YOLO figées, le vérificateur d'export et l'exemple synthétique pour annoter les champs des pages de garde. |
 | [1_3_detection/lot_temoin.md](1_3_detection/lot_temoin.md) | Présente le lot témoin de cinq pages de garde fictives annotées : contenu des dossiers, classes, format des lignes et règles d'annotation. |
 | [1_3_detection/protocole_annotation_boites.md](1_3_detection/protocole_annotation_boites.md) | Règles d'annotation des pages de garde en version 1.1 : classes figées et leur source unique, une boîte par classe, règles de coordonnées YOLO, nommage des fichiers et contrôle d'export. |
 | [1_3_detection/controle_lot01.md](1_3_detection/controle_lot01.md) | Résultat du contrôle de format du lot d'annotation LOT01 du 17/12 et contrôle à refaire avec la règle outillée. |
+| [1_3_detection/controle_decoupages_detection.md](1_3_detection/controle_decoupages_detection.md) | Contrôle du jeu de détection YOLO : parties disjointes, absence de document du test, doublons, étiquettes, et gel de la configuration par empreintes. |
 | [1_3_detection/correspondance_zones_champs.md](1_3_detection/correspondance_zones_champs.md) | Table entre les quatre zones détectées et les champs de métadonnées, règle du champ vide et contrôle des noms de classes des datasets. |
 | [1_3_detection/yolo.md](1_3_detection/yolo.md) | Mode d'emploi de la chaîne YOLOv8n : conversion du contrat, entraînement, prédiction, mAP et repli. |
+| [1_3_detection/evaluation_zones_yolo.md](1_3_detection/evaluation_zones_yolo.md) | Grille par classe de la détection et seuils de confiance (EVENGUE, J3) : précision, rappel, F1, AP@0,5 par classe pour l'heuristique et YOLOv8n. |
+| [1_3_detection/predictions_detection.md](1_3_detection/predictions_detection.md) | Assemblage et validation d'un `predictions.json` de détection au contrat : sources acceptées, appariement au manifeste de la chaîne, jeu attendu lu dans le découpage. |
 | [1_3_detection/environnement_yolo.md](1_3_detection/environnement_yolo.md) | Entraînement reproductible de YOLOv8n : installation, lancement, journal, points de contrôle, reprise et essai de fumée. |
 | [1_3_detection/colab_yolo.md](1_3_detection/colab_yolo.md) | Entraînement de YOLOv8n sur Colab, pas à pas. |
 | [1_3_detection/guide_annotation_zones.md](1_3_detection/guide_annotation_zones.md) | Règles de tracé des quatre zones pour la détection. |
@@ -110,5 +119,6 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 |---|---|
 | [1_4_extraction/ocr_archivage.md](1_4_extraction/ocr_archivage.md) | Guide du module OCR du sous-axe `1.4` : prérequis Tesseract, rôle de chaque fichier, configuration, utilisation et mesures d'erreur de lecture. |
 | [1_4_extraction/benchmark_ocr.md](1_4_extraction/benchmark_ocr.md) | Protocole du benchmark du temps CPU de Tesseract et d'EasyOCR, champs du fichier produit et lien avec la mesure O5. |
+| [1_4_extraction/rapport_exactitude_o3.md](1_4_extraction/rapport_exactitude_o3.md) | Rapport d'exactitude O3 par champ et par catégorie d'erreur (EVENGUE, J4), sur l'égalité exacte de la chaîne. |
 | [1_4_extraction/rapport_preparation_ocr_jour1.md](1_4_extraction/rapport_preparation_ocr_jour1.md) | Rapport daté du 16/12/2026 sur la préparation OCR du lot synthétique lot60b : cohérence du lot et exploitabilité prévue, sans OCR lancé. |
 | [1_4_extraction/rapport_typologie_texte_natif.pdf](1_4_extraction/rapport_typologie_texte_natif.pdf) | Rapport du 17/12/2026 : typologie du texte natif des PDF (natif ou scan), règles de routage natif / OCR et protocole de mesure de l'exactitude des champs. |

@@ -1,0 +1,21 @@
+{
+  "controle": "inventaire",
+  "valide": false,
+  "compteurs": {
+    "attendus": 13,
+    "presents": 11
+  },
+  "erreurs": [
+    {
+      "code": "artefact_manquant",
+      "doc_id": "resultats/catalogue.csv",
+      "message": "fichier absent"
+    },
+    {
+      "code": "artefact_manquant",
+      "doc_id": "resultats/documents.json",
+      "message": "fichier absent"
+    }
+  ],
+  "avertissements": []
+}

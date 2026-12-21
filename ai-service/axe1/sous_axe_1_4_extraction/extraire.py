@@ -18,8 +18,10 @@ from typing import Any
 import numpy as np
 import pdfplumber
 
+from commun.orientation import tourner
 from commun.pretraitement_image import VARIANTES
 from sous_axe_1_1_corpus.scan import rendre_pages
+from sous_axe_1_3_detection.format_yolo.regles_boites import nom_canonique
 from sous_axe_1_4_extraction.normalisation import (
     normaliser_annee,
     normaliser_personnes,
@@ -101,7 +103,9 @@ def extraire_natif(chemin_pdf: Path, zones: list[dict[str, Any]], p: ParametresE
         couverture = pdf.pages[0]
         marge = p.marge_crop * float(couverture.height)
         for zone in zones:
-            champ = CHAMP_PAR_ZONE[zone["classe"]]
+            champ = CHAMP_PAR_ZONE.get(nom_canonique(str(zone["classe"])).upper())
+            if champ is None:
+                continue  # classe hors contrat : zone ignorée
             boite = (
                 max(0.0, zone["x0"] * echelle - marge),
                 max(0.0, zone["y0"] * echelle - marge),
@@ -119,16 +123,26 @@ def extraire_natif(chemin_pdf: Path, zones: list[dict[str, Any]], p: ParametresE
     return champs
 
 
-def extraire_ocr(chemin_pdf: Path, zones: list[dict[str, Any]], moteur: MoteurOCR, p: ParametresExtraction) -> dict[str, dict[str, Any]]:
+def extraire_ocr(
+    chemin_pdf: Path, zones: list[dict[str, Any]], moteur: MoteurOCR, p: ParametresExtraction, rotations: list[int] | None = None
+) -> dict[str, dict[str, Any]]:
+    """``rotations`` : rotation horaire déjà appliquée à chaque page lue par le pipeline (règle 10), reportée ici
+    pour que les boîtes, exprimées sur la page remise à l'endroit, tombent sur le bon texte."""
     champs = _champs_vides()
     pretraiter = VARIANTES[p.variante_pretraitement]
-    pages = [np.asarray(image) for image in rendre_pages(chemin_pdf, p.dpi_ocr, p.pages_max_resume)]
+    rotations = rotations or []
+    pages = [
+        np.asarray(tourner(image, rotations[i]) if i < len(rotations) and rotations[i] else image)
+        for i, image in enumerate(rendre_pages(chemin_pdf, p.dpi_ocr, p.pages_max_resume))
+    ]
     couverture = pages[0]
     hauteur, largeur = couverture.shape
     echelle = p.dpi_ocr / p.dpi_rendu
     marge = p.marge_crop * hauteur
     for zone in zones:
-        champ = CHAMP_PAR_ZONE[zone["classe"]]
+        champ = CHAMP_PAR_ZONE.get(nom_canonique(str(zone["classe"])).upper())
+        if champ is None:
+            continue  # classe hors contrat : zone ignorée
         y0 = int(max(0, zone["y0"] * echelle - marge))
         y1 = int(min(hauteur, zone["y1"] * echelle + marge))
         x0 = int(max(0, zone["x0"] * echelle - marge))
@@ -150,7 +164,12 @@ def extraire_ocr(chemin_pdf: Path, zones: list[dict[str, Any]], moteur: MoteurOC
 
 
 def extraire_document(
-    document: dict[str, Any], racine: Path, zones: list[dict[str, Any]], moteur: MoteurOCR, p: ParametresExtraction
+    document: dict[str, Any],
+    racine: Path,
+    zones: list[dict[str, Any]],
+    moteur: MoteurOCR,
+    p: ParametresExtraction,
+    rotations: list[int] | None = None,
 ) -> dict[str, Any]:
     """Entrée extraction.json d'un document ; mesure le temps CPU et le temps écoulé."""
     debut_cpu, debut = temps_cpu(), time.perf_counter()
@@ -158,7 +177,7 @@ def extraire_document(
     if document["type_pdf"] == "numerique":
         champs, source = extraire_natif(chemin, zones, p), "natif"
     else:
-        champs, source = extraire_ocr(chemin, zones, moteur, p), f"ocr_{moteur.nom}"
+        champs, source = extraire_ocr(chemin, zones, moteur, p, rotations), f"ocr_{moteur.nom}"
     return {
         "doc_id": document["doc_id"],
         "source": source,

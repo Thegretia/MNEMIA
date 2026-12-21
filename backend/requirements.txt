@@ -14,6 +14,6 @@ PyJWT==2.15.1
 fastembed==0.10.0
 celery[redis]==5.7.0
 
-pillow          # ouvrir les images
-pypdf           # lire les PDF
-pytesseract     # lire le texte des images
+pillow==13.0.0      # ouvrir les images
+pypdf==7.4.1        # lire les PDF
+pytesseract==0.3.13 # lire le texte des images (Tesseract fra et eng installé sur la machine)

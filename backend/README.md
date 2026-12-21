@@ -50,7 +50,7 @@ backend/
 | `domain/` | Types et règles métier indépendants de FastAPI et de SQLAlchemy. | `enums.py` définit les statuts et catégories partagés. Ajouter ici les règles pures qui n’ont pas besoin d’accéder à la base ou au réseau. |
 | `schemas/` | Modèles Pydantic utilisés pour valider les requêtes et façonner les réponses JSON. | `auth.py` contient les contrats d’authentification et de lecture utilisateur. Créer ou compléter un schéma plutôt que de renvoyer directement un objet SQLAlchemy. |
 | `services/` | Cas d’usage : orchestration des règles, contrôles métier et opérations réutilisables par plusieurs routes. | `roles.py` calcule les rôles effectifs par héritage; `accounts.py` porte les règles des comptes; `email.py` envoie les e-mails; `audit.py` écrit le journal des actions sensibles; `imports/` gère le stockage, les états, la validation PDF et les tâches Celery. |
-| `storage/` | Code d’accès aux fichiers privés. | `filesystem.py` stocke les fichiers avec une clé générée, empêche les chemins qui sortent de `STORAGE_ROOT` et applique des permissions privées. Les PDF ne doivent pas être ajoutés au dépôt; Docker utilise le volume `document-files`. |
+| `storage/` | Adaptateurs d’accès aux fichiers privés. | `filesystem.py` sécurise les chemins locaux; `private.py` choisit le disque local ou un bucket S3 privé Neon, y compris les lectures partielles du lecteur PDF. Les PDF ne sont jamais publiés directement. |
 | `alembic/` | Outil et historique des évolutions du schéma PostgreSQL. | `env.py` configure Alembic; `versions/` contient les migrations appliquées et à appliquer. Ne pas réécrire une migration déjà partagée. |
 | `tests/` | Tests unitaires et d’intégration du backend. | `conftest.py` prépare la base temporaire et le client API; les fichiers `test_*.py` couvrent une fonctionnalité. Ajouter les tests près du sujet testé. |
 
@@ -107,8 +107,82 @@ Un utilisateur peut cumuler plusieurs rôles. L’héritage est parcouru par le 
 - PostgreSQL 16 ou 17 avec l’extension serveur **pgvector** installée.
 - Docker Compose v2 pour le lancement conteneurisé.
 - Redis 7 est utilisé comme broker Celery; le worker et l’API partagent le volume privé des PDF.
+- Les versions Python sont épinglées dans `requirements.txt` : Pillow 13.0.0, pypdf 7.4.2 et pytesseract 0.3.13. `pytesseract` est un adaptateur Python : il faut aussi installer l’exécutable système Tesseract et ses données françaises/anglaises. Docker les installe déjà (`tesseract-ocr`, `tesseract-ocr-fra`, `tesseract-ocr-eng`). Sur Ubuntu hors Docker : `sudo apt install tesseract-ocr tesseract-ocr-fra tesseract-ocr-eng`, puis vérifie avec `tesseract --list-langs`.
 
 Le dépôt fournit deux modes de lancement. Docker Compose est le moyen le plus reproductible, notamment parce que son image PostgreSQL contient pgvector. Le mode local peut utiliser ton serveur PostgreSQL Desktop sur Ubuntu.
+
+## Jeu de démonstration ENSPD
+
+Le site de l’ENSPD documente les départements et les filières, mais ne publie pas un annuaire nominatif de 50 enseignants. Le script ne fabrique donc pas de vraies identités : ses 50 enseignants, 50 étudiants et 4 comptes de personnel sont marqués « démo », utilisent le domaine réservé `demo.example.com` et ne peuvent recevoir aucun e-mail. Les 29 filières viennent du livret officiel de l’étudiant. Aucun mémoire ni PDF fictif n’est ajouté au catalogue.
+
+Après le démarrage local et l’application des migrations, exécute depuis la racine :
+
+```bash
+docker compose exec api python -m backend.db.seed_demo --confirm-demo-data
+```
+
+Les comptes nouvellement créés ont le mot de passe commun `123456`, sont actifs et leurs adresses sont déjà confirmées. Exemples d’identifiants : `enseignant.demo01@demo.example.com`, `etudiant.demo01@demo.example.com`, `personnel.demo01@demo.example.com`, `administrateur.demo@demo.example.com`. Les identités sont fictives et aucun courriel n’est envoyé. Une exécution répétée n’écrase plus les mots de passe, l’état des comptes ou les rôles que tu as ensuite modifiés.
+
+Pour remplir **une seule fois la branche Neon indiquée par les URL du `.env`**, garde `APP_ENV=development` sur ta machine et lance les commandes séparément depuis la racine. Elles n’affectent pas la base Docker locale et ne changent pas le comportement de Render au démarrage :
+
+```bash
+docker compose build api
+docker compose run --rm --no-deps -e MNEMIA_SKIP_STARTUP_INIT=true api alembic -c /app/backend/alembic.ini upgrade head
+docker compose run --rm --no-deps -e MNEMIA_SKIP_STARTUP_INIT=true api python -m backend.db.seed_demo --target-neon-production --confirm-demo-data
+```
+
+Le mode distant refuse toute cible dont `DATABASE_URL` et `MIGRATION_DATABASE_URL` ne sont pas des URL Neon. Vérifie avant de lancer que les deux URL du `.env` désignent bien la même branche `production`. Les migrations créent le schéma; le seeder ajoute les rôles, 50 enseignants, 50 étudiants, 3 comptes de personnel, 1 administrateur démo, les 29 filières et les 4 années. Les commandes n’importent aucun PDF ni mémoire.
+
+Pour vérifier le nombre d’utilisateurs et les listes sur Neon :
+
+```bash
+docker compose run --rm --no-deps -e MNEMIA_SKIP_STARTUP_INIT=true api python -c 'from sqlalchemy import func, select; from backend.db.session import get_session_factory; from backend.db.models.identity import User; from backend.db.models.catalog import Program; from backend.db.models.reference import AcademicYear; s=get_session_factory()(); print("users", s.scalar(select(func.count()).select_from(User))); print("programs", s.scalar(select(func.count()).select_from(Program))); print("years", s.scalar(select(func.count()).select_from(AcademicYear))); s.close()'
+```
+
+Le mot de passe partagé ne convient qu’à ces essais. Remplace-le ensuite par des mots de passe uniques; une nouvelle exécution du seeder ne les réinitialisera pas. Ne publie pas ces identifiants dans un frontend ou un dépôt public.
+
+## Neon Postgres et Object Storage
+
+Le backend garde PostgreSQL pour les comptes, les métadonnées, les droits, les passages et les états de traitement. Les PDF sont stockés dans un bucket Neon Object Storage privé, via boto3 et des clés d’objet enregistrées dans `document_sources`. L’API vérifie toujours les droits avant de lire un PDF; le navigateur ne reçoit ni clé S3 ni URL publique. Les requêtes `Range` du lecteur sont relayées vers S3.
+
+1. Dans Neon, crée un projet/une branche en région Frankfurt (`eu-central-1`) pour rapprocher Postgres et Object Storage du service Render choisi ici. Dans `Connect`, copie deux URL PostgreSQL : l’URL **pooled** dans `DATABASE_URL` pour l’application et l’URL **directe** dans `MIGRATION_DATABASE_URL` pour Alembic. Le code normalise les préfixes `postgres://` et `postgresql://` vers psycopg 3. Conserve les paramètres SSL fournis par Neon.
+2. Dans l’onglet **Storage**, crée un bucket **private** (par exemple `mnemia-documents`). Ne choisis pas `public_read`.
+3. Crée une credential Neon limitée à `storage:read` et `storage:write`. Dans `Connect > Storage > S3 client`, copie les valeurs `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` et `AWS_REGION`. La clé secrète est affichée lors de sa création; conserve-la dans un gestionnaire de secrets.
+4. Pour utiliser Neon depuis Docker Compose, ajoute à `.env` les URL `DATABASE_URL` (pooled) et `MIGRATION_DATABASE_URL` (directe) de cette même branche; Compose les transmet à l’API et au worker. Ajoute aussi `STORAGE_BACKEND=s3`, `S3_BUCKET=<nom exact du bucket>` et les quatre variables `AWS_*`, puis redémarre `api` **et** `worker`. Pour revenir à PostgreSQL et au volume Docker locaux, retire les deux URL Neon et remets `STORAGE_BACKEND=filesystem`.
+5. Avant de migrer les fichiers déjà stockés sur `document-files`, copie-les vers Neon en conservant exactement leurs `storage_key`. Le backend ne migre pas automatiquement un volume local vers un bucket. Fais cette copie une seule fois avant de basculer l’environnement.
+
+Neon Object Storage annonce 5 Go sur le plan gratuit, mais reste une surface à vérifier dans la Console et les limites peuvent évoluer. Le stockage est branché aux branches Neon; vérifie la branche sélectionnée avant de créer le bucket et la credential. Le bucket privé est obligatoire pour conserver le contrôle d’accès applicatif.
+
+## Déploiement de démonstration sur Render
+
+Le fichier racine `render.yaml` décrit uniquement le backend et son Key Value Redis, tous deux sur Frankfurt. Il ne crée ni ne déploie le frontend. Il utilise l’image `backend/Dockerfile`, applique les migrations et le seeder normal au démarrage, puis démarre FastAPI et un worker Celery de concurrence 1 dans le même service web.
+
+Cette cohabitation est un compromis de démonstration : Render ne propose pas de worker de fond gratuit séparé. Le service gratuit est limité à 512 Mo de mémoire, s’endort après 15 minutes sans trafic et redémarre avec un système de fichiers éphémère. Les PDF et la base restent donc sur Neon. Render Key Value gratuit n’a pas de persistance; si Redis redémarre, Celery peut perdre des messages. Le worker republie au démarrage les tâches qui sont toujours marquées `queued` dans PostgreSQL, ce qui permet une reprise, mais n’offre pas les garanties d’un déploiement en production. Pour une charge réelle, sépare l’API et le worker sur des services payants et utilise un Key Value persistant. Les offres gratuites Render sont destinées aux essais et ne sont pas recommandées pour une application de production.
+
+### Paramètres à saisir dans le Dashboard Render
+
+1. Pousse la branche qui contient `render.yaml` sur GitHub, puis choisis **New > Blueprint**, connecte `Thegretia/MNEMIA` et examine le plan avant de lancer le déploiement.
+2. Lors de la création du Blueprint, renseigne les variables marquées `sync: false` :
+   - `DATABASE_URL` : URL pooled de Neon; `MIGRATION_DATABASE_URL` : URL directe de la même base.
+   - `S3_BUCKET`, `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`; le Blueprint fixe déjà `AWS_REGION=eu-central-1`.
+   - `FRONTEND_BASE_URL` : URL HTTPS finale du frontend Vercel, sans chemin; `CORS_ORIGINS` : cette origine seule, par exemple `https://mon-frontend.vercel.app`.
+   - `MAIL_FROM` : nom et adresse d’expéditeur vérifiée dans Brevo; `BREVO_API_KEY` : clé API REST Brevo.
+   - `SEED_SUPERADMIN_EMAIL` et un `SEED_SUPERADMIN_PASSWORD` unique d’au moins 16 caractères. Le seeder de démonstration refuse la production.
+   - `OPENROUTER_API_KEY` si tu actives le chatbot distant. Cette clé reste uniquement dans Render, jamais dans Vercel.
+3. `JWT_SECRET_KEY` est générée par Render. Le cookie `AUTH_COOKIE_SECURE=true`, l’origine CORS HTTPS et les restrictions de production sont déjà définis dans le Blueprint.
+4. Brevo REST utilise HTTPS. Render bloque les ports SMTP 465/587 pour les services web gratuits; ne configure donc pas le backend en SMTP sur ce plan.
+   Si la sécurité Brevo limite les adresses IP, ouvre dans Render `Connect > Outbound` et ajoute à la liste d’autorisation Brevo les plages sortantes Frankfurt du service. Render utilise des plages partagées et une requête depuis la machine locale ne valide pas l’accès depuis Render.
+5. Après le déploiement, vérifie `https://<nom-du-service>.onrender.com/health/ready`, puis `https://<nom-du-service>.onrender.com/docs`. L’URL `/docs` est le lien de test API à transmettre à l’équipe frontend, avec l’URL racine comme `VITE_API_BASE_URL`.
+
+Ne copie pas `.env` dans GitHub ou Render. Les valeurs demandées par `sync: false` se saisissent dans le formulaire Render ou dans l’onglet **Environment**. Je n’ai pas accès à ta session Neon/Render et n’ai créé aucun service ni ressource externe.
+
+Les scripts `backend/scripts/backup_compose.sh` et `restore_compose.sh` couvrent la base et le volume de fichiers du lancement Docker local. Ils ne sauvegardent pas un bucket S3 Neon. Avant d’y placer les vrais mémoires, définis une sauvegarde distincte des objets Neon et des données PostgreSQL; le plan gratuit ne fournit pas de garantie de conservation ou de reprise de production.
+
+### Frontend Vercel et axe 1
+
+Le frontend reste un déploiement séparé sur Vercel. Quand Vercel donne son URL, ajoute-la aux deux variables frontend/CORS de Render, puis déclenche un redeploy. L’équipe frontend reçoit l’URL d’API `https://<service>.onrender.com`, le Swagger `/docs` et les contrats API du dépôt; elle ne reçoit aucune clé de modèle ou de stockage.
+
+Le service `ai-service` de l’axe 1 n’est pas inclus dans ce Blueprint. Le pipeline backend d’import actuel valide les PDF et crée une fiche « à vérifier »; l’OCR et la classification restent en attente du contrat et des modèles de l’axe 1. Une fois ce contrat fourni, le backend devra appeler l’URL HTTPS de `ai-service` côté serveur et enregistrer les résultats. On ajoutera alors `AI_SERVICE_BASE_URL` et son secret côté Render, sans déplacer le frontend ni exposer ce service au navigateur.
 
 ## Configuration locale avec PostgreSQL Desktop
 
@@ -244,7 +318,7 @@ Les routes d’écriture authentifiées requièrent `X-CSRF-Token`, que l’API 
 | Méthode et route | Accès | Rôle |
 |---|---|---|
 | `GET /health/live` | Public | Vérifie que le processus API répond. |
-| `GET /health/ready` | Public | Vérifie la connexion PostgreSQL. |
+| `GET /health/ready` | Public | Vérifie PostgreSQL et Redis. |
 | `POST /api/v1/auth/login` | Public | Authentifie le compte et pose les cookies. |
 | `GET /api/v1/auth/me` | Session | Retourne le compte et ses rôles hérités. |
 | `GET /api/v1/auth/csrf` | Session | Renvoie le jeton CSRF courant pour l’utiliser dans Swagger. |
@@ -350,6 +424,67 @@ docker compose exec api python -m backend.services.brevo_check ton-adresse@gmail
 `Brevo OK` signifie que Brevo a accepté la demande; vérifie la boîte de réception, les indésirables et les journaux transactionnels Brevo pour confirmer la livraison. Une panne affiche le statut HTTP et le message de refus. Après ce diagnostic, teste `POST /api/v1/auth/register` dans Swagger avec une adresse destinataire accessible. La personne reçoit le lien de confirmation; le compte reste en attente jusqu’à la confirmation de l’adresse puis l’approbation par un administrateur. Le message d’activation est ensuite envoyé à l’adresse confirmée. Une panne d’envoi ne transforme pas l’inscription en erreur HTTP : elle est journalisée et l’administrateur peut faire renvoyer le lien.
 
 Le relais SMTP reste disponible avec `MAIL_BACKEND=smtp` et ses variables `SMTP_*`. La commande `python -m backend.services.smtp_check adresse@example.org` teste uniquement SMTP; pour Brevo, utilise `backend.services.brevo_check`. Dans les tests applicatifs, la fixture `outbox` remplace l’envoi réel.
+
+### Contrôles de production, limites et sauvegardes
+
+Au démarrage avec `APP_ENV=production`, la configuration rejette les valeurs de développement :
+
+- `JWT_SECRET_KEY` doit être une valeur aléatoire propre à l’environnement, longue d’au moins 32 caractères; les marqueurs de clé exemple/développement sont refusés.
+- `AUTH_COOKIE_SECURE=true` est obligatoire.
+- `FRONTEND_BASE_URL` doit utiliser HTTPS et être une adresse publique. `CORS_ORIGINS` doit contenir uniquement les origines HTTPS du frontend et, si nécessaire, du domaine Swagger autorisé.
+- `MAIL_BACKEND` doit être `brevo` ou `smtp`. Brevo exige `BREVO_API_KEY` et un expéditeur valide. SMTP exige un expéditeur et TLS (`SMTP_STARTTLS=true` ou `SMTP_SSL=true`).
+- `RATE_LIMIT_ENABLED` ne peut pas être désactivé en production.
+
+Exemple des valeurs à configurer comme secrets/variables sur Render (remplace chaque valeur fictive) :
+
+```dotenv
+APP_ENV=production
+JWT_SECRET_KEY=<clé aléatoire unique de 48 caractères ou plus>
+AUTH_COOKIE_SECURE=true
+FRONTEND_BASE_URL=https://mnemia-frontend.example
+CORS_ORIGINS=https://mnemia-frontend.example
+RATE_LIMIT_CLIENT_IP_HEADER=cf-connecting-ip
+MAIL_BACKEND=brevo
+MAIL_FROM=MNEMIA <no-reply@domaine-expediteur-verifie.org>
+BREVO_API_KEY=<clé API Brevo>
+```
+
+`example` dans l’URL ci-dessus est un exemple à remplacer par le domaine réellement déployé. La clé JWT se génère avec `python3 -c 'import secrets; print(secrets.token_urlsafe(48))'`. Ne colle pas ces secrets dans Git ni dans le frontend.
+
+Les limites sont partagées entre les processus FastAPI via Redis. Un petit middleware limite les POST d’import avant que FastAPI ne lise le formulaire multipart; l’endpoint ajoute ensuite une limite par compte connecté. Les valeurs par défaut sont :
+
+| Opération | Limite par IP | Limite par identifiant | Fenêtre |
+|---|---:|---:|---:|
+| Connexion | 30 | 10 par e-mail | 15 min |
+| Inscription | 5 | 3 par e-mail | 1 h |
+| Renvoi de confirmation et mot de passe oublié | 10 | 3 par e-mail | 1 h |
+| Import et relance | 30 | 10 par compte du personnel | 1 h |
+
+Un dépassement renvoie `429` et `Retry-After`. Redis indisponible renvoie `503` sur ces opérations et rend `/health/ready` non prêt; l’API échoue ainsi de façon fermée au lieu de désactiver silencieusement la protection. Les valeurs se règlent avec les variables `*_RATE_LIMIT_*` de `.env.example`. Les identifiants e-mail/compte sont hachés avant d’entrer dans Redis. En local, `RATE_LIMIT_CLIENT_IP_HEADER=socket` prend l’adresse de la connexion. Sur Render, la configuration de production exige `RATE_LIMIT_CLIENT_IP_HEADER=cf-connecting-ip` et utilise l’IP fournie par Cloudflare/Render; le backend ignore `X-Forwarded-For`, dont le premier élément peut être fourni par le client. Ce réglage correspond aux requêtes publiques passées par le proxy Render; un appel direct via le réseau privé doit définir un chemin de proxy fiable avant d’utiliser des limites par IP.
+
+Le Dockerfile écoute sur `PORT` lorsqu’il est fourni par l’hébergeur (Render), et sur 8000 en local.
+
+Pour le Docker Compose local, les scripts sauvegardent la base PostgreSQL et le volume privé `document-files`. Ils mettent l’API et le worker en pause pour prendre une copie cohérente, puis les redémarrent s’ils tournaient avant l’opération :
+
+```bash
+backend/scripts/backup_compose.sh
+backend/scripts/verify_compose_backup.sh backend/var/backups/AAAAmmjjTHHMMSSZ
+```
+
+La vérification contrôle les sommes SHA-256, restaure le dump PostgreSQL dans une base temporaire de contrôle, puis extrait l’archive de fichiers dans un répertoire temporaire. Elle ne modifie pas la base active ni le volume des PDF. Par défaut, les archives se trouvent sous `backend/var/backups` (ignoré par Git) avec des permissions privées; `MNEMIA_BACKUP_DIR` peut choisir un autre dossier.
+
+Le script lance une sauvegarde à la demande; programme-le avec cron ou systemd pour automatiser la fréquence et la rotation. Les copies de production Neon/Render doivent être planifiées dans l’environnement hébergé, car ces scripts pilotent les volumes Docker locaux.
+
+Pour une vraie restauration, commence par vérifier le dossier puis exécute la commande destructive avec le marqueur explicite :
+
+```bash
+backend/scripts/verify_compose_backup.sh backend/var/backups/AAAAmmjjTHHMMSSZ
+MNEMIA_RESTORE_CONFIRM=RESTORE backend/scripts/restore_compose.sh backend/var/backups/AAAAmmjjTHHMMSSZ
+```
+
+La restauration remplace complètement la base Compose et les PDF privés actuels. Les archives contiennent des données personnelles et des mémoires : limite leur accès et chiffre toute copie conservée hors de la machine. Ces scripts concernent uniquement le Compose local; pour Render/Neon, configure des sauvegardes compatibles avec leur PostgreSQL et le stockage de fichiers réellement utilisé, puis teste périodiquement une restauration isolée.
+
+Compose vérifie le worker avec `backend.worker_health` : PostgreSQL, Redis et une réponse Celery doivent être joignables. Redis dispose aussi de son propre `PING`, tandis que `/health/ready` vérifie PostgreSQL et Redis pour l’API. Un worker `unhealthy` signale qu’au moins une de ces dépendances ou le contrôle Celery ne répond plus.
 
 ## Migrations et ajout de modèles
 

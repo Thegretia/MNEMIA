@@ -27,4 +27,4 @@ USER mnemia
 EXPOSE 8000
 
 ENTRYPOINT ["/app/backend/entrypoint.sh"]
-CMD ["uvicorn", "backend.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "exec uvicorn backend.api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

@@ -34,7 +34,7 @@ from backend.services.chatbot.errors import (
 )
 from backend.services.chatbot.provider import get_chat_provider, get_embedding_provider
 from backend.services.search.visibility import local_today, visible_memory_condition
-from backend.storage.filesystem import delete_private_file, save_private_file
+from backend.storage.private import delete_private_file, save_private_file
 
 
 class ChatNotFound(Exception):
@@ -174,7 +174,7 @@ def index_pdf(
             if character.isprintable()
         )[:255] or "memoire.pdf"
         storage_key = f"memories/{memory.id}/{uuid4().hex}.pdf"
-        save_private_file(settings.storage_root, storage_key, content)
+        save_private_file(settings.storage_root, storage_key, content, settings)
         document = DocumentSource(
             memory_id=memory.id,
             uploaded_by_id=user.id,
@@ -191,7 +191,7 @@ def index_pdf(
             session.commit()
         except Exception:
             session.rollback()
-            delete_private_file(settings.storage_root, storage_key)
+            delete_private_file(settings.storage_root, storage_key, settings)
             raise
         session.refresh(document)
 

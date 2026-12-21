@@ -60,7 +60,8 @@ python sous_axe_1_3_detection/yolo/eval_map.py ...   # voir docs/1_3_detection/y
 
 ```python
 from sous_axe_1_3_detection.pretraitement_yolo import appliquer
-image = appliquer(image_rgb, "clahe")   # puis Detecteur.detecter(image)
+
+image = appliquer(image_rgb, "clahe")  # puis Detecteur.detecter(image)
 ```
 
 Le branchement dans `Detecteur` (paramètre optionnel `pretraitement`) est à faire par le responsable de

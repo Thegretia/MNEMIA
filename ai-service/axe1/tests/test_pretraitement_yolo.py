@@ -88,8 +88,16 @@ def _jeu_yolo(racine, avec_test=False):
         cv2.imwrite(str(racine / "images" / jeu / f"{doc}.png"), cv2.cvtColor(_page(), cv2.COLOR_RGB2BGR))
         (racine / "labels" / jeu / f"{doc}.txt").write_text("0 0.5 0.2 0.6 0.1\n3 0.5 0.9 0.2 0.05\n", encoding="utf-8")
     (racine / "data.yaml").write_text(
-        yaml.safe_dump({"path": str(racine), "train": "images/train", "val": "images/val",
-                        "names": {0: "titre", 1: "auteurs", 2: "encadrants", 3: "annee"}}), encoding="utf-8")
+        yaml.safe_dump(
+            {
+                "path": str(racine),
+                "train": "images/train",
+                "val": "images/val",
+                "names": {0: "titre", 1: "auteurs", 2: "encadrants", 3: "annee"},
+            }
+        ),
+        encoding="utf-8",
+    )
 
 
 def test_jeu_derive_garde_etiquettes_et_taille(tmp_path):
@@ -99,7 +107,8 @@ def test_jeu_derive_garde_etiquettes_et_taille(tmp_path):
     assert bilan["images"] == {"train": 1, "val": 1} and not bilan["illisibles"]
     for jeu, doc in (("train", "MNM-000001"), ("val", "MNM-000002")):
         assert (dst / "labels" / jeu / f"{doc}.txt").read_text() == (src / "labels" / jeu / f"{doc}.txt").read_text()
-        assert cv2.imread(str(dst / "images" / jeu / f"{doc}.png")).shape == _page().shape
+        ecrite = cv2.imread(str(dst / "images" / jeu / f"{doc}.png"))
+        assert ecrite is not None and ecrite.shape == _page().shape
     cfg = yaml.safe_load((dst / "data.yaml").read_text(encoding="utf-8"))
     assert cfg["path"] == str(dst.resolve()) and "test" not in cfg and cfg["names"][3] == "annee"
 

@@ -8,6 +8,7 @@ Chaque pull request de l'axe ajoute au moins une ligne dans la section « Non pu
 
 ### Ajouté
 
+- Branche `axe1/noumedem-jours-1-4` (sous-axes `1.1`, `1.3` et `1.4`, auteur `noumedem`) : reprise des PR #63, #65 et #66 fermées sans fusion et de l'archive des jours 1 à 4 ; variantes de prétraitement pour YOLOv8n, contrôle visuel des couvertures (490 pages, 0 anomalie), qualité des crops et inversion des bandeaux sombres, 30 tests.
 - Branche `axe1/Tsague_nydhelle` (sous-axe `1.1`, tâches J3 à J5 de TSAGUE Nydhelle, commit d'origine déposé par `TCHAKOENG FRANKY`) : référentiel des labels et transcriptions (contrôle, gel, dictionnaire, modèles) ; à l'intégration, déplacé dans `donnees_reelles/controle_referentiel.py`, identifiants `MNM-` du registre, export vers `donnees_reelles.evaluation`, 13 tests.
 - Branche `axe1/1.4-menehenoue-controle-ingestion` (sous-axe `1.4`, tâches J4 et J5 de MENEHENOUE Cyrielle, commit d'origine déposé par `LINAMOU`) : contrôle de l'extraction native et de l'ingestion ; le notebook ne s'exécutait pas (module commenté à l'export), son code devient `donnees_reelles/controle_ingestion.py`, identifiants du registre privé, 6 tests.
 - Branche `axe1/1.4-bebey-cataloguecsv` (sous-axe `1.4`, auteur `loicedgerunner`) : assemblage de `extraction.json` et export de `catalogue.csv` contrôlé (`sous_axe_1_4_extraction/export_catalogue.py`), 49 tests ; à l'intégration, manifeste de la chaîne par défaut, types pour mypy, fins de ligne CRLF préservées ; essai sur 45 mémoires sans erreur.

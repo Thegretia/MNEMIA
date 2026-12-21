@@ -1,0 +1,137 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  color: var(--couleur-primaire);
+}
+
+.retour {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--couleur-primaire);
+  text-underline-offset: 3px;
+}
+
+.entete {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pastilles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.titre {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.grille {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.carte {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  background: var(--couleur-surface);
+  border: 1px solid var(--couleur-bordure-douce);
+  border-radius: var(--rayon, 8px);
+}
+
+.titreCarte {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.definitions {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 16px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.definitions dt {
+  font-weight: 500;
+  color: var(--couleur-muet);
+}
+
+.definitions dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.resume {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+.nomFichier {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  margin: 0;
+  font-size: 13px;
+  color: var(--couleur-muet);
+}
+
+.bouton,
+.boutonPrincipal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--couleur-primaire);
+  background: var(--couleur-surface);
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon, 8px);
+}
+
+.boutonPrincipal {
+  background: var(--couleur-accent);
+  border-color: var(--couleur-accent);
+}
+
+.squelette {
+  min-height: 200px;
+  border-radius: var(--rayon, 8px);
+  background: var(--couleur-surface);
+  border: 1px solid var(--couleur-bordure-douce);
+}
+
+@media (max-width: 767px) {
+  .grille {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

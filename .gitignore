@@ -42,3 +42,8 @@ registre_lots*.csv
 # Éditeur
 /.vscode/
 .venv/
+dev-dist/
+*.db
+
+# Documents privés du backend (storage_root par défaut : backend/var/documents)
+backend/var/

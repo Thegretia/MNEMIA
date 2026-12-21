@@ -58,3 +58,13 @@ anomalies.csv
 splits.csv
 test_scelle_reel_*.tar
 test_scelle_reel_*.tar.sha256
+
+# Dossiers privés de l'annotation et de l'entraînement YOLO (sous-axe 1.3, PR #57 de TCHAKOENG).
+images_reelles/
+labels_reels/
+annotation_privee/
+export_yolo*/
+export_pilote*/
+correspondance_mnm.csv
+runs/
+*.rar

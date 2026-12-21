@@ -123,6 +123,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_4_extraction/ocr_archivage.md](1_4_extraction/ocr_archivage.md) | Guide du module OCR du sous-axe `1.4` : prérequis Tesseract, rôle de chaque fichier, configuration, utilisation et mesures d'erreur de lecture. |
 | [1_4_extraction/benchmark_ocr.md](1_4_extraction/benchmark_ocr.md) | Protocole du benchmark du temps CPU de Tesseract et d'EasyOCR, champs du fichier produit et lien avec la mesure O5. |
 | [1_4_extraction/crops_natifs.md](1_4_extraction/crops_natifs.md) | Effet d'une boîte imparfaite sur le texte natif lu (FOUODJI, J3) : boîtes simulées et boîtes du détecteur, 108 zones. |
+| [1_4_extraction/controle_ingestion.md](1_4_extraction/controle_ingestion.md) | Contrôle de l'extraction native et de l'ingestion des vrais mémoires (MENEHENOUE, J4 et J5) : statuts de page, types de document, rendu. |
 | [1_4_extraction/export_catalogue.md](1_4_extraction/export_catalogue.md) | Assemblage de `extraction.json` et export de `catalogue.csv` (BEBEY) : contrôles, règles de fusion, commandes. |
 | [1_4_extraction/rapport_exactitude_o3.md](1_4_extraction/rapport_exactitude_o3.md) | Rapport d'exactitude O3 par champ et par catégorie d'erreur (EVENGUE, J4), sur l'égalité exacte de la chaîne. |
 | [1_4_extraction/rapport_preparation_ocr_jour1.md](1_4_extraction/rapport_preparation_ocr_jour1.md) | Rapport daté du 16/12/2026 sur la préparation OCR du lot synthétique lot60b : cohérence du lot et exploitabilité prévue, sans OCR lancé. |

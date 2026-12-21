@@ -8,6 +8,7 @@ Chaque pull request de l'axe ajoute au moins une ligne dans la section « Non pu
 
 ### Ajouté
 
+- Branche `axe1/1.4-menehenoue-controle-ingestion` (sous-axe `1.4`, tâches J4 et J5 de MENEHENOUE Cyrielle, commit d'origine déposé par `LINAMOU`) : contrôle de l'extraction native et de l'ingestion ; le notebook ne s'exécutait pas (module commenté à l'export), son code devient `donnees_reelles/controle_ingestion.py`, identifiants du registre privé, 6 tests.
 - Branche `axe1/1.4-bebey-cataloguecsv` (sous-axe `1.4`, auteur `loicedgerunner`) : assemblage de `extraction.json` et export de `catalogue.csv` contrôlé (`sous_axe_1_4_extraction/export_catalogue.py`), 49 tests ; à l'intégration, manifeste de la chaîne par défaut, types pour mypy, fins de ligne CRLF préservées ; essai sur 45 mémoires sans erreur.
 - Branche `prudencia-crops-natifs` (PR #72, sous-axe `1.4`, autrice `Fouodji Prudencia`) : test des crops sur les champs natifs ; à l'intégration, passage par `extraire_natif` et par les boîtes réelles du détecteur sur 27 mémoires numériques (heuristique 106 zones sur 108, YOLOv8n 107), images générées non versionnées, 4 tests.
 - Branche `prudencia-transcriptions-natives-gru` (PR #67, sous-axe `1.1`, autrice `Fouodji Prudencia`) : contrôle des transcriptions natives de 162 vrais PDF et construction du dossier privé sans doublons ; à l'intégration, scripts rangés dans `donnees_reelles/`, identifiants `MNM-4XXXXX` du registre, alerte sur les PDF de moins de 3 pages, fausses alertes de police écartées, 7 tests.

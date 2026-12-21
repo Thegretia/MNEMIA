@@ -16,7 +16,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from backend.core.config import Settings
-from backend.db.models.audit import AuditLog
+from backend.db.models.audit import AuditLog, Notification
 from backend.db.models.catalog import Memory, MemoryParticipant
 from backend.db.models.identity import User
 from backend.db.models.ingestion import DocumentSource, ImportBatch, ProcessingJob
@@ -30,6 +30,7 @@ from backend.domain.enums import (
     JobType,
 )
 from backend.storage.filesystem import private_file_path
+from backend.services.notifications import add_notification
 
 PDF_SIGNATURE = b"%PDF-"
 PDF_MEDIA_TYPES = {"", "application/pdf", "application/octet-stream"}
@@ -276,6 +277,72 @@ def _sync_batch_status(session: Session, batch_id: UUID | None) -> None:
     else:
         batch.status = BatchStatus.COMPLETED
         batch.finished_at = datetime.now(UTC)
+
+    if batch.status in {
+        BatchStatus.COMPLETED,
+        BatchStatus.COMPLETED_WITH_ERRORS,
+        BatchStatus.FAILED,
+    }:
+        _upsert_import_notification(session, batch)
+
+
+def _upsert_import_notification(session: Session, batch: ImportBatch) -> None:
+    """Keep one current terminal notification per batch, including after a retry."""
+    succeeded = batch.succeeded_files
+    failed = batch.failed_files
+    if batch.status == BatchStatus.COMPLETED:
+        kind = "import_completed"
+        message = (
+            f"Import terminé : {succeeded} fichier(s) traité(s) avec succès. "
+            "Les fiches sont prêtes à être complétées ou vérifiées."
+        )
+    elif batch.status == BatchStatus.COMPLETED_WITH_ERRORS:
+        kind = "import_failed"
+        message = (
+            f"Import terminé avec des erreurs : {succeeded} fichier(s) réussi(s), "
+            f"{failed} en échec. Consulte le détail du lot."
+        )
+    else:
+        kind = "import_failed"
+        message = f"L’import a échoué : {failed} fichier(s) en échec. Consulte le détail du lot."
+
+    candidates = session.scalars(
+        select(Notification)
+        .where(
+            Notification.user_id == batch.created_by_id,
+            Notification.kind.in_(["import_completed", "import_failed"]),
+        )
+        .with_for_update()
+    ).all()
+    notification = next(
+        (
+            item
+            for item in candidates
+            if item.payload.get("batch_id") == str(batch.id)
+        ),
+        None,
+    )
+    payload = {
+        "batch_id": str(batch.id),
+        "status": batch.status.value,
+        "total_files": batch.total_files,
+        "processed_files": batch.processed_files,
+        "succeeded_files": succeeded,
+        "failed_files": failed,
+    }
+    if notification is None:
+        add_notification(
+            session,
+            user_id=batch.created_by_id,
+            kind=kind,
+            message=message,
+            payload=payload,
+        )
+    else:
+        notification.kind = kind
+        notification.message = message
+        notification.payload = payload
+        notification.read_at = None
 
 
 def create_import_batch(

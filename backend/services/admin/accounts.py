@@ -27,6 +27,7 @@ from backend.services.admin.guards import (
     ensure_not_last_super_admin,
     get_role,
 )
+from backend.services.notifications import add_notification
 
 
 # --- Outils communs aux actions sur un compte ------------------------------------------------
@@ -117,6 +118,8 @@ def validate_account(
         raise AdminError(409, "Ce compte est déjà actif.")
     if target.account_status == AccountStatus.DISABLED:
         raise AdminError(409, "Ce compte est désactivé : utilise la réactivation.")
+    if target.account_status != AccountStatus.PENDING:
+        raise AdminError(409, "Seul un compte en attente peut être validé.")
     unverified = target.email_verified_at is None
     if unverified and not force:
         raise AdminError(
@@ -126,6 +129,13 @@ def validate_account(
         )
     target.account_status = AccountStatus.ACTIVE
     clear_login_lock(target)
+    add_notification(
+        session,
+        user_id=target.id,
+        kind="account_validated",
+        message="Ton compte MNEMIA a été validé. Tu peux maintenant te connecter.",
+        payload={"account_status": AccountStatus.ACTIVE.value},
+    )
     audit_user_action(
         session,
         actor,
@@ -134,6 +144,39 @@ def validate_account(
         "Le compte n’a pas pu être validé.",
         forced=unverified,
         reason=reason,
+    )
+    return target
+
+
+def reject_account(
+    session: Session, actor: User, target: User, *, reason: str | None = None
+) -> User:
+    """Reject a pending registration using the existing disabled account state."""
+    if target.account_status != AccountStatus.PENDING:
+        raise AdminError(409, "Seul un compte en attente peut être refusé.")
+    clean_reason = reason.strip() if reason else None
+    target.account_status = AccountStatus.DISABLED
+    target.token_version += 1
+    message = "Ta demande de compte MNEMIA a été refusée."
+    if clean_reason:
+        message += f" Motif : {clean_reason}"
+    add_notification(
+        session,
+        user_id=target.id,
+        kind="account_rejected",
+        message=message,
+        payload={
+            "account_status": AccountStatus.DISABLED.value,
+            "reason": clean_reason,
+        },
+    )
+    audit_user_action(
+        session,
+        actor,
+        target,
+        "account.rejected",
+        "Le compte n’a pas pu être refusé.",
+        reason=clean_reason,
     )
     return target
 

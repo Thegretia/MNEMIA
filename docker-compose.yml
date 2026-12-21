@@ -112,6 +112,7 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
       SMTP_SSL: ${SMTP_SSL:-false}
+      SMTP_TIMEOUT_SECONDS: ${SMTP_TIMEOUT_SECONDS:-10}
       SEED_SUPERADMIN_EMAIL: ${SEED_SUPERADMIN_EMAIL:?Configure l’e-mail du super administrateur}
       SEED_SUPERADMIN_PASSWORD: ${SEED_SUPERADMIN_PASSWORD:?Configure le mot de passe du super administrateur}
       SEED_SUPERADMIN_NAME: ${SEED_SUPERADMIN_NAME:-MNEMIA Super Administrateur}
@@ -156,6 +157,13 @@ services:
       MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-52428800}
       MAX_IMPORT_FILES_PER_BATCH: ${MAX_IMPORT_FILES_PER_BATCH:-20}
       MAX_IMPORT_BATCH_BYTES: ${MAX_IMPORT_BATCH_BYTES:-209715200}
+      MAIL_BACKEND: ${MAIL_BACKEND:-console}
+      MAIL_FROM: ${MAIL_FROM:-MNEMIA <no-reply@mnemia.local>}
+      SMTP_HOST: ${SMTP_HOST:-localhost}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+      SMTP_SSL: ${SMTP_SSL:-false}
+      SMTP_TIMEOUT_SECONDS: ${SMTP_TIMEOUT_SECONDS:-10}
       STORAGE_ROOT: /app/backend/var/documents
     volumes:
       - document-files:/app/backend/var/documents

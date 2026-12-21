@@ -3,7 +3,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Body, Query, status
+from fastapi import APIRouter, BackgroundTasks, Body, Depends, Query, status
 
 from backend.api.routers.administration.common import (
     AUTH_ERRORS,
@@ -23,6 +23,13 @@ from backend.schemas.admin.accounts import (
 )
 from backend.services.admin import account_queries, accounts, role_assignments
 from backend.services.admin.account_queries import serialize_admin_user
+from backend.services.email import (
+    Mailer,
+    account_rejected_message,
+    account_validated_message,
+    get_mailer,
+    send_safely,
+)
 
 
 router = APIRouter(prefix="/admin", tags=["Administration"])
@@ -30,6 +37,7 @@ router = APIRouter(prefix="/admin", tags=["Administration"])
 NOT_FOUND = {404: {"description": "Compte introuvable."}}
 CONFLICT = {409: {"description": "État incompatible avec l’action demandée."}}
 OptionalReason = Annotated[AccountStatusChange | None, Body()]
+MailerDep = Annotated[Mailer, Depends(get_mailer)]
 
 
 def _target(session: DbSession, user_id: UUID) -> User:
@@ -117,6 +125,8 @@ def validate_user(
     user_id: UUID,
     actor: AdminUser,
     session: DbSession,
+    background: BackgroundTasks,
+    mailer: MailerDep,
     force: Annotated[bool, Query(description="Valider sans confirmation d’adresse.")] = False,
     payload: OptionalReason = None,
 ) -> AdminUserRead:
@@ -124,6 +134,45 @@ def validate_user(
     user = call_service(
         accounts.validate_account, session, actor, target, force=force, reason=_reason(payload)
     )
+    if user.email_verified_at is not None:
+        background.add_task(
+            send_safely,
+            mailer,
+            account_validated_message(to=user.email, full_name=user.full_name),
+        )
+    return serialize_admin_user(user)
+
+
+@router.post(
+    "/users/{user_id}/reject",
+    response_model=AdminUserRead,
+    summary="Refuser une inscription en attente",
+    description=(
+        "Refuse uniquement un compte en attente. Le compte passe à l’état désactivé, "
+        "une notification est enregistrée et un e-mail est envoyé si l’adresse a été confirmée."
+    ),
+    responses={**AUTH_ERRORS, **NOT_FOUND, **CONFLICT},
+)
+def reject_user(
+    user_id: UUID,
+    actor: AdminUser,
+    session: DbSession,
+    background: BackgroundTasks,
+    mailer: MailerDep,
+    payload: OptionalReason = None,
+) -> AdminUserRead:
+    target = _target(session, user_id)
+    user = call_service(accounts.reject_account, session, actor, target, reason=_reason(payload))
+    if user.email_verified_at is not None:
+        background.add_task(
+            send_safely,
+            mailer,
+            account_rejected_message(
+                to=user.email,
+                full_name=user.full_name,
+                reason=_reason(payload),
+            ),
+        )
     return serialize_admin_user(user)
 
 

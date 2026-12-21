@@ -135,3 +135,32 @@ def password_changed_message(*, to: str, full_name: str) -> OutgoingEmail:
             f"{SIGNATURE}"
         ),
     )
+
+
+def account_validated_message(*, to: str, full_name: str) -> OutgoingEmail:
+    return OutgoingEmail(
+        to=to,
+        subject="MNEMIA — Ton compte est activé",
+        body=(
+            f"Bonjour {full_name},\n\n"
+            "Ton compte MNEMIA a été validé. Tu peux maintenant te connecter à la plateforme."
+            f"{SIGNATURE}"
+        ),
+    )
+
+
+def account_rejected_message(
+    *, to: str, full_name: str, reason: str | None
+) -> OutgoingEmail:
+    reason_text = f"\n\nMotif communiqué : {reason}" if reason else ""
+    return OutgoingEmail(
+        to=to,
+        subject="MNEMIA — Décision concernant ta demande de compte",
+        body=(
+            f"Bonjour {full_name},\n\n"
+            "Après examen, ta demande de création de compte MNEMIA n’a pas été acceptée."
+            f"{reason_text}\n\n"
+            "Si tu penses qu’il s’agit d’une erreur, contacte le secrétariat du département."
+            f"{SIGNATURE}"
+        ),
+    )

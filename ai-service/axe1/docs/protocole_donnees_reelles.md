@@ -6,6 +6,8 @@ Rédigé le 16 décembre 2026, avant tout traitement des vrais mémoires. Les r�
 
 Vérifier que la version figée v0.5.0, conçue et réglée sur le corpus synthétique, tient sur les vrais mémoires du département. Ce travail est un résultat complémentaire : la recette officielle de l'axe 1 reste le test scellé synthétique du 20 décembre 2026.
 
+Mise à jour du 21 décembre 2026 : la version évaluée est v1.0.0 (D18), comparée à v1.1.0, candidate pour les vraies couvertures (D19 et D20). La comparaison se fait sur la partie développement, avec la convention de D21. Les documents qui ont servi à entraîner ou à valider YOLOv8n V1 sont exclus du lot scellé réel.
+
 ## 2 Confidentialité
 
 1. Les vrais mémoires portent des noms d'étudiants et d'encadrants. Ni PDF, ni nom de fichier, ni texte extrait n'entre dans le dépôt.
@@ -56,6 +58,8 @@ Notebook `notebooks/colab_donnees_reelles.ipynb`, ou en ligne de commande :
 
 ```
 python -m donnees_reelles.inventaire --source <PDF> --prive <privé> --publier
-python -m donnees_reelles.preannotation --source <PDF> --prive <privé> --version v0.5.0 --publier
-python -m donnees_reelles.evaluation --prive <privé> --partie developpement --publier
+python -m donnees_reelles.preannotation --source <PDF> --prive <privé> --version v1.0.0 --publier
+python -m donnees_reelles.preannotation --source <PDF> --prive <privé> --version v1.1.0 --publier
+python -m donnees_reelles.evaluation --prive <privé> --partie developpement --version v1.0.0 --publier
+python -m donnees_reelles.evaluation --prive <privé> --partie developpement --version v1.1.0 --publier
 ```

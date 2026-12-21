@@ -22,7 +22,7 @@ Il manquait donc : un diagnostic d'environnement, un benchmark autonome qui ne 
 1. `environnement_ocr.py` : force le CPU, vérifie le binaire Tesseract, sa version et la langue française, vérifie EasyOCR, PyTorch et les modèles téléchargés, propose un message de correction par problème, accepte `TESSERACT_CMD` pour Windows, peut télécharger les modèles EasyOCR.
 2. `benchmark_ocr.py` : génère un jeu de couvertures fictives déterministe, chronomètre les deux moteurs selon le protocole du document `benchmark_ocr.md`, calcule médianes, intervalles de confiance, percentile 95, variabilité entre répétitions, CER, verdict O5 et comparaison appariée, puis écrit JSON, CSV et tableau Markdown.
 3. `tests/test_benchmark_ocr.py` : 13 tests (déterminisme du jeu, agrégation, moteur fictif, moteur absent, verdict O5, CPU forcé, Tesseract réel).
-4. `docs/benchmark_ocr.md` : explication, protocole justifié, mode d'emploi, limites.
+4. `docs/1_4_extraction/benchmark_ocr.md` : explication, protocole justifié, mode d'emploi, limites.
 
 ## 4 Vérifications faites
 
@@ -57,7 +57,7 @@ Exécution réelle d'essai (environnement de rédaction, processeur Xeon à 2,1 
 ```bash
 git checkout -b feat/1-4-benchmark-ocr
 git add ai-service/axe1/sous_axe_1_4_extraction/environnement_ocr.py ai-service/axe1/sous_axe_1_4_extraction/benchmark_ocr.py
-git add ai-service/axe1/tests/test_benchmark_ocr.py ai-service/axe1/docs/benchmark_ocr.md ai-service/axe1/docs/compte_rendu_1_4_benchmark_ocr.md
+git add ai-service/axe1/tests/test_benchmark_ocr.py ai-service/axe1/docs/1_4_extraction/benchmark_ocr.md ai-service/axe1/docs/1_4_extraction/compte_rendu_1_4_benchmark_ocr.md
 git commit -m "feat: benchmark reproductible Tesseract et EasyOCR sur CPU"
 git push -u origin feat/1-4-benchmark-ocr
 ```

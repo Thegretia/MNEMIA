@@ -1,9 +1,12 @@
 """Pipeline intégré de l'axe 1 : ingestion, classification, détection, extraction, catalogue.
 
-Usage : ``python -m integration_recette.pipeline --entree <pdf ou dossier> --sortie <dossier>``.
+Usage : ``python -m integration_recette.pipeline --entree <pdf, image ou dossier> --sortie <dossier>``.
+Les images JPG et PNG (couvertures photographiées) sont converties en PDF d'une page.
 Les modèles sont ceux de la version active du registre (ou ``--version``). Sans
 registre, par exemple depuis un clone neuf, la chaîne charge la version publiée
 dans ``modeles_publies/`` (``--source publiee``, ou ``auto`` par défaut).
+v1.0.0 est la version de la recette ; v1.1.0 (``--version v1.1.0``) ajoute les règles des vraies couvertures
+et, si ses poids privés sont dans ``modeles/``, YOLOv8n (docs/pipeline_vrais_memoires.md).
 L'ajout d'un document ne modifie aucun poids : les cas à faible confiance
 partent dans la file de vérification humaine.
 """
@@ -26,6 +29,7 @@ from commun.contrats import COLONNES_CATALOGUE, SEPARATEUR_PERSONNES, VERSION_CO
 from commun.corpus import RegistreIdentifiants
 from commun.fichiers_json import ecrire_json
 from commun.hachage import sha256_fichier
+from commun.images import est_image, image_en_pdf, lister_entrees
 from commun.journalisation import configurer_journal
 from commun.orientation import remettre_a_l_endroit
 from integration_recette.boucle_controlee.promotion import ajouter_a_la_file
@@ -38,6 +42,8 @@ from sous_axe_1_2_classification.modeles import Modele
 from sous_axe_1_2_classification.persistance import charger
 from sous_axe_1_3_detection.detecteurs import DetecteurYOLO, HeuristiqueMiseEnPage, ZonesFixes, meilleure_par_classe
 from sous_axe_1_3_detection.donnees_detection import Couverture
+from sous_axe_1_3_detection.regles_couverture_reelle import DetecteurCombine, HeuristiqueLibelles
+from sous_axe_1_4_extraction.export_catalogue import Rapport, verifier_catalogue
 from sous_axe_1_4_extraction.extraire import ParametresExtraction, extraire_document, temps_cpu
 from sous_axe_1_4_extraction.ocr import MoteurOCR, creer_moteur
 
@@ -46,6 +52,7 @@ LONGUEUR_MIN_TEXTE = 20
 MARGE_INCERTITUDE = 0.1
 # Couverture et page suivante (résumé) : la chaîne ne lit rien au-delà.
 PAGES_LUES = 2
+CHAMPS_COUVERTURE = ("theme", "auteurs", "encadrants", "annee")
 journal = configurer_journal("pipeline")
 
 
@@ -97,6 +104,26 @@ def entree_de_version(config: Configuration, version: str | None, source: str) -
     return lire_manifeste(choisie), RACINE_PUBLIEE
 
 
+def charger_yolo_prive(bloc: dict[str, Any] | None, racine_privee: Path) -> DetecteurYOLO | None:
+    """YOLOv8n entraîné sur de vraies pages : poids dans le dossier privé des modèles, jamais dans le dépôt.
+
+    Poids ou Ultralytics absents : la version fonctionne sans YOLO et le journal le dit. Poids présents mais
+    d'empreinte différente : erreur, car la version ne serait plus celle du manifeste."""
+    if not bloc:
+        return None
+    poids = racine_privee / bloc["poids"]
+    if not poids.is_file():
+        journal.warning("poids YOLOv8n privés absents (%s) : détection par règles seules", bloc["poids"])
+        return None
+    if sha256_fichier(poids) != bloc["sha256"]:
+        raise RuntimeError("poids YOLOv8n privés : empreinte différente du manifeste")
+    try:
+        return DetecteurYOLO(poids, bloc["taille_image"])
+    except ImportError:
+        journal.warning("Ultralytics absent : détection par règles seules")
+        return None
+
+
 def charger_version(config: Configuration, version: str | None = None, source: str = "auto") -> ModelesCharges:
     entree, racine_modeles = entree_de_version(config, version, source)
     composants = entree["composants"]
@@ -111,6 +138,10 @@ def charger_version(config: Configuration, version: str | None = None, source: s
         if sha256_fichier(poids) != d["sha256"]:
             raise RuntimeError("poids YOLOv8n : empreinte différente du registre")
         detecteur = DetecteurYOLO(poids, config.section("detection")["taille_image_yolo"])
+    elif d["methode"] == "combinee":
+        yolo = charger_yolo_prive(d.get("yolo"), config.chemin("modeles"))
+        confiance = d["yolo"]["confiance_min"] if d.get("yolo") else 0.25
+        detecteur = DetecteurCombine(HeuristiqueLibelles(config.section("corpus")["dpi_rendu"]), yolo, confiance)
     elif d["methode"] == "zones_fixes":
         detecteur = ZonesFixes()
         detecteur.medianes = {k: np.array(v) for k, v in d["medianes"].items()}
@@ -120,7 +151,12 @@ def charger_version(config: Configuration, version: str | None = None, source: s
     ex = config.section("extraction")
     moteur = creer_moteur(e["moteur"], ex["langue_tesseract"], ex["psm_tesseract"], tuple(ex["langues_easyocr"]))
     parametres_extraction = ParametresExtraction(
-        config.section("corpus")["dpi_rendu"], ex["dpi_ocr"], e["marge"], e["pretraitement"], ex["pages_max_resume"]
+        config.section("corpus")["dpi_rendu"],
+        ex["dpi_ocr"],
+        e["marge"],
+        e["pretraitement"],
+        ex["pages_max_resume"],
+        e.get("regles", "figees"),
     )
     return ModelesCharges(
         entree["version"],
@@ -217,6 +253,8 @@ def traiter_document(
         for champ, contenu in extraction["champs"].items():
             if file is not None and contenu["confiance"] is not None and contenu["confiance"] < seuil_confiance:
                 ajouter_a_la_file(file, doc_id, 1, f"confiance faible sur {champ}", contenu["valeur"], contenu["confiance"])
+            elif file is not None and champ in CHAMPS_COUVERTURE and not contenu["valeur"]:
+                ajouter_a_la_file(file, doc_id, 1, f"{champ} non trouvé", contenu["valeur"], contenu["confiance"])
         etapes["extraction"] = temps_cpu() - repere
     duree = temps_cpu() - debut
     return {
@@ -243,6 +281,13 @@ def ligne_catalogue(extraction: dict[str, Any], type_pdf: str) -> dict[str, str]
     }
 
 
+def controler_catalogue(chemin: Path, attendus: int) -> list[str]:
+    """Relit catalogue.csv avec le contrôle de BEBEY (contrat, colonnes, doublons, effectif) ; renvoie les erreurs."""
+    rapport = Rapport()
+    verifier_catalogue(chemin, {"colonnes": COLONNES_CATALOGUE, "separateur": ","}, attendus, rapport)
+    return list(rapport.erreurs)
+
+
 def executer(
     chemins: list[Path],
     sortie: Path,
@@ -263,7 +308,8 @@ def executer(
     with tempfile.TemporaryDirectory() as dossier:
 
         def traiter(doc_id: str, chemin: Path) -> dict[str, Any]:
-            resultat = traiter_document(doc_id, chemin, modeles, config, Path(dossier), file)
+            pdf = image_en_pdf(chemin, Path(dossier) / f"{doc_id}.pdf") if est_image(chemin) else chemin
+            resultat = traiter_document(doc_id, pdf, modeles, config, Path(dossier), file)
             journal.info("%s traité en %.2f s CPU", doc_id, resultat["temps_cpu_s"])
             return resultat
 
@@ -289,6 +335,9 @@ def executer(
         for r in resultats:
             if r["extraction"]:
                 ecrivain.writerow(ligne_catalogue(r["extraction"], r["type_pdf"]))
+    ecarts = controler_catalogue(sortie / "catalogue.csv", len(extractions["documents"]))
+    if ecarts:
+        raise RuntimeError(f"catalogue.csv non conforme au contrat : {ecarts[0]}")
     temps = [
         {
             "doc_id": r["prediction"]["doc_id"],
@@ -319,7 +368,7 @@ def main() -> None:
         help="origine des modèles : registre privé, version publiée dans modeles_publies/, ou auto (registre s'il existe)",
     )
     arguments = analyseur.parse_args()
-    chemins = sorted(arguments.entree.glob("*.pdf")) if arguments.entree.is_dir() else [arguments.entree]
+    chemins = lister_entrees(arguments.entree)
     registre = RegistreIdentifiants(arguments.registre) if arguments.registre else None
     bilan = executer(chemins, arguments.sortie, charger_configuration(), arguments.version, registre=registre, source=arguments.source)
     journal.info("%d documents traités, %d en erreur, sorties dans %s", bilan["documents"], bilan["erreurs"], arguments.sortie)

@@ -1,0 +1,252 @@
+{
+  "schema_version": "1.0",
+  "tache": "1.4 benchmark OCR CPU",
+  "date_utc": "2026-12-21T22:05:41+00:00",
+  "commit": "f2f3cfe",
+  "graine": 20261216,
+  "parametres": {
+    "pages": 10,
+    "repetitions": 3,
+    "echauffement": 2,
+    "fils": 1,
+    "psm_tesseract": 6,
+    "langue_tesseract": "fra",
+    "langues_easyocr": [
+      "fr"
+    ]
+  },
+  "jeu": {
+    "source": "synthetique",
+    "degradation_simulee": true,
+    "taille_page_px": [
+      1654,
+      2339
+    ],
+    "images_sha256": "c1472a3b95c72c15b012c1ee11356d5a72dcf0bb1477623e8eddb0c75f133655",
+    "verites_sha256": "62ad7a818973fe6870d5873a853e215308b13af13514c129d49301e9e59afe0b"
+  },
+  "mesure": {
+    "metrique_de_reference": "temps écoulé",
+    "cpu_enfants_mesure": true
+  },
+  "environnement": {
+    "machine": {
+      "systeme": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+      "processeur": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+      "coeurs_logiques": 2,
+      "memoire_go": 7.8,
+      "gpu_utilise": false
+    },
+    "python": {
+      "version": "3.13.18",
+      "implementation": "CPython"
+    },
+    "reglages": {
+      "fils": 1,
+      "cuda_visible_devices": ""
+    },
+    "tesseract": {
+      "disponible": true,
+      "pytesseract": "0.3.13",
+      "langue_requise": "fra",
+      "executable": "/usr/local/bin/tesseract",
+      "version": "5.3.4",
+      "langues_installees": [
+        "ara",
+        "chi_sim",
+        "chi_tra",
+        "deu",
+        "eng",
+        "fra",
+        "heb",
+        "hin",
+        "ind",
+        "ita",
+        "jpn",
+        "jpn_vert",
+        "kor",
+        "nld",
+        "osd",
+        "pol",
+        "por",
+        "rus",
+        "spa",
+        "tha",
+        "tur",
+        "vie"
+      ]
+    },
+    "easyocr": {
+      "disponible": true,
+      "easyocr": "1.7.2",
+      "torch": "2.15.0",
+      "cuda_visible": false,
+      "fils_torch": 1,
+      "dossier_modeles": "/root/.EasyOCR/model",
+      "modeles_trouves": [
+        "craft_mlt_25k.pth",
+        "latin_g2.pth"
+      ],
+      "modeles_attendus": [
+        "craft_mexican_G2.pth",
+        "latin_g2.pth"
+      ]
+    }
+  },
+  "moteurs": {
+    "tesseract": {
+      "statut": "ok",
+      "premier_appel_s": 0.4266,
+      "zones": {
+        "ecoule_s": {
+          "n": 10,
+          "moyenne": 0.4688072473000148,
+          "ecart_type": 0.018190681297726056,
+          "ic_bas": 0.455794417809375,
+          "ic_haut": 0.48182007679065453,
+          "mediane": 0.4632669305000263,
+          "p95": 0.49594720404996906,
+          "min": 0.4498742549999406,
+          "max": 0.5008686159999343,
+          "cv_repetitions_moyen": 0.12200100725214855
+        },
+        "cpu_s": {
+          "n": 10,
+          "moyenne": 0.46706953169999943,
+          "ecart_type": 0.01817741408216572,
+          "ic_bas": 0.45406619300363377,
+          "ic_haut": 0.4800728703963651,
+          "mediane": 0.46015423600000016,
+          "p95": 0.4943891040000006,
+          "min": 0.44853606499999543,
+          "max": 0.4989701040000014,
+          "cv_repetitions_moyen": 0.12532796519246492
+        }
+      },
+      "page_entiere": {
+        "ecoule_s": {
+          "n": 10,
+          "moyenne": 0.33826049069999725,
+          "ecart_type": 0.015405508512720236,
+          "ic_bas": 0.327240053795433,
+          "ic_haut": 0.34928092760456153,
+          "mediane": 0.34132005900005424,
+          "p95": 0.35106697970002754,
+          "min": 0.2970870729999433,
+          "max": 0.3521931020000011,
+          "cv_repetitions_moyen": 0.12329584179362715
+        },
+        "cpu_s": {
+          "n": 10,
+          "moyenne": 0.33768749279999905,
+          "ecart_type": 0.015407861314852861,
+          "ic_bas": 0.32666537280218083,
+          "ic_haut": 0.34870961279781726,
+          "mediane": 0.3407782079999997,
+          "p95": 0.3508542102999984,
+          "min": 0.296769673,
+          "max": 0.35205848499999703,
+          "cv_repetitions_moyen": 0.1254219257805981
+        }
+      },
+      "cer_zones_moyen": 0.02343063160642802
+    },
+    "easyocr": {
+      "statut": "ok",
+      "premier_appel_s": 4.3704,
+      "zones": {
+        "ecoule_s": {
+          "n": 10,
+          "moyenne": 2.6668763729000036,
+          "ecart_type": 0.2684760029522202,
+          "ic_bas": 2.474820210100732,
+          "ic_haut": 2.858932535699275,
+          "mediane": 2.6863821785000255,
+          "p95": 3.050321500299986,
+          "min": 2.287814884999989,
+          "max": 3.2243904939999766,
+          "cv_repetitions_moyen": 0.15110012187942765
+        },
+        "cpu_s": {
+          "n": 10,
+          "moyenne": 2.6382076339999925,
+          "ecart_type": 0.27193762762912055,
+          "ic_bas": 2.4436751740822222,
+          "ic_haut": 2.8327400939177627,
+          "mediane": 2.6449887205000024,
+          "p95": 3.0268040859999896,
+          "min": 2.2575917510000636,
+          "max": 3.2080937319999805,
+          "cv_repetitions_moyen": 0.1320849997865639
+        }
+      },
+      "page_entiere": {
+        "ecoule_s": {
+          "n": 10,
+          "moyenne": 38.136153738700024,
+          "ecart_type": 1.8549043667970042,
+          "ic_bas": 36.80923508999665,
+          "ic_haut": 39.4630723874034,
+          "mediane": 37.936201705500025,
+          "p95": 40.871824182900085,
+          "min": 35.62272783800017,
+          "max": 41.60071301400001,
+          "cv_repetitions_moyen": 0.0824930530594043
+        },
+        "cpu_s": {
+          "n": 10,
+          "moyenne": 37.56701716540001,
+          "ecart_type": 1.9701067211857455,
+          "ic_bas": 36.15768771690056,
+          "ic_haut": 38.97634661389946,
+          "mediane": 37.43783603300005,
+          "p95": 40.72160442045,
+          "min": 35.28301651100003,
+          "max": 41.42864837100001,
+          "cv_repetitions_moyen": 0.06118919477542588
+        }
+      },
+      "cer_zones_moyen": 0.021261947493511284
+    }
+  },
+  "comparaison": {
+    "zones": {
+      "n_pages": 10,
+      "rapport_easyocr_sur_tesseract": 5.688641522201825,
+      "wilcoxon_p_bilateral": 0.001953125
+    },
+    "page_entiere": {
+      "n_pages": 10,
+      "rapport_easyocr_sur_tesseract": 112.74196894760294,
+      "wilcoxon_p_bilateral": 0.001953125
+    }
+  },
+  "objectif_o5": {
+    "cible_s_par_page": 30.0,
+    "critere": "maximum des médianes par page, temps écoulé",
+    "tesseract": {
+      "zones": {
+        "max_s": 0.5008686159999343,
+        "atteint": true,
+        "marge_x": 59.89594684447935
+      },
+      "page_entiere": {
+        "max_s": 0.3521931020000011,
+        "atteint": true,
+        "marge_x": 85.18054393921635
+      }
+    },
+    "easyocr": {
+      "zones": {
+        "max_s": 3.2243904939999766,
+        "atteint": true,
+        "marge_x": 9.304083998456367
+      },
+      "page_entiere": {
+        "max_s": 41.60071301400001,
+        "atteint": false,
+        "marge_x": 0.7211414859621279
+      }
+    }
+  }
+}

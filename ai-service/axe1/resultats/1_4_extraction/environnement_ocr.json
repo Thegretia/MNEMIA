@@ -1,0 +1,64 @@
+{
+  "machine": {
+    "systeme": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+    "processeur": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "coeurs_logiques": 2,
+    "memoire_go": 7.8,
+    "gpu_utilise": false
+  },
+  "python": {
+    "version": "3.13.18",
+    "implementation": "CPython"
+  },
+  "reglages": {
+    "fils": 1,
+    "cuda_visible_devices": ""
+  },
+  "tesseract": {
+    "disponible": true,
+    "pytesseract": "0.3.13",
+    "langue_requise": "fra",
+    "executable": "/usr/local/bin/tesseract",
+    "version": "5.3.4",
+    "langues_installees": [
+      "ara",
+      "chi_sim",
+      "chi_tra",
+      "deu",
+      "eng",
+      "fra",
+      "heb",
+      "hin",
+      "ind",
+      "ita",
+      "jpn",
+      "jpn_vert",
+      "kor",
+      "nld",
+      "osd",
+      "pol",
+      "por",
+      "rus",
+      "spa",
+      "tha",
+      "tur",
+      "vie"
+    ]
+  },
+  "easyocr": {
+    "disponible": true,
+    "easyocr": "1.7.2",
+    "torch": "2.15.0",
+    "cuda_visible": false,
+    "fils_torch": 1,
+    "dossier_modeles": "/root/.EasyOCR/model",
+    "modeles_trouves": [
+      "craft_mlt_25k.pth",
+      "latin_g2.pth"
+    ],
+    "modeles_attendus": [
+      "craft_mexican_G2.pth",
+      "latin_g2.pth"
+    ]
+  }
+}

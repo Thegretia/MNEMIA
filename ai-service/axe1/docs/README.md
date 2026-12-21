@@ -8,6 +8,8 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | Document | Contenu |
 |---|---|
 | [regles_decision.md](regles_decision.md) | Règles de décision préenregistrées avant les expériences : principes statistiques communs, seuils, critères et ordre de simplicité pour chaque choix technique. |
+| [pipeline_vrais_memoires.md](pipeline_vrais_memoires.md) | Pipeline complet étape par étape, version v1.1.0 pour les vraies couvertures : règles, rôle de YOLOv8n, mesures, limites. |
+| [recensement_taches.md](recensement_taches.md) | Toutes les tâches du pipeline avec auteurs, état et preuve ; tâches restantes au nom de TANKEU SEMA Aurélien. |
 | [journal_decisions.md](journal_decisions.md) | Historique daté des décisions techniques de l'axe 1 : options comparées, critères, résultats chiffrés avec incertitude, choix retenu et alternative écartée. |
 | [plan_evaluation_scellee.md](plan_evaluation_scellee.md) | Plan de l'évaluation scellée : conditions d'ouverture de l'archive de test, calendrier, mesures, critères de réussite et procédure d'exécution. |
 | [recette_o1_test_scelle.md](recette_o1_test_scelle.md) | Recette O1 de la fusion figée (EVENGUE, J5) : garde-fous, sorties privées et résumé publié sans identifiant, après l'unique ouverture du test. |
@@ -131,6 +133,8 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [1_4_extraction/ocr_archivage.md](1_4_extraction/ocr_archivage.md) | Guide du module OCR du sous-axe `1.4` : prérequis Tesseract, rôle de chaque fichier, configuration, utilisation et mesures d'erreur de lecture. |
 | [1_4_extraction/benchmark_ocr.md](1_4_extraction/benchmark_ocr.md) | Protocole du benchmark du temps CPU de Tesseract et d'EasyOCR, champs du fichier produit et lien avec la mesure O5. |
 | [1_4_extraction/crops_natifs.md](1_4_extraction/crops_natifs.md) | Effet d'une boîte imparfaite sur le texte natif lu (FOUODJI, J3) : boîtes simulées et boîtes du détecteur, 108 zones. |
+| [1_4_extraction/benchmark_ocr.md](1_4_extraction/benchmark_ocr.md) | Benchmark du temps CPU de Tesseract et d'EasyOCR (NGETCHOU) : protocole et mesure du 21/12. |
+| [1_4_extraction/compte_rendu_1_4_benchmark_ocr.md](1_4_extraction/compte_rendu_1_4_benchmark_ocr.md) | Compte rendu de la tâche 1.4 par NGETCHOU. |
 | [1_4_extraction/crops_et_pretraitement_ocr.md](1_4_extraction/crops_et_pretraitement_ocr.md) | Découpe des zones et prétraitement avant OCR (NOUMEDEM, J4) : décisions prises, chiffres et sources. |
 | [1_4_extraction/controle_ingestion.md](1_4_extraction/controle_ingestion.md) | Contrôle de l'extraction native et de l'ingestion des vrais mémoires (MENEHENOUE, J4 et J5) : statuts de page, types de document, rendu. |
 | [1_4_extraction/export_catalogue.md](1_4_extraction/export_catalogue.md) | Assemblage de `extraction.json` et export de `catalogue.csv` (BEBEY) : contrôles, règles de fusion, commandes. |

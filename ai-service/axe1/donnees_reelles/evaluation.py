@@ -6,6 +6,13 @@ La partie « scelle » ne s'ouvre qu'une fois, avec le nom de la personne qui
 l'autorise, et seulement si l'empreinte du lot recalculée depuis le
 manifeste est celle publiée lors de l'inventaire. Seuls des agrégats sont
 écrits ; aucune valeur de champ ne sort du dossier privé.
+
+Deux exactitudes sont publiées. ``exactitude_globale`` compare des valeurs
+ramenées à la même convention des deux côtés : dernière année (« 2023-2024 »
+et « 2024 »), personnes sans titre ni grade et sans tenir compte de l'ordre
+(les encadrants sont souvent sur deux colonnes), thème sans son libellé.
+``exactitude_stricte`` garde l'égalité caractère à caractère d'avant v1.1.0 :
+elle donnait toujours faux une année annotée « 2023-2024 ».
 """
 
 from __future__ import annotations
@@ -24,6 +31,7 @@ from commun.journalisation import configurer_journal
 from commun.metriques import champ_exact, taux_erreur_caracteres
 from commun.statistiques import bootstrap_ic
 from donnees_reelles.inventaire import SORTIE_PUBLIQUE, empreinte_lot
+from sous_axe_1_4_extraction.normalisation_reelle import normaliser_annee, normaliser_personnes, normaliser_theme
 
 CHAMPS_LISTES = {"auteurs", "encadrants"}
 REPONSES_OUI = {"oui", "o", "1", "vrai"}
@@ -39,6 +47,19 @@ def valeur_annotee(champ: str, brut: str) -> str | list[str]:
     if champ in CHAMPS_LISTES:
         return [p.strip() for p in brut.split(";") if p.strip()]
     return brut.strip()
+
+
+def forme_comparable(champ: str, valeur: str | list[str]) -> str | list[str]:
+    """Valeur ramenée à la convention du catalogue, de la même façon pour la vérité et pour la prédiction."""
+    if champ in CHAMPS_LISTES:
+        personnes = valeur if isinstance(valeur, list) else [valeur]
+        # À défaut de nom reconnu (« Dr K. »), la valeur d'origine est gardée : elle ne doit pas disparaître.
+        propres = [normaliser_personnes(p) or [p] for p in personnes if p.strip()]
+        return sorted(nom for noms in propres for nom in noms)
+    texte = " ".join(valeur) if isinstance(valeur, list) else valeur
+    if champ == "annee":
+        return normaliser_annee(texte) or texte
+    return normaliser_theme(texte) if champ == "theme" else texte
 
 
 def _texte(valeur: str | list[str]) -> str:
@@ -77,6 +98,7 @@ def evaluer(annotations: list[dict[str, str]], predictions: dict[str, dict[str, 
     autres = [a for a in annotations if a not in memoires]
     faux_positifs = sum(label(predictions, a) == "memoire" for a in autres)
     exact = np.zeros((len(memoires), len(champs)))
+    strict = np.zeros((len(memoires), len(champs)))
     cer = np.zeros((len(memoires), len(champs)))
     for i, annotation in enumerate(memoires):
         extraction = predictions[annotation["doc_id"]]["extraction"]
@@ -84,6 +106,8 @@ def evaluer(annotations: list[dict[str, str]], predictions: dict[str, dict[str, 
             verite = valeur_annotee(champ, annotation[champ])
             # Un mémoire classé « autre » n'a pas d'extraction : ses champs comptent comme faux.
             valeur = extraction["champs"][champ]["valeur"] if extraction else ([] if champ in CHAMPS_LISTES else "")
+            strict[i, j] = champ_exact(verite, valeur)
+            verite, valeur = forme_comparable(champ, verite), forme_comparable(champ, valeur)
             exact[i, j] = champ_exact(verite, valeur)
             cer[i, j] = min(1.0, taux_erreur_caracteres(_texte(verite), _texte(valeur)))
     resultat: dict[str, Any] = {"n_documents_annotes": len(annotations), "n_memoires": len(memoires), "n_autres": len(autres)}
@@ -97,6 +121,7 @@ def evaluer(annotations: list[dict[str, str]], predictions: dict[str, dict[str, 
             "n_champs": int(exact.size),
             "ic95_bootstrap_documents": bootstrap_ic(lambda idx: float(exact[idx].mean()), len(memoires), graine=graine),
         }
+        resultat["exactitude_stricte"] = float(strict.mean())
         resultat["exactitude_par_champ"] = {c: float(exact[:, j].mean()) for j, c in enumerate(champs)}
         resultat["cer_moyen_par_champ"] = {c: float(cer[:, j].mean()) for j, c in enumerate(champs)}
     if autres:
@@ -108,7 +133,7 @@ def main() -> None:
     analyseur = argparse.ArgumentParser(description=__doc__)
     analyseur.add_argument("--prive", type=Path, required=True)
     analyseur.add_argument("--partie", choices=["developpement", "scelle"], required=True)
-    analyseur.add_argument("--version", default="v0.5.0")
+    analyseur.add_argument("--version", default="v1.1.0")
     analyseur.add_argument("--autorise-par", default=None)
     analyseur.add_argument("--publier", action="store_true")
     arguments = analyseur.parse_args()

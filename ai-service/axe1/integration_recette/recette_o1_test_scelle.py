@@ -17,7 +17,7 @@ Sorties : le détail par document (identifiants du test) reste dans le dossier p
 est publié dans ``resultats/recette/rapport_o1_fusion_figee.json``.
 
 Usage, depuis ``ai-service/axe1``, après ``evaluer_test_scelle`` :
-    python -m integration_recette.recette_o1_test_scelle --autorise-par "Nom" --version v0.5.0
+    python -m integration_recette.recette_o1_test_scelle --autorise-par "Nom" --version v1.0.0
 """
 
 from __future__ import annotations

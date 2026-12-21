@@ -1,8 +1,8 @@
 {
-  "version_evaluee": "v0.5.0",
+  "version_evaluee": "v1.0.0",
   "test_scelle": {
     "archive": "test_scelle_v1.tar",
-    "sha256_publie": "055aa314671a6f0b9f9ec68d7827538cca9b63c10adc18266f0a1d9a16de62e9",
+    "sha256_publie": "766953742b59c4b78a8e9a5399743b142ead41ea8fec15768d7139129dcfa47f",
     "date_ouverture_minimale": "2026-12-20",
     "documents": 82,
     "strates": {
@@ -19,14 +19,14 @@
     "O5_secondes_par_page_max": 30.0
   },
   "poids": {
-    "v0.5.0/classification/gru/gru.pt": "b2211ee1cafeca2f97c7144c0100a4c2fb55e7345c5fd8c9586c75996223d4f4",
-    "v0.5.0/classification/gru/gru_tokeniseur.json": "16895c1230da02d6fc54de3ab40286da8e26fc0151db6b713a83f08668e22d0a",
-    "v0.5.0/classification/mobilenetv3/mobilenetv3_small.pt": "aa7c5c0eb7a3bc984070472a2339731c47c051fd9207b3bdecdba718e73baa82",
-    "v0.5.0/classification/pixels_lr/pixels_lr.joblib": "7766fd791638abebecd85a7042c0452a38fa3e8295ba1c3bd4693efa88b8b266",
-    "v0.5.0/classification/tfidf_lr/tfidf_lr.joblib": "7e6764234f2380556008971edcbe74f0ce1769325d1f15999751e9943fd1d9c5"
+    "v1.0.0/classification/gru/gru.pt": "b2211ee1cafeca2f97c7144c0100a4c2fb55e7345c5fd8c9586c75996223d4f4",
+    "v1.0.0/classification/gru/gru_tokeniseur.json": "16895c1230da02d6fc54de3ab40286da8e26fc0151db6b713a83f08668e22d0a",
+    "v1.0.0/classification/mobilenetv3_imagenet/config.json": "f5b3723ad6d05f0e43e1ab09b21e81b5e35f3f78e775ef71ab7f0f07f0ecf784",
+    "v1.0.0/classification/mobilenetv3_imagenet/mobilenetv3_cnn.pt": "ef55b4d48d91684eed8d8e4eded81e842fa1ab542c2ba409294559e279b62f99"
   },
   "preuves_validation_sha256": {
     "recette/mesure_o5_validation.json": "2162c06612bf35f4d2f4c004fd56259a6d691edac25cc38f6f1688f28937d488",
+    "recette/mesure_o5_validation_v1.0.0.json": "b02a4cc38167dd15e04b2d3c2b0d2df2ca2083cde131624bba28fe6eca9c8dae",
     "1_2_classification/rapport_classification.json": "44290c11c2428ff8864a39676570ffb5d7485b674021e42eadf474a3f9266127",
     "1_2_classification/fusion_calibree.json": "3c4501fdc32515ca478381b95567950d4493cc916c6fd31de9358f9cfae24f1c",
     "1_3_detection/comparaison_detecteurs.json": "3a7866a1211a4cd8c78bf586c05f0b1062ff3c2bfd7c867d7132bf7c9474097e",

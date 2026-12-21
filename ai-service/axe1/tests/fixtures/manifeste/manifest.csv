@@ -1,0 +1,5 @@
+document_id,nom_fichier,chemin_relatif,taille_octets,sha256,etat_lecture,source_kind,document_type,split,anomalie
+MNM-400001,memoire_01_bis.pdf,copies/memoire_01_bis.pdf,855,d6ece8e208343903723b74e54e248ddfd4ce43ccbf311b53bf294b51a4cb7cc6,ok,,,,doublon
+MNM-400002,corrompu.pdf,corrompu.pdf,21,4bd25f978c687f9594654492526388af0d72ea798bad872c8d1ee0fdf2bfd6cf,illisible,,,,pdf_corrompu
+MNM-400001,memoire_01.pdf,memoire_01.pdf,855,d6ece8e208343903723b74e54e248ddfd4ce43ccbf311b53bf294b51a4cb7cc6,ok,,,,doublon
+MNM-400003,memoire_02.PDF,memoire_02.PDF,856,5a85b96e7de2d2982475ba8ea1cc3dad39b2d574fb04157272c792ec96771f76,ok,,,,

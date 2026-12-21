@@ -4,7 +4,21 @@
 !.env.example
 
 # Données réelles et jeu de test scellé : jamais dans le dépôt
-/data/
+/data/*
+
+# Autoriser uniquement le corpus synthétique
+!/data/synthetic/
+
+/data/synthetic/*
+!/data/synthetic/raw/
+!/data/synthetic/processed/
+
+# Conserver les dossiers vides dans Git
+/data/synthetic/raw/*
+!/data/synthetic/raw/.gitkeep
+
+/data/synthetic/processed/*
+!/data/synthetic/processed/.gitkeep
 
 # Python
 __pycache__/
@@ -15,3 +29,15 @@ __pycache__/
 # Node
 node_modules/
 dist/
+
+# Registres d'annotation nominatifs de l'axe 1 (sous-axe 1.1) : jamais versés, où qu'ils soient.
+registre_lots*.csv
+!registre_lots_modele.csv
+*_exclus.csv
+
+# Sorties de scripts lancés depuis la racine du dépôt (ex. analyse du texte natif, sous-axe 1.4).
+/DONNEES/
+/resultats_v*/
+
+# Éditeur
+/.vscode/

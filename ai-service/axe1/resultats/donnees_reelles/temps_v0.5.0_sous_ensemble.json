@@ -1,0 +1,55 @@
+{
+ "version": "v0.5.0",
+ "processeur": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+ "coeurs": 4,
+ "echecs": {},
+ "par_type": {
+  "numerique": {
+   "n_documents": 94,
+   "cpu_s_par_document": {
+    "moyenne": 0.5949472425531918,
+    "ecart_type": 0.37871897055938747,
+    "maximum": 1.8368209220000011
+   },
+   "cpu_s_par_page_lue": {
+    "moyenne": 0.3571864050585109,
+    "ic95": [
+     0.3149858964860476,
+     0.3993869136309742
+    ]
+   }
+  },
+  "scan": {
+   "n_documents": 38,
+   "cpu_s_par_document": {
+    "moyenne": 5.1490735452105225,
+    "ecart_type": 2.220999976333648,
+    "maximum": 14.098289074999968
+   },
+   "cpu_s_par_page_lue": {
+    "moyenne": 2.891265986763155,
+    "ic95": [
+     2.2038382219619677,
+     3.578693751564342
+    ]
+   }
+  }
+ },
+ "global": {
+  "n_documents": 132,
+  "cpu_s_par_document": {
+   "moyenne": 1.90598360240909,
+   "ecart_type": 2.404024438408402,
+   "maximum": 14.098289074999968
+  },
+  "cpu_s_par_page_lue": {
+   "moyenne": 1.0866941634280296,
+   "ic95": [
+    0.809482195369708,
+    1.3639061314863512
+   ]
+  }
+ },
+ "documents_au_dela_de_30_s_par_page_lue": 0,
+ "perimetre": "sous-ensemble provisoire de 132 documents (PDF de 10 Mo au plus), 19 décembre 2026"
+}

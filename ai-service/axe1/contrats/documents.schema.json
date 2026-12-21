@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "documents.json",
+  "type": "object",
+  "required": [
+    "version_contrat",
+    "corpus",
+    "synthetique",
+    "documents"
+  ],
+  "properties": {
+    "version_contrat": {
+      "const": "1.0"
+    },
+    "corpus": {
+      "type": "string"
+    },
+    "synthetique": {
+      "const": true
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "doc_id",
+          "fichier",
+          "sha256",
+          "type_pdf",
+          "label",
+          "sous_type",
+          "annee",
+          "nb_pages",
+          "pages",
+          "provenance"
+        ],
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "pattern": "^MNM-[0-9]{6}$"
+          },
+          "fichier": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "type_pdf": {
+            "enum": [
+              "numerique",
+              "scan"
+            ]
+          },
+          "label": {
+            "enum": [
+              "memoire",
+              "autre"
+            ]
+          },
+          "sous_type": {
+            "type": "string"
+          },
+          "annee": {
+            "type": "integer"
+          },
+          "nb_pages": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "groupe": {
+            "type": "string"
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "page",
+                "image",
+                "largeur",
+                "hauteur",
+                "sha256"
+              ],
+              "properties": {
+                "page": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "image": {
+                  "type": "string"
+                },
+                "largeur": {
+                  "type": "integer"
+                },
+                "hauteur": {
+                  "type": "integer"
+                },
+                "sha256": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "provenance": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

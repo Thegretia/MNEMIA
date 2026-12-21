@@ -30,25 +30,19 @@ La confiance reste dans `extraction.json`. Le catalogue du dépôt diffère de c
 
 ## 3. Utilisation
 
-```powershell
-# sans manifeste réel : extraction du dépôt, type_pdf vide (catalogue provisoire)
-python ai-service/axe1/sous_axe_1_4_extraction/export_catalogue.py exporter --entrees ai-service/axe1/resultats/1_4_extraction/extraction_validation.json --sortie-extraction extraction.json --sortie-catalogue catalogue.csv --sans-documents
-
-# démonstration sur les fixtures
-python ai-service/axe1/sous_axe_1_4_extraction/export_catalogue.py exporter --entrees ai-service/axe1/tests/fixtures/extraction/extraction_valide.json --sortie-extraction extraction.json --sortie-catalogue catalogue.csv --documents ai-service/axe1/tests/fixtures/extraction/documents_exemple.json
-
-# avec le manifeste réel (une seule ligne en PowerShell) : assembler -> valider -> catalogue (une seule ligne en PowerShell)
-python ai-service/axe1/sous_axe_1_4_extraction/export_catalogue.py exporter --entrees ai-service/axe1/resultats/1_4_extraction/extraction_validation.json --sortie-extraction extraction.json --sortie-catalogue catalogue.csv --documents data/documents.json
-
-# plusieurs fichiers à fusionner (un doc_id présent deux fois : erreur, ou tranché par source)
-... exporter --entrees extraction_tesseract.json extraction_easyocr.json --conflit priorite --priorite natif,ocr_tesseract,ocr_easyocr ...
-
-# valider seulement / produire le catalogue d'un extraction.json existant
-python .../export_catalogue.py valider --extraction extraction.json --documents data/documents.json
-python .../export_catalogue.py catalogue --extraction extraction.json --sortie-catalogue catalogue.csv --documents data/documents.json
+```bash
+cd ai-service/axe1
+export MNEMIA_AXE1_DONNEES=<racine des données>          # manifeste de la chaîne lu automatiquement
+# assembler -> valider -> catalogue
+python -m sous_axe_1_4_extraction.export_catalogue exporter --entrees resultats/1_4_extraction/extraction_validation.json --sortie-extraction /tmp/extraction.json --sortie-catalogue /tmp/catalogue.csv
+# fusion de deux moteurs, un doc_id présent deux fois tranché par source
+python -m sous_axe_1_4_extraction.export_catalogue exporter --entrees extraction_tesseract.json extraction_easyocr.json --conflit priorite --priorite natif,ocr_tesseract,ocr_easyocr --sortie-extraction extraction.json --sortie-catalogue catalogue.csv
+# valider seulement, ou produire le catalogue d'un extraction.json existant
+python -m sous_axe_1_4_extraction.export_catalogue valider --extraction extraction.json
+python -m sous_axe_1_4_extraction.export_catalogue catalogue --extraction extraction.json --sortie-catalogue catalogue.csv
 ```
 
-Options : `--sans-documents` (ne pas lire `documents.json` : pas d'appariement, colonne `type_pdf` vide ; à utiliser tant que le manifeste du vrai corpus n'existe pas), `--excel` (BOM UTF-8 pour Excel ; absent par défaut), `--ids-attendus` (mémoires à couvrir, un `MNM-…` par ligne), `--documents` (défaut `data/documents.json`), `--schema`, `--contrat-catalogue`, `--rapport-json`, `--max-details`. Code de sortie `0` sans erreur, `1` sinon. **Le catalogue n'est pas écrit si la validation échoue**, et l'assemblage n'écrit rien en cas de conflit. Tests : `pytest ai-service/axe1/tests/test_export_catalogue.py`.
+Options : `--sans-documents` (ne pas lire `documents.json` : pas d'appariement, colonne `type_pdf` vide ; à utiliser tant que le manifeste du vrai corpus n'existe pas), `--excel` (BOM UTF-8 pour Excel ; absent par défaut), `--ids-attendus` (mémoires à couvrir, un `MNM-…` par ligne), `--documents` (défaut : manifeste de la chaîne), `--schema`, `--contrat-catalogue`, `--rapport-json`, `--max-details`. Code de sortie `0` sans erreur, `1` sinon. **Le catalogue n'est pas écrit si la validation échoue**, et l'assemblage n'écrit rien en cas de conflit. Tests : `pytest ai-service/axe1/tests/test_export_catalogue.py`.
 
 ## 4. Contrôles
 
@@ -66,7 +60,11 @@ Options : `--sans-documents` (ne pas lire `documents.json` : pas d'appariement, 
 
 ## 5. Hypothèses et limites
 
-- Le fichier `extraction_validation.json` n'a été vu que sur ses ~40 premières lignes (un document) ; le reste du fichier n'a pas été contrôlé. L'extrait ne montre pas `version_contrat` : si le fichier ne l'a pas, la validation signalera l'erreur, et `assembler` / `exporter` réécrivent le fichier avec l'enveloppe correcte.
+- `extraction_validation.json` n'a pas l'enveloppe du contrat (`version_contrat`) : `assembler` et `exporter` la réécrivent.
 - `catalogue.csv` contient une ligne par entrée d'`extraction.json` : seuls les documents extraits (en pratique les mémoires) y figurent. Si le département attend aussi les documents « autre » ou illisibles, le contrat et le schéma ne portent pas de statut pour le dire : à trancher avec 2.3.
 - Fins de ligne CRLF (RFC 4180), UTF-8 sans BOM par défaut ; `--excel` pour une ouverture directe dans Excel.
-- Le `catalogue_exemple.csv` versionné vient de fixtures fictives (sauf le document `MNM-000001`, extrait réel). Le vrai `catalogue.csv` se produit en lançant la commande `exporter` sur les fichiers du dépôt ; je n'ai pas eu accès à `documents.json` ni au fichier d'extraction complets.
+- Le `catalogue_exemple.csv` versionné vient de fixtures fictives (et du document synthétique `MNM-000001`).
+
+## 6. Intégration du 21 décembre 2026
+
+Essai sur les 45 mémoires de validation avec le manifeste de la chaîne : 45 documents appariés, 0 orphelin, 0 erreur, catalogue de 45 lignes, 11 cellules vides (9 résumés absents du document, 2 années non lues). Changements : manifeste par défaut lu dans `configs/axe1.yaml` au lieu de `data/documents.json` hors de l'axe, types pour mypy, `.gitattributes` pour garder les fins de ligne CRLF de la fixture (Git les convertissait, le test « octet pour octet » échouait).

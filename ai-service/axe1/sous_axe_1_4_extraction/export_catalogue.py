@@ -22,15 +22,15 @@ Origine des colonnes du catalogue
 Champ inconnu : cellule vide. Valeurs normalisées en NFC, retours à la ligne et espaces multiples
 réduits à un espace. CSV : UTF-8 sans BOM (--excel ajoute le BOM), RFC 4180 (fins de ligne CRLF).
 
-Sans manifeste réel : --sans-documents (pas d'appariement, type_pdf vide). Sans cette option,
-data/documents.json est utilisé automatiquement s'il existe.
+Sans manifeste : --sans-documents (pas d'appariement, type_pdf vide). Sans cette option, le manifeste de la
+chaîne (chemins.manifeste de configs/axe1.yaml) est utilisé si MNEMIA_AXE1_DONNEES est défini.
 
-Exemple (PowerShell ; l'accent grave en fin de ligne continue la commande) :
-  python ai-service/axe1/sous_axe_1_4_extraction/export_catalogue.py exporter `
-    --entrees ai-service/axe1/resultats/1_4_extraction/extraction_validation.json `
-    --sortie-extraction extraction.json --sortie-catalogue catalogue.csv `
-    --documents data/documents.json
+Exemple, depuis ai-service/axe1 :
+  python -m sous_axe_1_4_extraction.export_catalogue exporter \\
+    --entrees resultats/1_4_extraction/extraction_validation.json \\
+    --sortie-extraction /tmp/extraction.json --sortie-catalogue /tmp/catalogue.csv
 """
+
 import argparse
 import csv
 import io
@@ -40,14 +40,15 @@ import sys
 import unicodedata
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 from jsonschema import Draft202012Validator
 
+from sous_axe_1_3_detection.predictions_detection import documents_par_defaut
+
 RACINE_AXE1 = Path(__file__).resolve().parents[1]
-RACINE_DEPOT = RACINE_AXE1.parents[1]
 SCHEMA_PAR_DEFAUT = RACINE_AXE1 / "contrats" / "extraction.schema.json"
 CONTRAT_PAR_DEFAUT = RACINE_AXE1 / "contrats" / "catalogue.contrat.json"
-DOCUMENTS_PAR_DEFAUT = RACINE_DEPOT / "data" / "documents.json"
 PRIORITE_DEFAUT = "natif,ocr_tesseract,ocr_easyocr"
 PERSONNES = ("auteurs", "encadrants")
 CHAMPS_TEXTE = ("theme", "annee", "resume")
@@ -56,7 +57,10 @@ COLONNES_GEREES = {"doc_id", "type_pdf", "source_extraction", *PERSONNES, *CHAMP
 
 class Rapport:
     def __init__(self):
-        self.erreurs, self.avertissements, self.infos, self.stats = [], [], [], {}
+        self.erreurs: list[str] = []
+        self.avertissements: list[str] = []
+        self.infos: list[str] = []
+        self.stats: dict[str, Any] = {}
 
     def erreur(self, msg):
         self.erreurs.append(msg)
@@ -161,7 +165,7 @@ def _verifier_entree(e, pre, rap, acc):
         textes = [v] if isinstance(v, str) else [p for p in v if isinstance(p, str)] if isinstance(v, list) else []
         if any(t != " ".join(t.split()) for t in textes):
             acc["non_normalise"].append(doc_id)
-        if _nombre(conf) and not 0 <= conf <= 1:
+        if conf is not None and _nombre(conf) and not 0 <= conf <= 1:
             rap.erreur(f"[règle] {pre} · champs.{nom}.confiance={conf} hors de [0, 1]")
         if nom == "annee" and isinstance(v, str) and v and not re.fullmatch(r"[0-9]{4}", v):
             acc["annee_mal_formee"].append(doc_id)
@@ -184,7 +188,7 @@ def valider_extraction(chemin, schema, rap):
         else:
             lieu = ".".join(str(x) for x in p) or "(racine)"
         rap.erreur(f"[schéma] {nom} · {lieu} : {err.message}")
-    acc = {"vides": Counter(), "non_normalise": [], "annee_mal_formee": [], "sep_dans_nom": []}
+    acc: dict[str, Any] = {"vides": Counter(), "non_normalise": [], "annee_mal_formee": [], "sep_dans_nom": []}
     entrees = _entrees(data)
     for e in entrees:
         _verifier_entree(e, f"{nom} · {e['doc_id']}", rap, acc)
@@ -245,7 +249,7 @@ def verifier_appariement(nom, data, documents, rap, ids_attendus=None, motif=Non
     orphelines = ids - set(docs)
     if orphelines:
         par_casse = {_normaliser_id(i): i for i in docs}
-        par_hash = {}
+        par_hash: dict[str, list[str]] = {}
         for i, d in docs.items():
             sha = d.get("sha256")
             if isinstance(sha, str) and len(sha) >= 16:
@@ -277,10 +281,7 @@ def verifier_appariement(nom, data, documents, rap, ids_attendus=None, motif=Non
         if e.get("source") == "natif" and d.get("type_pdf") == "scan":
             natif_scan.append(e["doc_id"])
     if pages_diff:
-        rap.avert(
-            f"[appariement] {len(pages_diff)} document(s) dont nb_pages diffère de documents.json : "
-            f"{_echantillon(pages_diff)}"
-        )
+        rap.avert(f"[appariement] {len(pages_diff)} document(s) dont nb_pages diffère de documents.json : {_echantillon(pages_diff)}")
     if natif_scan:
         rap.avert(
             f"[appariement] {len(natif_scan)} document(s) `scan` avec source `natif` "
@@ -311,7 +312,9 @@ def verifier_appariement(nom, data, documents, rap, ids_attendus=None, motif=Non
 # --------------------------------------------------------------------------- assemblage
 def assembler_extractions(chemins, conflit, priorite, rap):
     """Fusionne des extraction*.json : une entrée par doc_id. Renvoie (configuration, entrées triées)."""
-    config, candidats, config_conflits = {}, {}, set()
+    config: dict[str, Any] = {}
+    candidats: dict[str, list[tuple[str, dict[str, Any]]]] = {}
+    config_conflits: set[str] = set()
     for chemin in chemins:
         nom = Path(chemin).name
         data = _lire_json(chemin, rap, "assemblage")
@@ -329,8 +332,7 @@ def assembler_extractions(chemins, conflit, priorite, rap):
             candidats.setdefault(e["doc_id"], []).append((nom, e))
     if config_conflits:
         rap.avert(
-            f"[assemblage] `configuration` diffère selon les fichiers pour : {sorted(config_conflits)} ; "
-            "la première valeur est conservée"
+            f"[assemblage] `configuration` diffère selon les fichiers pour : {sorted(config_conflits)} ; la première valeur est conservée"
         )
     rang = {s: i for i, s in enumerate(priorite)}
     inconnu = len(rang)
@@ -369,7 +371,8 @@ def _nettoyer(texte, acc):
 
 
 def construire_lignes(entrees, docs, contrat):
-    acc, lignes = Counter(), []
+    acc: Counter[str] = Counter()
+    lignes = []
     for e in sorted(entrees, key=lambda e: e["doc_id"]):
         meta = (docs or {}).get(e["doc_id"]) or {}
         ligne = []
@@ -433,7 +436,7 @@ def _valider_complet(chemin_extraction, args, rap, schema):
     res = valider_extraction(chemin_extraction, schema, rap)
     documents, docs = None, None
     if not args.sans_documents:
-        documents = args.documents or (DOCUMENTS_PAR_DEFAUT if DOCUMENTS_PAR_DEFAUT.exists() else None)
+        documents = args.documents or documents_par_defaut()
     if res:
         if documents:
             ids = charger_ids(args.ids_attendus) if args.ids_attendus else None
@@ -448,8 +451,7 @@ def _produire_catalogue(res, docs, contrat, chemin, excel, rap):
     lignes, acc = construire_lignes(entrees, docs, contrat)
     if acc["type_pdf_inconnu"]:
         rap.avert(
-            f"[catalogue] {acc['type_pdf_inconnu']} ligne(s) sans type_pdf (document absent de documents.json) : "
-            "cellule laissée vide"
+            f"[catalogue] {acc['type_pdf_inconnu']} ligne(s) sans type_pdf (document absent de documents.json) : cellule laissée vide"
         )
     ecrire_csv(chemin, lignes, contrat, excel)
     verifier_catalogue(chemin, contrat, len({e["doc_id"] for e in entrees}), rap, excel)
@@ -467,7 +469,7 @@ def afficher(rap, max_details=10):
         if not msgs:
             continue
         print(f"\n{titre} ({len(msgs)})")
-        groupes = {}
+        groupes: dict[str, list[str]] = {}
         for m in msgs:
             groupes.setdefault(m.split("]")[0] + "]", []).append(m)
         for liste in groupes.values():
@@ -479,7 +481,7 @@ def afficher(rap, max_details=10):
 
 
 def _options_communes(p):
-    p.add_argument("--documents", type=Path, default=None, help=f"défaut : {DOCUMENTS_PAR_DEFAUT} s'il existe")
+    p.add_argument("--documents", type=Path, default=None, help="défaut : manifeste de la chaîne si MNEMIA_AXE1_DONNEES est défini")
     p.add_argument("--sans-documents", action="store_true", help="ne pas lire documents.json : pas d'appariement, colonne type_pdf vide")
     p.add_argument("--ids-attendus", type=Path, help="fichier d'identifiants (un par ligne) : mémoires à couvrir")
     p.add_argument("--schema", type=Path, default=SCHEMA_PAR_DEFAUT, help="schéma de extraction.json")
@@ -541,8 +543,11 @@ def main(argv=None):
     afficher(rap, args.max_details)
     if args.rapport_json:
         bilan = {
-            "ok": rap.ok, "erreurs": rap.erreurs, "avertissements": rap.avertissements,
-            "infos": rap.infos, "stats": rap.stats,
+            "ok": rap.ok,
+            "erreurs": rap.erreurs,
+            "avertissements": rap.avertissements,
+            "infos": rap.infos,
+            "stats": rap.stats,
         }
         args.rapport_json.write_text(json.dumps(bilan, ensure_ascii=False, indent=2), encoding="utf-8")
     return 0 if rap.ok else 1

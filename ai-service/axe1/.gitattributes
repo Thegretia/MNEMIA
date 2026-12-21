@@ -1,0 +1,2 @@
+# Catalogue RFC 4180 : fins de ligne CRLF comparées octet pour octet par les tests.
+tests/fixtures/extraction/*.csv -text

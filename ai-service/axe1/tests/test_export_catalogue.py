@@ -1,17 +1,16 @@
 """extraction.json : assemblage, validation ; catalogue.csv : une ligne par doc_id, UTF-8, RFC 4180."""
+
 import copy
 import csv
-import importlib.util
 import io
 import json
 from pathlib import Path
 
 import pytest
 
+from sous_axe_1_4_extraction import export_catalogue as ec
+
 AXE1 = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("export_catalogue", AXE1 / "sous_axe_1_4_extraction" / "export_catalogue.py")
-ec = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(ec)
 
 CHEMIN_FIXTURE = Path(__file__).parent / "fixtures" / "extraction" / "extraction_valide.json"
 SCHEMA = json.loads((AXE1 / "contrats" / "extraction.schema.json").read_text(encoding="utf-8"))
@@ -40,6 +39,7 @@ def _m(fn):
         d = copy.deepcopy(d)
         fn(d)
         return d
+
     return appliquer
 
 
@@ -219,15 +219,23 @@ def test_contrat_invalide(tmp_path, modif):
 def test_lignes_et_quoting_rfc4180(tmp_path):
     docs = {d["doc_id"]: d for d in _docs()}
     lignes, _ = ec.construire_lignes(VALIDE["documents"], docs, CONTRAT)
-    assert lignes[0] == ["MNM-000001", "Approche par algorithmes génétiques pour l'aide au diagnostic",
-                         "PÉTÉYÉ Ance ; MBAMÉNOU Ando", "LOFONOU Luma", "2019", "", "scan", "ocr_tesseract"]
+    assert lignes[0] == [
+        "MNM-000001",
+        "Approche par algorithmes génétiques pour l'aide au diagnostic",
+        "PÉTÉYÉ Ance ; MBAMÉNOU Ando",
+        "LOFONOU Luma",
+        "2019",
+        "",
+        "scan",
+        "ocr_tesseract",
+    ]
     assert lignes[2] == ["MNM-000003", "", "", "", "", "", "scan", "ocr_easyocr"]  # champ inconnu laissé vide
     sortie = tmp_path / "catalogue.csv"
     ec.ecrire_csv(sortie, lignes, CONTRAT)
     brut = sortie.read_bytes()
     assert not brut.startswith(b"\xef\xbb\xbf")
     assert '"Étude de ""l\'IA"", enjeux et perspectives"'.encode() in brut
-    assert _lire_csv(sortie)[2][1] == "Étude de \"l'IA\", enjeux et perspectives"
+    assert _lire_csv(sortie)[2][1] == 'Étude de "l\'IA", enjeux et perspectives'
     assert _lire_csv(sortie)[2][3] == "NOULAPEU NGAFFO Armielle ; ABENA Paul"
 
 
@@ -285,8 +293,24 @@ def test_cli_exporter_de_bout_en_bout(tmp_path):
     ids = tmp_path / "ids.txt"
     ids.write_text("MNM-000001\nMNM-000002\nMNM-000003\n", encoding="utf-8")
     ext, cat, rapport = tmp_path / "extraction.json", tmp_path / "catalogue.csv", tmp_path / "r.json"
-    code = ec.main(["exporter", "--entrees", str(a), str(b), "--sortie-extraction", str(ext), "--sortie-catalogue", str(cat),
-                    "--documents", str(docs), "--ids-attendus", str(ids), "--rapport-json", str(rapport)])
+    code = ec.main(
+        [
+            "exporter",
+            "--entrees",
+            str(a),
+            str(b),
+            "--sortie-extraction",
+            str(ext),
+            "--sortie-catalogue",
+            str(cat),
+            "--documents",
+            str(docs),
+            "--ids-attendus",
+            str(ids),
+            "--rapport-json",
+            str(rapport),
+        ]
+    )
     assert code == 0, json.loads(rapport.read_text(encoding="utf-8"))["erreurs"]
     ecrit = json.loads(ext.read_text(encoding="utf-8"))
     assert ecrit["version_contrat"] == "1.0" and len(ecrit["documents"]) == 3
@@ -336,8 +360,17 @@ def test_catalogue_exemple_a_jour(tmp_path):
     """Le catalogue d'exemple versionné doit être exactement ce que produit le pipeline (octet pour octet)."""
     dossier = Path(__file__).parent / "fixtures" / "extraction"
     cat = tmp_path / "catalogue.csv"
-    code = ec.main(["catalogue", "--extraction", str(dossier / "extraction_valide.json"), "--sortie-catalogue", str(cat),
-                    "--documents", str(dossier / "documents_exemple.json")])
+    code = ec.main(
+        [
+            "catalogue",
+            "--extraction",
+            str(dossier / "extraction_valide.json"),
+            "--sortie-catalogue",
+            str(cat),
+            "--documents",
+            str(dossier / "documents_exemple.json"),
+        ]
+    )
     assert code == 0
     assert cat.read_bytes() == (dossier / "catalogue_exemple.csv").read_bytes()
 

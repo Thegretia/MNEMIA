@@ -56,7 +56,7 @@ from backend.services.search.service import (
     supervised_memories,
 )
 from backend.services.search.visibility import local_today
-from backend.storage.filesystem import private_file_path
+from backend.storage.private import private_file_size, read_private_file_range
 
 router = APIRouter(tags=["Catalogue"])
 StaffUser = Annotated[
@@ -394,12 +394,9 @@ def read_memory_pdf(
     if document is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="PDF introuvable.")
 
-    path = private_file_path(settings.storage_root, document.storage_key)
     try:
-        total = path.stat().st_size
-        if not path.is_file():
-            raise FileNotFoundError(path)
-    except OSError as error:
+        total = private_file_size(settings.storage_root, document.storage_key, settings)
+    except (OSError, RuntimeError) as error:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="PDF introuvable.") from error
 
     etag = f'"{document.sha256}"'
@@ -418,22 +415,11 @@ def read_memory_pdf(
     start, end = selected_range if selected_range else (0, total - 1)
     content_length = end - start + 1 if total else 0
     try:
-        source = path.open("rb")
-        source.seek(start)
-    except OSError as error:
+        content = read_private_file_range(
+            settings.storage_root, document.storage_key, start, end, settings
+        )
+    except (OSError, RuntimeError) as error:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="PDF introuvable.") from error
-
-    def stream_file():
-        remaining = content_length
-        try:
-            while remaining > 0:
-                chunk = source.read(min(1024 * 1024, remaining))
-                if not chunk:
-                    break
-                remaining -= len(chunk)
-                yield chunk
-        finally:
-            source.close()
 
     headers = {
         "Accept-Ranges": "bytes",
@@ -445,8 +431,8 @@ def read_memory_pdf(
     }
     if selected_range:
         headers["Content-Range"] = f"bytes {start}-{end}/{total}"
-    return StreamingResponse(
-        stream_file(),
+    return Response(
+        content=content,
         media_type="application/pdf",
         status_code=status.HTTP_206_PARTIAL_CONTENT if selected_range else status.HTTP_200_OK,
         headers=headers,

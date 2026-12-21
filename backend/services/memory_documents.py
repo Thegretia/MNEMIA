@@ -18,7 +18,7 @@ from backend.db.models.ingestion import DocumentSource, ExtractionResult, Proces
 from backend.domain.enums import DocumentKind, DocumentStatus
 from backend.schemas.memory_document import MemoryPdfRead
 from backend.services.memory_access import get_memory
-from backend.storage.filesystem import (
+from backend.storage.private import (
     delete_private_file,
     restore_private_file,
     save_private_file,
@@ -105,25 +105,27 @@ def _stage_old_files(settings: Settings, documents: list[DocumentSource]) -> lis
     staged: list[tuple[str, str]] = []
     try:
         for document in documents:
-            staged_key = stage_private_file(settings.storage_root, document.storage_key)
+            staged_key = stage_private_file(
+                settings.storage_root, document.storage_key, settings
+            )
             if staged_key is not None:
                 staged.append((staged_key, document.storage_key))
     except Exception:
         for staged_key, original_key in reversed(staged):
-            restore_private_file(settings.storage_root, staged_key, original_key)
+            restore_private_file(settings.storage_root, staged_key, original_key, settings)
         raise
     return staged
 
 
 def _restore_staged_files(settings: Settings, staged: list[tuple[str, str]]) -> None:
     for staged_key, original_key in reversed(staged):
-        restore_private_file(settings.storage_root, staged_key, original_key)
+        restore_private_file(settings.storage_root, staged_key, original_key, settings)
 
 
 def _purge_staged_files(settings: Settings, staged: list[tuple[str, str]]) -> None:
     for staged_key, _ in staged:
         try:
-            delete_private_file(settings.storage_root, staged_key)
+            delete_private_file(settings.storage_root, staged_key, settings)
         except OSError:
             logger.exception("Impossible de purger un ancien fichier PDF privé.")
 
@@ -160,7 +162,7 @@ def replace_memory_pdf(
     saved_new_file = False
 
     try:
-        save_private_file(settings.storage_root, storage_key, content)
+        save_private_file(settings.storage_root, storage_key, content, settings)
         saved_new_file = True
         staged = _stage_old_files(settings, old_documents)
         document = DocumentSource(
@@ -189,7 +191,7 @@ def replace_memory_pdf(
         session.rollback()
         if saved_new_file:
             try:
-                delete_private_file(settings.storage_root, storage_key)
+                delete_private_file(settings.storage_root, storage_key, settings)
             except OSError:
                 logger.exception("Impossible de retirer le PDF privé après un échec de remplacement.")
         _restore_staged_files(settings, staged)

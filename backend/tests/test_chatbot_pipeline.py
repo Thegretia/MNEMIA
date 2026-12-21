@@ -255,7 +255,10 @@ def test_openrouter_sends_free_model_and_data_policy_without_returning_reasoning
         "served_provider": "Google AI Studio",
     }
     assert payload["model"] == "google/gemma-4-31b-it:free"
-    assert payload["models"] == ["google/gemma-4-26b-a4b-it:free"]
+    assert payload["models"] == [
+        "z-ai/glm-5.3:free",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+    ]
     assert payload["reasoning"] == {"effort": "low"}
     assert payload["session_id"] == "conversation-123"
     assert payload["provider"] == {

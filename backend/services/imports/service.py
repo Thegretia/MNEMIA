@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
+from tempfile import gettempdir
 from typing import BinaryIO
 from uuid import UUID, uuid4
 
@@ -29,7 +30,12 @@ from backend.domain.enums import (
     JobStatus,
     JobType,
 )
-from backend.storage.filesystem import private_file_path
+from backend.storage.private import (
+    delete_private_file,
+    private_file_path,
+    read_private_file,
+    save_private_file_from_path,
+)
 from backend.services.notifications import add_notification
 
 PDF_SIGNATURE = b"%PDF-"
@@ -99,15 +105,24 @@ def stage_pdf_upload(
         errors.append(("unsupported_type", "Le type MIME transmis n’est pas celui d’un PDF."))
 
     storage_key = f"imports/{batch_id}/{uuid4().hex}.pdf"
-    destination = private_file_path(settings.storage_root, storage_key)
-    temporary = destination.with_name(f".{destination.name}.{uuid4().hex}.tmp")
+    destination = (
+        private_file_path(settings.storage_root, storage_key, settings)
+        if settings.storage_backend == "filesystem"
+        else None
+    )
+    temporary = (
+        destination.with_name(f".{destination.name}.{uuid4().hex}.tmp")
+        if destination is not None
+        else Path(gettempdir()) / f"mnemia-{uuid4().hex}.pdf.tmp"
+    )
     digest = sha256()
     signature_prefix = bytearray()
     size_bytes = 0
     total_limit_hit = False
     temp_file = None
     try:
-        destination.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        if destination is not None:
+            destination.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         if not errors and remaining_batch_bytes > 0:
             temp_file = temporary.open("xb")
         while True:
@@ -156,7 +171,13 @@ def stage_pdf_upload(
         temp_file.close()
         temp_file = None
         temporary.chmod(0o600)
-        temporary.replace(destination)
+        if destination is not None:
+            temporary.replace(destination)
+        else:
+            save_private_file_from_path(
+                settings.storage_root, storage_key, temporary, settings
+            )
+            temporary.unlink(missing_ok=True)
         return StagedPdf(
             original_filename=safe_name,
             media_type="application/pdf",
@@ -195,7 +216,7 @@ def stage_pdf_upload(
 def discard_staged_uploads(settings: Settings, files: list[StagedPdf]) -> None:
     for file in files:
         if file.stored:
-            private_file_path(settings.storage_root, file.storage_key).unlink(missing_ok=True)
+            delete_private_file(settings.storage_root, file.storage_key, settings)
 
 
 def _request_key(user: User, key: str) -> str:
@@ -242,6 +263,10 @@ def _load_idempotent_batch(
 def _sync_batch_status(session: Session, batch_id: UUID | None) -> None:
     if batch_id is None:
         return
+    # The session factory disables autoflush. Flush job updates before reading
+    # the aggregate rows, otherwise a worker can mark a job succeeded while its
+    # batch remains queued/running until another request happens to update it.
+    session.flush()
     batch = session.scalar(
         select(ImportBatch).where(ImportBatch.id == batch_id).with_for_update()
     )
@@ -518,27 +543,34 @@ def record_worker_error(job_id: UUID, *, final: bool) -> None:
         _sync_batch_status(session, job.batch_id)
 
 
-def validate_pdf_path(path: Path, max_pages: int = 2000) -> int:
+def validate_pdf_content(content: bytes, max_pages: int = 2000) -> int:
     """Check PDF readability only; this function performs neither OCR nor classification."""
     try:
-        with path.open("rb") as handle:
-            reader = PdfReader(handle, strict=False)
-            if reader.is_encrypted:
-                raise InvalidPdf("encrypted_pdf", "Le PDF est chiffré et ne peut pas être lu.")
-            page_count = len(reader.pages)
-            if page_count == 0:
-                raise InvalidPdf("empty_pdf", "Le PDF ne contient aucune page.")
-            if page_count > max_pages:
-                raise InvalidPdf("too_many_pages", "Le PDF dépasse la limite de 2 000 pages.")
-            for page in reader.pages:
-                _ = page.mediabox
-            return page_count
+        from io import BytesIO
+
+        reader = PdfReader(BytesIO(content), strict=False)
+        if reader.is_encrypted:
+            raise InvalidPdf("encrypted_pdf", "Le PDF est chiffré et ne peut pas être lu.")
+        page_count = len(reader.pages)
+        if page_count == 0:
+            raise InvalidPdf("empty_pdf", "Le PDF ne contient aucune page.")
+        if page_count > max_pages:
+            raise InvalidPdf("too_many_pages", "Le PDF dépasse la limite de 2 000 pages.")
+        for page in reader.pages:
+            _ = page.mediabox
+        return page_count
     except InvalidPdf:
-        raise
-    except OSError:
         raise
     except Exception as error:
         raise InvalidPdf("unreadable_pdf", "Le fichier n’est pas un PDF lisible.") from error
+
+
+def validate_pdf_path(path: Path, max_pages: int = 2000) -> int:
+    """Compatibility wrapper for local filesystem callers and existing tests."""
+    try:
+        return validate_pdf_content(path.read_bytes(), max_pages)
+    except OSError:
+        raise
 
 
 def _start_job(job_id: UUID) -> str | None:
@@ -619,9 +651,9 @@ def process_import_job(job_id: UUID, settings: Settings) -> None:
     storage_key = _start_job(job_id)
     if storage_key is None:
         return
-    path = private_file_path(settings.storage_root, storage_key)
     try:
-        page_count = validate_pdf_path(path)
+        content = read_private_file(settings.storage_root, storage_key, settings)
+        page_count = validate_pdf_content(content)
     except InvalidPdf as error:
         _finish_job(job_id, error=error)
         return

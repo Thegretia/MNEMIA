@@ -8,7 +8,7 @@ from io import StringIO
 from typing import Annotated
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends, File, Header, HTTPException, Response, UploadFile, status
+from fastapi import APIRouter, Depends, File, Header, HTTPException, Request, Response, UploadFile, status
 from sqlalchemy.orm import Session
 
 from backend.api.dependencies import require_roles
@@ -19,6 +19,7 @@ from backend.schemas.imports import ImportBatchRead, import_batch_read
 from backend.services.imports import service
 from backend.services.imports.service import StagedPdf
 from backend.services.imports.tasks import validate_import_pdf
+from backend.services.rate_limit import enforce_rate_limit
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/staff/imports", tags=["Imports (personnel)"])
@@ -139,16 +140,30 @@ def _submit(
         "Stocke le PDF en privé puis le confie au worker. Le worker vérifie sa lisibilité et "
         "crée une fiche vide à vérifier; OCR et extraction de métadonnées restent en attente de l’axe 1."
     ),
-    responses={409: {"description": "Clé d’idempotence réutilisée pour un autre contenu."}},
+    responses={
+        409: {"description": "Clé d’idempotence réutilisée pour un autre contenu."},
+        429: {"description": "Limite d’import atteinte; consulter Retry-After."},
+        503: {"description": "Redis, requis pour limiter les essais, est indisponible."},
+    },
 )
 def import_single_pdf(
     file: Annotated[UploadFile, File(description="PDF de 50 Mio maximum.")],
+    request: Request,
     user: StaffUser,
     session: DbSession,
     settings: AppSettings,
     idempotency_key: IdempotencyKey,
     response: Response,
 ) -> ImportBatchRead:
+    enforce_rate_limit(
+        request,
+        settings,
+        action="import",
+        ip_limit=None,
+        subject=str(user.id),
+        subject_limit=settings.import_rate_limit_per_user,
+        window_seconds=settings.import_rate_window_seconds,
+    )
     return _submit(
         uploads=[file],
         user=user,
@@ -169,18 +184,32 @@ def import_single_pdf(
         "est créée si le PDF est lisible. Une erreur sur un fichier n’annule pas les autres. "
         "Réutilise la même clé Idempotency-Key uniquement pour rejouer le même lot."
     ),
-    responses={409: {"description": "Clé d’idempotence réutilisée pour un autre contenu."}},
+    responses={
+        409: {"description": "Clé d’idempotence réutilisée pour un autre contenu."},
+        429: {"description": "Limite d’import atteinte; consulter Retry-After."},
+        503: {"description": "Redis, requis pour limiter les essais, est indisponible."},
+    },
 )
 def import_pdf_batch(
     files: Annotated[
         list[UploadFile], File(description="PDF; chaque fichier fait au plus 50 Mio.")
     ],
+    request: Request,
     user: StaffUser,
     session: DbSession,
     settings: AppSettings,
     idempotency_key: IdempotencyKey,
     response: Response,
 ) -> ImportBatchRead:
+    enforce_rate_limit(
+        request,
+        settings,
+        action="import",
+        ip_limit=None,
+        subject=str(user.id),
+        subject_limit=settings.import_rate_limit_per_user,
+        window_seconds=settings.import_rate_window_seconds,
+    )
     return _submit(
         uploads=files,
         user=user,
@@ -212,9 +241,28 @@ def read_import_batch(batch_id: UUID, user: StaffUser, session: DbSession) -> Im
         "Relance les échecs temporaires de worker ou de Redis. Un PDF illisible, trop gros ou invalide "
         "doit être corrigé puis envoyé de nouveau."
     ),
-    responses={409: {"description": "Le job n’est pas relançable."}},
+    responses={
+        409: {"description": "Le job n’est pas relançable."},
+        429: {"description": "Limite d’import atteinte; consulter Retry-After."},
+        503: {"description": "Redis, requis pour limiter les essais, est indisponible."},
+    },
 )
-def retry_import_file(job_id: UUID, user: StaffUser, session: DbSession) -> ImportBatchRead:
+def retry_import_file(
+    job_id: UUID,
+    request: Request,
+    user: StaffUser,
+    session: DbSession,
+    settings: AppSettings,
+) -> ImportBatchRead:
+    enforce_rate_limit(
+        request,
+        settings,
+        action="import",
+        ip_limit=None,
+        subject=str(user.id),
+        subject_limit=settings.import_rate_limit_per_user,
+        window_seconds=settings.import_rate_window_seconds,
+    )
     try:
         batch_id, retry_job_id = service.retry_import_job(session, job_id, user.id)
     except (service.ImportNotFound, service.ImportRetryDenied) as error:

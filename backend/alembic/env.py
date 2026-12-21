@@ -14,7 +14,7 @@ if config.config_file_name is not None:
 
 settings = get_settings()
 config.set_main_option(
-    "sqlalchemy.url", settings.sqlalchemy_database_url.replace("%", "%%")
+    "sqlalchemy.url", settings.sqlalchemy_migration_database_url.replace("%", "%%")
 )
 target_metadata = Base.metadata
 
@@ -29,7 +29,7 @@ def include_object(obj, name, type_, reflected, compare_to) -> bool:
 
 def run_migrations_offline() -> None:
     context.configure(
-        url=settings.sqlalchemy_database_url,
+        url=settings.sqlalchemy_migration_database_url,
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},

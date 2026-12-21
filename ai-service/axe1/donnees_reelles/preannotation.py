@@ -1,6 +1,6 @@
 """Passe la version figée sur les vrais mémoires et prépare la feuille d'annotation.
 
-Usage : ``python -m donnees_reelles.preannotation --source <dossier des PDF> --prive <dossier privé> --version v0.5.0``.
+Usage : ``python -m donnees_reelles.preannotation --source <dossier des PDF> --prive <dossier privé> --version v1.1.0``.
 
 La feuille d'annotation ne montre aucune prédiction : l'annotateur saisit
 la vérité sans être influencé par la sortie du modèle. Les prédictions,
@@ -107,7 +107,7 @@ def main() -> None:
     analyseur = argparse.ArgumentParser(description=__doc__)
     analyseur.add_argument("--source", type=Path, required=True)
     analyseur.add_argument("--prive", type=Path, required=True)
-    analyseur.add_argument("--version", default="v0.5.0")
+    analyseur.add_argument("--version", default="v1.1.0")
     analyseur.add_argument("--publier", action="store_true", help="copie les temps anonymes dans resultats/donnees_reelles")
     arguments = analyseur.parse_args()
     resume = preannoter(arguments.source, arguments.prive, charger_configuration(), arguments.version)

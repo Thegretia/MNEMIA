@@ -20,7 +20,7 @@ Deux commandes, qui n'ouvrent jamais l'archive scellée :
 
 Usage, depuis ``ai-service/axe1`` :
     python -m integration_recette.reference_recette preparer
-    python -m integration_recette.reference_recette controler --version v0.5.0
+    python -m integration_recette.reference_recette controler --version v1.0.0
 Code de sortie de ``controler`` : 0 si le verdict est PRET, 1 sinon.
 """
 
@@ -39,6 +39,7 @@ from commun.config import RACINE_AXE1, Configuration, charger_configuration
 from commun.fichiers_json import ecrire_json, lire_json
 from commun.hachage import sha256_fichier
 from integration_recette.boucle_controlee.registre import lire as lire_registre
+from integration_recette.version_publiee import RACINE_PUBLIEE, fichiers_de_poids, lire_manifeste, versions_disponibles
 from sous_axe_1_1_corpus.controles.verifier_anti_fuite import verifier_tout
 
 FUSEAU = ZoneInfo("Africa/Douala")
@@ -50,6 +51,7 @@ BILAN_DECOUPAGE = RESULTATS / "1_1_corpus" / "bilan_decoupage.json"
 NOM_ARCHIVE = "test_scelle_v1.tar"
 PREUVES_VALIDATION = [
     "recette/mesure_o5_validation.json",
+    "recette/mesure_o5_validation_v1.0.0.json",
     "1_2_classification/rapport_classification.json",
     "1_2_classification/fusion_calibree.json",
     "1_3_detection/comparaison_detecteurs.json",
@@ -82,6 +84,13 @@ def lire_poids(chemin: Path) -> dict[str, str]:
     return poids
 
 
+def poids_attendus(version: str) -> dict[str, str]:
+    """Empreintes des poids : manifeste de la version publiée, ou liste figée de v0.5.0 quand il n'existe pas."""
+    if version in versions_disponibles():
+        return dict(sorted(fichiers_de_poids(lire_manifeste(version)["composants"]).items()))
+    return lire_poids(FICHIER_POIDS)
+
+
 def construire_reference(config: Configuration, version: str) -> dict[str, Any]:
     """Assemble la référence depuis les fichiers versionnés ; refuse une preuve de validation absente."""
     absentes = [p for p in PREUVES_VALIDATION if not (RESULTATS / p).is_file()]
@@ -107,7 +116,7 @@ def construire_reference(config: Configuration, version: str) -> dict[str, Any]:
             "O3_champs_exacts_min": extraction["exactitude_cible"],
             "O5_secondes_par_page_max": extraction["temps_cible_s_par_page"],
         },
-        "poids": lire_poids(FICHIER_POIDS),
+        "poids": poids_attendus(version),
         "preuves_validation_sha256": {p: sha256_fichier(RESULTATS / p) for p in PREUVES_VALIDATION},
         "sorties_attendues": SORTIES_ATTENDUES,
     }
@@ -152,6 +161,8 @@ def controle_poids(dossier_modeles: Path, reference: dict[str, Any]) -> Controle
     absents: list[str] = []
     for relatif, attendu in sorted(reference["poids"].items()):
         chemin = dossier_modeles / relatif
+        if not chemin.is_file():
+            chemin = RACINE_PUBLIEE / relatif
         if not chemin.is_file():
             absents.append(relatif)
         elif sha256_fichier(chemin) != attendu:
@@ -211,7 +222,7 @@ def main(argv: list[str] | None = None) -> int:
     analyseur = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sous = analyseur.add_subparsers(dest="commande", required=True)
     preparer = sous.add_parser("preparer", help="écrire la référence figée de la recette")
-    preparer.add_argument("--version", default="v0.5.0")
+    preparer.add_argument("--version", default="v1.0.0")
     controle = sous.add_parser("controler", help="contrôler les conditions d'ouverture sans ouvrir l'archive")
     controle.add_argument("--version", required=True)
     controle.add_argument("--sortie", type=Path, help="rapport JSON")

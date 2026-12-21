@@ -1,0 +1,295 @@
+{
+  "documents": 27,
+  "marge_crop": 0.005,
+  "boites_simulees": {
+    "parfait": {
+      "zones": 108,
+      "part_ok": 1.0,
+      "verdicts": {
+        "ok": 108,
+        "tronque": 0,
+        "trop_large": 0,
+        "vide": 0,
+        "faux": 0
+      },
+      "par_zone": {
+        "THEME": {
+          "ok": 27,
+          "tronque": 0,
+          "trop_large": 0,
+          "vide": 0,
+          "faux": 0
+        },
+        "AUTEURS": {
+          "ok": 27,
+          "tronque": 0,
+          "trop_large": 0,
+          "vide": 0,
+          "faux": 0
+        },
+        "ENCADRANTS": {
+          "ok": 27,
+          "tronque": 0,
+          "trop_large": 0,
+          "vide": 0,
+          "faux": 0
+        },
+        "ANNEE": {
+          "ok": 27,
+          "tronque": 0,
+          "trop_large": 0,
+          "vide": 0,
+          "faux": 0
+        }
+      }
+    },
+    "decale_leger": {
+      "zones": 108,
+      "part_ok": 1.0,
+      "verdicts": {
+        "ok": 108,
+        "tronque": 0,
+        "trop_large": 0,
+        "vide": 0,
+        "faux": 0
+      },
+      "par_zone": {
+        "THEME": {
+          "ok": 27,
+          "tronque": 0,
+          "trop_large": 0,
+          "vide": 0,
+          "faux": 0
+        },
+        "AUTEURS": {
+          "ok": 27,
+          "tronque": 0,
+          "trop_large": 0,
+          "vide": 0,
+          "faux": 0
+        },
+        "ENCADRANTS": {
+          "ok": 27,
+          "tronque": 0,
+          "trop_large": 0,
+          "vide": 0,
+          "faux": 0
+        },
+        "ANNEE": {
+          "ok": 27,
+          "tronque": 0,
+          "trop_large": 0,
+          "vide": 0,
+          "faux": 0
+        }
+      }
+    },
+    "trop_serre": {
+      "zones": 108,
+      "part_ok": 0.0,
+      "verdicts": {
+        "ok": 0,
+        "tronque": 37,
+        "trop_large": 1,
+        "vide": 28,
+        "faux": 42
+      },
+      "par_zone": {
+        "THEME": {
+          "ok": 0,
+          "tronque": 3,
+          "trop_large": 0,
+          "vide": 0,
+          "faux": 24
+        },
+        "AUTEURS": {
+          "ok": 0,
+          "tronque": 21,
+          "trop_large": 0,
+          "vide": 1,
+          "faux": 5
+        },
+        "ENCADRANTS": {
+          "ok": 0,
+          "tronque": 13,
+          "trop_large": 1,
+          "vide": 0,
+          "faux": 13
+        },
+        "ANNEE": {
+          "ok": 0,
+          "tronque": 0,
+          "trop_large": 0,
+          "vide": 27,
+          "faux": 0
+        }
+      }
+    },
+    "trop_large": {
+      "zones": 108,
+      "part_ok": 0.4259,
+      "verdicts": {
+        "ok": 46,
+        "tronque": 0,
+        "trop_large": 62,
+        "vide": 0,
+        "faux": 0
+      },
+      "par_zone": {
+        "THEME": {
+          "ok": 0,
+          "tronque": 0,
+          "trop_large": 27,
+          "vide": 0,
+          "faux": 0
+        },
+        "AUTEURS": {
+          "ok": 7,
+          "tronque": 0,
+          "trop_large": 20,
+          "vide": 0,
+          "faux": 0
+        },
+        "ENCADRANTS": {
+          "ok": 12,
+          "tronque": 0,
+          "trop_large": 15,
+          "vide": 0,
+          "faux": 0
+        },
+        "ANNEE": {
+          "ok": 27,
+          "tronque": 0,
+          "trop_large": 0,
+          "vide": 0,
+          "faux": 0
+        }
+      }
+    },
+    "non_detectee": {
+      "zones": 108,
+      "part_ok": 0.0,
+      "verdicts": {
+        "ok": 0,
+        "tronque": 0,
+        "trop_large": 0,
+        "vide": 108,
+        "faux": 0
+      },
+      "par_zone": {
+        "THEME": {
+          "ok": 0,
+          "tronque": 0,
+          "trop_large": 0,
+          "vide": 27,
+          "faux": 0
+        },
+        "AUTEURS": {
+          "ok": 0,
+          "tronque": 0,
+          "trop_large": 0,
+          "vide": 27,
+          "faux": 0
+        },
+        "ENCADRANTS": {
+          "ok": 0,
+          "tronque": 0,
+          "trop_large": 0,
+          "vide": 27,
+          "faux": 0
+        },
+        "ANNEE": {
+          "ok": 0,
+          "tronque": 0,
+          "trop_large": 0,
+          "vide": 27,
+          "faux": 0
+        }
+      }
+    }
+  },
+  "boites_du_detecteur": {
+    "heuristique": {
+      "zones": 108,
+      "part_ok": 0.9815,
+      "verdicts": {
+        "ok": 106,
+        "tronque": 1,
+        "trop_large": 0,
+        "vide": 0,
+        "faux": 1
+      },
+      "par_zone": {
+        "THEME": {
+          "ok": 26,
+          "tronque": 1,
+          "trop_large": 0,
+          "vide": 0,
+          "faux": 0
+        },
+        "AUTEURS": {
+          "ok": 26,
+          "tronque": 0,
+          "trop_large": 0,
+          "vide": 0,
+          "faux": 1
+        },
+        "ENCADRANTS": {
+          "ok": 27,
+          "tronque": 0,
+          "trop_large": 0,
+          "vide": 0,
+          "faux": 0
+        },
+        "ANNEE": {
+          "ok": 27,
+          "tronque": 0,
+          "trop_large": 0,
+          "vide": 0,
+          "faux": 0
+        }
+      }
+    },
+    "yolov8n_graine_11": {
+      "zones": 108,
+      "part_ok": 0.9907,
+      "verdicts": {
+        "ok": 107,
+        "tronque": 0,
+        "trop_large": 0,
+        "vide": 0,
+        "faux": 1
+      },
+      "par_zone": {
+        "THEME": {
+          "ok": 27,
+          "tronque": 0,
+          "trop_large": 0,
+          "vide": 0,
+          "faux": 0
+        },
+        "AUTEURS": {
+          "ok": 27,
+          "tronque": 0,
+          "trop_large": 0,
+          "vide": 0,
+          "faux": 0
+        },
+        "ENCADRANTS": {
+          "ok": 26,
+          "tronque": 0,
+          "trop_large": 0,
+          "vide": 0,
+          "faux": 1
+        },
+        "ANNEE": {
+          "ok": 27,
+          "tronque": 0,
+          "trop_large": 0,
+          "vide": 0,
+          "faux": 0
+        }
+      }
+    }
+  }
+}

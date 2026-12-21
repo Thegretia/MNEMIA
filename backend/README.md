@@ -327,31 +327,29 @@ Les notifications internes sont accessibles avec `GET /api/v1/notifications`; `u
 
 ### Envoi des e-mails
 
-Par défaut, `MAIL_BACKEND=console` : l’e-mail et son lien sont écrits dans les journaux de l’API (`docker compose logs -f api`). Cela permet de tester la confirmation, la réinitialisation et les décisions administratives sans serveur de messagerie. En production, la configuration refuse `MAIL_BACKEND=console`. Pour un envoi réel, utilise les identifiants SMTP fournis par ton hébergeur ou ton fournisseur de messagerie :
+Par défaut, `MAIL_BACKEND=console` : l’e-mail et son lien sont écrits dans les journaux de l’API (`docker compose logs -f api`). Cela permet de tester la confirmation, la réinitialisation et les décisions administratives sans serveur de messagerie. En production, la configuration refuse `MAIL_BACKEND=console`. MNEMIA accepte le relais SMTP ou l’API REST HTTPS de Brevo. Brevo est le choix prévu pour Render Free, qui bloque les ports SMTP sortants.
 
 ```dotenv
-MAIL_BACKEND=smtp
-MAIL_FROM=MNEMIA <no-reply@ton-domaine.org>
-SMTP_HOST=smtp.ton-fournisseur.org
-SMTP_PORT=587
-SMTP_USERNAME=...
-SMTP_PASSWORD=...
-SMTP_STARTTLS=true   # ou SMTP_SSL=true avec le port 465
-SMTP_TIMEOUT_SECONDS=10
-FRONTEND_BASE_URL=https://adresse-du-frontend
+MAIL_BACKEND=brevo
+MAIL_FROM=MNEMIA <no-reply@adresse-expediteur-verifiee.org>
+BREVO_API_KEY=ta_cle_api_brevo
+BREVO_API_BASE_URL=https://api.brevo.com/v3
+BREVO_TIMEOUT_SECONDS=15
+FRONTEND_BASE_URL=http://localhost:5173
 ```
 
-Avec le port 465, mets `SMTP_SSL=true` et `SMTP_STARTTLS=false`. Avec le port 587, garde `SMTP_SSL=false` et `SMTP_STARTTLS=true`. Le code refuse les deux modes simultanés, l’absence de TLS et un seul des deux identifiants SMTP. Les e-mails de confirmation, de réinitialisation, de validation et de refus partent après la réponse HTTP; une panne de transport est journalisée sans annuler l’action déjà enregistrée.
+Crée un expéditeur dans Brevo puis une **clé API** sous `Paramètres > SMTP & API > Clés API & MCP`. Ne crée pas une clé SMTP pour cette intégration. La clé est envoyée dans l’en-tête `api-key` à `POST https://api.brevo.com/v3/smtp/email`; elle reste côté backend et ne doit jamais être mise dans le frontend ni commitée. Un domaine d’expédition authentifié est préférable; pour un premier essai, vérifie au moins une adresse d’expéditeur à laquelle tu as accès. Les e-mails peuvent arriver dans les courriers indésirables. L’offre gratuite Brevo est actuellement limitée à 300 envois par jour et ajoute la mention « Sent with Brevo ».
 
-Après avoir renseigné les variables, vérifie un vrai envoi vers une adresse que tu peux consulter :
+Après avoir renseigné `.env`, reconstruis l’API et envoie un message de diagnostic vers une boîte que tu peux lire :
 
 ```bash
-python -m backend.services.smtp_check ton-adresse@example.org
-# Ou dans Docker, après reconstruction et redémarrage avec le .env configuré :
-docker compose exec api python -m backend.services.smtp_check ton-adresse@example.org
+docker compose up --build -d api
+docker compose exec api python -m backend.services.brevo_check ton-adresse@gmail.com
 ```
 
-La commande envoie un seul message de diagnostic et retourne une erreur explicite si la connexion, TLS, l’authentification ou la remise échoue. Je ne l’ai pas exécutée ici, car aucun identifiant SMTP de déploiement n’a été fourni. Dans les tests applicatifs, la fixture `outbox` remplace l’envoi et conserve les messages.
+`Brevo OK` signifie que Brevo a accepté la demande; vérifie la boîte de réception, les indésirables et les journaux transactionnels Brevo pour confirmer la livraison. Une panne affiche le statut HTTP et le message de refus. Après ce diagnostic, teste `POST /api/v1/auth/register` dans Swagger avec une adresse destinataire accessible. La personne reçoit le lien de confirmation; le compte reste en attente jusqu’à la confirmation de l’adresse puis l’approbation par un administrateur. Le message d’activation est ensuite envoyé à l’adresse confirmée. Une panne d’envoi ne transforme pas l’inscription en erreur HTTP : elle est journalisée et l’administrateur peut faire renvoyer le lien.
+
+Le relais SMTP reste disponible avec `MAIL_BACKEND=smtp` et ses variables `SMTP_*`. La commande `python -m backend.services.smtp_check adresse@example.org` teste uniquement SMTP; pour Brevo, utilise `backend.services.brevo_check`. Dans les tests applicatifs, la fixture `outbox` remplace l’envoi réel.
 
 ## Migrations et ajout de modèles
 

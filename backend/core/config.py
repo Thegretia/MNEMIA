@@ -91,10 +91,12 @@ class Settings(BaseSettings):
     frontend_reset_password_path: str = "/reinitialiser-mot-de-passe"
     email_confirmation_token_hours: int = 48
     password_reset_token_minutes: int = 30
-    # Envoi des e-mails : "console" écrit le message dans les journaux (développement),
-    # "smtp" utilise le serveur configuré ci-dessous.
-    mail_backend: Literal["console", "smtp"] = "console"
+    # Envoi des e-mails : console pour le développement, SMTP ou API REST Brevo.
+    mail_backend: Literal["console", "smtp", "brevo"] = "console"
     mail_from: str = "MNEMIA <no-reply@mnemia.local>"
+    brevo_api_key: SecretStr | None = None
+    brevo_api_base_url: str = "https://api.brevo.com/v3"
+    brevo_timeout_seconds: int = 15
     smtp_host: str = "localhost"
     smtp_port: int = 587
     smtp_username: str | None = None
@@ -114,8 +116,21 @@ class Settings(BaseSettings):
                 raise ValueError("En production, JWT_SECRET_KEY doit être une clé unique d’au moins 32 caractères.")
             if not self.auth_cookie_secure:
                 raise ValueError("En production, AUTH_COOKIE_SECURE doit être true (HTTPS requis).")
-            if self.mail_backend != "smtp":
-                raise ValueError("En production, configure MAIL_BACKEND=smtp pour livrer les e-mails de compte.")
+            if self.mail_backend not in {"smtp", "brevo"}:
+                raise ValueError(
+                    "En production, configure MAIL_BACKEND=smtp ou MAIL_BACKEND=brevo "
+                    "pour livrer les e-mails de compte."
+                )
+        if not 1 <= self.brevo_timeout_seconds <= 60:
+            raise ValueError("BREVO_TIMEOUT_SECONDS doit être compris entre 1 et 60.")
+        if self.mail_backend == "brevo":
+            sender = parseaddr(self.mail_from)[1]
+            if not self.brevo_api_key or not self.brevo_api_key.get_secret_value().strip():
+                raise ValueError("BREVO_API_KEY doit être renseignée avec MAIL_BACKEND=brevo.")
+            if not sender or "@" not in sender:
+                raise ValueError("MAIL_FROM doit contenir une adresse expéditeur valide pour Brevo.")
+            if not self.brevo_api_base_url.startswith("https://"):
+                raise ValueError("BREVO_API_BASE_URL doit utiliser HTTPS.")
         if not 1 <= self.smtp_port <= 65535:
             raise ValueError("SMTP_PORT doit être compris entre 1 et 65535.")
         if not 1 <= self.smtp_timeout_seconds <= 60:

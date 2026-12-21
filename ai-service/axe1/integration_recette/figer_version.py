@@ -1,8 +1,10 @@
 """Gel d'une version : assemble les décisions mesurées et inscrit les candidats au registre.
 
 Deux candidats sont inscrits : la configuration choisie par les règles de
-décision et celle imposée par le plan (MobileNetV3 + GRU). La promotion d'un
-candidat reste une décision humaine (registre.promouvoir).
+décision et celle imposée par le plan (MobileNetV3 + GRU). Un candidat dont les
+poids ne sont pas publiés pour la version n'est pas inscrit : le gel depuis un
+clone neuf reste possible avec les seuls poids de `modeles_publies/`. La
+promotion d'un candidat reste une décision humaine (registre.promouvoir).
 """
 
 from __future__ import annotations
@@ -50,8 +52,14 @@ def main() -> None:
     }
     detection = composants_detection(config)
     lignes_sha = []
+    inscrits = []
     for paire, suffixe in (("regle", ""), ("plan", "-plan")):
         bloc = analyse["fusion"][paire]
+        manquants = [bloc[cle] for cle in ("image", "texte") if bloc[cle] not in empreintes]
+        if manquants:
+            # Poids absents de la version publiée : le candidat ne peut pas être rechargé, on ne l'inscrit pas.
+            journal.warning("candidat %s non inscrit : poids non publiés pour %s", arguments.version + suffixe, ", ".join(manquants))
+            continue
         classification = {
             "image": {
                 "nom": bloc["image"],
@@ -74,6 +82,9 @@ def main() -> None:
             {"classification": classification, "detection": detection, "extraction": extraction},
             metriques,
         )
+        inscrits.append(arguments.version + suffixe)
+    if not inscrits:
+        raise SystemExit("aucun candidat inscrit : poids de la version absents des empreintes publiées")
     for nom, fichiers in sorted(empreintes.items()):
         for fichier, sha in sorted(fichiers.items()):
             lignes_sha.append(f"{sha}  {arguments.version}/classification/{nom}/{fichier}")
@@ -84,7 +95,7 @@ def main() -> None:
         RESULTATS / f"version_{arguments.version}.json",
         {"detection": detection, "extraction": extraction, "classification": analyse["branches_retenues"]},
     )
-    journal.info("candidats %s et %s-plan inscrits au registre", arguments.version, arguments.version)
+    journal.info("candidats inscrits au registre : %s", ", ".join(inscrits))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,31 @@
+{
+ "date": "19 décembre 2026",
+ "annotateur": "A2, annotateur supplémentaire, sans accès aux prédictions par document",
+ "corpus_inventorie": {
+  "documents": 132,
+  "natifs": 94,
+  "scans": 38,
+  "est_memoire_1": 131,
+  "est_memoire_0": 1,
+  "couverture_transcrite": 97,
+  "sans_couverture": 34,
+  "encadrants_absents_de_la_couverture": 2,
+  "encadrants_sur_deux_colonnes": 81,
+  "natifs_verifies_sur_image": 14,
+  "pages_tournees_90_degres": 6
+ },
+ "lot_camscanner_14dec": {
+  "pages": 64,
+  "couvertures_distinctes": 44,
+  "pages_repetees": 19,
+  "these_de_doctorat_classee_autre": 1,
+  "couvertures_deja_inventoriees": 7,
+  "couvertures_nouvelles": 37
+ },
+ "d15": {
+  "memoires_en_plusieurs_fichiers": 18,
+  "documents_concernes": 37,
+  "memoires_coupes_partage_d14": 11,
+  "memoires_coupes_partage_d15": 0
+ }
+}

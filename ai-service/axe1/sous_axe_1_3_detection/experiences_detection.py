@@ -112,7 +112,8 @@ def entrainer_yolo(config: Configuration, couvertures: list[Couverture], graine:
         imgsz=p["taille_image_yolo"],
         seed=graine,
         deterministic=True,
-        device="cpu",
+        # Entraînement sur CPU par défaut (protocole D8) ; MNEMIA_YOLO_PERIPHERIQUE=0 l'envoie sur le premier GPU (Colab).
+        device=os.environ.get("MNEMIA_YOLO_PERIPHERIQUE", "cpu"),
         workers=2,
         batch=16,
         project=str(projet),

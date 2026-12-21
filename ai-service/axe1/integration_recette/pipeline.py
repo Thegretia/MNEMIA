@@ -1,7 +1,9 @@
 """Pipeline intégré de l'axe 1 : ingestion, classification, détection, extraction, catalogue.
 
 Usage : ``python -m integration_recette.pipeline --entree <pdf ou dossier> --sortie <dossier>``.
-Les modèles sont ceux de la version active du registre (ou ``--version``).
+Les modèles sont ceux de la version active du registre (ou ``--version``). Sans
+registre, par exemple depuis un clone neuf, la chaîne charge la version publiée
+dans ``modeles_publies/`` (``--source publiee``, ou ``auto`` par défaut).
 L'ajout d'un document ne modifie aucun poids : les cas à faible confiance
 partent dans la file de vérification humaine.
 """
@@ -25,8 +27,10 @@ from commun.corpus import RegistreIdentifiants
 from commun.fichiers_json import ecrire_json
 from commun.hachage import sha256_fichier
 from commun.journalisation import configurer_journal
+from commun.orientation import remettre_a_l_endroit
 from integration_recette.boucle_controlee.promotion import ajouter_a_la_file
 from integration_recette.boucle_controlee.registre import lire, version_active
+from integration_recette.version_publiee import RACINE_PUBLIEE, lire_manifeste, versions_disponibles
 from sous_axe_1_1_corpus.scan import compter_pages, rendre_pages
 from sous_axe_1_2_classification.donnees import image_couverture, texte_document
 from sous_axe_1_2_classification.inference_classification import ParametresDecision, decider, texte_exploitable, traiter_lot
@@ -57,17 +61,46 @@ class ModelesCharges:
     moteur: MoteurOCR
     extraction: ParametresExtraction
     seuil_texte_seul: float | None = None
+    orientation: dict[str, Any] | None = None
 
     def decision(self) -> ParametresDecision:
         return ParametresDecision(self.poids_image, self.seuil, self.seuil_image_seule, self.seuil_texte_seul)
 
 
-def charger_version(config: Configuration, version: str | None = None) -> ModelesCharges:
+SOURCES = ("auto", "registre", "publiee")
+
+
+def version_publiee_par_defaut(config: Configuration) -> str:
+    """Version de la configuration (``projet.version``) si elle est publiée, sinon la dernière publiée."""
+    attendue = "v" + str(config.section("projet")["version"]).removeprefix("v")
+    disponibles = versions_disponibles()
+    if attendue in disponibles or not disponibles:
+        return attendue
+    return disponibles[-1]
+
+
+def entree_de_version(config: Configuration, version: str | None, source: str) -> tuple[dict[str, Any], Path]:
+    """Entrée de version (format du registre) et racine de ses fichiers de poids.
+
+    ``registre`` : version active ou ``version`` du registre privé. ``publiee`` : manifeste de
+    ``modeles_publies/``. ``auto`` : le registre s'il désigne une version, sinon la version publiée.
+    """
+    if source not in SOURCES:
+        raise ValueError(f"source inconnue : {source}")
     chemin_registre = config.chemin_boucle("registre")
-    entree = version_active(chemin_registre) if version is None else {"version": version, **lire(chemin_registre)["versions"][version]}
+    registre = lire(chemin_registre)
+    if source == "registre" or (source == "auto" and (registre["actif"] if version is None else version in registre["versions"])):
+        entree = version_active(chemin_registre) if version is None else {"version": version, **registre["versions"][version]}
+        return entree, config.chemin("modeles")
+    choisie = version or version_publiee_par_defaut(config)
+    journal.info("modèles chargés depuis la version publiée %s", choisie)
+    return lire_manifeste(choisie), RACINE_PUBLIEE
+
+
+def charger_version(config: Configuration, version: str | None = None, source: str = "auto") -> ModelesCharges:
+    entree, racine_modeles = entree_de_version(config, version, source)
     composants = entree["composants"]
     parametres = config.section("classification")
-    racine_modeles = config.chemin("modeles")
     c = composants["classification"]
     image = charger(c["image"]["nom"], parametres, racine_modeles / c["image"]["dossier"], c["image"]["empreintes"])
     texte = charger(c["texte"]["nom"], parametres, racine_modeles / c["texte"]["dossier"], c["texte"]["empreintes"])
@@ -100,6 +133,8 @@ def charger_version(config: Configuration, version: str | None = None) -> Modele
         moteur,
         parametres_extraction,
         c.get("seuil_texte_seul"),
+        # Remise à l'endroit : propre à la version quand elle la déclare, sinon celle de la configuration.
+        e.get("orientation", ex.get("orientation", {"active": False})),
     )
 
 
@@ -118,6 +153,12 @@ def traiter_document(
     dpi = config.section("corpus")["dpi_rendu"]
     type_pdf = detecter_type(chemin_pdf)
     pages = rendre_pages(chemin_pdf, dpi, PAGES_LUES)
+    rotations = [0] * len(pages)
+    orientation = modeles.orientation or {}
+    if type_pdf == "scan" and orientation.get("active", False):
+        # Pages photographiées ou tournées : remises à l'endroit avant classification, détection et OCR (règle 10).
+        corrigees = [remettre_a_l_endroit(page, float(orientation["confiance_min"])) for page in pages]
+        pages, rotations = [p for p, _ in corrigees], [r for _, r in corrigees]
     nb_pages = compter_pages(chemin_pdf)
     chemins_pages = []
     for numero, image in enumerate(pages, start=1):
@@ -131,6 +172,8 @@ def traiter_document(
         "nb_pages": nb_pages,
         "pages": [{"page": i + 1, "image": str(c)} for i, c in enumerate(chemins_pages)],
     }
+    if any(rotations):
+        journal.info("%s : pages remises à l'endroit, rotations %s", doc_id, rotations)
     etapes["ingestion"] = temps_cpu() - debut
     repere = temps_cpu()
     variante = modeles.extraction.variante_pretraitement
@@ -144,7 +187,11 @@ def traiter_document(
     score_image: float | None = None
     if chemins_pages:
         vignette = image_couverture(chemins_pages[0])[None, ...]
-        score_image = float(modeles.image.predire(vignette, [texte])[0])
+        if hasattr(modeles.image, "predire_chemins"):  # branche en transfert : lit la page en couleur
+            brut = float(modeles.image.predire_chemins([chemins_pages[0]])[0])
+            score_image = None if np.isnan(brut) else brut
+        else:
+            score_image = float(modeles.image.predire(vignette, [texte])[0])
     score_texte: float | None = None
     if texte_exploitable(texte, LONGUEUR_MIN_TEXTE):
         score_texte = float(modeles.texte.predire(vignette if vignette is not None else np.zeros((1, 1, 1)), [texte])[0])
@@ -165,7 +212,7 @@ def traiter_document(
         prediction["detection"] = {"page": 1, "methode": modeles.detecteur.nom, "boites": boites}
         etapes["detection"] = temps_cpu() - repere
         repere = temps_cpu()
-        extraction = extraire_document(document, Path("/"), boites, modeles.moteur, modeles.extraction)
+        extraction = extraire_document(document, Path("/"), boites, modeles.moteur, modeles.extraction, rotations)
         seuil_confiance = config.section("boucle")["seuil_confiance_verification"]
         for champ, contenu in extraction["champs"].items():
             if file is not None and contenu["confiance"] is not None and contenu["confiance"] < seuil_confiance:
@@ -203,6 +250,7 @@ def executer(
     version: str | None = None,
     alimenter_file: bool = True,
     registre: RegistreIdentifiants | None = None,
+    source: str = "auto",
 ) -> dict[str, Any]:
     """Traite les PDF et écrit les trois sorties du contrat ; le test scellé n'alimente jamais la file.
 
@@ -210,7 +258,7 @@ def executer(
     privé des documents réels si ``registre`` est donné, sinon il est rejeté dans erreurs.json."""
     torch.set_num_threads(1)
     file = config.chemin_boucle("file_verification") if alimenter_file else None
-    modeles = charger_version(config, version)
+    modeles = charger_version(config, version, source)
     sortie.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as dossier:
 
@@ -264,10 +312,17 @@ def main() -> None:
     analyseur.add_argument(
         "--registre", type=Path, default=None, help="registre privé des documents réels : numérote les PDF dont le nom n'est pas MNM-XXXXXX"
     )
+    analyseur.add_argument(
+        "--source",
+        choices=SOURCES,
+        default="auto",
+        help="origine des modèles : registre privé, version publiée dans modeles_publies/, ou auto (registre s'il existe)",
+    )
     arguments = analyseur.parse_args()
     chemins = sorted(arguments.entree.glob("*.pdf")) if arguments.entree.is_dir() else [arguments.entree]
     registre = RegistreIdentifiants(arguments.registre) if arguments.registre else None
-    executer(chemins, arguments.sortie, charger_configuration(), arguments.version, registre=registre)
+    bilan = executer(chemins, arguments.sortie, charger_configuration(), arguments.version, registre=registre, source=arguments.source)
+    journal.info("%d documents traités, %d en erreur, sorties dans %s", bilan["documents"], bilan["erreurs"], arguments.sortie)
 
 
 if __name__ == "__main__":

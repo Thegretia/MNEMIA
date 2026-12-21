@@ -38,4 +38,8 @@ Aucun script d'entraînement ne lit ces fichiers, et aucun artefact publié ne c
 
 `resultats/1_1_corpus/anti_fuite_20261218.json` : **VALIDE**, 0 erreur. 82 documents de test déduits, 490 en développement (392 en entraînement, 98 en validation), 560 groupes pour 572 documents, 48 artefacts publiés examinés.
 
-Un avertissement attendu : l'archive régénérée n'a pas l'empreinte publiée (`055aa314…`). Les dates des PDF sont figées depuis le 18/12, mais l'archive dépend encore des versions des bibliothèques de rendu : 219 965 440 octets ici, 220 200 960 sur l'ordinateur du responsable. La recette se fait uniquement sur l'archive d'origine, gardée hors du dépôt.
+Un avertissement attendu : l'archive régénérée n'a pas l'empreinte publiée (`055aa314…`). Les dates des PDF sont figées depuis le 18/12, mais l'archive dépend encore des versions des bibliothèques de rendu : 219 965 440 octets ici, 220 200 960 sur l'ordinateur du responsable. Depuis le 19 décembre, la recette se fait sur l'archive rescellée (décision D13 du journal).
+
+## Rescellement du 19/12
+
+L'archive d'origine étant introuvable, le test a été rescellé avec l'archive régénérée sur Colab (décision D13 du journal de décisions). `test_scelle_v1.sha256`, `bilan_decoupage.json` et `fiche_donnees.md` portent la nouvelle empreinte ; l'ancienne reste citée dans le journal et dans `rescellement_20261219.json`. Le résultat du 18/12 ci-dessus compare une archive régénérée à l'ancienne empreinte : il reste exact pour sa date. Le contrôle anti-fuite se rejoue sur les données de Colab avant l'ouverture (`verifier_anti_fuite --sortie anti_fuite_20261219.json`) et son résultat se publie dans `resultats/1_1_corpus/`.

@@ -369,27 +369,56 @@ def section_objectifs(r: Rapport, config: Any) -> None:
     # Garde le titre avec son tableau.
     r.elements.append(CondPageBreak(6 * cm))
     r.h1("8 Objectifs de recette et suite")
+    scelle = _resultats_scelles()
+    entete = ["Objectif", "Cible", "Développement"] + (["Test scellé (IC 95 %)"] if scelle else [])
+    lignes = [
+        ["O1 rappel mémoire", "au moins 0,85", f"{v(fusion['hors_pli_au_seuil']['rappel'], 2)} hors pli"],
+        ["O2 mAP des zones", "au moins 0,40", f"{v(detection['methodes'][detection['decision']['retenu']]['map50'])} (heuristique)"],
+        ["O3 champs exacts", "au moins 0,55", f"{v(bout['exactitude_globale'])} de bout en bout"],
+        ["O5 temps par page", "moins de 30 s sans GPU", f"{v(o5['global_s_par_page']['moyenne'], 2)} s"],
+    ]
+    if scelle:
+        for ligne, valeur in zip(lignes, _colonne_scellee(scelle), strict=True):
+            ligne.append(valeur)
     r.tableau(
-        "Objectifs du plan collectif, mesurés sur le développement synthétique ; la mesure finale se fait une seule fois sur "
-        "le test scellé.",
-        [
-            ["Objectif", "Cible", "Développement"],
-            ["O1 rappel mémoire", "au moins 0,85", f"{v(fusion['hors_pli_au_seuil']['rappel'], 2)} hors pli"],
-            ["O2 mAP des zones", "au moins 0,40", f"{v(detection['methodes'][detection['decision']['retenu']]['map50'])} (heuristique)"],
-            ["O3 champs exacts", "au moins 0,55", f"{v(bout['exactitude_globale'])} de bout en bout"],
-            ["O5 temps par page", "moins de 30 s sans GPU", f"{v(o5['global_s_par_page']['moyenne'], 2)} s"],
-        ],
-        [4, 4, 8.5],
+        "Objectifs du plan collectif, mesurés sur le développement synthétique"
+        + (
+            f" et, une seule fois, sur le test scellé ({scelle['n_documents']} documents, {scelle['n_memoires']} mémoires)."
+            if scelle
+            else " ; la mesure finale se fait une seule fois sur le test scellé."
+        ),
+        [entete, *lignes],
+        [3.6, 3.6, 4.2, 5.1] if scelle else [4, 4, 8.5],
     )
     r.liste(
         [
-            ("Chiffrement de l'archive du test scellé validée en D13." if _d13_validee() else "Validation de D13 (rescellement).")
-            + ("" if _decision_v1() else " Choix du contenu de v1.0."),
-            "Ouverture unique du test scellé sur la version figée, avec le nom de la personne qui l'autorise, puis catalogue.csv "
-            "du test scellé et étiquette v1.0.",
+            *(
+                []
+                if scelle
+                else [
+                    "Ouverture unique du test scellé sur la version figée, avec le nom de la personne qui l'autorise, puis "
+                    "catalogue.csv du test scellé et étiquette v1.0."
+                ]
+            ),
             "Évaluation des vrais mémoires : annotation à l'aveugle, mesure sur la partie développement, lot scellé réel une fois.",
         ]
     )
+
+
+def _resultats_scelles() -> dict[str, Any] | None:
+    chemin = RESULTATS / "recette" / "test_scelle_resultats.json"
+    return lire_json(chemin) if chemin.is_file() else None
+
+
+def _colonne_scellee(s: dict[str, Any]) -> list[str]:
+    """Valeurs du test scellé dans l'ordre O1, O2, O3, O5, avec intervalle ou maximum."""
+    o1, o2, o3, o5 = s["O1_classification"], s["O2_detection"], s["O3_extraction"], s["O5_temps"]
+    return [
+        f"{v(o1['rappel'], 2)} ({_intervalle(o1['ic95_rappel_bootstrap'], 2)})",
+        f"{v(o2['map50'])} ({_intervalle(o2['ic95_bootstrap_documents'])})",
+        f"{v(o3['exactitude'])} ({_intervalle(o3['ic95_bootstrap_documents'])}), {o3['n_champs']} champs",
+        f"{v(o5['moyenne_s_par_page'], 2)} s, maximum {v(o5['max_s_par_page'], 2)} s",
+    ]
 
 
 def construire(sortie: Path) -> Path:

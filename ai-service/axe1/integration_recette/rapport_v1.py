@@ -306,6 +306,13 @@ def section_reelles(r: Rapport) -> None:
         r.para("Les sorties publiables n'étaient pas disponibles à la génération de ce rapport ; aucun chiffre n'est donné.")
         return
     lignes = [["Mesure", "Valeur (IC 95 %)", "Effectif"]]
+    comparaison = REELLES / "comparaison_versions_developpement.json"
+    if comparaison.exists():
+        versions = lire_json(comparaison)["versions"]
+        for nom, libelle in (("v1.0.0", "v1.0.0, recette"), ("v1.2.0 avant correctif d'orientation", "v1.2.0, candidate")):
+            c = versions[nom]["controle"]
+            valeur = f"{v(c['champs_exacts'])} ({_intervalle(c['ic95_bootstrap_documents'])})"
+            lignes.append([f"Champs exacts, {libelle}", valeur, f"{c['documents']} mémoires, contrôle ; transcription à relire"])
     if fichiers["annotation_effectifs"].exists():
         ann = lire_json(fichiers["annotation_effectifs"])
         c = ann["corpus_inventorie"]

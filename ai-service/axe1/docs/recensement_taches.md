@@ -82,21 +82,22 @@ Chacune demande une donnée privée, une décision ou un travail humain : aucune
 | R1 | Assainir le jeu V1 de TCHAKOENG : renuméroter les vraies pages dans la plage 400001 à 499999 et les fictives dans 200001 à 299999, séparer les deux, lister les vrais documents utilisés | son export YOLO et le registre privé | `verifier_coherence.py detection` sans erreur ; AP donnée sur les 17 vraies pages seules |
 | R2 | Comparer v1.0.0, v1.1.0 et les deux YOLO sur les 32 pages de TCHATCHOUANG, après retrait des documents de R1 | les 32 pages et `diagnostic_zones` | un tableau mAP et diagnostic sur les mêmes pages |
 | R3 | Remplir puis geler le référentiel des vraies couvertures, partie développement | feuille de TSAGUE, deux annotateurs | `controle_referentiel figer` accepte le fichier |
-| R4 | Mesurer v1.0.0 et v1.1.0 sur la partie développement réelle (rappel, champs exacts, temps) | notebook `colab_donnees_reelles.ipynb`, R3 | deux fichiers `evaluation_developpement_*.json` publiés |
+| R4 | Faire relire par une personne les 60 transcriptions de la première mesure réelle, puis relancer `comparer_versions` | v1.0.0, v1.1.0 et v1.2.0 mesurées le 22 décembre (D23) ; reste la relecture | bilan sans la mention « relecture humaine à faire » |
 | R5 | Lancer le contrôle d'ingestion sur les vrais PDF | dossier privé, `controle_ingestion.py` | bilan agrégé publié, échecs expliqués |
 | R6 | Ouvrir le test scellé une fois sur v1.0.0 | autorisation de LINAMOU reçue le 22 décembre (D22), répétition générale réussie ; il manque l'archive chiffrée `766953742b…` et son mot de passe | `reference_recette controler` rend PRET, puis `test_scelle_resultats.json` et `catalogue_test_scelle.csv` existent |
 | R7 | Terminer la double annotation de LOT01 et la relecture des 48 transcriptions | deux relecteurs | colonnes `relu_par` et `accord` remplies |
-| R8 | Décider de la promotion de v1.1.0 | R2 et R4 ; règle 6 pour l'AGPL-3.0 de YOLO | entrée D23 du journal |
+| R8 | Décider de la promotion de v1.2.0, avec ou sans YOLO (v1.1.0 est dépassée) | R4 ; règle 6 : le gain de YOLO n'est pas significatif | entrée dédiée du journal |
 | R9 | Chiffrer l'archive scellée et remettre le mot de passe à l'enseignante | détenteur de l'archive (LINAMOU), `chiffrer_scelle.py` | archive chiffrée déposée, clair supprimé |
 | R10 | Choisir la diffusion des poids YOLO | accord sur les vraies pages, licence AGPL-3.0 | décision au journal |
 | R11 | Évaluer le lot scellé réel, une fois | R1, R4, R8, autorisation nominative | `evaluation_scelle_*.json` |
-| R12 | Obtenir la confirmation écrite pour les vrais mémoires (Colab, conservation) | enseignante, chef de département | référence du courriel dans le protocole |
+| R12 | Obtenir la confirmation écrite pour les vrais mémoires (Colab, assistant IA, conservation) | enseignante, chef de département | référence du courriel dans le protocole |
 | R13 | Reporter les résultats de R4 et R6 dans le rapport, poser l'étiquette v1.0 | R4, R6 | rapport régénéré, étiquette sur `main` |
 | R14 | Brancher le pipeline sur l'import du backend : aujourd'hui l'import valide le PDF et crée une fiche « à vérifier », sans extraction | accord avec l'axe 2 | un PDF importé donne une fiche préremplie |
 | R15 | Déclarer l'usage de l'IA et vérifier l'attribution des commits | consigne de l'enseignante, relecture par chaque membre | déclaration jointe au rapport |
+| R16 | Compléter le Drive : 149 des 334 PDF de l'index n'y sont pas ; restreindre aussi le partage « toute personne ayant le lien » | LINAMOU, propriétaire du Drive | inventaire complet, lot scellé réel figé et son empreinte publiée |
 
 ## 3. Points de vigilance
 
-1. Presque toutes les mesures publiées portent sur du synthétique. Les seules mesures réelles sont : la lecture OCR de 63 photos de couvertures, sans la chaîne (LINAMOU), 32 pages (TCHATCHOUANG), 27 pages dont 17 vraies (TCHAKOENG).
+1. La chaîne complète est mesurée sur 60 vrais mémoires depuis le 22 décembre (D23). Les autres mesures réelles sont : la lecture OCR de 63 photos de couvertures, sans la chaîne (LINAMOU), 32 pages (TCHATCHOUANG), 27 pages dont 17 vraies (TCHAKOENG).
 2. Un document qui a servi à entraîner YOLO ne doit pas entrer dans le lot scellé réel. R1 passe donc avant R11.
 3. Les poids YOLO appris sur de vraies pages restent dans le dossier privé.

@@ -304,3 +304,21 @@ Choix : sorties sauvegardées avant les métriques, catalogue publié, document 
 Preuve : `repetition_generale.py` rejoue toute la procédure sur 38 mémoires et 44 autres documents du développement, les effectifs du test, plus un PDF tronqué. Les quatre contrôles sont réussis (`resultats/recette/repetition_generale.json`). Aucun score n'est publié pour cette répétition : elle porte sur des documents déjà vus.
 
 Reste à recevoir : l'archive chiffrée et son mot de passe, par un autre canal que le dépôt et la messagerie du projet.
+
+## D23 Première mesure sur de vrais mémoires et version v1.2.0 candidate
+
+Contexte, 22 décembre 2026 : accès aux deux dossiers du Drive. Jusque-là, aucune version complète n'avait été mesurée sur de vrais mémoires.
+
+Options : (a) garder v1.1.0 candidate ; (b) écrire v1.2.0 d'après les erreurs vues sur de vrais documents, avec une moitié de contrôle.
+
+Critère : gain significatif sur la moitié de contrôle (McNemar exact, 5 %), sans dégrader le corpus synthétique.
+
+Résultat, moitié de contrôle de 29 mémoires, code figé avant la mesure : v1.0.0 0,388, v1.1.0 0,621, v1.2.0 0,793 (0,689 à 0,888). Contre v1.1.0 : 20 champs gagnés, aucun perdu, p < 0,001. Sur 226 mémoires synthétiques : 0,977 contre 0,968 pour v1.0.0 (9 champs gagnés, 1 perdu) et 0,976 pour v1.1.0, donc aucune régression.
+
+Choix : (b), v1.2.0 publiée comme **candidate**. v1.0.0 reste la version par défaut et celle du test scellé : la changer maintenant invaliderait la recette autorisée en D22. La promotion demande la relecture humaine des transcriptions et une validation nominative.
+
+Correctif ajouté après la mesure : vérification de la rotation proposée par l'OSD. Il porte le contrôle à 0,853, valeur non indépendante.
+
+Traitement des données : 64 extraits lus dans un espace de travail privé, à la demande de TANKEU SEMA Aurélien. La confirmation écrite attendue en R12 ne vise que Colab ; elle doit aussi couvrir ce traitement. Aucun nom, page ou identifiant n'est publié.
+
+Détail : [evaluation_vrais_memoires.md](evaluation_vrais_memoires.md).

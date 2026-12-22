@@ -16,6 +16,10 @@ année lisible, ``position`` sinon. ``DetecteurCombine`` s'en sert, classe par c
 3. zone que les règles ne trouvent pas : YOLO, à partir de sa confiance minimale (0,25).
 
 Sans poids YOLO, la chaîne garde l'heuristique seule.
+
+``HeuristiqueCouvertures`` et ``DetecteurCouvertures`` (v1.2.0, D23) corrigent les erreurs vues sur de vrais documents :
+page sans couverture reconnue (dédicace, conclusion) et laissée vide, « Sous l'encadrement professionnel de »,
+« THEME » seul sur sa ligne, deux libellés d'encadrants lus comme une seule ligne, dates de stage mal lues par l'OCR.
 """
 
 from __future__ import annotations
@@ -63,6 +67,25 @@ ECART_MAX = 2.2
 # Zone d'année où l'OCR n'a lu qu'une année : largeur ajoutée à droite, en caractères, pour « - 2025 ».
 CARACTERES_AJOUTES = 9
 CLES_LIBELLES = (LIBELLE_AUTEURS, LIBELLE_ENCADRANTS, LIBELLE_THEME)
+# Libellés élargis de v1.2.0.
+QUALIFICATIF_V2 = r"( (academiques?|professionn?el(le)?s?|scientifiques?|universitaires?|industriels?|de stage|ecole))?"
+# « ENC ADREUR » : lettres espacées de la couche texte. « Directeur » seul est une fonction, pas un libellé.
+LIBELLE_ENCADRANTS_V2 = re.compile(
+    rf"^\W{{0,3}}(so ?us (la |l.)?(direction|supervision|encadrement){QUALIFICATIF_V2}( de| du)?( :)?"
+    rf"|(co-?)?enc ?adr ?(ant|ante|eur|euse|ement|e)s?( par)?{QUALIFICATIF_V2}"
+    rf"|(co-?)?(directeur|directrice|superviseure?)s?{QUALIFICATIF_V2}( (de|du) (memoire|stage|rapport|recherche|these))?(?=\s*(:|$))"
+    r"|maitre de stage)" + DEUX_POINTS
+)
+LIBELLE_THEME_V2 = re.compile(
+    r"^\W{0,3}(a )?(theme|sujet|intitule|titre)( (du|de) (memoire|rapport|stage|projet|travail))?\s*([:;]\s*|$)|^(theme|sujet) (?!d)"
+)
+DATE_STAGE_V2 = re.compile(r"\bdu \d{1,2} ?(er)? ?[a-z]+.{0,12}\bau \d|^(du |effectue|stage|periode)")
+SECOND_LIBELLE = re.compile(r"(?<=\w)\s+(?=((co-?)?enc ?adr|so ?us l.encadrement))")
+MENTION_MEMOIRE = re.compile(
+    r"(memoire|projet|rapport|travail).{0,40}(fin d|fin de|en vue|obtention|soutenu|redige|presente|master|licence)"
+)
+# Indices distincts exigés pour qu'une page 1 soit une couverture.
+INDICES_COUVERTURE = 2
 
 
 def _fin_libelle(ligne: Ligne, libelle: re.Pattern[str]) -> int:
@@ -85,8 +108,8 @@ def _valeur_en_ligne(ligne: Ligne, libelle: re.Pattern[str]) -> Ligne | None:
     return Ligne(ligne.texte[fin:].strip(), [x0 + part * (x1 - x0), y0, x1, y1])
 
 
-def _est_libelle(ligne: Ligne) -> bool:
-    return any(_fin_libelle(ligne, motif) for motif in CLES_LIBELLES) or bool(LIBELLE_ANNEE.search(ligne.cle))
+def _est_libelle(ligne: Ligne, cles: tuple[re.Pattern[str], ...] = CLES_LIBELLES) -> bool:
+    return any(_fin_libelle(ligne, motif) for motif in cles) or bool(LIBELLE_ANNEE.search(ligne.cle))
 
 
 def _meme_colonne(libelle: Ligne, ligne: Ligne, largeur: float) -> bool:
@@ -99,7 +122,13 @@ def _meme_colonne(libelle: Ligne, ligne: Ligne, largeur: float) -> bool:
     return commun > 0 and (proche or commun > 0.5 * (ligne.boite[2] - ligne.boite[0]))
 
 
-def valeurs_du_libelle(libelle: Ligne, motif: re.Pattern[str], lignes: list[Ligne], largeur: float) -> list[Ligne]:
+def valeurs_du_libelle(
+    libelle: Ligne,
+    motif: re.Pattern[str],
+    lignes: list[Ligne],
+    largeur: float,
+    cles: tuple[re.Pattern[str], ...] = CLES_LIBELLES,
+) -> list[Ligne]:
     """Valeur sur la ligne du libellé, puis lignes de la même colonne jusqu'à un libellé ou un grand écart."""
     en_ligne = _valeur_en_ligne(libelle, motif)
     dessous = [x for x in lignes if x.boite[1] > libelle.boite[1] + 0.5 * libelle.hauteur]
@@ -107,7 +136,7 @@ def valeurs_du_libelle(libelle: Ligne, motif: re.Pattern[str], lignes: list[Lign
     def suite(candidates: list[Ligne]) -> list[Ligne]:
         retenues, bas = [], libelle.boite[3]
         for ligne in candidates:
-            if _est_libelle(ligne) or ligne.boite[1] - bas > ECART_MAX * max(ligne.hauteur, libelle.hauteur, 1.0):
+            if _est_libelle(ligne, cles) or ligne.boite[1] - bas > ECART_MAX * max(ligne.hauteur, libelle.hauteur, 1.0):
                 break
             retenues.append(ligne)
             bas = max(bas, ligne.boite[3])
@@ -120,10 +149,10 @@ def valeurs_du_libelle(libelle: Ligne, motif: re.Pattern[str], lignes: list[Lign
     return ([en_ligne] if en_ligne else []) + valeurs
 
 
-def _annee(lignes: list[Ligne], hauteur: float, largeur: float) -> tuple[list[float] | None, str]:
+def _annee(lignes: list[Ligne], hauteur: float, largeur: float, dates: re.Pattern[str] = DATE_STAGE) -> tuple[list[float] | None, str]:
     annoncees = [x for x in lignes if LIBELLE_ANNEE.search(x.cle) and x.boite[1] > 0.4 * hauteur]
     # Les dates de stage ne sont jamais une année de soutenance ; « Soutenu le… » ne sert qu'à défaut d'autre année.
-    possibles = [x for x in lignes if ANNEE.search(x.cle) and x.boite[1] > 0.5 * hauteur and not DATE_STAGE.search(x.cle)]
+    possibles = [x for x in lignes if ANNEE.search(x.cle) and x.boite[1] > 0.5 * hauteur and not dates.search(x.cle)]
     possibles.sort(key=lambda x: "soutenu" not in x.cle)
     choisie = annoncees[-1] if annoncees else (possibles[-1] if possibles else None)
     if choisie is None:
@@ -151,18 +180,24 @@ def _annee(lignes: list[Ligne], hauteur: float, largeur: float) -> tuple[list[fl
     return boite, "libelle" if annoncees else "annee_lue"
 
 
-def _theme(lignes: list[Ligne], largeur: float) -> tuple[list[Ligne], str]:
+def _theme(
+    lignes: list[Ligne],
+    largeur: float,
+    cles: tuple[re.Pattern[str], ...] = CLES_LIBELLES,
+    dates: re.Pattern[str] | None = None,
+) -> tuple[list[Ligne], str]:
+    libelle_auteurs, libelle_encadrants, libelle_theme = cles
     for ligne in lignes:
-        if LIBELLE_THEME.search(ligne.cle):
+        if libelle_theme.search(ligne.cle):
             valeurs: list[Ligne] = []
-            for valeur in valeurs_du_libelle(ligne, LIBELLE_THEME, lignes, largeur):
-                if valeurs and FIN_THEME.search(valeur.cle):
+            for valeur in valeurs_du_libelle(ligne, libelle_theme, lignes, largeur, cles):
+                if valeurs and (FIN_THEME.search(valeur.cle) or (dates and dates.search(valeur.cle))):
                     break
                 valeurs.append(valeur)
             if valeurs:
                 return valeurs, "libelle"
     premier = next(
-        (i for i, x in enumerate(lignes) if _fin_libelle(x, LIBELLE_AUTEURS) or _fin_libelle(x, LIBELLE_ENCADRANTS)), len(lignes)
+        (i for i, x in enumerate(lignes) if _fin_libelle(x, libelle_auteurs) or _fin_libelle(x, libelle_encadrants)), len(lignes)
     )
     suites: list[list[int]] = []
     for i in range(premier):
@@ -179,7 +214,14 @@ def _theme(lignes: list[Ligne], largeur: float) -> tuple[list[Ligne], str]:
     return [lignes[i] for i in meilleure], "position"
 
 
-def zones_par_libelles(lignes: list[Ligne], largeur: float, hauteur: float, marge: float) -> list[dict[str, Any]]:
+def zones_par_libelles(
+    lignes: list[Ligne],
+    largeur: float,
+    hauteur: float,
+    marge: float,
+    cles: tuple[re.Pattern[str], ...] = CLES_LIBELLES,
+    dates: re.Pattern[str] = DATE_STAGE,
+) -> list[dict[str, Any]]:
     lignes = sorted(lignes, key=lambda x: (x.boite[1], x.boite[0]))
     zones: list[dict[str, Any]] = []
 
@@ -187,18 +229,18 @@ def zones_par_libelles(lignes: list[Ligne], largeur: float, hauteur: float, marg
         bornee = [max(0.0, boite[0]), max(0.0, boite[1]), min(largeur, boite[2]), min(hauteur, boite[3])]
         zones.append({**_boite(classe, bornee, 1.0), "ancrage": ancrage})
 
-    for classe, motif in (("AUTEURS", LIBELLE_AUTEURS), ("ENCADRANTS", LIBELLE_ENCADRANTS)):
+    for classe, motif in (("AUTEURS", cles[0]), ("ENCADRANTS", cles[1])):
         valeurs: list[Ligne] = []
         for libelle in (x for x in lignes if _fin_libelle(x, motif)):
-            valeurs += valeurs_du_libelle(libelle, motif, lignes, largeur)
+            valeurs += valeurs_du_libelle(libelle, motif, lignes, largeur, cles)
             if classe == "AUTEURS" and valeurs:
                 break
         if valeurs:
             ajouter(classe, _union(valeurs, marge), "libelle")
-    boite_annee, ancrage = _annee(lignes, hauteur, largeur)
+    boite_annee, ancrage = _annee(lignes, hauteur, largeur, dates)
     if boite_annee is not None:
         ajouter("ANNEE", [boite_annee[0] - marge, boite_annee[1] - marge, boite_annee[2] + marge, boite_annee[3] + marge], ancrage)
-    theme, ancrage = _theme(lignes, largeur)
+    theme, ancrage = _theme(lignes, largeur, cles, None if dates is DATE_STAGE else dates)
     if theme:
         ajouter("THEME", _union(theme, marge), ancrage)
     return zones
@@ -209,6 +251,47 @@ class HeuristiqueLibelles(HeuristiqueMiseEnPage):
 
     def predire(self, couverture: Couverture) -> list[dict[str, Any]]:
         return zones_par_libelles(self.lignes(couverture), couverture.largeur, couverture.hauteur, self.marge)
+
+
+CLES_V2 = (LIBELLE_AUTEURS, LIBELLE_ENCADRANTS_V2, LIBELLE_THEME_V2)
+
+
+def separer_libelles(lignes: list[Ligne]) -> list[Ligne]:
+    """« ENCADREUR ACADEMIQUE ENCADREUR PROFESSIONNEL » lu comme une ligne redevient deux libellés."""
+    sorties: list[Ligne] = []
+    for ligne in lignes:
+        coupe = SECOND_LIBELLE.search(ligne.cle) if LIBELLE_ENCADRANTS_V2.search(ligne.cle) else None
+        if coupe is None or len(ligne.cle) != len(ligne.texte.strip()):
+            sorties.append(ligne)
+            continue
+        x0, y0, x1, y1 = ligne.boite
+        texte, part = ligne.texte.strip(), (x1 - x0) / len(ligne.cle)
+        sorties += [
+            Ligne(texte[: coupe.start()], [x0, y0, x0 + part * coupe.start(), y1]),
+            Ligne(texte[coupe.end() :], [x0 + part * coupe.end(), y0, x1, y1]),
+        ]
+    return sorties
+
+
+def est_couverture(lignes: list[Ligne]) -> bool:
+    """Vrai si la page porte au moins deux indices de couverture : libellés, mention du diplôme, année annoncée."""
+    page = " ".join(x.cle for x in lignes)
+    indices = [any(_fin_libelle(x, motif) for x in lignes) for motif in CLES_V2]
+    indices += [bool(LIBELLE_ANNEE.search(page)), bool(MENTION_MEMOIRE.search(page))]
+    return sum(indices) >= INDICES_COUVERTURE
+
+
+class HeuristiqueCouvertures(HeuristiqueLibelles):
+    """Règles de v1.2.0 ; ``predire`` renvoie une liste vide si la page 1 n'est pas une couverture."""
+
+    nom = "heuristique_couvertures"
+
+    def zones(self, lignes: list[Ligne], couverture: Couverture) -> list[dict[str, Any]]:
+        return zones_par_libelles(separer_libelles(lignes), couverture.largeur, couverture.hauteur, self.marge, CLES_V2, DATE_STAGE_V2)
+
+    def predire(self, couverture: Couverture) -> list[dict[str, Any]]:
+        lignes = self.lignes(couverture)
+        return self.zones(lignes, couverture) if est_couverture(lignes) else []
 
 
 def meme_endroit(a: dict[str, Any], b: dict[str, Any], part: float = 0.5) -> bool:
@@ -234,7 +317,10 @@ class DetecteurCombine:
         """Rien à apprendre ici : les poids YOLO sont figés."""
 
     def predire(self, couverture: Couverture) -> list[dict[str, Any]]:
-        regles = {b["classe"]: b for b in self.heuristique.predire(couverture)}
+        return self.arbitrer(self.heuristique.predire(couverture), couverture)
+
+    def arbitrer(self, zones: list[dict[str, Any]], couverture: Couverture) -> list[dict[str, Any]]:
+        regles = {b["classe"]: b for b in zones}
         apprises = {b["classe"]: b for b in meilleure_par_classe(self.yolo.predire(couverture), self.confiance_yolo)} if self.yolo else {}
         retenues = []
         for classe in dict.fromkeys([*regles, *apprises]):
@@ -251,3 +337,15 @@ class DetecteurCombine:
             elif apprise is not None:
                 retenues.append({**apprise, "ancrage": "yolo"})
         return retenues
+
+
+class DetecteurCouvertures(DetecteurCombine):
+    """v1.2.0 : une page 1 sans couverture n'a aucune zone, même si YOLO en propose."""
+
+    def __init__(self, heuristique: HeuristiqueCouvertures, yolo: DetecteurYOLO | None, confiance_yolo: float = 0.25) -> None:
+        super().__init__(heuristique, yolo, confiance_yolo)
+        self.regles = heuristique
+
+    def predire(self, couverture: Couverture) -> list[dict[str, Any]]:
+        lignes = self.regles.lignes(couverture)
+        return self.arbitrer(self.regles.zones(lignes, couverture), couverture) if est_couverture(lignes) else []

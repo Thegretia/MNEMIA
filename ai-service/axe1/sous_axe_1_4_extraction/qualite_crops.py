@@ -50,3 +50,33 @@ def qualite(gris: np.ndarray) -> QualiteCrop:
     if encre > ENCRE_MAX:
         return QualiteCrop("trop_noir", encre)
     return QualiteCrop("ok", encre)
+
+
+# Une gouttière sépare deux colonnes : bande presque sans encre, hors des bords de la zone.
+BORDS_GOUTTIERE = (0.2, 0.85)
+ENCRE_GOUTTIERE = 0.004
+
+
+def couper_en_colonnes(gris: np.ndarray, gouttiere_min: float) -> list[np.ndarray]:
+    """Coupe une zone d'encadrants à sa plus large gouttière verticale ; renvoie la zone entière s'il n'y en a pas.
+
+    ``gris`` : zone au fond déjà normalisé (texte sombre sur fond clair). ``gouttiere_min`` : largeur minimale en pixels ;
+    elle dépend de la page et non de la zone, sinon l'espace entre un nom et son prénom passe pour une gouttière."""
+    largeur = gris.shape[1]
+    if min(gris.shape) < COTE_MIN or int(gris.max()) - int(gris.min()) < 10:
+        return [gris]
+    seuil, _ = cv2.threshold(gris, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    vide = (gris <= seuil).mean(axis=0) < ENCRE_GOUTTIERE
+    debut, meilleure = -1, (0, 0)
+    for x in range(largeur + 1):
+        if x < largeur and vide[x]:
+            debut = x if debut < 0 else debut
+        elif debut >= 0:
+            milieu = (debut + x) / 2 / largeur
+            if BORDS_GOUTTIERE[0] < milieu < BORDS_GOUTTIERE[1] and x - debut > meilleure[1] - meilleure[0]:
+                meilleure = (debut, x)
+            debut = -1
+    if meilleure[1] - meilleure[0] < gouttiere_min:
+        return [gris]
+    coupe = (meilleure[0] + meilleure[1]) // 2
+    return [np.ascontiguousarray(gris[:, :coupe]), np.ascontiguousarray(gris[:, coupe:])]

@@ -62,3 +62,18 @@ def test_regles_de_l_experience() -> None:
     assert resultat["tournees_remises"]["succes"] == 1 and resultat["droites_tournees_a_tort"]["cas"] == 0
     bas, haut = wilson(9, 10)
     assert 0.5 < bas < 0.9 < haut <= 1.0
+
+
+def test_rotation_refusee_si_la_page_se_lit_moins_bien(monkeypatch: pytest.MonkeyPatch) -> None:
+    from PIL import Image
+
+    from commun import orientation
+
+    droite = Image.new("L", (10, 20), 255)
+    monkeypatch.setattr(orientation, "estimer_orientation", lambda _: orientation.Orientation(90, 1.0))
+    # La page tournée est large de 20 pixels : la lisibilité simulée favorise tantôt la page d'origine, tantôt la page tournée.
+    monkeypatch.setattr(orientation, "lisibilite", lambda page: float(page.height))
+    assert orientation.remettre_a_l_endroit(droite, 0.5, verifier=True) == (droite, 0)
+    assert orientation.remettre_a_l_endroit(droite, 0.5)[1] == 90
+    monkeypatch.setattr(orientation, "lisibilite", lambda page: float(page.width))
+    assert orientation.remettre_a_l_endroit(droite, 0.5, verifier=True)[1] == 90

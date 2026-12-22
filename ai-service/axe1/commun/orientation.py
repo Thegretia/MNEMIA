@@ -60,9 +60,22 @@ def tourner(image: Image.Image, rotation: int) -> Image.Image:
     return image.rotate(-rotation, expand=True)
 
 
-def remettre_a_l_endroit(image: Image.Image, confiance_min: float) -> tuple[Image.Image, int]:
-    """Page remise à l'endroit et rotation appliquée (0 si l'estimation est absente ou trop peu sûre)."""
+def lisibilite(image: Image.Image) -> float:
+    """Somme des confiances de Tesseract sur les mots d'au moins trois lettres : élevée quand la page est à l'endroit."""
+    donnees = pytesseract.image_to_data(image.convert("L"), lang="fra", output_type=pytesseract.Output.DICT)
+    mots = zip(donnees["text"], donnees["conf"], strict=True)
+    return sum(float(confiance) for mot, confiance in mots if len(re.findall(r"[^\W\d_]", str(mot))) >= 3 and float(confiance) > 0)
+
+
+def remettre_a_l_endroit(image: Image.Image, confiance_min: float, verifier: bool = False) -> tuple[Image.Image, int]:
+    """Page remise à l'endroit et rotation appliquée (0 si l'estimation est absente ou trop peu sûre).
+
+    ``verifier`` (v1.2.0, D23) : la rotation proposée n'est gardée que si la page tournée se lit mieux que la page
+    d'origine. L'OSD retournait à tort des couvertures droites, avec une confiance de 1 à 2."""
     orientation = estimer_orientation(image)
     if orientation is None or orientation.confiance < confiance_min or orientation.rotation == 0:
         return image, 0
-    return tourner(image, orientation.rotation), orientation.rotation
+    tournee = tourner(image, orientation.rotation)
+    if verifier and lisibilite(tournee) <= lisibilite(image):
+        return image, 0
+    return tournee, orientation.rotation

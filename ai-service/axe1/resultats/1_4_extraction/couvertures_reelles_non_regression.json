@@ -51,6 +51,33 @@
         "p": 0.6875
       }
     },
+    "v1.2.0_sans_yolo": {
+      "detecteur": "heuristique_couvertures",
+      "regles": "couvertures",
+      "map50": 0.9905,
+      "ap50_par_classe": {
+        "THEME": 0.9887,
+        "AUTEURS": 0.9956,
+        "ENCADRANTS": 1.0,
+        "ANNEE": 0.9779
+      },
+      "champs_exacts": 0.9712389380530974,
+      "ic95_bootstrap_documents": [
+        0.959070796460177,
+        0.9823008849557522
+      ],
+      "champs_exacts_par_champ": {
+        "theme": 0.9513274336283186,
+        "auteurs": 0.9778761061946902,
+        "encadrants": 0.9778761061946902,
+        "annee": 0.9778761061946902
+      },
+      "mcnemar_contre_v1.0.0": {
+        "seule_exacte": 4,
+        "seule_v1.0.0_exacte": 1,
+        "p": 0.375
+      }
+    },
     "v1.1.0": {
       "detecteur": "heuristique_libelles+yolov8n",
       "regles": "reelles",
@@ -76,6 +103,33 @@
         "seule_exacte": 9,
         "seule_v1.0.0_exacte": 2,
         "p": 0.0654296875
+      }
+    },
+    "v1.2.0": {
+      "detecteur": "heuristique_couvertures+yolov8n",
+      "regles": "couvertures",
+      "map50": 0.9905,
+      "ap50_par_classe": {
+        "THEME": 0.9887,
+        "AUTEURS": 0.9956,
+        "ENCADRANTS": 1.0,
+        "ANNEE": 0.9779
+      },
+      "champs_exacts": 0.9767699115044248,
+      "ic95_bootstrap_documents": [
+        0.9668141592920354,
+        0.9867256637168141
+      ],
+      "champs_exacts_par_champ": {
+        "theme": 0.9513274336283186,
+        "auteurs": 0.9778761061946902,
+        "encadrants": 0.9778761061946902,
+        "annee": 1.0
+      },
+      "mcnemar_contre_v1.0.0": {
+        "seule_exacte": 9,
+        "seule_v1.0.0_exacte": 1,
+        "p": 0.021484375
       }
     }
   },

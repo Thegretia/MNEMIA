@@ -1,4 +1,4 @@
-"""Comparaison appariée des règles figées (v1.0.0) et des règles des vraies couvertures (v1.1.0).
+"""Comparaison appariée des règles figées (v1.0.0) et des règles des vraies couvertures (v1.1.0 et v1.2.0).
 
 But : vérifier que les règles écrites pour les vraies pages ne dégradent pas le corpus synthétique du développement.
 Les mémoires des cinq plis servent : aucune des deux variantes n'a de paramètre appris sur ces documents. Le test
@@ -25,7 +25,12 @@ from commun.statistiques import bootstrap_ic, mcnemar_exact
 from sous_axe_1_3_detection.detecteurs import DetecteurYOLO, HeuristiqueMiseEnPage, meilleure_par_classe
 from sous_axe_1_3_detection.donnees_detection import charger_couvertures
 from sous_axe_1_3_detection.experiences_detection import map_50
-from sous_axe_1_3_detection.regles_couverture_reelle import DetecteurCombine, HeuristiqueLibelles
+from sous_axe_1_3_detection.regles_couverture_reelle import (
+    DetecteurCombine,
+    DetecteurCouvertures,
+    HeuristiqueCouvertures,
+    HeuristiqueLibelles,
+)
 from sous_axe_1_4_extraction.experiences_extraction import CHAMPS_COUVERTURE, memoires_developpement
 from sous_axe_1_4_extraction.extraire import ParametresExtraction, extraire_document
 from sous_axe_1_4_extraction.ocr import creer_moteur
@@ -81,10 +86,13 @@ def main(argv: list[str] | None = None) -> int:
     variantes: dict[str, tuple[Any, str]] = {
         "v1.0.0": (HeuristiqueMiseEnPage(dpi), "figees"),
         "v1.1.0_sans_yolo": (HeuristiqueLibelles(dpi), "reelles"),
+        "v1.2.0_sans_yolo": (HeuristiqueCouvertures(dpi), "couvertures"),
     }
     resultat: dict[str, Any] = {"jeu": "mémoires synthétiques du développement, 5 plis", "n_documents": len(documents), "variantes": {}}
     if a.poids_yolo:
-        variantes["v1.1.0"] = (DetecteurCombine(HeuristiqueLibelles(dpi), DetecteurYOLO(a.poids_yolo, a.taille_image)), "reelles")
+        yolo = DetecteurYOLO(a.poids_yolo, a.taille_image)
+        variantes["v1.1.0"] = (DetecteurCombine(HeuristiqueLibelles(dpi), yolo), "reelles")
+        variantes["v1.2.0"] = (DetecteurCouvertures(HeuristiqueCouvertures(dpi), yolo), "couvertures")
         resultat["poids_yolo_sha256"] = sha256_fichier(a.poids_yolo)
     exacts = {}
     for nom, (detecteur, regles) in variantes.items():

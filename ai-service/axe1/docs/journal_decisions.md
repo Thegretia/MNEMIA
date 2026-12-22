@@ -289,3 +289,18 @@ Contexte : l'évaluation réelle comparait les champs caractère par caractère.
 Choix : vérité et prédiction passent par la même mise en forme (dernière année, personnes sans titre ni ordre, thème sans libellé) ; l'ancienne mesure reste publiée sous le nom `exactitude_stricte`. La référence de recette est régénérée pour v1.0.0, avec les empreintes de son manifeste. La commande `gerer_registre inscrire-publiee` inscrit une version publiée comme candidate depuis un clone neuf ; la promotion reste nominative.
 
 État : le contrôle du 21 décembre rend NON PRET pour deux raisons qui demandent une personne : l'archive rescellée (D13) n'est pas dans l'environnement de contrôle, et v1.0.0 n'est pas promue.
+
+## D22 Autorisation d'ouverture du test scellé et corrections faites avant l'ouverture
+
+Contexte, 22 décembre 2026 : LINAMOU Guy Aristide, responsable de l'axe 1, a remis une autorisation signée. Elle valide v1.0.0 et autorise une seule ouverture de l'archive d'empreinte `766953742b59c4b78a8e9a5399743b142ead41ea8fec15768d7139129dcfa47f`, fournie chiffrée. Le document signé reste hors du dépôt ; SHA-256 du PDF : `919535e63c419ec1f875a4f9fc0bfe240292f4a99f6808e1c2c624b44dabda59`.
+
+Relecture de `evaluer_test_scelle.py` avant l'ouverture, sans accès à l'archive. Deux défauts auraient gâché l'unique ouverture :
+
+1. `catalogue.csv` du test, livrable demandé, était écrit dans un dossier temporaire puis supprimé ;
+2. un seul PDF illisible faisait échouer le calcul des métriques avant la sauvegarde des sorties.
+
+Choix : sorties sauvegardées avant les métriques, catalogue publié, document illisible compté comme non reconnu, intervalles de O2 et de O3 calculés comme le prévoit `plan_evaluation_scellee.md`. Les définitions de O1, O2, O3 et O5, les seuils et les modèles ne changent pas.
+
+Preuve : `repetition_generale.py` rejoue toute la procédure sur 38 mémoires et 44 autres documents du développement, les effectifs du test, plus un PDF tronqué. Les quatre contrôles sont réussis (`resultats/recette/repetition_generale.json`). Aucun score n'est publié pour cette répétition : elle porte sur des documents déjà vus.
+
+Reste à recevoir : l'archive chiffrée et son mot de passe, par un autre canal que le dépôt et la messagerie du projet.

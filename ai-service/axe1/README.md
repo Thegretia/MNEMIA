@@ -151,7 +151,7 @@ Le code intégré lors de la restructuration garde son style d'origine. Il bén�
 
 1. Aucune donnée réelle, aucun nom de personne, aucun secret dans Git. Les vrais mémoires restent dans `MNEMIA_AXE1_DONNEES` ou sur un Drive privé.
 2. Les règles de décision sont écrites dans `docs/regles_decision.md` avant les mesures ; leurs amendements sont datés et commités avant les mesures qu'ils concernent. L'historique Git en fait foi.
-3. Le test scellé n'a servi à aucune décision. Il s'ouvre une seule fois, le 20 décembre 2026, avec l'autorisation du responsable technique. Ne jamais modifier `sous_axe_1_1_corpus/scelle/`.
+3. Le test scellé n'a servi à aucune décision. Il s'ouvre une seule fois, à partir du 20 décembre 2026, avec une autorisation nominative (procédure : `docs/ouverture_test_scelle.md`). Ne jamais modifier `sous_axe_1_1_corpus/scelle/`.
 4. Les poids et les métriques sont produits par script. Aucun fichier de plus de 5 Mo dans Git : les poids lourds se publient en Release avec leur empreinte SHA-256. Les empreintes des poids de v0.5.0 sont dans `resultats/poids_v0.5.0.sha256`.
 5. Les résultats sur ce corpus synthétique ne garantissent rien sur des mémoires réels.
 6. YOLOv8n et ses poids sont sous AGPL-3.0 (voir `docs/licences.md`).

@@ -1,6 +1,6 @@
 # Recensement des tâches du pipeline complet
 
-État au 21 décembre 2026, après l'intégration des travaux en attente (PR #67, #72, #73, #75, #87 à #93 et branche `axe1/1.5-tankeu-pipeline-vrais-memoires`). Le pipeline est décrit dans [pipeline_vrais_memoires.md](pipeline_vrais_memoires.md).
+État au 22 décembre 2026, après l'intégration des travaux en attente (PR #67, #72, #73, #75, #87 à #93 et branche `axe1/1.5-tankeu-pipeline-vrais-memoires`). Le pipeline est décrit dans [pipeline_vrais_memoires.md](pipeline_vrais_memoires.md).
 
 Lecture : **fait** = code dans le dépôt et mesure ou test qui le prouve ; **corrigé** = tâche qui existait mais ne fonctionnait pas ou donnait un résultat faux sur de vraies pages ; **ajouté** = tâche absente avant ce jour ; **reste** = voir la dernière section.
 
@@ -84,14 +84,16 @@ Chacune demande une donnée privée, une décision ou un travail humain : aucune
 | R3 | Remplir puis geler le référentiel des vraies couvertures, partie développement | feuille de TSAGUE, deux annotateurs | `controle_referentiel figer` accepte le fichier |
 | R4 | Mesurer v1.0.0 et v1.1.0 sur la partie développement réelle (rappel, champs exacts, temps) | notebook `colab_donnees_reelles.ipynb`, R3 | deux fichiers `evaluation_developpement_*.json` publiés |
 | R5 | Lancer le contrôle d'ingestion sur les vrais PDF | dossier privé, `controle_ingestion.py` | bilan agrégé publié, échecs expliqués |
-| R6 | Ouvrir le test scellé une fois sur v1.0.0 | archive `766953742b…`, promotion et **autorisation nominative de LINAMOU** | `reference_recette controler` rend PRET, puis `test_scelle_resultats.json` existe |
+| R6 | Ouvrir le test scellé une fois sur v1.0.0 | autorisation de LINAMOU reçue le 22 décembre (D22), répétition générale réussie ; il manque l'archive chiffrée `766953742b…` et son mot de passe | `reference_recette controler` rend PRET, puis `test_scelle_resultats.json` et `catalogue_test_scelle.csv` existent |
 | R7 | Terminer la double annotation de LOT01 et la relecture des 48 transcriptions | deux relecteurs | colonnes `relu_par` et `accord` remplies |
-| R8 | Décider de la promotion de v1.1.0 | R2 et R4 ; règle 6 pour l'AGPL-3.0 de YOLO | entrée D22 du journal |
+| R8 | Décider de la promotion de v1.1.0 | R2 et R4 ; règle 6 pour l'AGPL-3.0 de YOLO | entrée D23 du journal |
 | R9 | Chiffrer l'archive scellée et remettre le mot de passe à l'enseignante | détenteur de l'archive (LINAMOU), `chiffrer_scelle.py` | archive chiffrée déposée, clair supprimé |
 | R10 | Choisir la diffusion des poids YOLO | accord sur les vraies pages, licence AGPL-3.0 | décision au journal |
 | R11 | Évaluer le lot scellé réel, une fois | R1, R4, R8, autorisation nominative | `evaluation_scelle_*.json` |
 | R12 | Obtenir la confirmation écrite pour les vrais mémoires (Colab, conservation) | enseignante, chef de département | référence du courriel dans le protocole |
 | R13 | Reporter les résultats de R4 et R6 dans le rapport, poser l'étiquette v1.0 | R4, R6 | rapport régénéré, étiquette sur `main` |
+| R14 | Brancher le pipeline sur l'import du backend : aujourd'hui l'import valide le PDF et crée une fiche « à vérifier », sans extraction | accord avec l'axe 2 | un PDF importé donne une fiche préremplie |
+| R15 | Déclarer l'usage de l'IA et vérifier l'attribution des commits | consigne de l'enseignante, relecture par chaque membre | déclaration jointe au rapport |
 
 ## 3. Points de vigilance
 

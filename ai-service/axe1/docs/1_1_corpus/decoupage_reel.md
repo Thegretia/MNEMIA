@@ -1,6 +1,6 @@
 # Découpage sans fuite et lot scellé des vrais mémoires
 
-Tâche J1 du sous-axe 1.1 confiée à DASSI Riostelle : créer les splits, éviter les fuites, sceller le test, avec le fichier de chaque partie, l'archive du test et son SHA-256. Code : `sous_axe_1_1_corpus/decoupage_reel.py`, tests : `tests/test_decoupage_reel.py`. La procédure reprend celle de Riostelle (« MNEMIA — splits du corpus et test scellé », Drive du 17/12) en l'appliquant au protocole des vrais mémoires (`docs/protocole_donnees_reelles.md`).
+Tâche J1 du sous-axe 1.1 confiée à DASSI Riostelle : créer les splits, éviter les fuites, sceller le test, avec le fichier de chaque partie, l'archive du test et son SHA-256. Code : `sous_axe_1_1_corpus/decoupage_reel.py`, tests : `tests/test_decoupage_reel.py`. La procédure reprend celle de Riostelle (« MNEMIA, splits du corpus et test scellé », Drive du 17/12) en l'appliquant au protocole des vrais mémoires (`docs/protocole_donnees_reelles.md`).
 
 Le corpus synthétique garde son propre découpage (`sous_axe_1_1_corpus/decoupage.py`, test scellé v1 publié dans `sous_axe_1_1_corpus/scelle/`). Ce document ne concerne que les vrais mémoires du Drive.
 

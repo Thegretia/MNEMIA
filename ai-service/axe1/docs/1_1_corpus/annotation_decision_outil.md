@@ -18,6 +18,6 @@ Règle du plan Axe 1 : retenir **CVAT** si son export YOLO est vérifié dès le
 ## Arbitrage retenu (16/12/2026)
 - **Outil principal retenu :** **CVAT** (instance privée autorisée, export YOLO validé).
 - **Outil de repli :** **LabelImg** (lots fixes en local si indisponibilité réseau ou serveur CVAT).
-- **Validé par :** KONO TCHOUMBA Jordan Julien Claude (1.1) — en coordination avec le sous-axe 1.3 — **le :** 16/12/2026
+- **Validé par :** KONO TCHOUMBA Jordan Julien Claude (1.1), en coordination avec le sous-axe 1.3, **le :** 16/12/2026
 
 17/12 : LOT01 annoté et exporté avec CVAT, 0 erreur de format.

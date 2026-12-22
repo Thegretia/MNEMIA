@@ -2,7 +2,7 @@
 
 **Uniquement avec des pages synthétiques ou factices (niveau N0).** Les pages réelles (N2) ne vont pas sur Colab ni Kaggle sans accord écrit du département et anonymisation préalable.
 
-Exécution → Modifier le type d'exécution → GPU T4, puis, cellule par cellule :
+Exécution > Modifier le type d'exécution > GPU T4, puis, cellule par cellule :
 
 ```python
 !git clone https://github.com/<organisation>/archivage-memoires.git

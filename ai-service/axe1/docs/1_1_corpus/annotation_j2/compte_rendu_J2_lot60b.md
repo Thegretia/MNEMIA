@@ -1,11 +1,11 @@
-# Compte rendu Jour 2 — registre des lots et échantillon contrôlé (lot60b)
+# Compte rendu Jour 2 : registre des lots et échantillon contrôlé (lot60b)
 
 > Note du 18/12/2026 : les identifiants cités ici (`SYN-MEM-…`, `DOC-…`, `_SCAN`) sont ceux de l'époque. Ils ont été
 > remplacés par ceux de la chaîne (`MNM-XXXXXX`) ; la correspondance est dans
 > `resultats/1_1_corpus/correspondance_anciens_identifiants.csv` (lot60b : `SYN-MEM-0007` -> `MNM-202007`,
 > `SYN-MEM-0007_SCAN` -> `MNM-702007`).
 
-Sous-axe 1.1 — 17/12/2026 — données : lot60b, 100 % synthétique (niveau N0). Registre nominatif : en pièce jointe du ticket JIRA.
+Sous-axe 1.1, 17/12/2026, données : lot60b, 100 % synthétique (niveau N0). Registre nominatif : en pièce jointe du ticket JIRA.
 
 ## 1. Décision de règle (17/12)
 Une seule règle pour tous : **au plus une boîte par classe et par page**, y compris `encadrants` (une boîte englobant académiques et professionnels, sous les titres de bloc). Guide mis à jour en v1.1. Seuil d'accord unique : IoU ≥ 0,80. À confirmer par TCHAKOENG dans JIRA ; labels de référence du lot60b déjà conformes.
@@ -31,7 +31,7 @@ Une seule règle pour tous : **au plus une boîte par classe et par page**, y co
 |---|---|
 | Pages doublement annotées (LOT01) | 15 |
 | Erreurs du script de contrôle sur l'export du contrôleur | __ |
-| Accord global annotateur ↔ contrôleur (IoU ≥ 0,80) | __ % |
+| Accord global entre annotateur et contrôleur (IoU ≥ 0,80) | __ % |
 | Classe la plus en désaccord | __ |
 | Accord de chaque annotateur avec la référence générée | __ % |
 | Temps moyen par page | __ min |

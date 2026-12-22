@@ -1,5 +1,5 @@
-# Passation — Sous-axe 1.1, lots d'annotation et contrôle croisé
-Responsable : KONO TCHOUMBA Jordan Julien Claude — mis à jour le 17/12/2026 (livrables J2)
+# Passation : Sous-axe 1.1, lots d'annotation et contrôle croisé
+Responsable : KONO TCHOUMBA Jordan Julien Claude, mis à jour le 17/12/2026 (livrables J2)
 
 ## État d'avancement
 | Jour | Livrable | État |

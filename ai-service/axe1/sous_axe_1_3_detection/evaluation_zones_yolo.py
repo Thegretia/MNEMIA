@@ -1,4 +1,4 @@
-"""Grille d'évaluation par classe et analyse des seuils de confiance de la détection — tâche J3 d'EVENGUE Philomène.
+"""Grille d'évaluation par classe et analyse des seuils de confiance de la détection, tâche J3 d'EVENGUE Philomène.
 
 Apparie les boîtes prédites aux boîtes de référence par ``doc_id`` et IoU, calcule précision, rappel, F1 et AP@0,5
 par classe, et balaie une grille de seuils de confiance (meilleur seuil global et par classe).
@@ -287,9 +287,7 @@ def build_evaluation_grid(
     # Rapport texte synthétique
     verdict_cible = "ATTEINTE" if target_reached else "FALLBACK À DOCUMENTER"
     lines = [
-        "=" * 74,
         "GRILLE D'ÉVALUATION PAR CLASSE & ANALYSE DES SEUILS (YOLOv8n)",
-        "=" * 74,
         f"mAP@0,5 global       : {map_05_global:.4f} (cible >= {map_target:.2f} -> {verdict_cible})",
         f"Seuil global retenu  : {best_global['conf_threshold']:.2f} (F1={best_global['macro_f1']:.4f}, "
         f"P={best_global['macro_precision']:.4f}, R={best_global['macro_recall']:.4f})",
@@ -302,7 +300,6 @@ def build_evaluation_grid(
             f"| F1={info['f1']:.4f} | P={info['precision']:.4f} | R={info['recall']:.4f} "
             f"| TP={info['tp']} FP={info['fp']} FN={info['fn']}"
         )
-    lines.append("=" * 74)
     txt_path = out_dir / "resume_evaluation_classes.txt"
     txt_path.write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))

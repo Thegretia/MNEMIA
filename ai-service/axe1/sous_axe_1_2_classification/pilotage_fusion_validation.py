@@ -1,4 +1,4 @@
-"""Fusion, calibration et choix du seuil sur la validation (MobileNetV3 + GRU) — tâche J2 d'EVENGUE Philomène.
+"""Fusion, calibration et choix du seuil sur la validation (MobileNetV3 + GRU), tâche J2 d'EVENGUE Philomène.
 
 Pilote la fusion des scores des branches image et texte, calibre les probabilités sur la validation seulement,
 choisit un seuil motivé et fige la configuration dans ``fusion_seuil_config.json`` (verrou et SHA-256).
@@ -455,9 +455,7 @@ def piloter_sur_validation(
 
     texte_rapport = "\n".join(
         [
-            "=" * 74,
-            "FUSION, CALIBRATION ET CHOIX DU SEUIL — VALIDATION (MOBILENETV3 + GRU)",
-            "=" * 74,
+            "FUSION, CALIBRATION ET CHOIX DU SEUIL : VALIDATION (MOBILENETV3 + GRU)",
             f"Échantillons validation : {len(y_arr)}",
             f"Poids fusion          : CNN={w_cnn:.2f} | GRU={w_gru:.2f} | biais={bias:.4f}",
             f"Calibration           : {calibration_method}",
@@ -472,7 +470,6 @@ def piloter_sur_validation(
             f"  GRU seul         : {_ligne_metriques(m_gru)}",
             f"  Fusion calibrée  : {_ligne_metriques(best_metrics)}",
             f"  Matrice conf.    : TP={best_metrics['tp']}, FP={best_metrics['fp']}, TN={best_metrics['tn']}, FN={best_metrics['fn']}",
-            "=" * 74,
         ]
     )
     (out / "justification_seuil.txt").write_text(texte_rapport, encoding="utf-8")

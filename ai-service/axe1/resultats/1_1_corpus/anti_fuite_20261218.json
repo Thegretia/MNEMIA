@@ -1,0 +1,19 @@
+{
+  "verdict": "VALIDE",
+  "erreurs": [],
+  "avertissements": [
+    "archive locale différente de l'empreinte publiée : corpus régénéré, ou archive d'origine gardée ailleurs (seule l'archive d'origine sert à la recette)"
+  ],
+  "mesures": {
+    "test_deduit": 82,
+    "developpement": 490,
+    "entrainement": 392,
+    "validation": 98,
+    "groupes": 560,
+    "documents_groupes": 572,
+    "documents_manifeste": 490,
+    "artefacts_publies_examines": 48,
+    "empreinte_archive": "b05e72a4e972a49fd8e24ce99fb748dd6e54efce3ca1ff7bc05e0ff2ff31be76",
+    "empreinte_publiee": "055aa314671a6f0b9f9ec68d7827538cca9b63c10adc18266f0a1d9a16de62e9"
+  }
+}

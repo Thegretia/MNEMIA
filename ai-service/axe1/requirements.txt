@@ -1,0 +1,35 @@
+# Dépendances exactes de l'axe 1, vérifiées le 16 décembre 2026 sous Python 3.13.
+# PyTorch et torchvision : roues CPU suffisantes (aucun GPU requis).
+torch==2.14.1
+torchvision==0.29.2
+ultralytics==8.4.239
+easyocr==1.7.2
+pytesseract==0.3.13
+pypdfium2==5.15.2
+pdfplumber==0.11.11
+# Repris des requirements des scripts rangés dans l'axe (rendu des pages, manifeste,
+# module ocr_archivage, contrôle des scans) : seuls les paquets absents sont ajoutés.
+pymupdf==2.2
+# pypdf aligné le 18/12 sur la racine du dépôt (7.4.0) : suite de tests de l'axe verte avec cette version.
+pypdf==7.4.0
+# pdf2image : version du requirements.txt racine ; nécessite poppler-utils (apt).
+pdf2image==1.17.1
+reportlab==5.1.3
+opencv-python-headless==5.1.0.95
+scikit-learn==1.10.0
+scipy==1.18.1
+numpy==2.5.5
+pillow==13.0.0
+matplotlib==3.11.2
+PyYAML==6.0.5
+RapidFuzz==3.14.7
+jsonschema==4.26.0
+joblib==1.6.0
+# Chiffrement de l'archive du test scellé (sous_axe_1_1_corpus/chiffrer_scelle.py) ; déjà requis par pdfminer.six.
+cryptography==50.0.1
+
+# Outils de qualité
+ruff==0.17.7
+mypy==2.5.0
+pytest==9.2.0
+types-PyYAML==6.0.12.20261216

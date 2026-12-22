@@ -1,0 +1,143 @@
+{
+  "jeu": "45 couvertures synthétiques de la validation (pli 0) de la chaîne",
+  "detecteurs": {
+    "tchakoeng_v1": {
+      "poids_sha256": "084aa6f90ed38b5c0186bfea56b505adea0bbabc0698b48343b771a2fec194bc",
+      "pages": 45,
+      "zones": 180,
+      "map50": 0.3714,
+      "ap50_par_classe": {
+        "THEME": 0.9101,
+        "AUTEURS": 0.0951,
+        "ENCADRANTS": 0.3444,
+        "ANNEE": 0.1361
+      },
+      "diagnostic": {
+        "total": {
+          "trouvee": 77,
+          "autre_classe": 4,
+          "mal_placee": 68,
+          "aucune_boite": 31
+        },
+        "THEME": {
+          "trouvee": 41,
+          "autre_classe": 0,
+          "mal_placee": 4,
+          "aucune_boite": 0
+        },
+        "AUTEURS": {
+          "trouvee": 9,
+          "autre_classe": 0,
+          "mal_placee": 20,
+          "aucune_boite": 16
+        },
+        "ENCADRANTS": {
+          "trouvee": 15,
+          "autre_classe": 4,
+          "mal_placee": 12,
+          "aucune_boite": 14
+        },
+        "ANNEE": {
+          "trouvee": 12,
+          "autre_classe": 0,
+          "mal_placee": 32,
+          "aucune_boite": 1
+        }
+      },
+      "boites_par_page_confiance_025": 2.96,
+      "taille_image": 960,
+      "s_par_page": 0.2
+    },
+    "tchatchouang_synthetique": {
+      "poids_sha256": "0d7211559ed9b0e0e05eaff1aaa8f2fa2a6a533cfcd1f2f96250fd4463c2d011",
+      "pages": 45,
+      "zones": 180,
+      "map50": 0.3951,
+      "ap50_par_classe": {
+        "THEME": 0.6408,
+        "AUTEURS": 0.3824,
+        "ENCADRANTS": 0.3531,
+        "ANNEE": 0.2042
+      },
+      "diagnostic": {
+        "total": {
+          "trouvee": 96,
+          "autre_classe": 44,
+          "mal_placee": 27,
+          "aucune_boite": 13
+        },
+        "THEME": {
+          "trouvee": 45,
+          "autre_classe": 0,
+          "mal_placee": 0,
+          "aucune_boite": 0
+        },
+        "AUTEURS": {
+          "trouvee": 26,
+          "autre_classe": 0,
+          "mal_placee": 19,
+          "aucune_boite": 0
+        },
+        "ENCADRANTS": {
+          "trouvee": 17,
+          "autre_classe": 14,
+          "mal_placee": 8,
+          "aucune_boite": 6
+        },
+        "ANNEE": {
+          "trouvee": 8,
+          "autre_classe": 30,
+          "mal_placee": 0,
+          "aucune_boite": 7
+        }
+      },
+      "boites_par_page_confiance_025": 4.76,
+      "taille_image": 640,
+      "s_par_page": 0.1
+    },
+    "heuristique": {
+      "pages": 45,
+      "zones": 180,
+      "map50": 0.9741,
+      "ap50_par_classe": {
+        "THEME": 0.9704,
+        "AUTEURS": 0.9704,
+        "ENCADRANTS": 1.0,
+        "ANNEE": 0.9556
+      },
+      "diagnostic": {
+        "total": {
+          "trouvee": 176,
+          "autre_classe": 0,
+          "mal_placee": 1,
+          "aucune_boite": 3
+        },
+        "THEME": {
+          "trouvee": 44,
+          "autre_classe": 0,
+          "mal_placee": 1,
+          "aucune_boite": 0
+        },
+        "AUTEURS": {
+          "trouvee": 44,
+          "autre_classe": 0,
+          "mal_placee": 0,
+          "aucune_boite": 1
+        },
+        "ENCADRANTS": {
+          "trouvee": 45,
+          "autre_classe": 0,
+          "mal_placee": 0,
+          "aucune_boite": 0
+        },
+        "ANNEE": {
+          "trouvee": 43,
+          "autre_classe": 0,
+          "mal_placee": 0,
+          "aucune_boite": 2
+        }
+      },
+      "boites_par_page_confiance_025": 3.96
+    }
+  }
+}

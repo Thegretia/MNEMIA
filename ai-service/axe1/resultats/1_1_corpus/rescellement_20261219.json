@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-19T04:38:40.266580+00:00",
+  "python": "3.13.18",
+  "graine_globale": 20261216,
+  "empreinte_publiee_origine": "055aa314671a6f0b9f9ec68d7827538cca9b63c10adc18266f0a1d9a16de62e9",
+  "empreinte_archive_regeneree": "766953742b59c4b78a8e9a5399743b142ead41ea8fec15768d7139129dcfa47f",
+  "identifiants_test_egaux_au_complement_du_developpement": true,
+  "intersection_avec_developpement": 0,
+  "effectifs": {
+    "developpement": 490,
+    "total": 572,
+    "test": 82
+  }
+}

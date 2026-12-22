@@ -1,0 +1,16 @@
+pretraitement_retenu: fond
+operation: division de la page en niveaux de gris par son fond estimé
+sigma_flou_gaussien_fond_pixels: 25.0
+redressement: non retenu
+seuil_erreur_caracteres_exploitable: 0.1
+pages_scannees_developpement: 831
+pages_par_statut:
+  exploitable: 813
+  non_exploitable: 18
+  non_evalue: 0
+sources:
+- pretraitement_decision.json
+- pretraitement_exploration_par_page.csv
+- pretraitement_confirmation_par_page.csv
+- cer_scans_developpement.csv
+version_opencv: 5.0.0

@@ -1,0 +1,1752 @@
+{
+  "documents": [
+    {
+      "doc_id": "MNM-000001",
+      "source": "ocr_tesseract",
+      "nb_pages": 5,
+      "temps_cpu_s": 1.47,
+      "temps_ecoule_s": 1.595,
+      "champs": {
+        "theme": {
+          "valeur": "Approche par algorithmes génétiques pour l'aide au diagnostic",
+          "brut": "Approche par algorithmes génétiques pour l'aide au\ndiagnostic",
+          "confiance": 0.96
+        },
+        "auteurs": {
+          "valeur": [
+            "PÉTÉYÉ Ance",
+            "MBAMÉNOU Ando"
+          ],
+          "brut": "PÉTÉYÉ Ance\nMBAMÉNOU Ando",
+          "confiance": 0.9
+        },
+        "encadrants": {
+          "valeur": [
+            "LOFONOU Luma"
+          ],
+          "brut": "Pr. LOFONOU Luma",
+          "confiance": 0.9066666666666667
+        },
+        "annee": {
+          "valeur": "2019",
+          "brut": "Soutenu publiquement en 2019",
+          "confiance": 0.94
+        },
+        "resume": {
+          "valeur": "",
+          "brut": "",
+          "confiance": null
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000004",
+      "source": "natif",
+      "nb_pages": 3,
+      "temps_cpu_s": 0.031,
+      "temps_ecoule_s": 0.031,
+      "champs": {
+        "theme": {
+          "valeur": "Approche par tests de sensibilité pour la santé publique",
+          "brut": "Approche par tests de sensibilité pour la\nsanté publique",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "ZÉZÉZÉ Dolina"
+          ],
+          "brut": "ZÉZÉZÉ Dolina",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "MÉBITSA Elnoor",
+            "MAKANGU Noro"
+          ],
+          "brut": "Pr. MÉBITSA Elnoor\nProfesseur MAKANGU Noro",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2024",
+          "brut": "Soutenu publiquement en 2024",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "Les expériences ont été conduites sur un jeu de données construit pour cette étude. Nous proposons une démarche fondée sur inventaires floristiques appliquée à l'étude des cultures de manioc. Les données utilisées proviennent de campagnes de mesures décrites en annexe. Les résultats obtenus montrent une amélioration par rapport à l'approche de référence. Le deuxième chapitre décrit la méthodologie retenue et les outils utilisés. Les paramètres du modèle ont été choisis à partir d'une étude de sensibilité.",
+          "brut": "Les expériences ont été conduites sur un jeu de données construit pour cette étude. Nous\nproposons une démarche fondée sur inventaires floristiques appliquée à l'étude des cultures de\nmanioc. Les données utilisées proviennent de campagnes de mesures décrites en annexe. Les\nrésultats obtenus montrent une amélioration par rapport à l'approche de référence. Le deuxième\nchapitre décrit la méthodologie retenue et les outils utilisés. Les paramètres du modèle ont été\nchoisis à partir d'une étude de sensibilité.",
+          "confiance": 1.0
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000010",
+      "source": "natif",
+      "nb_pages": 5,
+      "temps_cpu_s": 0.026,
+      "temps_ecoule_s": 0.026,
+      "champs": {
+        "theme": {
+          "valeur": "Contribution à la formulation de médicaments : analyse des extraits végétaux par chromatographie liquide",
+          "brut": "Contribution à la formulation de\nmédicaments : analyse des extraits\nvégétaux par chromatographie liquide",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "TÉFOTSA Dova"
+          ],
+          "brut": "TÉFOTSA Dova",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "MÉNDOTÉ Ceisno"
+          ],
+          "brut": "Professeur MÉNDOTÉ Ceisno",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2013",
+          "brut": "Année académique 2012-2013",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "Une analyse des limites de la méthode est présentée et des pistes sont discutées. Les résultats obtenus montrent une amélioration par rapport à l'approche de référence. La validation repose sur des mesures répétées et sur une comparaison avec la littérature. Ce travail s'intéresse à la formulation de médicaments dans un contexte où les ressources sont limitées. Cette approche ouvre des perspectives pour la protection contre la corrosion à plus grande échelle.",
+          "brut": "Une analyse des limites de la méthode est présentée et des pistes sont discutées. Les résultats\nobtenus montrent une amélioration par rapport à l'approche de référence. La validation repose sur\ndes mesures répétées et sur une comparaison avec la littérature. Ce travail s'intéresse à la\nformulation de médicaments dans un contexte où les ressources sont limitées. Cette approche\nouvre des perspectives pour la protection contre la corrosion à plus grande échelle.",
+          "confiance": 1.0
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000025",
+      "source": "natif",
+      "nb_pages": 3,
+      "temps_cpu_s": 0.031,
+      "temps_ecoule_s": 0.044,
+      "champs": {
+        "theme": {
+          "valeur": "Approche par inventaires floristiques pour la conservation de la biodiversité",
+          "brut": "Approche par inventaires floristiques pour la\nconservation de la biodiversité",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "KODJA Tédo"
+          ],
+          "brut": "KODJA Tédo",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "LÉKAFO Aeldo"
+          ],
+          "brut": "Docteur LÉKAFO Aeldo",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2020",
+          "brut": "Soutenu publiquement en 2020",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "La validation repose sur des mesures répétées et sur une comparaison avec la littérature. Ce travail s'intéresse à la conservation de la biodiversité dans un contexte où les ressources sont limitées. Le deuxième chapitre décrit la méthodologie retenue et les outils utilisés. Les résultats obtenus montrent une amélioration par rapport à l'approche de référence. Les expériences ont été conduites sur un jeu de données construit pour cette étude.",
+          "brut": "La validation repose sur des mesures répétées et sur une comparaison avec la\nlittérature. Ce travail s'intéresse à la conservation de la biodiversité dans un contexte où\nles ressources sont limitées. Le deuxième chapitre décrit la méthodologie retenue et les\noutils utilisés. Les résultats obtenus montrent une amélioration par rapport à l'approche\nde référence. Les expériences ont été conduites sur un jeu de données construit pour\ncette étude.",
+          "confiance": 1.0
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000027",
+      "source": "natif",
+      "nb_pages": 4,
+      "temps_cpu_s": 0.026,
+      "temps_ecoule_s": 0.026,
+      "champs": {
+        "theme": {
+          "valeur": "Modélisation des complexes de coordination par adsorption sur charbon actif en vue de la formulation de médicaments",
+          "brut": "Modélisation des complexes de coordination par adsorption sur\ncharbon actif en vue de la formulation de médicaments",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "SONDO Risé"
+          ],
+          "brut": "SONDO Risé",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "KOUBOTÉ Ceis",
+            "ZÉZÉ Mano"
+          ],
+          "brut": "Professeur KOUBOTÉ Ceis, Chargé de Cours\nProfesseur ZÉZÉ Mano",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2008",
+          "brut": "2008",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "Les données utilisées proviennent de campagnes de mesures décrites en annexe. Cette approche ouvre des perspectives pour l'agriculture durable à plus grande échelle. Nous proposons une démarche fondée sur spectrométrie de masse appliquée à l'étude des huiles essentielles. Les résultats obtenus montrent une amélioration par rapport à l'approche de référence. La validation repose sur des mesures répétées et sur une comparaison avec la littérature.",
+          "brut": "Les données utilisées proviennent de campagnes de mesures décrites en annexe. Cette approche\nouvre des perspectives pour l'agriculture durable à plus grande échelle. Nous proposons une\ndémarche fondée sur spectrométrie de masse appliquée à l'étude des huiles essentielles. Les\nrésultats obtenus montrent une amélioration par rapport à l'approche de référence. La validation\nrepose sur des mesures répétées et sur une comparaison avec la littérature.",
+          "confiance": 1.0
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000059",
+      "source": "natif",
+      "nb_pages": 4,
+      "temps_cpu_s": 0.021,
+      "temps_ecoule_s": 0.021,
+      "champs": {
+        "theme": {
+          "valeur": "Modélisation des extraits végétaux par catalyse hétérogène en vue de la conservation des aliments",
+          "brut": "Modélisation des extraits végétaux par catalyse\nhétérogène en vue de la conservation des aliments",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "RIDJA Maorra"
+          ],
+          "brut": "RIDJA Maorra",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "LOTÉ Até",
+            "ZÉKA Ornosé"
+          ],
+          "brut": "Docteur LOTÉ Até\nPr ZÉKA Ornosé, Chargé de Cours",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2012",
+          "brut": "Année académique 2011/2012",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "Le premier chapitre présente l'état de l'art relatif à la protection contre la corrosion. Les expériences ont été conduites sur un jeu de données construit pour cette étude. Les résultats obtenus montrent une amélioration par rapport à l'approche de référence. Nous proposons une démarche fondée sur spectrométrie de masse appliquée à l'étude des polymères biodégradables.",
+          "brut": "Le premier chapitre présente l'état de l'art relatif à la protection contre la corrosion. Les\nexpériences ont été conduites sur un jeu de données construit pour cette étude. Les\nrésultats obtenus montrent une amélioration par rapport à l'approche de référence. Nous\nproposons une démarche fondée sur spectrométrie de masse appliquée à l'étude des\npolymères biodégradables.",
+          "confiance": 1.0
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000063",
+      "source": "ocr_tesseract",
+      "nb_pages": 4,
+      "temps_cpu_s": 1.915,
+      "temps_ecoule_s": 2.04,
+      "champs": {
+        "theme": {
+          "valeur": "Etude des extraits végétaux par adsorption sur charbon actif pour la protection contre la corrosion",
+          "brut": "Etude des extraits végétaux par adsorption sur\ncharbon actif pour la protection contre la\ncorrosion",
+          "confiance": 0.9557142857142858
+        },
+        "auteurs": {
+          "valeur": [
+            "TSARI Luela"
+          ],
+          "brut": "TSARI Luela",
+          "confiance": 0.915
+        },
+        "encadrants": {
+          "valeur": [
+            "MAGUENGU Lumi",
+            "YÉNOUNDO Vatéce"
+          ],
+          "brut": "Dr. MAGUENGU Lumi\nPr YÉNOUNDO Vatéce",
+          "confiance": 0.9116666666666666
+        },
+        "annee": {
+          "valeur": "2010",
+          "brut": "Année académique 2009-2010",
+          "confiance": 0.96
+        },
+        "resume": {
+          "valeur": "Le deuxième chapitre décrit la méthodologie retenue et les outils utilisés. Une analyse des limites de la méthode est présentée et des pistes sont discutées. Les résultats obtenus montrent une amélioration par rapport à l'approche de référence. Les paramètres du modèle ont été choisis à partir d'une étude de sensibilité. Le premier chapitre présente l'état de l'art relatif à la protection contre la corrosion.",
+          "brut": "Le deuxième chapitre décrit la méthodologie retenue et les outils utilisés. Une analyse\ndes limites de la méthode est présentée et des pistes sont discutées. Les résultats\nobtenus montrent une amélioration par rapport à l'approche de référence. Les\nparamètres du modèle ont été choisis à partir d'une étude de sensibilité. Le premier\nchapitre présente l'état de l'art relatif à la protection contre la corrosion.",
+          "confiance": 0.9533884211027067
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000084",
+      "source": "natif",
+      "nb_pages": 5,
+      "temps_cpu_s": 0.031,
+      "temps_ecoule_s": 0.031,
+      "champs": {
+        "theme": {
+          "valeur": "Contribution à la détection d'anomalies : analyse des documents numérisés par techniques de compression",
+          "brut": "Contribution à la détection d'anomalies : analyse des\ndocuments numérisés par techniques de compression",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "MAMBA Naa"
+          ],
+          "brut": "MAMBA Naa",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "NOUBIBO Séma",
+            "FOGUETÉ Orlura"
+          ],
+          "brut": "Professeur NOUBIBO Séma, Maître de Conférences\nPr FOGUETÉ Orlura, Professeur",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2019",
+          "brut": "2019",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "Ce travail s'intéresse à l'aide au diagnostic dans un contexte où les ressources sont limitées. Les données utilisées proviennent de campagnes de mesures décrites en annexe. Les résultats obtenus montrent une amélioration par rapport à l'approche de référence. La validation repose sur des mesures répétées et sur une comparaison avec la littérature. Les paramètres du modèle ont été choisis à partir d'une étude de sensibilité. Cette approche ouvre des perspectives pour la recommandation de contenus à plus grande échelle.",
+          "brut": "Ce travail s'intéresse à l'aide au diagnostic dans un contexte où les ressources sont limitées. Les\ndonnées utilisées proviennent de campagnes de mesures décrites en annexe. Les résultats obtenus\nmontrent une amélioration par rapport à l'approche de référence. La validation repose sur des\nmesures répétées et sur une comparaison avec la littérature. Les paramètres du modèle ont été\nchoisis à partir d'une étude de sensibilité. Cette approche ouvre des perspectives pour la\nrecommandation de contenus à plus grande échelle.",
+          "confiance": 1.0
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000090",
+      "source": "natif",
+      "nb_pages": 3,
+      "temps_cpu_s": 0.029,
+      "temps_ecoule_s": 0.029,
+      "champs": {
+        "theme": {
+          "valeur": "Approche par apprentissage par renforcement pour la classification automatique",
+          "brut": "Approche par apprentissage par renforcement pour la\nclassification automatique",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "YÉBI Orelna"
+          ],
+          "brut": "YÉBI Orelna",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "ZÉNGU Rinono"
+          ],
+          "brut": "Dr. ZÉNGU Rinono",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2014",
+          "brut": "Année académique 2013-2014",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "Ce travail s'intéresse à l'aide au diagnostic dans un contexte où les ressources sont limitées. Les résultats obtenus montrent une amélioration par rapport à l'approche de référence. Une analyse des limites de la méthode est présentée et des pistes sont discutées. Les paramètres du modèle ont été choisis à partir d'une étude de sensibilité. Les données utilisées proviennent de campagnes de mesures décrites en annexe. Cette approche ouvre des perspectives pour l'aide au diagnostic à plus grande échelle.",
+          "brut": "Ce travail s'intéresse à l'aide au diagnostic dans un contexte où les ressources sont\nlimitées. Les résultats obtenus montrent une amélioration par rapport à l'approche de\nréférence. Une analyse des limites de la méthode est présentée et des pistes sont\ndiscutées. Les paramètres du modèle ont été choisis à partir d'une étude de sensibilité.\nLes données utilisées proviennent de campagnes de mesures décrites en annexe. Cette\napproche ouvre des perspectives pour l'aide au diagnostic à plus grande échelle.",
+          "confiance": 1.0
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000094",
+      "source": "ocr_tesseract",
+      "nb_pages": 4,
+      "temps_cpu_s": 1.597,
+      "temps_ecoule_s": 1.666,
+      "champs": {
+        "theme": {
+          "valeur": "Analyse des plantes médicinales par cultures in vitro",
+          "brut": "Analyse des plantes médicinales par cultures in vitro",
+          "confiance": 0.95625
+        },
+        "auteurs": {
+          "valeur": [
+            "KOLÉMBA Roa",
+            "MÉKALÉ Sévaro"
+          ],
+          "brut": "KOLÉMBA Roa\nMÉKALÉ Sévaro",
+          "confiance": 0.9025000000000001
+        },
+        "encadrants": {
+          "valeur": [
+            "TSANOU Orva",
+            "DJATÉ Cena"
+          ],
+          "brut": "Dr TSANOU Orva\nDr. DJATÉ Cena, Professeur",
+          "confiance": 0.9166666666666667
+        },
+        "annee": {
+          "valeur": "2022",
+          "brut": "2022",
+          "confiance": 0.96
+        },
+        "resume": {
+          "valeur": "Les expériences ont été conduites sur un jeu de données construit pour cette étude. Le premier chapitre présente l'état de l'art relatif à la santé publique. La validation repose sur des mesures répétées et sur une comparaison avec la littérature. Nous proposons une démarche fondée sur cultures in vitro appliquée à l'étude des plantes médicinales. Les résultats obtenus montrent une amélioration par rapport à l'approche de référence. Le troisième chapitre expose les résultats et leur interprétation.",
+          "brut": "Les expériences ont été conduites sur un jeu de données construit pour cette étude. Le premier\nchapitre présente l'état de l'art relatif à la santé publique. La validation repose sur des mesures\nrépétées et sur une comparaison avec la littérature. Nous proposons une démarche fondée sur\ncultures in vitro appliquée à l'étude des plantes médicinales. Les résultats obtenus montrent une\namélioration par rapport à l'approche de référence. Le troisième chapitre expose les résultats et\nleur interprétation.",
+          "confiance": 0.9551138392857143
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000101",
+      "source": "ocr_tesseract",
+      "nb_pages": 4,
+      "temps_cpu_s": 1.822,
+      "temps_ecoule_s": 1.88,
+      "champs": {
+        "theme": {
+          "valeur": "Analyse des réseaux sociaux par réseaux de neurones convolutifs",
+          "brut": "Analyse des réseaux sociaux par réseaux de neurones\nconvolutifs",
+          "confiance": 0.935
+        },
+        "auteurs": {
+          "valeur": [
+            "NOUKA Natéro"
+          ],
+          "brut": "NOUKA Natéro",
+          "confiance": 0.88
+        },
+        "encadrants": {
+          "valeur": [
+            "KOUKADIJA Séa",
+            "LÉPÉ Tévaro"
+          ],
+          "brut": "Dr KOUKADIJA Séa, Professeur\nDr LÉPÉ Tévaro, Maître de Conférences",
+          "confiance": 0.8775
+        },
+        "annee": {
+          "valeur": "2020",
+          "brut": "Année académique 2019/2020",
+          "confiance": 0.96
+        },
+        "resume": {
+          "valeur": "Les données utilisées proviennent de campagnes de mesures décrites en annexe. Les paramètres du modèle ont été choisis à partir d'une étude de sensibilité. Les expériences ont été conduites sur un jeu de données construit pour cette étude. Le troisième chapitre expose les résultats et leur interprétation. Les résultats obtenus montrent une amélioration par rapport à l'approche de référence. Nous proposons une démarche fondée sur apprentissage profond appliquée à l'étude des flux de données massives.",
+          "brut": "Les données utilisées proviennent de campagnes de mesures décrites en annexe. Les\nparamètres du modèle ont été choisis à partir d'une étude de sensibilité. Les expériences\nont été conduites sur un jeu de données construit pour cette étude. Le troisième chapitre\nexpose les résultats et leur interprétation. Les résultats obtenus montrent une\namélioration par rapport à l'approche de référence. Nous proposons une démarche\nfondée sur apprentissage profond appliquée à l'étude des flux de données massives.",
+          "confiance": 0.9559586038961039
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000104",
+      "source": "natif",
+      "nb_pages": 3,
+      "temps_cpu_s": 0.028,
+      "temps_ecoule_s": 0.029,
+      "champs": {
+        "theme": {
+          "valeur": "Approche par méthodes variationnelles pour l'optimisation de portefeuilles",
+          "brut": "Approche par méthodes variationnelles pour l'optimisation\nde portefeuilles",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "KAMA Séno"
+          ],
+          "brut": "KAMA Séno",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "TÉYÉ Rielro"
+          ],
+          "brut": "Pr TÉYÉ Rielro",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2019",
+          "brut": "Année académique 2018/2019",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "Une analyse des limites de la méthode est présentée et des pistes sont discutées. Les résultats obtenus montrent une amélioration par rapport à l'approche de référence. Ce travail s'intéresse à l'optimisation de portefeuilles dans un contexte où les ressources sont limitées. Les expériences ont été conduites sur un jeu de données construit pour cette étude.",
+          "brut": "Une analyse des limites de la méthode est présentée et des pistes sont discutées. Les résultats\nobtenus montrent une amélioration par rapport à l'approche de référence. Ce travail s'intéresse à\nl'optimisation de portefeuilles dans un contexte où les ressources sont limitées. Les expériences\nont été conduites sur un jeu de données construit pour cette étude.",
+          "confiance": 1.0
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000107",
+      "source": "ocr_tesseract",
+      "nb_pages": 5,
+      "temps_cpu_s": 1.984,
+      "temps_ecoule_s": 2.048,
+      "champs": {
+        "theme": {
+          "valeur": "Contribution à la recommandation de contenus : analyse des flux de données massives par algorithmes génétiques",
+          "brut": "Contribution à la recommandation de contenus : analyse des flux\nde données massives par algorithmes génétiques",
+          "confiance": 0.9551666666666667
+        },
+        "auteurs": {
+          "valeur": [
+            "RILÉNOU Nois"
+          ],
+          "brut": "RILÉNOU Nois",
+          "confiance": 0.91
+        },
+        "encadrants": {
+          "valeur": [
+            "BISO Minaor",
+            "LOTÉGUE Orli"
+          ],
+          "brut": "Docteur BISO Minaor\nDocteur LOTÉGUE Orli, Professeur",
+          "confiance": 0.9145833333333333
+        },
+        "annee": {
+          "valeur": "2015",
+          "brut": "Soutenu publiquement en 2015",
+          "confiance": 0.945
+        },
+        "resume": {
+          "valeur": "Les résultats obtenus montrent une amélioration par rapport à l'approche de référence. Nous proposons une démarche fondée sur techniques de compression appliquée à l'étude des réseaux de capteurs. Ce travail s'intéresse à la sécurité des communications dans un contexte où les ressources Sont limitées. Les expériences ont été conduites sur un jeu de données construit pour cette étude. Une analyse des limites de la méthode est présentée et des pistes sont discutées. Le deuxième chapitre décrit la méthodologie retenue et les outils utilisés.",
+          "brut": "Les résultats obtenus montrent une amélioration par rapport à l'approche de référence.\nNous proposons une démarche fondée sur techniques de compression appliquée à\nl'étude des réseaux de capteurs. Ce travail s'intéresse à la sécurité des communications\ndans un contexte où les ressources Sont limitées. Les expériences ont été conduites sur\nun jeu de données construit pour cette étude. Une analyse des limites de la méthode est\nprésentée et des pistes sont discutées. Le deuxième chapitre décrit la méthodologie\nretenue et les outils utilisés.",
+          "confiance": 0.9496207727457726
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000149",
+      "source": "natif",
+      "nb_pages": 3,
+      "temps_cpu_s": 0.026,
+      "temps_ecoule_s": 0.026,
+      "champs": {
+        "theme": {
+          "valeur": "Contribution à la conservation de la biodiversité : analyse des souches bactériennes par cultures in vitro",
+          "brut": "Contribution à la conservation de la biodiversité : analyse\ndes souches bactériennes par cultures in vitro",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "DJAMA Anli"
+          ],
+          "brut": "DJAMA Anli",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "NGUFO Séis"
+          ],
+          "brut": "Dr NGUFO Séis",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2013",
+          "brut": "Soutenu publiquement en 2013",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "Une analyse des limites de la méthode est présentée et des pistes sont discutées. Le deuxième chapitre décrit la méthodologie retenue et les outils utilisés. Cette approche ouvre des perspectives pour la gestion des ressources halieutiques à plus grande échelle. La validation repose sur des mesures répétées et sur une comparaison avec la littérature. Le premier chapitre présente l'état de l'art relatif à l'amélioration variétale.",
+          "brut": "Une analyse des limites de la méthode est présentée et des pistes sont discutées. Le\ndeuxième chapitre décrit la méthodologie retenue et les outils utilisés. Cette approche\nouvre des perspectives pour la gestion des ressources halieutiques à plus grande\néchelle. La validation repose sur des mesures répétées et sur une comparaison avec la\nlittérature. Le premier chapitre présente l'état de l'art relatif à l'amélioration variétale.",
+          "confiance": 1.0
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000164",
+      "source": "natif",
+      "nb_pages": 4,
+      "temps_cpu_s": 0.054,
+      "temps_ecoule_s": 0.055,
+      "champs": {
+        "theme": {
+          "valeur": "Étude des matrices creuses par schémas aux différences finies pour la dynamique des populations",
+          "brut": "Étude des matrices creuses par schémas\naux différences finies pour la dynamique\ndes populations",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "TSAKAKOU Vana"
+          ],
+          "brut": "TSAKAKOU Vana",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "SOKANGU Mino"
+          ],
+          "brut": "Pr. SOKANGU Mino, Maître de Conférences",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2013",
+          "brut": "Année académique 2012/2013",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "",
+          "brut": "",
+          "confiance": null
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000180",
+      "source": "natif",
+      "nb_pages": 3,
+      "temps_cpu_s": 0.041,
+      "temps_ecoule_s": 0.042,
+      "champs": {
+        "theme": {
+          "valeur": "Approche par techniques de compression pour la sécurité des communications",
+          "brut": "Approche par techniques de compression pour\nla sécurité des communications",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "YÉMAMBA Maaa"
+          ],
+          "brut": "YÉMAMBA Maaa",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "LODJA Rael",
+            "SODJA Lurior"
+          ],
+          "brut": "Pr. LODJA Rael, Maître de Conférences\nPr SODJA Lurior",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2020",
+          "brut": "Soutenu publiquement en 2020",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "",
+          "brut": "",
+          "confiance": null
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000198",
+      "source": "ocr_tesseract",
+      "nb_pages": 5,
+      "temps_cpu_s": 1.746,
+      "temps_ecoule_s": 1.794,
+      "champs": {
+        "theme": {
+          "valeur": "Contribution à la formulation de médicaments : analyse des huiles essentielles par catalyse hétérogène",
+          "brut": "Contribution à la formulation de médicaments : analyse\ndes huiles essentielles par catalyse hétérogène",
+          "confiance": 0.9475
+        },
+        "auteurs": {
+          "valeur": [
+            "FOBI Notéel"
+          ],
+          "brut": "FOBI Notéel",
+          "confiance": 0.9
+        },
+        "encadrants": {
+          "valeur": [
+            "MÉPÉ Milu",
+            "LÉKAYÉ Raté"
+          ],
+          "brut": "Pr. MÉPÉ Milu\nDocteur LÉKAYÉ Raté",
+          "confiance": 0.9166666666666667
+        },
+        "annee": {
+          "valeur": "",
+          "brut": "",
+          "confiance": null
+        },
+        "resume": {
+          "valeur": "Cette approche ouvre des perspectives pour la valorisation des déchets à plus grande échelle. Ce travail s'intéresse à l'agriculture durable dans un contexte où les ressources sont limitées. Le troisième chapitre expose les résultats et leur interprétation. Le premier chapitre présente l'état de l'art relatif à la formulation de médicaments. Une analyse des limites de la méthode est présentée et des pistes sont discutées. La validation repose sur des mesures répétées et sur une comparaison avec la littérature.",
+          "brut": "Cette approche ouvre des perspectives pour la valorisation des déchets à plus grande échelle. Ce\ntravail s'intéresse à l'agriculture durable dans un contexte où les ressources sont limitées. Le\ntroisième chapitre expose les résultats et leur interprétation. Le premier chapitre présente l'état de\nl'art relatif à la formulation de médicaments. Une analyse des limites de la méthode est présentée\net des pistes sont discutées. La validation repose sur des mesures répétées et sur une comparaison\navec la littérature.",
+          "confiance": 0.8567809523809522
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000208",
+      "source": "ocr_tesseract",
+      "nb_pages": 4,
+      "temps_cpu_s": 1.931,
+      "temps_ecoule_s": 1.968,
+      "champs": {
+        "theme": {
+          "valeur": "Contribution à la mécanique des fluides : analyse des matrices creuses par schémas aux différences finies",
+          "brut": "Contribution à la mécanique des fluides : analyse des\nmatrices creuses par schémas aux différences finies",
+          "confiance": 0.9548412698412698
+        },
+        "auteurs": {
+          "valeur": [
+            "DJAKOUBI Arama"
+          ],
+          "brut": "DJAKOUBI Arama",
+          "confiance": 0.85
+        },
+        "encadrants": {
+          "valeur": [
+            "MAGUE Rolua",
+            "BILÉ Béce"
+          ],
+          "brut": "Docteur MAGUE Rolua\nDr. BILÉ Béce, Maître de Conférences",
+          "confiance": 0.9283333333333335
+        },
+        "annee": {
+          "valeur": "2026",
+          "brut": "Année académique 2025/2026",
+          "confiance": 0.96
+        },
+        "resume": {
+          "valeur": "Cette approche ouvre des perspectives pour l'optimisation de portefeuilles à plus grande échelle. Nous proposons une démarche fondée sur schémas aux différences finies appliquée à l'étude des chaînes de Markov. La validation repose Sur des mesures répétées et sur une comparaison avec la littérature. Le troisième chapitre expose les résultats et leur interprétation. Une analyse des limites de la méthode est présentée et des pistes sont discutées. Ge travail s'intéresse à la modélisation épidémiologique dans un contexte où les ressources sont limitées.",
+          "brut": "Cette approche ouvre des perspectives pour l'optimisation de portefeuilles à plus grande\néchelle. Nous proposons une démarche fondée sur schémas aux différences finies\nappliquée à l'étude des chaînes de Markov. La validation repose Sur des mesures\nrépétées et sur une comparaison avec la littérature. Le troisième chapitre expose les\nrésultats et leur interprétation. Une analyse des limites de la méthode est présentée et\ndes pistes sont discutées. Ge travail s'intéresse à la modélisation épidémiologique dans\nun contexte où les ressources sont limitées.",
+          "confiance": 0.9502300847300847
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000214",
+      "source": "natif",
+      "nb_pages": 4,
+      "temps_cpu_s": 0.023,
+      "temps_ecoule_s": 0.023,
+      "champs": {
+        "theme": {
+          "valeur": "Approche par suivis écologiques pour la santé publique",
+          "brut": "Approche par suivis écologiques pour la santé\npublique",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "RIMÉ Bébé"
+          ],
+          "brut": "RIMÉ Bébé",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "MANOUPÉ Rami",
+            "RISO Vasé"
+          ],
+          "brut": "Dr. MANOUPÉ Rami\nProfesseur RISO Vasé, Professeur",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2019",
+          "brut": "2019",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "Les paramètres du modèle ont été choisis à partir d'une étude de sensibilité. Nous proposons une démarche fondée sur marqueurs moléculaires appliquée à l'étude des populations de moustiques. Le deuxième chapitre décrit la méthodologie retenue et les outils utilisés. Cette approche ouvre des perspectives pour la sécurité alimentaire à plus grande échelle. Ce travail s'intéresse à l'amélioration variétale dans un contexte où les ressources sont limitées.",
+          "brut": "Les paramètres du modèle ont été choisis à partir d'une étude de sensibilité. Nous proposons une\ndémarche fondée sur marqueurs moléculaires appliquée à l'étude des populations de moustiques.\nLe deuxième chapitre décrit la méthodologie retenue et les outils utilisés. Cette approche ouvre\ndes perspectives pour la sécurité alimentaire à plus grande échelle. Ce travail s'intéresse à\nl'amélioration variétale dans un contexte où les ressources sont limitées.",
+          "confiance": 1.0
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000232",
+      "source": "natif",
+      "nb_pages": 3,
+      "temps_cpu_s": 0.027,
+      "temps_ecoule_s": 0.028,
+      "champs": {
+        "theme": {
+          "valeur": "Contribution à la dépollution des eaux : analyse des polymères biodégradables par adsorption sur charbon actif",
+          "brut": "Contribution à la dépollution des eaux : analyse des polymères\nbiodégradables par adsorption sur charbon actif",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "MBAKABO Roara"
+          ],
+          "brut": "MBAKABO Roara",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "PÉBO Téel",
+            "NDOFORI Eltéce"
+          ],
+          "brut": "Professeur PÉBO Téel\nPr NDOFORI Eltéce, Professeur",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2016",
+          "brut": "Année académique 2015-2016",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "Cette approche ouvre des perspectives pour la formulation de médicaments à plus grande échelle. Une analyse des limites de la méthode est présentée et des pistes sont discutées. Les expériences ont été conduites sur un jeu de données construit pour cette étude. Les données utilisées proviennent de campagnes de mesures décrites en annexe. Nous proposons une démarche fondée sur chromatographie liquide appliquée à l'étude des polymères biodégradables.",
+          "brut": "Cette approche ouvre des perspectives pour la formulation de médicaments à plus\ngrande échelle. Une analyse des limites de la méthode est présentée et des pistes sont\ndiscutées. Les expériences ont été conduites sur un jeu de données construit pour cette\nétude. Les données utilisées proviennent de campagnes de mesures décrites en annexe.\nNous proposons une démarche fondée sur chromatographie liquide appliquée à l'étude\ndes polymères biodégradables.",
+          "confiance": 1.0
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000272",
+      "source": "natif",
+      "nb_pages": 4,
+      "temps_cpu_s": 0.023,
+      "temps_ecoule_s": 0.024,
+      "champs": {
+        "theme": {
+          "valeur": "Approche par suivis écologiques pour la santé publique",
+          "brut": "Approche par suivis écologiques pour la santé publique",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "TÉMÉ Anva"
+          ],
+          "brut": "TÉMÉ Anva",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "DJAMABO Ravabé",
+            "KOUTSAWA Anma"
+          ],
+          "brut": "Dr. DJAMABO Ravabé\nDr. KOUTSAWA Anma, Maître de Conférences",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2023",
+          "brut": "Année académique 2022-2023",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "Le deuxième chapitre décrit la méthodologie retenue et les outils utilisés. Le premier chapitre présente l'état de l'art relatif à la conservation de la biodiversité. Les résultats obtenus montrent une amélioration par rapport à l'approche de référence. Nous proposons une démarche fondée sur marqueurs moléculaires appliquée à l'étude des souches bactériennes. Une analyse des limites de la méthode est présentée et des pistes sont discutées. Le troisième chapitre expose les résultats et leur interprétation.",
+          "brut": "Le deuxième chapitre décrit la méthodologie retenue et les outils utilisés. Le premier\nchapitre présente l'état de l'art relatif à la conservation de la biodiversité. Les résultats\nobtenus montrent une amélioration par rapport à l'approche de référence. Nous\nproposons une démarche fondée sur marqueurs moléculaires appliquée à l'étude des\nsouches bactériennes. Une analyse des limites de la méthode est présentée et des\npistes sont discutées. Le troisième chapitre expose les résultats et leur interprétation.",
+          "confiance": 1.0
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000285",
+      "source": "natif",
+      "nb_pages": 4,
+      "temps_cpu_s": 0.022,
+      "temps_ecoule_s": 0.022,
+      "champs": {
+        "theme": {
+          "valeur": "Approche par spectroscopie Raman pour l'isolation thermique",
+          "brut": "Approche par spectroscopie Raman pour\nl'isolation thermique",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "KABIMBA Orbémi",
+            "MÉZÉMBA Ceelis"
+          ],
+          "brut": "KABIMBA Orbémi\nMÉZÉMBA Ceelis",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "MBAPÉ Liis",
+            "LOTSANOU Anmi"
+          ],
+          "brut": "Dr. MBAPÉ Liis, Maître de Conférences\nDr LOTSANOU Anmi, Maître de Conférences",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2018",
+          "brut": "2018",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "Les expériences ont été conduites sur un jeu de données construit pour cette étude. Ce travail s'intéresse à les capteurs optiques dans un contexte où les ressources sont limitées. Une analyse des limites de la méthode est présentée et des pistes sont discutées. Nous proposons une démarche fondée sur simulations ab initio appliquée à l'étude des matériaux pérovskites. Le premier chapitre présente l'état de l'art relatif à le stockage de l'hydrogène.",
+          "brut": "Les expériences ont été conduites sur un jeu de données construit pour cette étude. Ce\ntravail s'intéresse à les capteurs optiques dans un contexte où les ressources sont\nlimitées. Une analyse des limites de la méthode est présentée et des pistes sont\ndiscutées. Nous proposons une démarche fondée sur simulations ab initio appliquée à\nl'étude des matériaux pérovskites. Le premier chapitre présente l'état de l'art relatif à le\nstockage de l'hydrogène.",
+          "confiance": 1.0
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000307",
+      "source": "ocr_tesseract",
+      "nb_pages": 4,
+      "temps_cpu_s": 1.169,
+      "temps_ecoule_s": 1.347,
+      "champs": {
+        "theme": {
+          "valeur": "Modélisation des flux de données massives par apprentissage profond en vue de la recommandation de contenus",
+          "brut": "Modélisation des flux de données massives par\napprentissage profond en vue de la recommandation\nde contenus",
+          "confiance": 0.9545238095238097
+        },
+        "auteurs": {
+          "valeur": [
+            "BOMÉ Ceel"
+          ],
+          "brut": "BOMÉ Ceel",
+          "confiance": 0.85
+        },
+        "encadrants": {
+          "valeur": [
+            "TÉKABO Anor"
+          ],
+          "brut": "Pr. TÉKABO Anor",
+          "confiance": 0.92
+        },
+        "annee": {
+          "valeur": "2014",
+          "brut": "Année académique 2013-2014",
+          "confiance": 0.96
+        },
+        "resume": {
+          "valeur": "",
+          "brut": "",
+          "confiance": null
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000308",
+      "source": "natif",
+      "nb_pages": 3,
+      "temps_cpu_s": 0.029,
+      "temps_ecoule_s": 0.03,
+      "champs": {
+        "theme": {
+          "valeur": "Analyse des plantes médicinales par analyses phylogénétiques",
+          "brut": "Analyse des plantes médicinales par\nanalyses phylogénétiques",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "NGULÉPÉ Narace",
+            "YÉNDO Noor"
+          ],
+          "brut": "NGULÉPÉ Narace\nYÉNDO Noor",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "MBAMÉKOU Anmina"
+          ],
+          "brut": "Pr. MBAMÉKOU Anmina",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2025",
+          "brut": "Juillet 2025",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "Le troisième chapitre expose les résultats et leur interprétation. Ce travail s'intéresse à la gestion des ressources halieutiques dans un contexte où les ressources sont limitées. Nous proposons une démarche fondée sur suivis écologiques appliquée à l'étude des écosystèmes aquatiques. Les résultats obtenus montrent une amélioration par rapport à l'approche de référence.",
+          "brut": "Le troisième chapitre expose les résultats et leur interprétation. Ce travail s'intéresse à la\ngestion des ressources halieutiques dans un contexte où les ressources sont limitées.\nNous proposons une démarche fondée sur suivis écologiques appliquée à l'étude des\nécosystèmes aquatiques. Les résultats obtenus montrent une amélioration par rapport à\nl'approche de référence.",
+          "confiance": 1.0
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000333",
+      "source": "natif",
+      "nb_pages": 4,
+      "temps_cpu_s": 0.031,
+      "temps_ecoule_s": 0.05,
+      "champs": {
+        "theme": {
+          "valeur": "Analyse des équations aux dérivées partielles par méthodes des éléments finis",
+          "brut": "Analyse des équations aux dérivées partielles par méthodes\ndes éléments finis",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "NOUPÉ Mami"
+          ],
+          "brut": "NOUPÉ Mami",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "RILONDO Elbé",
+            "BOFOBI Vaelan"
+          ],
+          "brut": "Dr RILONDO Elbé, Maître de Conférences\nProfesseur BOFOBI Vaelan, Chargé de Cours",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2017",
+          "brut": "Année académique 2016/2017",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "La validation repose sur des mesures répétées et sur une comparaison avec la littérature. Ce travail s'intéresse à la modélisation épidémiologique dans un contexte où les ressources sont limitées. Les données utilisées proviennent de campagnes de mesures décrites en annexe. Le deuxième chapitre décrit la méthodologie retenue et les outils utilisés. Une analyse des limites de la méthode est présentée et des pistes sont discutées.",
+          "brut": "La validation repose sur des mesures répétées et sur une comparaison avec la\nlittérature. Ce travail s'intéresse à la modélisation épidémiologique dans un contexte où\nles ressources sont limitées. Les données utilisées proviennent de campagnes de\nmesures décrites en annexe. Le deuxième chapitre décrit la méthodologie retenue et les\noutils utilisés. Une analyse des limites de la méthode est présentée et des pistes sont\ndiscutées.",
+          "confiance": 1.0
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000338",
+      "source": "natif",
+      "nb_pages": 3,
+      "temps_cpu_s": 0.025,
+      "temps_ecoule_s": 0.032,
+      "champs": {
+        "theme": {
+          "valeur": "Contribution à le traitement du signal : analyse des chaînes de Markov par méthodes variationnelles",
+          "brut": "Contribution à le traitement du signal : analyse des chaînes\nde Markov par méthodes variationnelles",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "KOUDJATÉ Rori"
+          ],
+          "brut": "KOUDJATÉ Rori",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "ZÉNOUNOU Orri"
+          ],
+          "brut": "Dr. ZÉNOUNOU Orri, Assistant",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2014",
+          "brut": "2014",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "Une analyse des limites de la méthode est présentée et des pistes sont discutées. Ce travail s'intéresse à l'optimisation de portefeuilles dans un contexte où les ressources sont limitées. Le premier chapitre présente l'état de l'art relatif à la prévision hydrologique. La validation repose sur des mesures répétées et sur une comparaison avec la littérature. Les résultats obtenus montrent une amélioration par rapport à l'approche de référence.",
+          "brut": "Une analyse des limites de la méthode est présentée et des pistes sont discutées. Ce travail\ns'intéresse à l'optimisation de portefeuilles dans un contexte où les ressources sont limitées. Le\npremier chapitre présente l'état de l'art relatif à la prévision hydrologique. La validation repose sur\ndes mesures répétées et sur une comparaison avec la littérature. Les résultats obtenus montrent une\namélioration par rapport à l'approche de référence.",
+          "confiance": 1.0
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000341",
+      "source": "ocr_tesseract",
+      "nb_pages": 3,
+      "temps_cpu_s": 1.785,
+      "temps_ecoule_s": 1.838,
+      "champs": {
+        "theme": {
+          "valeur": "Approche par apprentissage par renforcement pour la planification de ressources",
+          "brut": "Approche par apprentissage par renforcement\npour la planification de ressources",
+          "confiance": 0.954
+        },
+        "auteurs": {
+          "valeur": [
+            "MÉMBA Ami"
+          ],
+          "brut": "MÉMBA Ami",
+          "confiance": 0.935
+        },
+        "encadrants": {
+          "valeur": [
+            "RIZÉ Isor"
+          ],
+          "brut": "Dr. RIZÉ Isor, Assistant",
+          "confiance": 0.8925
+        },
+        "annee": {
+          "valeur": "2024",
+          "brut": "Année académique 2023-2024",
+          "confiance": 0.96
+        },
+        "resume": {
+          "valeur": "Les données utilisées proviennent de campagnes de mesures décrites en annexe. Les résultats obtenus montrent une amélioration par rapport à l'approche de référence. Le deuxième chapitre décrit la méthodologie retenue et les outils utilisés. Le troisième chapitre expose les résultats et leur interprétation. Cette approche ouvre des perspectives pour la recommandation de contenus à plus grande échelle. Le premier chapitre présente l'état de l'art relatif à la sécurité des communications.",
+          "brut": "Les données utilisées proviennent de campagnes de mesures décrites en annexe. Les résultats\nobtenus montrent une amélioration par rapport à l'approche de référence. Le deuxième chapitre\ndécrit la méthodologie retenue et les outils utilisés. Le troisième chapitre expose les résultats et\nleur interprétation. Cette approche ouvre des perspectives pour la recommandation de contenus à\nplus grande échelle. Le premier chapitre présente l'état de l'art relatif à la sécurité des\ncommunications.",
+          "confiance": 0.7558358974358974
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000363",
+      "source": "natif",
+      "nb_pages": 3,
+      "temps_cpu_s": 0.029,
+      "temps_ecoule_s": 0.032,
+      "champs": {
+        "theme": {
+          "valeur": "Contribution à la recommandation de contenus : analyse des réseaux de capteurs par réseaux de neurones convolutifs",
+          "brut": "Contribution à la recommandation de contenus : analyse\ndes réseaux de capteurs par réseaux de neurones\nconvolutifs",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "PÉYÉ Arilu"
+          ],
+          "brut": "PÉYÉ Arilu",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "KALÉ Lutéva",
+            "GUEBI Roténo"
+          ],
+          "brut": "Docteur KALÉ Lutéva, Maître de Conférences\nProfesseur GUEBI Roténo",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2016",
+          "brut": "Soutenu publiquement en 2016",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "Le deuxième chapitre décrit la méthodologie retenue et les outils utilisés. Ce travail s'intéresse à la classification automatique dans un contexte où les ressources sont limitées. Le troisième chapitre expose les résultats et leur interprétation. Les données utilisées proviennent de campagnes de mesures décrites en annexe.",
+          "brut": "Le deuxième chapitre décrit la méthodologie retenue et les outils utilisés. Ce travail s'intéresse à la\nclassification automatique dans un contexte où les ressources sont limitées. Le troisième chapitre\nexpose les résultats et leur interprétation. Les données utilisées proviennent de campagnes de\nmesures décrites en annexe.",
+          "confiance": 1.0
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000372",
+      "source": "natif",
+      "nb_pages": 5,
+      "temps_cpu_s": 0.067,
+      "temps_ecoule_s": 0.068,
+      "champs": {
+        "theme": {
+          "valeur": "Étude des plasmas froids par modèles de transport pour la détection de gaz",
+          "brut": "Étude des plasmas froids par modèles de\ntransport pour la détection de gaz",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "RIKOKO Bété"
+          ],
+          "brut": "RIKOKO Bété",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "LONDO Bésé"
+          ],
+          "brut": "Pr. LONDO Bésé",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2010",
+          "brut": "Année académique 2009-2010",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "",
+          "brut": "",
+          "confiance": null
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000383",
+      "source": "natif",
+      "nb_pages": 5,
+      "temps_cpu_s": 0.025,
+      "temps_ecoule_s": 0.025,
+      "champs": {
+        "theme": {
+          "valeur": "Modélisation des processus stochastiques",
+          "brut": "Modélisation des processus stochastiques",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "dynamique des populations"
+          ],
+          "brut": "dynamique des populations",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "BISO Ais"
+          ],
+          "brut": "Professeur BISO Ais, Professeur",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2009",
+          "brut": "Juillet 2009",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "Les expériences ont été conduites sur un jeu de données construit pour cette étude. Les résultats obtenus montrent une amélioration par rapport à l'approche de référence. Le troisième chapitre expose les résultats et leur interprétation. Ce travail s'intéresse à le traitement du signal dans un contexte où les ressources sont limitées. Le deuxième chapitre décrit la méthodologie retenue et les outils utilisés. Nous proposons une démarche fondée sur schémas aux différences finies appliquée à l'étude des matrices creuses.",
+          "brut": "Les expériences ont été conduites sur un jeu de données construit pour cette étude. Les\nrésultats obtenus montrent une amélioration par rapport à l'approche de référence. Le\ntroisième chapitre expose les résultats et leur interprétation. Ce travail s'intéresse à le\ntraitement du signal dans un contexte où les ressources sont limitées. Le deuxième\nchapitre décrit la méthodologie retenue et les outils utilisés. Nous proposons une\ndémarche fondée sur schémas aux différences finies appliquée à l'étude des matrices\ncreuses.",
+          "confiance": 1.0
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000395",
+      "source": "natif",
+      "nb_pages": 5,
+      "temps_cpu_s": 0.023,
+      "temps_ecoule_s": 0.023,
+      "champs": {
+        "theme": {
+          "valeur": "Analyse des systèmes distribués par techniques de compression",
+          "brut": "Analyse des systèmes distribués par techniques de compression",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "BONOU Isdo"
+          ],
+          "brut": "BONOU Isdo",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "KOMA Rari",
+            "MBAWARI Luce"
+          ],
+          "brut": "Pr KOMA Rari, Chargé de Cours\nPr MBAWARI Luce",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2018",
+          "brut": "2018",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "Les paramètres du modèle ont été choisis à partir d'une étude de sensibilité. Cette approche ouvre des perspectives pour la détection d'anomalies à plus grande échelle. Nous proposons une démarche fondée sur forêts aléatoires appliquée à l'étude des réseaux de capteurs. Le deuxième chapitre décrit la méthodologie retenue et les outils utilisés.",
+          "brut": "Les paramètres du modèle ont été choisis à partir d'une étude de sensibilité. Cette approche ouvre\ndes perspectives pour la détection d'anomalies à plus grande échelle. Nous proposons une\ndémarche fondée sur forêts aléatoires appliquée à l'étude des réseaux de capteurs. Le deuxième\nchapitre décrit la méthodologie retenue et les outils utilisés.",
+          "confiance": 1.0
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000406",
+      "source": "ocr_tesseract",
+      "nb_pages": 4,
+      "temps_cpu_s": 1.949,
+      "temps_ecoule_s": 1.996,
+      "champs": {
+        "theme": {
+          "valeur": "Contribution à la formulation de médicaments : analyse des huiles essentielles par catalyse hétérogène",
+          "brut": "Contribution à la formulation de médicaments :\nanalyse des huiles essentielles par catalyse\nhétérogène",
+          "confiance": 0.9507142857142856
+        },
+        "auteurs": {
+          "valeur": [
+            "KOURI Téva"
+          ],
+          "brut": "KOURI Téva",
+          "confiance": 0.94
+        },
+        "encadrants": {
+          "valeur": [
+            "WAZÉZÉ Abé",
+            "RIYÉRI Anceri"
+          ],
+          "brut": "Docteur WAZÉZÉ Abé\nDr RIYÉRI Anceri",
+          "confiance": 0.92
+        },
+        "annee": {
+          "valeur": "2016",
+          "brut": "Soutenu publiquement en 2016",
+          "confiance": 0.95
+        },
+        "resume": {
+          "valeur": "Le troisième chapitre expose les résultats et leur interprétation. Nous proposons une démarche fondée sur adsorption sur charbon actif appliquée à l'étude des complexes de coordination. Ce travail s'intéresse à la valorisation des déchets dans un contexte où les ressources sont limitées. Les résultats obtenus montrent une amélioration par rapport à l'approche de référence. Les données utilisées proviennent de campagnes de mesures décrites en annexe.",
+          "brut": "Le troisième chapitre expose les résultats et leur interprétation. Nous proposons une démarche\nfondée sur adsorption sur charbon actif appliquée à l'étude des complexes de coordination. Ce\ntravail s'intéresse à la valorisation des déchets dans un contexte où les ressources sont limitées.\nLes résultats obtenus montrent une amélioration par rapport à l'approche de référence. Les\ndonnées utilisées proviennent de campagnes de mesures décrites en annexe.",
+          "confiance": 0.8369483109483109
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000409",
+      "source": "natif",
+      "nb_pages": 3,
+      "temps_cpu_s": 0.11,
+      "temps_ecoule_s": 0.12,
+      "champs": {
+        "theme": {
+          "valeur": "Étude des ondes acoustiques par simulations ab initio pour la détection de gaz",
+          "brut": "Étude des ondes acoustiques par simulations ab initio pour\nla détection de gaz",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "NGUTSATÉ Rilu"
+          ],
+          "brut": "NGUTSATÉ Rilu",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "KOUZÉ Sémian"
+          ],
+          "brut": "Docteur KOUZÉ Sémian",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2021",
+          "brut": "Juillet 2021",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "",
+          "brut": "",
+          "confiance": null
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000413",
+      "source": "ocr_tesseract",
+      "nb_pages": 4,
+      "temps_cpu_s": 2.038,
+      "temps_ecoule_s": 2.143,
+      "champs": {
+        "theme": {
+          "valeur": "Contribution à la formulation de médicaments : analyse des argiles naturelles par synthèse sol-gel",
+          "brut": "Contribution à la formulation de médicaments : analyse des\nargiles naturelles par synthèse sol-gel",
+          "confiance": 0.9456666666666667
+        },
+        "auteurs": {
+          "valeur": [
+            "GUEKOLÉ Téisdo",
+            "MBASOKOU Téno"
+          ],
+          "brut": "GUEKOLÉ Téisdo\nMBASOKOU Téno",
+          "confiance": 0.905
+        },
+        "encadrants": {
+          "valeur": [
+            "TSAFOGUE Anan",
+            "GUEZÉ Liisro"
+          ],
+          "brut": "Professeur TSAFOGUE Anan\nProfesseur GUEZÉ Liisro, Assistant",
+          "confiance": 0.9195833333333334
+        },
+        "annee": {
+          "valeur": "2023",
+          "brut": "Année académique 2022-2023",
+          "confiance": 0.96
+        },
+        "resume": {
+          "valeur": "Ce travail s'intéresse à la dépollution des eaux dans un contexte où les ressources sont limitées. Le troisième chapitre expose les résultats et leur interprétation. Le premier chapitre présente l'état de l'art relatif à la protection contre la corrosion. Nous proposons une démarche fondée sur catalyse hétérogène appliquée à l'étude des complexes de coordination. Les résultats obtenus montrent une amélioration par rapport à l'approche de référence. Une analyse des limites de la méthode est présentée et des pistes sont discutées.",
+          "brut": "Ce travail s'intéresse à la dépollution des eaux dans un contexte où les ressources sont\nlimitées. Le troisième chapitre expose les résultats et leur interprétation. Le premier\nchapitre présente l'état de l'art relatif à la protection contre la corrosion. Nous proposons\nune démarche fondée sur catalyse hétérogène appliquée à l'étude des complexes de\ncoordination. Les résultats obtenus montrent une amélioration par rapport à l'approche\nde référence. Une analyse des limites de la méthode est présentée et des pistes sont\ndiscutées.",
+          "confiance": 0.9486784511784513
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000417",
+      "source": "natif",
+      "nb_pages": 4,
+      "temps_cpu_s": 0.026,
+      "temps_ecoule_s": 0.027,
+      "champs": {
+        "theme": {
+          "valeur": "Contribution à la dynamique des populations : analyse des matrices creuses par méthodes des éléments finis",
+          "brut": "Contribution à la dynamique des populations : analyse des\nmatrices creuses par méthodes des éléments finis",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "MBATÉ Lutété",
+            "LODJAPÉ Ismava"
+          ],
+          "brut": "MBATÉ Lutété\nLODJAPÉ Ismava",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "NOUWASO Rara",
+            "LÉLÉZÉ Lité"
+          ],
+          "brut": "Docteur NOUWASO Rara, Assistant\nPr LÉLÉZÉ Lité",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2024",
+          "brut": "Année académique 2023-2024",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "Ce travail s'intéresse à la prévision hydrologique dans un contexte où les ressources sont limitées. La validation repose sur des mesures répétées et sur une comparaison avec la littérature. Le deuxième chapitre décrit la méthodologie retenue et les outils utilisés. Le troisième chapitre expose les résultats et leur interprétation. Une analyse des limites de la méthode est présentée et des pistes sont discutées. Les données utilisées proviennent de campagnes de mesures décrites en annexe.",
+          "brut": "Ce travail s'intéresse à la prévision hydrologique dans un contexte où les ressources sont\nlimitées. La validation repose sur des mesures répétées et sur une comparaison avec la\nlittérature. Le deuxième chapitre décrit la méthodologie retenue et les outils utilisés. Le\ntroisième chapitre expose les résultats et leur interprétation. Une analyse des limites de\nla méthode est présentée et des pistes sont discutées. Les données utilisées proviennent\nde campagnes de mesures décrites en annexe.",
+          "confiance": 1.0
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000419",
+      "source": "natif",
+      "nb_pages": 3,
+      "temps_cpu_s": 0.026,
+      "temps_ecoule_s": 0.026,
+      "champs": {
+        "theme": {
+          "valeur": "Analyse des nanostructures de carbone par calculs de structure électronique",
+          "brut": "Analyse des nanostructures de carbone par\ncalculs de structure électronique",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "MBAKO Narona"
+          ],
+          "brut": "MBAKO Narona",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "TÉTÉZÉ Nolu"
+          ],
+          "brut": "Docteur TÉTÉZÉ Nolu, Assistant",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2013",
+          "brut": "2013",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "Les données utilisées proviennent de campagnes de mesures décrites en annexe. La validation repose sur des mesures répétées et sur une comparaison avec la littérature. Les paramètres du modèle ont été choisis à partir d'une étude de sensibilité. Le troisième chapitre expose les résultats et leur interprétation. Ce travail s'intéresse à les capteurs optiques dans un contexte où les ressources sont limitées. Nous proposons une démarche fondée sur méthodes de dynamique moléculaire appliquée à l'étude des nanostructures de carbone.",
+          "brut": "Les données utilisées proviennent de campagnes de mesures décrites en annexe. La validation\nrepose sur des mesures répétées et sur une comparaison avec la littérature. Les paramètres du\nmodèle ont été choisis à partir d'une étude de sensibilité. Le troisième chapitre expose les résultats\net leur interprétation. Ce travail s'intéresse à les capteurs optiques dans un contexte où les\nressources sont limitées. Nous proposons une démarche fondée sur méthodes de dynamique\nmoléculaire appliquée à l'étude des nanostructures de carbone.",
+          "confiance": 1.0
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000423",
+      "source": "ocr_tesseract",
+      "nb_pages": 3,
+      "temps_cpu_s": 0.959,
+      "temps_ecoule_s": 1.079,
+      "champs": {
+        "theme": {
+          "valeur": "Contribution à la protection contre la corrosion : analyse des polymères biodégradables par électrochimie analytique",
+          "brut": "Contribution à la protection contre la corrosion : analyse des\npolymères biodégradables par électrochimie analytique",
+          "confiance": 0.9395
+        },
+        "auteurs": {
+          "valeur": [
+            "LOWAMÉ Donava"
+          ],
+          "brut": "LOWAMÉ Donava",
+          "confiance": 0.9
+        },
+        "encadrants": {
+          "valeur": [
+            "BOKA Orrodo"
+          ],
+          "brut": "Professeur BOKA Orrodo, Professeur",
+          "confiance": 0.905
+        },
+        "annee": {
+          "valeur": "2012",
+          "brut": "Soutenu publiquement en 2012",
+          "confiance": 0.9475
+        },
+        "resume": {
+          "valeur": "",
+          "brut": "",
+          "confiance": null
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000444",
+      "source": "natif",
+      "nb_pages": 5,
+      "temps_cpu_s": 0.148,
+      "temps_ecoule_s": 0.152,
+      "champs": {
+        "theme": {
+          "valeur": "Contribution à la gestion des ressources halieutiques : analyse des cultures de manioc par tests de sensibilité",
+          "brut": "Contribution à la gestion des ressources\nhalieutiques : analyse des cultures de\nmanioc par tests de sensibilité",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "NGULÉNDO Noli"
+          ],
+          "brut": "NGULÉNDO Noli",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "TSANDO Limais",
+            "DJAMÉTÉ Mia"
+          ],
+          "brut": "Professeur TSANDO Limais\nPr. DJAMÉTÉ Mia",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2019",
+          "brut": "Année académique 2018-2019",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "",
+          "brut": "",
+          "confiance": null
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000457",
+      "source": "ocr_tesseract",
+      "nb_pages": 5,
+      "temps_cpu_s": 1.759,
+      "temps_ecoule_s": 1.699,
+      "champs": {
+        "theme": {
+          "valeur": "Étude des couches minces semi-conductrices par modèles de transport pour la conversion d'énergie",
+          "brut": "Étude des couches minces semi-conductrices par\nmodèles de transport pour la conversion d'énergie",
+          "confiance": 0.9544047619047619
+        },
+        "auteurs": {
+          "valeur": [
+            "WAKOU Annasé"
+          ],
+          "brut": "WAKOU Annasé",
+          "confiance": 0.91
+        },
+        "encadrants": {
+          "valeur": [
+            "QDUUS 10 ARR",
+            "KOLO Roaté",
+            "SOMÉKO Lice"
+          ],
+          "brut": "QDUUS 10 ARR\nDocteur KOLO Roaté, Chargé de Cours\nProfesseur SOMÉKO Lice",
+          "confiance": 0.6916666666666668
+        },
+        "annee": {
+          "valeur": "",
+          "brut": "",
+          "confiance": null
+        },
+        "resume": {
+          "valeur": "Les résultats obtenus montrent une amélioration par rapport à l'approche de référence. Une analyse des limites de la méthode est présentée et des pistes sont discutées. Le troisième chapitre expose les résultats et leur interprétation. Ce travail s'intéresse à l'imagerie médicale dans un contexte où les ressources sont limitées. Nous proposons une démarche fondée sur calculs de structure électronique appliquée à l'étude des plasmas froids.",
+          "brut": "Les résultats obtenus montrent une amélioration par rapport à l'approche de référence. Une analyse\ndes limites de la méthode est présentée et des pistes sont discutées. Le troisième chapitre expose\nles résultats et leur interprétation. Ce travail s'intéresse à l'imagerie médicale dans un contexte où\nles ressources sont limitées. Nous proposons une démarche fondée sur calculs de structure\nélectronique appliquée à l'étude des plasmas froids.",
+          "confiance": 0.7979499898249898
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000486",
+      "source": "ocr_tesseract",
+      "nb_pages": 5,
+      "temps_cpu_s": 1.806,
+      "temps_ecoule_s": 1.734,
+      "champs": {
+        "theme": {
+          "valeur": "Contribution à les Capteurs optiques : analyse des ondes acoustiques par Spectroscopie Raman",
+          "brut": "Contribution à les Capteurs optiques :\nanalyse des ondes acoustiques par\nSpectroscopie Raman",
+          "confiance": 0.9442222222222223
+        },
+        "auteurs": {
+          "valeur": [
+            "MANGUFO Rolice",
+            "FONDO Anor"
+          ],
+          "brut": "MANGUFO Rolice\nFONDO Anor",
+          "confiance": 0.9025000000000001
+        },
+        "encadrants": {
+          "valeur": [
+            "MBAFO Riel"
+          ],
+          "brut": "Dr MBAFO Riel",
+          "confiance": 0.9266666666666667
+        },
+        "annee": {
+          "valeur": "2021",
+          "brut": "Année académique 2020-2021",
+          "confiance": 0.9533333333333333
+        },
+        "resume": {
+          "valeur": "Les données utilisées proviennent de Campagnes de mesures décrites en annexe. Ce travail s'intéresse à l'isolation thermique dans un contexte où les ressources sont limitées. Le troisième chapitre expose les résultats et leur interprétation. La validation repose sur des mesures répétées et sur une Comparaison avec la littérature.",
+          "brut": "Les données utilisées proviennent de Campagnes de mesures décrites en annexe. Ce\ntravail s'intéresse à l'isolation thermique dans un contexte où les ressources sont\nlimitées. Le troisième chapitre expose les résultats et leur interprétation. La validation\nrepose sur des mesures répétées et sur une Comparaison avec la littérature.",
+          "confiance": 0.951388888888889
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000496",
+      "source": "natif",
+      "nb_pages": 3,
+      "temps_cpu_s": 0.027,
+      "temps_ecoule_s": 0.028,
+      "champs": {
+        "theme": {
+          "valeur": "Étude des systèmes dynamiques par méthodes variationnelles pour la mécanique des fluides",
+          "brut": "Étude des systèmes dynamiques par méthodes\nvariationnelles pour la mécanique des fluides",
+          "confiance": 1.0
+        },
+        "auteurs": {
+          "valeur": [
+            "YÉNGUMÉ Nori",
+            "DJAMA Luisma"
+          ],
+          "brut": "YÉNGUMÉ Nori\nDJAMA Luisma",
+          "confiance": 1.0
+        },
+        "encadrants": {
+          "valeur": [
+            "GUELOLÉ Rana",
+            "LONDO Lubé"
+          ],
+          "brut": "Docteur GUELOLÉ Rana, Assistant\nPr. LONDO Lubé",
+          "confiance": 1.0
+        },
+        "annee": {
+          "valeur": "2008",
+          "brut": "Année académique 2007/2008",
+          "confiance": 1.0
+        },
+        "resume": {
+          "valeur": "Les expériences ont été conduites sur un jeu de données construit pour cette étude. Les paramètres du modèle ont été choisis à partir d'une étude de sensibilité. Le premier chapitre présente l'état de l'art relatif à la prévision hydrologique. Une analyse des limites de la méthode est présentée et des pistes sont discutées.",
+          "brut": "Les expériences ont été conduites sur un jeu de données construit pour cette étude. Les paramètres\ndu modèle ont été choisis à partir d'une étude de sensibilité. Le premier chapitre présente l'état de\nl'art relatif à la prévision hydrologique. Une analyse des limites de la méthode est présentée et des\npistes sont discutées.",
+          "confiance": 1.0
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000501",
+      "source": "ocr_tesseract",
+      "nb_pages": 3,
+      "temps_cpu_s": 1.508,
+      "temps_ecoule_s": 1.298,
+      "champs": {
+        "theme": {
+          "valeur": "Analyse des huiles essentielles par électrochimie analytique",
+          "brut": "Analyse des huiles essentielles par\nélectrochimie analytique",
+          "confiance": 0.933
+        },
+        "auteurs": {
+          "valeur": [
+            "RINOUZÉ Mili"
+          ],
+          "brut": "RINOUZÉ Mili",
+          "confiance": 0.88
+        },
+        "encadrants": {
+          "valeur": [
+            "MÉMBABO Téluté"
+          ],
+          "brut": "Dr MÉMBABO Téluté",
+          "confiance": 0.9233333333333333
+        },
+        "annee": {
+          "valeur": "2025",
+          "brut": "Soutenu publiquement en 2025",
+          "confiance": 0.945
+        },
+        "resume": {
+          "valeur": "Le premier chapitre présente l'état de l'art relatif à la dépollution des eaux. La validation repose sur des mesures répétées et sur une comparaison avec la littérature. Les données utilisées proviennent de campagnes de mesures décrites en annexe. Les résultats obtenus montrent une amélioration par rapport à l'approche de référence.",
+          "brut": "Le premier chapitre présente l'état de l'art relatif à la dépollution des eaux. La validation\nrepose sur des mesures répétées et sur une comparaison avec la littérature. Les\ndonnées utilisées proviennent de campagnes de mesures décrites en annexe. Les\nrésultats obtenus montrent une amélioration par rapport à l'approche de référence.",
+          "confiance": 0.9559153069153069
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000542",
+      "source": "ocr_tesseract",
+      "nb_pages": 3,
+      "temps_cpu_s": 1.695,
+      "temps_ecoule_s": 1.631,
+      "champs": {
+        "theme": {
+          "valeur": "Approche par méthodes des éléments finis pour la mécanique des fluides",
+          "brut": "Approche par méthodes des éléments finis pour la\nmécanique des fluides",
+          "confiance": 0.9577083333333334
+        },
+        "auteurs": {
+          "valeur": [
+            "KAZÉ Mama"
+          ],
+          "brut": "KAZÉ Mama",
+          "confiance": 0.935
+        },
+        "encadrants": {
+          "valeur": [
+            "KOULÉ Domima",
+            "KOUNOU Ismaa"
+          ],
+          "brut": "Dr KOULÉ Domima\nDr KOUNOU Ismaa",
+          "confiance": 0.9133333333333333
+        },
+        "annee": {
+          "valeur": "2013",
+          "brut": "Soutenu publiquement en 2013",
+          "confiance": 0.9475
+        },
+        "resume": {
+          "valeur": "Le deuxième chapitre décrit la méthodologie retenue et les outils utilisés. Le premier chapitre présente l'état de l'art relatif à la prévision hydrologique. Les résultats obtenus montrent une amélioration par rapport à l'approche de référence. Une analyse des limites de la méthode est présentée et des pistes sont discutées. Nous proposons une démarche fondée sur méthodes de Monte-Carlo appliquée à l'étude des processus stochastiques.",
+          "brut": "Le deuxième chapitre décrit la méthodologie retenue et les outils utilisés. Le premier\nchapitre présente l'état de l'art relatif à la prévision hydrologique. Les résultats obtenus\nmontrent une amélioration par rapport à l'approche de référence. Une analyse des limites\nde la méthode est présentée et des pistes sont discutées. Nous proposons une\ndémarche fondée sur méthodes de Monte-Carlo appliquée à l'étude des processus\nstochastiques.",
+          "confiance": 0.9465069930069929
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000546",
+      "source": "ocr_tesseract",
+      "nb_pages": 3,
+      "temps_cpu_s": 0.982,
+      "temps_ecoule_s": 0.874,
+      "champs": {
+        "theme": {
+          "valeur": "Contribution à la détection d'anomalies : analyse des graphes de connaissances par apprentissage par renforcement",
+          "brut": "Contribution à la détection d'anomalies :\nanalyse des graphes de connaissances par\napprentissage par renforcement",
+          "confiance": 0.9533333333333333
+        },
+        "auteurs": {
+          "valeur": [
+            "BILÉLÉ Maliis",
+            "PÉTSAFO Lurosé"
+          ],
+          "brut": "BILÉLÉ Maliis\nPÉTSAFO Lurosé",
+          "confiance": 0.9
+        },
+        "encadrants": {
+          "valeur": [
+            "KOULOGUE Sérior",
+            "NDORILO Ria"
+          ],
+          "brut": "Pr. KOULOGUE Sérior\nDr. NDORILO Ria",
+          "confiance": 0.9033333333333333
+        },
+        "annee": {
+          "valeur": "2023",
+          "brut": "Année académique 2022-2023",
+          "confiance": 0.9533333333333333
+        },
+        "resume": {
+          "valeur": "",
+          "brut": "",
+          "confiance": null
+        }
+      }
+    },
+    {
+      "doc_id": "MNM-000569",
+      "source": "ocr_tesseract",
+      "nb_pages": 4,
+      "temps_cpu_s": 1.561,
+      "temps_ecoule_s": 1.313,
+      "champs": {
+        "theme": {
+          "valeur": "Analyse des plantes médicinales par cultures in vitro",
+          "brut": "Analyse des plantes médicinales par cultures in vitro",
+          "confiance": 0.95625
+        },
+        "auteurs": {
+          "valeur": [
+            "KOLÉMBA Roa",
+            "MÉKALÉ Sévaro"
+          ],
+          "brut": "KOLÉMBA Roa\nMÉKALÉ Sévaro",
+          "confiance": 0.9025000000000001
+        },
+        "encadrants": {
+          "valeur": [
+            "TSANOU Orva",
+            "DJATÉ Cena"
+          ],
+          "brut": "Dr TSANOU Orva\nDr. DJATÉ Cena, Professeur",
+          "confiance": 0.9166666666666667
+        },
+        "annee": {
+          "valeur": "2022",
+          "brut": "2022",
+          "confiance": 0.96
+        },
+        "resume": {
+          "valeur": "Les expériences ont été conduites sur un jeu de données construit pour cette étude. Le premier chapitre présente l'état de l'art relatif à la santé publique. La validation repose sur des mesures répétées et sur une comparaison avec la littérature. Nous proposons une démarche fondée sur cultures in vitro appliquée à l'étude des plantes médicinales. Les résultats obtenus montrent une amélioration par rapport à l'approche de référence. Le troisième chapitre expose les résultats et leur interprétation.",
+          "brut": "Les expériences ont été conduites sur un jeu de données construit pour cette étude. Le premier\nchapitre présente l'état de l'art relatif à la santé publique. La validation repose sur des mesures\nrépétées et sur une comparaison avec la littérature. Nous proposons une démarche fondée sur\ncultures in vitro appliquée à l'étude des plantes médicinales. Les résultats obtenus montrent une\namélioration par rapport à l'approche de référence. Le troisième chapitre expose les résultats et\nleur interprétation.",
+          "confiance": 0.9551138392857143
+        }
+      }
+    }
+  ]
+}

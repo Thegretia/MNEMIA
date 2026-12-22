@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-21T23:30:03+01:00",
+  "version": "v1.0.0",
+  "verdict": "NON PRET",
+  "controles": [
+    {
+      "nom": "référence figée",
+      "statut": "ok",
+      "detail": "les fichiers de mesure et l'empreinte publiée sont ceux de la préparation"
+    },
+    {
+      "nom": "archive scellée",
+      "statut": "ko",
+      "detail": "empreinte différente de l'empreinte publiée : seule l'archive d'origine est évaluable"
+    },
+    {
+      "nom": "journal d'ouverture",
+      "statut": "ok",
+      "detail": "aucune ouverture antérieure"
+    },
+    {
+      "nom": "promotion de la version",
+      "statut": "ko",
+      "detail": "v1.0.0 n'est pas la version active du registre (actif : None)"
+    },
+    {
+      "nom": "poids de la version",
+      "statut": "ok",
+      "detail": "4 fichier(s) conformes"
+    },
+    {
+      "nom": "contrôle anti-fuite",
+      "statut": "ok",
+      "detail": "verdict VALIDE"
+    },
+    {
+      "nom": "date d'ouverture",
+      "statut": "ok",
+      "detail": "date atteinte (2026-12-20)"
+    }
+  ]
+}

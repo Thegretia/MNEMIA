@@ -1,0 +1,1170 @@
+[
+  {
+    "doc_id": "MNM-000001",
+    "type_pdf": "scan",
+    "nb_pages": 5,
+    "temps_cpu_s": 3.608798157,
+    "etapes_cpu_s": {
+      "ingestion": 0.7246095910000001,
+      "classification": 1.055296318,
+      "detection": 0.6662376129999998,
+      "extraction": 1.1626394380000002
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000004",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.49353022499999977,
+    "etapes_cpu_s": {
+      "ingestion": 0.04117166599999944,
+      "classification": 0.27009496099999986,
+      "detection": 0.16157994799999997,
+      "extraction": 0.02067264400000024
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000010",
+    "type_pdf": "numerique",
+    "nb_pages": 5,
+    "temps_cpu_s": 0.27694251099999967,
+    "etapes_cpu_s": {
+      "ingestion": 0.03078584499999959,
+      "classification": 0.05419643200000035,
+      "detection": 0.17593967999999993,
+      "extraction": 0.016007587999999906
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000015",
+    "type_pdf": "scan",
+    "nb_pages": 3,
+    "temps_cpu_s": 2.4542500840000017,
+    "etapes_cpu_s": {
+      "ingestion": 0.675659532000001,
+      "classification": 1.778583622000001
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000018",
+    "type_pdf": "scan",
+    "nb_pages": 5,
+    "temps_cpu_s": 1.9956420139999995,
+    "etapes_cpu_s": {
+      "ingestion": 0.8142783319999989,
+      "classification": 1.1813562139999991
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000025",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.3433078719999987,
+    "etapes_cpu_s": {
+      "ingestion": 0.04029080900000004,
+      "classification": 0.06795682899999989,
+      "detection": 0.2112512649999978,
+      "extraction": 0.023796625000001015
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000027",
+    "type_pdf": "numerique",
+    "nb_pages": 4,
+    "temps_cpu_s": 0.34111816599999933,
+    "etapes_cpu_s": {
+      "ingestion": 0.03561629400000044,
+      "classification": 0.0718719839999995,
+      "detection": 0.21288016000000098,
+      "extraction": 0.020738007999998587
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000037",
+    "type_pdf": "numerique",
+    "nb_pages": 5,
+    "temps_cpu_s": 0.09738701000000205,
+    "etapes_cpu_s": {
+      "ingestion": 0.03328519000000085,
+      "classification": 0.0640925560000003
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000040",
+    "type_pdf": "numerique",
+    "nb_pages": 5,
+    "temps_cpu_s": 0.10456356999999983,
+    "etapes_cpu_s": {
+      "ingestion": 0.03561770600000003,
+      "classification": 0.06893773900000255
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000052",
+    "type_pdf": "scan",
+    "nb_pages": 5,
+    "temps_cpu_s": 1.876974238999999,
+    "etapes_cpu_s": {
+      "ingestion": 0.9507947829999992,
+      "classification": 0.9261729059999997
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000059",
+    "type_pdf": "numerique",
+    "nb_pages": 4,
+    "temps_cpu_s": 0.2553008020000007,
+    "etapes_cpu_s": {
+      "ingestion": 0.032573779999999886,
+      "classification": 0.05654541800000068,
+      "detection": 0.14970526799999995,
+      "extraction": 0.016466630999998344
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000063",
+    "type_pdf": "scan",
+    "nb_pages": 4,
+    "temps_cpu_s": 3.810562968000001,
+    "etapes_cpu_s": {
+      "ingestion": 0.6434218179999984,
+      "classification": 1.1393385879999975,
+      "detection": 0.6960384449999992,
+      "extraction": 1.3317527600000005
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000066",
+    "type_pdf": "scan",
+    "nb_pages": 3,
+    "temps_cpu_s": 1.6217361110000006,
+    "etapes_cpu_s": {
+      "ingestion": 0.7769674460000005,
+      "classification": 0.844760449999999
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000084",
+    "type_pdf": "numerique",
+    "nb_pages": 5,
+    "temps_cpu_s": 0.24713863199999864,
+    "etapes_cpu_s": {
+      "ingestion": 0.02554279699999995,
+      "classification": 0.053239951999998425,
+      "detection": 0.15017845299999877,
+      "extraction": 0.018167613999999332
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000090",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.24943235199999947,
+    "etapes_cpu_s": {
+      "ingestion": 0.025521402999999054,
+      "classification": 0.051629894999997816,
+      "detection": 0.15423591100000067,
+      "extraction": 0.01803566000000245
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000094",
+    "type_pdf": "scan",
+    "nb_pages": 4,
+    "temps_cpu_s": 3.2749506229999987,
+    "etapes_cpu_s": {
+      "ingestion": 0.6343000359999991,
+      "classification": 0.8204064739999986,
+      "detection": 0.547778809000004,
+      "extraction": 1.2724521259999975
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000101",
+    "type_pdf": "scan",
+    "nb_pages": 4,
+    "temps_cpu_s": 3.5794293070000016,
+    "etapes_cpu_s": {
+      "ingestion": 0.6507280340000001,
+      "classification": 0.968840722999996,
+      "detection": 0.5955785230000004,
+      "extraction": 1.3642719240000005
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000104",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.24137462999999926,
+    "etapes_cpu_s": {
+      "ingestion": 0.025121405000000152,
+      "classification": 0.05232902200000211,
+      "detection": 0.14848940299999924,
+      "extraction": 0.01542530400000075
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000107",
+    "type_pdf": "scan",
+    "nb_pages": 5,
+    "temps_cpu_s": 3.525657816999999,
+    "etapes_cpu_s": {
+      "ingestion": 0.6658559159999982,
+      "classification": 0.9541270510000004,
+      "detection": 0.563882374999995,
+      "extraction": 1.3417814439999987
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000124",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.06980400100000139,
+    "etapes_cpu_s": {
+      "ingestion": 0.026272474999998963,
+      "classification": 0.04352711599999992
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000129",
+    "type_pdf": "scan",
+    "nb_pages": 3,
+    "temps_cpu_s": 1.8040312430000043,
+    "etapes_cpu_s": {
+      "ingestion": 0.5956226470000061,
+      "classification": 1.2084030399999932
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000139",
+    "type_pdf": "scan",
+    "nb_pages": 4,
+    "temps_cpu_s": 1.4276113379999984,
+    "etapes_cpu_s": {
+      "ingestion": 0.5673972219999968,
+      "classification": 0.8602073640000114
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000142",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.09676031800000118,
+    "etapes_cpu_s": {
+      "ingestion": 0.03681867800000305,
+      "classification": 0.0599296550000048
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000143",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.0793816600000028,
+    "etapes_cpu_s": {
+      "ingestion": 0.026664782999993974,
+      "classification": 0.05270918099999733
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000147",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.09511104899999623,
+    "etapes_cpu_s": {
+      "ingestion": 0.03328411899999395,
+      "classification": 0.06181965500000075
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000149",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.2835551220000099,
+    "etapes_cpu_s": {
+      "ingestion": 0.024708950000004393,
+      "classification": 0.06193904199999878,
+      "detection": 0.17574271699999855,
+      "extraction": 0.02115365899999233
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000153",
+    "type_pdf": "scan",
+    "nb_pages": 5,
+    "temps_cpu_s": 1.3885892339999941,
+    "etapes_cpu_s": {
+      "ingestion": 0.5889546800000005,
+      "classification": 0.7996267039999978
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000156",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.09192349599999972,
+    "etapes_cpu_s": {
+      "ingestion": 0.0296421099999975,
+      "classification": 0.062273041000004525
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000164",
+    "type_pdf": "numerique",
+    "nb_pages": 4,
+    "temps_cpu_s": 0.338606317,
+    "etapes_cpu_s": {
+      "ingestion": 0.031261745999998425,
+      "classification": 0.061566157999997984,
+      "detection": 0.20912388899999712,
+      "extraction": 0.03664124500000554
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000174",
+    "type_pdf": "numerique",
+    "nb_pages": 4,
+    "temps_cpu_s": 0.08733001200000245,
+    "etapes_cpu_s": {
+      "ingestion": 0.028489505000003135,
+      "classification": 0.058833475999996665
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000180",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.30932249200000683,
+    "etapes_cpu_s": {
+      "ingestion": 0.03539387700000418,
+      "classification": 0.06269695299999967,
+      "detection": 0.1857165349999974,
+      "extraction": 0.025501419999997665
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000194",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.11758779299999844,
+    "etapes_cpu_s": {
+      "ingestion": 0.04297287400000016,
+      "classification": 0.07460662700000142
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000198",
+    "type_pdf": "scan",
+    "nb_pages": 5,
+    "temps_cpu_s": 4.396073045000001,
+    "etapes_cpu_s": {
+      "ingestion": 0.692799952999998,
+      "classification": 0.9922777860000025,
+      "detection": 0.7462768859999969,
+      "extraction": 1.9647023370000056
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000200",
+    "type_pdf": "numerique",
+    "nb_pages": 4,
+    "temps_cpu_s": 0.11350308400000131,
+    "etapes_cpu_s": {
+      "ingestion": 0.040603957999998386,
+      "classification": 0.07289151500000202
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000208",
+    "type_pdf": "scan",
+    "nb_pages": 4,
+    "temps_cpu_s": 3.9722757119999983,
+    "etapes_cpu_s": {
+      "ingestion": 1.0197298260000025,
+      "classification": 0.9409683849999979,
+      "detection": 0.641992166999998,
+      "extraction": 1.3695729769999971
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000209",
+    "type_pdf": "numerique",
+    "nb_pages": 5,
+    "temps_cpu_s": 0.08478212099999638,
+    "etapes_cpu_s": {
+      "ingestion": 0.028445138000002146,
+      "classification": 0.056329982000001166
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000211",
+    "type_pdf": "scan",
+    "nb_pages": 4,
+    "temps_cpu_s": 1.7580146200000044,
+    "etapes_cpu_s": {
+      "ingestion": 0.9156417790000049,
+      "classification": 0.8423648469999918
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000214",
+    "type_pdf": "numerique",
+    "nb_pages": 4,
+    "temps_cpu_s": 0.28594126199999437,
+    "etapes_cpu_s": {
+      "ingestion": 0.028148833999992462,
+      "classification": 0.05808717999999402,
+      "detection": 0.1780653919999935,
+      "extraction": 0.021627295999998353
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000224",
+    "type_pdf": "scan",
+    "nb_pages": 4,
+    "temps_cpu_s": 1.9543621480000013,
+    "etapes_cpu_s": {
+      "ingestion": 0.6807863249999997,
+      "classification": 1.2735685780000026
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000227",
+    "type_pdf": "scan",
+    "nb_pages": 4,
+    "temps_cpu_s": 1.924963703000003,
+    "etapes_cpu_s": {
+      "ingestion": 0.8711299800000063,
+      "classification": 1.053826338999997
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000232",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.27864871700000293,
+    "etapes_cpu_s": {
+      "ingestion": 0.029616915000005406,
+      "classification": 0.05675702300000296,
+      "detection": 0.1709061680000019,
+      "extraction": 0.021355962000001227
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000260",
+    "type_pdf": "numerique",
+    "nb_pages": 4,
+    "temps_cpu_s": 0.10993557999999837,
+    "etapes_cpu_s": {
+      "ingestion": 0.03727230599999842,
+      "classification": 0.07265522200000873
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000269",
+    "type_pdf": "numerique",
+    "nb_pages": 5,
+    "temps_cpu_s": 0.08791275099999751,
+    "etapes_cpu_s": {
+      "ingestion": 0.027757882999999595,
+      "classification": 0.0601466689999981
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000272",
+    "type_pdf": "numerique",
+    "nb_pages": 4,
+    "temps_cpu_s": 0.2764670990000013,
+    "etapes_cpu_s": {
+      "ingestion": 0.028093359999999734,
+      "classification": 0.055214940999995576,
+      "detection": 0.17626449800000188,
+      "extraction": 0.016880954000001225
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000277",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.07806141999999738,
+    "etapes_cpu_s": {
+      "ingestion": 0.026512781999997515,
+      "classification": 0.051539873999999486
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000285",
+    "type_pdf": "numerique",
+    "nb_pages": 4,
+    "temps_cpu_s": 0.2690657969999961,
+    "etapes_cpu_s": {
+      "ingestion": 0.02623875500000139,
+      "classification": 0.05837574299999915,
+      "detection": 0.16878032200000348,
+      "extraction": 0.015658271000006607
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000293",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.07957110499999942,
+    "etapes_cpu_s": {
+      "ingestion": 0.028570506999997747,
+      "classification": 0.0509932940000013
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000295",
+    "type_pdf": "scan",
+    "nb_pages": 4,
+    "temps_cpu_s": 1.9509886949999995,
+    "etapes_cpu_s": {
+      "ingestion": 0.727360320999999,
+      "classification": 1.223620437000008
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000301",
+    "type_pdf": "scan",
+    "nb_pages": 4,
+    "temps_cpu_s": 1.7152436789999967,
+    "etapes_cpu_s": {
+      "ingestion": 0.8468741099999946,
+      "classification": 0.8683626560000022
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000305",
+    "type_pdf": "numerique",
+    "nb_pages": 5,
+    "temps_cpu_s": 0.06974683199999276,
+    "etapes_cpu_s": {
+      "ingestion": 0.02571085699999287,
+      "classification": 0.044029547999997476
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000307",
+    "type_pdf": "scan",
+    "nb_pages": 4,
+    "temps_cpu_s": 3.412963751999996,
+    "etapes_cpu_s": {
+      "ingestion": 0.8134771450000002,
+      "classification": 0.9613838259999952,
+      "detection": 0.5588987369999998,
+      "extraction": 1.0791947199999967
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000308",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.3170339030000022,
+    "etapes_cpu_s": {
+      "ingestion": 0.03715739399999762,
+      "classification": 0.05834717599999806,
+      "detection": 0.20635411000000659,
+      "extraction": 0.015162627000009365
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000309",
+    "type_pdf": "scan",
+    "nb_pages": 3,
+    "temps_cpu_s": 2.0285711019999937,
+    "etapes_cpu_s": {
+      "ingestion": 0.6908020439999873,
+      "classification": 1.3377618859999956
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000315",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.09788404299999343,
+    "etapes_cpu_s": {
+      "ingestion": 0.030032549999987168,
+      "classification": 0.0678430910000003
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000324",
+    "type_pdf": "scan",
+    "nb_pages": 5,
+    "temps_cpu_s": 1.6902197929999971,
+    "etapes_cpu_s": {
+      "ingestion": 0.588765739000003,
+      "classification": 1.1014459809999977
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000329",
+    "type_pdf": "numerique",
+    "nb_pages": 4,
+    "temps_cpu_s": 0.08484107200000324,
+    "etapes_cpu_s": {
+      "ingestion": 0.028987333000003446,
+      "classification": 0.05584582400000215
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000333",
+    "type_pdf": "numerique",
+    "nb_pages": 4,
+    "temps_cpu_s": 0.2917220270000058,
+    "etapes_cpu_s": {
+      "ingestion": 0.02942912700000022,
+      "classification": 0.06712972900000125,
+      "detection": 0.17730434499999603,
+      "extraction": 0.01784231499999578
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000338",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.2774568220000049,
+    "etapes_cpu_s": {
+      "ingestion": 0.028337769000003732,
+      "classification": 0.0593252820000032,
+      "detection": 0.1728529490000028,
+      "extraction": 0.01692794499999195
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000341",
+    "type_pdf": "scan",
+    "nb_pages": 3,
+    "temps_cpu_s": 3.721653726999989,
+    "etapes_cpu_s": {
+      "ingestion": 0.8578507759999923,
+      "classification": 0.9697233919999917,
+      "detection": 0.5743426840000154,
+      "extraction": 1.3197236719999808
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000351",
+    "type_pdf": "scan",
+    "nb_pages": 5,
+    "temps_cpu_s": 1.4870920699999886,
+    "etapes_cpu_s": {
+      "ingestion": 0.6490816929999994,
+      "classification": 0.8380017189999904
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000363",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.27774065799999903,
+    "etapes_cpu_s": {
+      "ingestion": 0.03051170399999137,
+      "classification": 0.05525976699999546,
+      "detection": 0.17036238599999365,
+      "extraction": 0.021595859999990807
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000368",
+    "type_pdf": "numerique",
+    "nb_pages": 5,
+    "temps_cpu_s": 0.08717329200000279,
+    "etapes_cpu_s": {
+      "ingestion": 0.029893491999999355,
+      "classification": 0.057272673999989365
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000370",
+    "type_pdf": "numerique",
+    "nb_pages": 5,
+    "temps_cpu_s": 0.08882383699999252,
+    "etapes_cpu_s": {
+      "ingestion": 0.03318813099998863,
+      "classification": 0.0556287779999991
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000372",
+    "type_pdf": "numerique",
+    "nb_pages": 5,
+    "temps_cpu_s": 0.2904569340000194,
+    "etapes_cpu_s": {
+      "ingestion": 0.026260604000015064,
+      "classification": 0.05095506700000385,
+      "detection": 0.17341508200000533,
+      "extraction": 0.039815091999997776
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000382",
+    "type_pdf": "scan",
+    "nb_pages": 3,
+    "temps_cpu_s": 1.610897847000004,
+    "etapes_cpu_s": {
+      "ingestion": 0.6896785589999865,
+      "classification": 0.9212110440000174
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000383",
+    "type_pdf": "numerique",
+    "nb_pages": 5,
+    "temps_cpu_s": 0.5697560060000058,
+    "etapes_cpu_s": {
+      "ingestion": 0.026500385999995046,
+      "classification": 0.3623096350000026,
+      "detection": 0.1647628730000008,
+      "extraction": 0.016170623999997247
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000395",
+    "type_pdf": "numerique",
+    "nb_pages": 5,
+    "temps_cpu_s": 0.269220078999993,
+    "etapes_cpu_s": {
+      "ingestion": 0.028765769999992585,
+      "classification": 0.05702460200001269,
+      "detection": 0.16801421499999947,
+      "extraction": 0.015405108999999584
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000406",
+    "type_pdf": "scan",
+    "nb_pages": 4,
+    "temps_cpu_s": 4.611682416000008,
+    "etapes_cpu_s": {
+      "ingestion": 0.6880312130000021,
+      "classification": 1.4490744430000149,
+      "detection": 0.9079612600000075,
+      "extraction": 1.5666004990000033
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000409",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.3583965830000011,
+    "etapes_cpu_s": {
+      "ingestion": 0.028927311000018108,
+      "classification": 0.07908002199999942,
+      "detection": 0.22309204600000498,
+      "extraction": 0.027282857999978205
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000413",
+    "type_pdf": "scan",
+    "nb_pages": 4,
+    "temps_cpu_s": 4.196254167000021,
+    "etapes_cpu_s": {
+      "ingestion": 0.654611717000023,
+      "classification": 1.1172590970000016,
+      "detection": 0.6414852690000004,
+      "extraction": 1.7828830210000035
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000417",
+    "type_pdf": "numerique",
+    "nb_pages": 4,
+    "temps_cpu_s": 0.3438149290000041,
+    "etapes_cpu_s": {
+      "ingestion": 0.03771377500001449,
+      "classification": 0.07606774000001337,
+      "detection": 0.20514402899999595,
+      "extraction": 0.02487413499999036
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000419",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.34888389200000347,
+    "etapes_cpu_s": {
+      "ingestion": 0.03541130100001055,
+      "classification": 0.07020528299999285,
+      "detection": 0.21093605800000148,
+      "extraction": 0.03232032099998605
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000423",
+    "type_pdf": "scan",
+    "nb_pages": 3,
+    "temps_cpu_s": 3.8541259699999983,
+    "etapes_cpu_s": {
+      "ingestion": 1.0229934660000026,
+      "classification": 1.3324524349999933,
+      "detection": 0.5604404380000005,
+      "extraction": 0.9382266200000089
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000424",
+    "type_pdf": "scan",
+    "nb_pages": 5,
+    "temps_cpu_s": 1.406835474999994,
+    "etapes_cpu_s": {
+      "ingestion": 0.5578179239999912,
+      "classification": 0.8490102620000073
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000433",
+    "type_pdf": "numerique",
+    "nb_pages": 4,
+    "temps_cpu_s": 0.0813339190000022,
+    "etapes_cpu_s": {
+      "ingestion": 0.02850865900001054,
+      "classification": 0.052816601000003516
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000439",
+    "type_pdf": "scan",
+    "nb_pages": 5,
+    "temps_cpu_s": 1.5471237969999976,
+    "etapes_cpu_s": {
+      "ingestion": 0.6532529919999917,
+      "classification": 0.8938631249999958
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000444",
+    "type_pdf": "numerique",
+    "nb_pages": 5,
+    "temps_cpu_s": 0.3018569980000052,
+    "etapes_cpu_s": {
+      "ingestion": 0.02960845800001266,
+      "classification": 0.05929582299999936,
+      "detection": 0.1666474110000138,
+      "extraction": 0.04629394699999523
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000449",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.1012129500000043,
+    "etapes_cpu_s": {
+      "ingestion": 0.03386995000001036,
+      "classification": 0.06733642100000736
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000455",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.08292375400000651,
+    "etapes_cpu_s": {
+      "ingestion": 0.030008725000016057,
+      "classification": 0.052908678000008535
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000457",
+    "type_pdf": "scan",
+    "nb_pages": 5,
+    "temps_cpu_s": 3.945400807999988,
+    "etapes_cpu_s": {
+      "ingestion": 0.7366302789999963,
+      "classification": 1.3050818679999878,
+      "detection": 0.5832034900000025,
+      "extraction": 1.3204741200000143
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000459",
+    "type_pdf": "scan",
+    "nb_pages": 5,
+    "temps_cpu_s": 1.3767908580000068,
+    "etapes_cpu_s": {
+      "ingestion": 0.5546046769999862,
+      "classification": 0.8221810659999989
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000462",
+    "type_pdf": "scan",
+    "nb_pages": 4,
+    "temps_cpu_s": 2.0854706289999854,
+    "etapes_cpu_s": {
+      "ingestion": 0.7483737179999963,
+      "classification": 1.3370905749999906
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000464",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.07401533200001609,
+    "etapes_cpu_s": {
+      "ingestion": 0.027538321000008636,
+      "classification": 0.046471143999994524
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000468",
+    "type_pdf": "scan",
+    "nb_pages": 3,
+    "temps_cpu_s": 1.669461241999997,
+    "etapes_cpu_s": {
+      "ingestion": 0.7704649790000104,
+      "classification": 0.8989896249999845
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000478",
+    "type_pdf": "scan",
+    "nb_pages": 5,
+    "temps_cpu_s": 2.714647838999994,
+    "etapes_cpu_s": {
+      "ingestion": 0.9894886199999888,
+      "classification": 1.725151739999987
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000486",
+    "type_pdf": "scan",
+    "nb_pages": 5,
+    "temps_cpu_s": 3.5079154270000004,
+    "etapes_cpu_s": {
+      "ingestion": 0.6221600429999938,
+      "classification": 0.9364484500000145,
+      "detection": 0.5733409000000051,
+      "extraction": 1.3759556309999965
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000494",
+    "type_pdf": "numerique",
+    "nb_pages": 4,
+    "temps_cpu_s": 0.0897748179999951,
+    "etapes_cpu_s": {
+      "ingestion": 0.031148051000002397,
+      "classification": 0.05862067600000387
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000496",
+    "type_pdf": "numerique",
+    "nb_pages": 3,
+    "temps_cpu_s": 0.26049367600001005,
+    "etapes_cpu_s": {
+      "ingestion": 0.026588008999993917,
+      "classification": 0.05762185799999031,
+      "detection": 0.16027918799998986,
+      "extraction": 0.015992728999989936
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000501",
+    "type_pdf": "scan",
+    "nb_pages": 3,
+    "temps_cpu_s": 3.400635675999993,
+    "etapes_cpu_s": {
+      "ingestion": 0.5975112899999999,
+      "classification": 0.9031783499999904,
+      "detection": 0.5368969089999922,
+      "extraction": 1.3630377209999978
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000510",
+    "type_pdf": "numerique",
+    "nb_pages": 5,
+    "temps_cpu_s": 0.09333912899998609,
+    "etapes_cpu_s": {
+      "ingestion": 0.028720391999996764,
+      "classification": 0.06460828299998411
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000513",
+    "type_pdf": "numerique",
+    "nb_pages": 4,
+    "temps_cpu_s": 0.1265689179999896,
+    "etapes_cpu_s": {
+      "ingestion": 0.03900070199999561,
+      "classification": 0.08755990299999894
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000526",
+    "type_pdf": "numerique",
+    "nb_pages": 5,
+    "temps_cpu_s": 0.13994147600001838,
+    "etapes_cpu_s": {
+      "ingestion": 0.04824782100001812,
+      "classification": 0.09168468800000085
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000542",
+    "type_pdf": "scan",
+    "nb_pages": 3,
+    "temps_cpu_s": 3.587281449999992,
+    "etapes_cpu_s": {
+      "ingestion": 0.7542463159999926,
+      "classification": 0.9130960600000009,
+      "detection": 0.5792207770000033,
+      "extraction": 1.3407076549999744
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000545",
+    "type_pdf": "numerique",
+    "nb_pages": 4,
+    "temps_cpu_s": 0.07972046000000432,
+    "etapes_cpu_s": {
+      "ingestion": 0.026953531999993174,
+      "classification": 0.05276042599999187
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000546",
+    "type_pdf": "scan",
+    "nb_pages": 3,
+    "temps_cpu_s": 3.0541683739999996,
+    "etapes_cpu_s": {
+      "ingestion": 0.6527447809999956,
+      "classification": 0.991817626999989,
+      "detection": 0.6230243000000115,
+      "extraction": 0.7865688729999931
+    },
+    "label_predit": "memoire"
+  },
+  {
+    "doc_id": "MNM-000560",
+    "type_pdf": "numerique",
+    "nb_pages": 4,
+    "temps_cpu_s": 0.08960607500000606,
+    "etapes_cpu_s": {
+      "ingestion": 0.02968307900000866,
+      "classification": 0.05991561000000445
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000564",
+    "type_pdf": "scan",
+    "nb_pages": 4,
+    "temps_cpu_s": 1.4832725779999976,
+    "etapes_cpu_s": {
+      "ingestion": 0.5828448699999882,
+      "classification": 0.9004196279999945
+    },
+    "label_predit": "autre"
+  },
+  {
+    "doc_id": "MNM-000569",
+    "type_pdf": "scan",
+    "nb_pages": 4,
+    "temps_cpu_s": 3.7985718850000154,
+    "etapes_cpu_s": {
+      "ingestion": 0.5960361590000076,
+      "classification": 0.8809166239999939,
+      "detection": 0.6459331009999829,
+      "extraction": 1.6756760320000126
+    },
+    "label_predit": "memoire"
+  }
+]

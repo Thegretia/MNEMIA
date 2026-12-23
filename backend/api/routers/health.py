@@ -9,7 +9,6 @@ from backend.core.config import Settings, get_settings
 from backend.db.session import get_db
 from backend.services.rate_limit import check_redis
 
-
 router = APIRouter(tags=["Santé"])
 
 

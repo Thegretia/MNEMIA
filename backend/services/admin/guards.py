@@ -17,7 +17,6 @@ from backend.schemas.admin.accounts import MANAGEMENT_ROLE_CODES
 from backend.services.admin.common import AdminError
 from backend.services.roles import effective_role_codes
 
-
 MANAGEMENT_ROLES = MANAGEMENT_ROLE_CODES
 
 

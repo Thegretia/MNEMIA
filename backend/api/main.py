@@ -1,9 +1,9 @@
-from fastapi import FastAPI                             # pour créer l'application
-from fastapi.middleware.cors import CORSMiddleware      # pour autoriser le frontend
+from fastapi import FastAPI  # pour créer l'application
+from fastapi.middleware.cors import CORSMiddleware  # pour autoriser le frontend
 
 from backend.api.middleware.import_rate_limit import ImportIpRateLimitMiddleware
 from backend.api.middleware.security_headers import SecurityHeadersMiddleware
-from backend.api.routers import (       # toutes les routes
+from backend.api.routers import (  # toutes les routes
     admin,
     auth,
     chatbot,
@@ -15,7 +15,7 @@ from backend.api.routers import (       # toutes les routes
     memory_review,
     notifications,
     profile,
-    recherche_page,                     # ma partie
+    recherche_page,  # ma partie
     registration,
 )
 from backend.core.config import Settings, get_settings  # la configuration

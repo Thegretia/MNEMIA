@@ -13,8 +13,8 @@ from datetime import date
 from uuid import UUID
 
 from sqlalchemy import func, select
-from sqlalchemy.sql.elements import ColumnElement
 from sqlalchemy.orm import Session, joinedload, selectinload
+from sqlalchemy.sql.elements import ColumnElement
 
 from backend.db.models.catalog import Memory, MemoryParticipant, Program
 from backend.db.models.identity import User
@@ -33,7 +33,6 @@ from backend.services.search.query import (
     SearchCriteria,
     build_conditions,
     count_statement,
-    has_pdf_expression,
     page_statement,
     search_statement,
 )

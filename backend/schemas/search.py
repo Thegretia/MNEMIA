@@ -97,19 +97,19 @@ def memory_item(hit: SearchHit) -> MemoryItem:
 
 def search_response(page: SearchPage) -> SearchResponse:
     """``counts`` is left unset for non-staff so the key is absent from the JSON."""
-    fields = dict(
-        items=[memory_item(hit) for hit in page.hits],
-        total=page.total,
-        page=page.page,
-        page_size=page.page_size,
-        interpretation=InterpretationRead(
+    fields = {
+        "items": [memory_item(hit) for hit in page.hits],
+        "total": page.total,
+        "page": page.page,
+        "page_size": page.page_size,
+        "interpretation": InterpretationRead(
             mots_cles=list(page.interpretation.keywords),
             annees=list(page.interpretation.years),
             filieres=list(page.interpretation.programs),
             auteurs=list(page.interpretation.authors),
             encadrants=list(page.interpretation.supervisors),
         ),
-    )
+    }
     if page.counts is not None:
         fields["counts"] = CountsRead(**page.counts)
     return SearchResponse(**fields)

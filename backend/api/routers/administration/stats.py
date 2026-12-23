@@ -7,7 +7,6 @@ from backend.api.routers.administration.common import AUTH_ERRORS, DbSession, St
 from backend.schemas.admin.stats import AdminStatsOverview
 from backend.services.admin.stats import compute_overview
 
-
 router = APIRouter(prefix="/stats", tags=["Statistiques"])
 
 

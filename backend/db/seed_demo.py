@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.core.config import Settings, get_settings
+from backend.core.config import get_settings
 from backend.core.security import hash_password
 from backend.db.models.catalog import Person, Program
 from backend.db.models.identity import Role, User, UserRole
@@ -20,8 +20,6 @@ from backend.db.seed import ensure_roles
 from backend.db.session import get_session_factory
 from backend.domain.enums import AccountStatus
 from backend.domain.names import normalize_person_name
-
-
 
 
 def generate_demo_password(length: int = 16) -> str:

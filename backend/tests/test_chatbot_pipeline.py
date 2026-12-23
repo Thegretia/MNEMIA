@@ -5,8 +5,9 @@ from urllib.error import HTTPError
 import pytest
 from pydantic import SecretStr
 
-from backend.core.config import Settings
 from backend.api.routers.chatbot import _map_chat_error
+from backend.core.config import Settings
+from backend.domain.enums import ChatMessageRole
 from backend.services.chatbot.chunking import chunk_page_text
 from backend.services.chatbot.errors import ChatProviderError
 from backend.services.chatbot.groq import GroqChatClient
@@ -17,7 +18,6 @@ from backend.services.chatbot.rag import (
     ensure_page_references,
     normalize_citations,
 )
-from backend.domain.enums import ChatMessageRole
 
 
 def test_chunking_observes_token_and_character_limits() -> None:

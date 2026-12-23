@@ -3,7 +3,16 @@ from __future__ import annotations
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, Integer, JSON, String, Text, Uuid
+from sqlalchemy import (
+    JSON,
+    CheckConstraint,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    Uuid,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
@@ -51,5 +60,5 @@ class ChatMessage(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     session: Mapped[ChatSession] = relationship(back_populates="messages")
 
 
-from backend.db.models.catalog import Memory  # noqa: E402
-from backend.db.models.identity import User  # noqa: E402
+from backend.db.models.catalog import Memory
+from backend.db.models.identity import User

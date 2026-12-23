@@ -1,13 +1,16 @@
-import re                       # pour découper en mots
-import unicodedata              # pour enlever les accents
-from datetime import date       # pour la date du jour
+import re  # pour découper en mots
+import unicodedata  # pour enlever les accents
+from datetime import date  # pour la date du jour
 
-from sqlalchemy import select           # pour interroger la base
-from sqlalchemy.orm import Session, load_only  # la connexion à la base, et le choix des colonnes lues
+from sqlalchemy import select  # pour interroger la base
+from sqlalchemy.orm import (  # la connexion à la base, et le choix des colonnes lues
+    Session,
+    load_only,
+)
 
-from backend.db.models.catalog import Memory        # la table des mémoires
+from backend.db.models.catalog import Memory  # la table des mémoires
 from backend.db.models.identity import User
-from backend.domain.enums import PublicationStatus, ReviewStatus   # les statuts
+from backend.domain.enums import PublicationStatus, ReviewStatus  # les statuts
 from backend.services.memory_access import check_access
 from backend.services.search.visibility import local_today
 

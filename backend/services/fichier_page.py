@@ -1,6 +1,7 @@
-from io import BytesIO          # pour lire le fichier directement en mémoire
-from PIL import Image           # pour ouvrir les images
-from pypdf import PdfReader     # pour ouvrir les PDF
+from io import BytesIO  # pour lire le fichier directement en mémoire
+
+from PIL import Image  # pour ouvrir les images
+from pypdf import PdfReader  # pour ouvrir les PDF
 
 TAILLE_MAX = 50 * 1024 * 1024   # valeur par défaut ; la route utilise settings.max_upload_bytes
 # Au-delà de 2 x 30 Mpx, Pillow refuse l'image (bombe de décompression) au lieu de saturer la RAM.
@@ -23,14 +24,14 @@ def controler(contenu: bytes, taille_max: int = TAILLE_MAX) -> str:   # je véri
         try:                                        # j'essaie de le lire
             if not PdfReader(BytesIO(contenu)).pages:   # s'il n'a aucune page
                 raise ValueError("aucune page")         # je le considère illisible
-        except Exception:                           # si la lecture échoue
+        except Exception:  # noqa: BLE001 - toute erreur de pypdf signifie « illisible »
             raise FichierRefuse(422, "PDF illisible ou protégé.")
         return "pdf"                                # c'est un bon PDF
     try:                                            # sinon je teste si c'est une image
         with Image.open(BytesIO(contenu)) as image:     # j'ouvre l'image
             format_image = image.format             # je regarde son vrai format
             image.load()                            # je la charge en entier pour voir si elle est abîmée
-    except Exception:                               # si ça plante
+    except Exception:  # noqa: BLE001 - toute erreur de Pillow signifie « illisible »
         raise FichierRefuse(422, "Image illisible. Reprenez la photo.")
     if format_image not in ("JPEG", "PNG"):         # je n'accepte que JPG et PNG
         raise FichierRefuse(415, "Format accepté : PDF, JPG ou PNG.")

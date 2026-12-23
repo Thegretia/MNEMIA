@@ -6,16 +6,16 @@ import pytest
 from fastapi import HTTPException
 from PIL import Image
 from pypdf import PdfWriter
+from pytesseract.pytesseract import TesseractNotFoundError
 from sqlalchemy import select
 
+from backend.api.routers import recherche_page
 from backend.db.models.catalog import Memory
 from backend.domain.enums import AccessLevel
-from backend.api.routers import recherche_page
 from backend.services import lecture_page
-from backend.services.memory_access import check_access, visible_filter
 from backend.services.lecture_page import OCRIndisponible
+from backend.services.memory_access import check_access, visible_filter
 from backend.tests.search_factories import make_memory, make_user
-from pytesseract.pytesseract import TesseractNotFoundError
 
 TODAY = date(2026, 12, 20)
 

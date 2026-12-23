@@ -2,10 +2,10 @@ from io import BytesIO
 from pathlib import Path
 
 import pytest
+from botocore.exceptions import ClientError
 
 from backend.core.config import Settings
 from backend.storage import private
-from botocore.exceptions import ClientError
 
 
 class FakeS3:

@@ -15,7 +15,7 @@ def main() -> int:
             connection.execute(text("SELECT 1"))
         check_redis(settings)
         return 0 if celery_app.control.ping(timeout=3) else 1
-    except Exception:
+    except Exception:  # noqa: BLE001 - toute panne (base, Redis, worker) = conteneur non sain
         return 1
     finally:
         engine.dispose()

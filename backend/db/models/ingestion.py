@@ -1,28 +1,33 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
 from sqlalchemy import (
+    JSON,
     BigInteger,
     CheckConstraint,
     DateTime,
     ForeignKey,
     Index,
     Integer,
-    JSON,
     String,
     Text,
-    Uuid,
     UniqueConstraint,
-    func,
+    Uuid,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 from backend.db.models._types import enum_type
-from backend.domain.enums import BatchStatus, DocumentKind, DocumentStatus, JobStatus, JobType
+from backend.domain.enums import (
+    BatchStatus,
+    DocumentKind,
+    DocumentStatus,
+    JobStatus,
+    JobType,
+)
 
 if TYPE_CHECKING:
     from backend.db.models.catalog import IndexedPassage, Memory

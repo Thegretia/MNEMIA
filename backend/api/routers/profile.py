@@ -23,7 +23,6 @@ from backend.services import accounts
 from backend.services.email import Mailer, get_mailer, send_safely
 from backend.services.roles import effective_role_codes
 
-
 router = APIRouter(prefix="/profile", tags=["Profil"])
 
 DbSession = Annotated[Session, Depends(get_db)]

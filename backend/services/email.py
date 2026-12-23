@@ -22,7 +22,6 @@ from fastapi import Depends
 
 from backend.core.config import Settings, get_settings
 
-
 logger = logging.getLogger("mnemia.email")
 
 
@@ -139,7 +138,7 @@ def send_safely(mailer: Mailer, message: OutgoingEmail) -> None:
     """À utiliser en tâche de fond : un échec du fournisseur est journalisé, jamais propagé."""
     try:
         mailer.send(message)
-    except Exception:  # noqa: BLE001 - le service de messagerie est externe
+    except Exception:
         logger.exception("Échec d’envoi de l’e-mail « %s » à %s", message.subject, message.to)
 
 

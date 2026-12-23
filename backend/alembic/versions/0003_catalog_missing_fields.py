@@ -5,13 +5,12 @@ Revises: 0002_memory_search
 Create Date: 2026-12-17
 """
 
-from collections.abc import Sequence
 import re
 import unicodedata
+from collections.abc import Sequence
 
-from alembic import op
 import sqlalchemy as sa
-
+from alembic import op
 
 revision: str = "0003_catalog_missing_fields"
 down_revision: str | Sequence[str] | None = "0002_memory_search"

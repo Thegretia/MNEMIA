@@ -20,9 +20,8 @@ from backend.db.models.identity import User, UserRole
 from backend.db.session import get_db
 from backend.domain.enums import AccountStatus
 from backend.schemas.auth import CsrfTokenRead, LoginRequest, UserRead
-from backend.services.roles import effective_role_codes
 from backend.services.rate_limit import enforce_rate_limit
-
+from backend.services.roles import effective_role_codes
 
 router = APIRouter(prefix="/auth", tags=["Authentification"])
 MAX_LOGIN_ATTEMPTS = 5

@@ -6,7 +6,12 @@ from uuid import UUID
 from fastapi import APIRouter, Query, status
 
 from backend.api.dependencies import CurrentUser
-from backend.api.routers.administration.common import AUTH_ERRORS, AdminUser, DbSession, call_service
+from backend.api.routers.administration.common import (
+    AUTH_ERRORS,
+    AdminUser,
+    DbSession,
+    call_service,
+)
 from backend.db.models.catalog import Program
 from backend.db.models.reference import AcademicYear
 from backend.schemas.admin.references import (
@@ -23,7 +28,6 @@ from backend.schemas.admin.references import (
 )
 from backend.services.admin import references
 from backend.services.roles import effective_role_codes
-
 
 router = APIRouter(prefix="/references", tags=["Listes de référence"])
 IncludeInactive = Annotated[

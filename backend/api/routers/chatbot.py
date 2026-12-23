@@ -25,6 +25,7 @@ from backend.schemas.chatbot import (
     RatingRead,
     RatingUpdate,
 )
+from backend.services.chatbot import rag
 from backend.services.chatbot.errors import (
     ChatConfigurationError,
     ChatProviderError,
@@ -32,7 +33,6 @@ from backend.services.chatbot.errors import (
     PdfLibraryUnavailable,
     PdfTextExtractionError,
 )
-from backend.services.chatbot import rag
 
 router = APIRouter(tags=["Assistant de mémoire (RAG)"])
 StaffUser = Annotated[

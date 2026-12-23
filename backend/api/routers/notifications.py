@@ -18,7 +18,6 @@ from backend.schemas.notifications import (
     notification_read,
 )
 
-
 router = APIRouter(prefix="/notifications", tags=["Notifications"])
 DbSession = Annotated[Session, Depends(get_db)]
 

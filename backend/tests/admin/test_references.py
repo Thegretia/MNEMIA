@@ -5,7 +5,12 @@ from sqlalchemy import select
 from backend.db.models.catalog import Memory, MemoryParticipant, Person, Program
 from backend.db.models.reference import Teacher
 from backend.domain.enums import ParticipantType
-from backend.tests.admin.helpers import create_user, login, login_super_admin, seed_super_admin
+from backend.tests.admin.helpers import (
+    create_user,
+    login,
+    login_super_admin,
+    seed_super_admin,
+)
 
 BASE = "/api/v1/references"
 

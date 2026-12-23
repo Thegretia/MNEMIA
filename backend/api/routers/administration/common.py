@@ -11,7 +11,6 @@ from backend.db.models.identity import User
 from backend.db.session import get_db
 from backend.services.admin.common import AdminError
 
-
 T = TypeVar("T")
 
 AdminUser = Annotated[User, Depends(require_roles("administrator", "super_admin"))]

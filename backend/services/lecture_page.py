@@ -1,11 +1,11 @@
-import logging                  # pour signaler une image ignorée
-import os                       # pour vérifier si un fichier existe
-import re                       # pour chercher l'année
-from io import BytesIO          # pour lire le fichier en mémoire
+import logging  # pour signaler une image ignorée
+import os  # pour vérifier si un fichier existe
+import re  # pour chercher l'année
+from io import BytesIO  # pour lire le fichier en mémoire
 
-import pytesseract                      # pour lire le texte d'une image
-from PIL import Image, ImageOps         # pour préparer l'image
-from pypdf import PdfReader             # pour lire les PDF
+import pytesseract  # pour lire le texte d'une image
+from PIL import Image, ImageOps  # pour préparer l'image
+from pypdf import PdfReader  # pour lire les PDF
 from pytesseract.pytesseract import TesseractError, TesseractNotFoundError
 
 logger = logging.getLogger(__name__)

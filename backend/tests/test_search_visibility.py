@@ -1,6 +1,6 @@
 """Matrice des droits : fiches × utilisateurs. Écrite avant le score (plan P4)."""
 
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from sqlalchemy import select
@@ -14,33 +14,31 @@ from backend.services.search.visibility import (
 )
 from backend.tests.search_factories import make_memory, make_user
 
-from datetime import UTC, datetime
-
 TODAY = date(2026, 12, 16)
 WORD = "zircon"
 
 MEMORY_KINDS = {
-    "published_normal": dict(),
-    "confidential": dict(access=AccessLevel.CONFIDENTIAL),
-    "embargo_future": dict(access=AccessLevel.EMBARGOED, embargo_until=TODAY + timedelta(days=30)),
-    "embargo_today": dict(access=AccessLevel.EMBARGOED, embargo_until=TODAY),
-    "embargo_past": dict(access=AccessLevel.EMBARGOED, embargo_until=TODAY - timedelta(days=30)),
-    "needs_review": dict(status=PublicationStatus.NEEDS_REVIEW),
-    "unpublished": dict(status=PublicationStatus.UNPUBLISHED),
-    "archived": dict(status=PublicationStatus.ARCHIVED),
+    "published_normal": {},
+    "confidential": {"access": AccessLevel.CONFIDENTIAL},
+    "embargo_future": {"access": AccessLevel.EMBARGOED, "embargo_until": TODAY + timedelta(days=30)},
+    "embargo_today": {"access": AccessLevel.EMBARGOED, "embargo_until": TODAY},
+    "embargo_past": {"access": AccessLevel.EMBARGOED, "embargo_until": TODAY - timedelta(days=30)},
+    "needs_review": {"status": PublicationStatus.NEEDS_REVIEW},
+    "unpublished": {"status": PublicationStatus.UNPUBLISHED},
+    "archived": {"status": PublicationStatus.ARCHIVED},
 }
 NON_STAFF_SEES = {"published_normal", "embargo_past"}
 STAFF_SEES = set(MEMORY_KINDS)
 
 USER_KINDS = {
-    "student": dict(role_codes=("student",)),
-    "teacher": dict(role_codes=("teacher",)),
-    "teacher_supervisor": dict(role_codes=("teacher",)),  # encadrant d'une fiche confidentielle
-    "no_role": dict(role_codes=()),
-    "admin_staff": dict(role_codes=("admin_staff",)),
-    "administrator": dict(role_codes=("administrator",)),
-    "super_admin": dict(role_codes=("super_admin",)),
-    "inactive_staff": dict(role_codes=(), inactive_roles=("admin_staff",)),
+    "student": {"role_codes": ("student",)},
+    "teacher": {"role_codes": ("teacher",)},
+    "teacher_supervisor": {"role_codes": ("teacher",)},  # encadrant d'une fiche confidentielle
+    "no_role": {"role_codes": ()},
+    "admin_staff": {"role_codes": ("admin_staff",)},
+    "administrator": {"role_codes": ("administrator",)},
+    "super_admin": {"role_codes": ("super_admin",)},
+    "inactive_staff": {"role_codes": (), "inactive_roles": ("admin_staff",)},
 }
 STAFF_USERS = {"admin_staff", "administrator", "super_admin"}
 

@@ -20,7 +20,6 @@ from backend.services import accounts
 from backend.services.email import Mailer, get_mailer, send_safely
 from backend.services.rate_limit import enforce_rate_limit
 
-
 router = APIRouter(prefix="/auth", tags=["Inscription et mot de passe oublié"])
 
 DbSession = Annotated[Session, Depends(get_db)]

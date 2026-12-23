@@ -4,7 +4,18 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 from uuid import UUID
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, String, Text, Uuid, func, text
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    Uuid,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
@@ -12,7 +23,9 @@ from backend.db.models._types import enum_type
 from backend.domain.enums import AccountStatus
 
 if TYPE_CHECKING:
+    from backend.db.models.assistant import ChatSession
     from backend.db.models.audit import AuditLog, Notification
+    from backend.db.models.ingestion import DocumentSource, ImportBatch, ProcessingJob
 
 
 class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):

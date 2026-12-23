@@ -7,8 +7,12 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
-from backend.schemas.admin.text_fields import CodeText, NameText, OptionalText, RequiredText
-
+from backend.schemas.admin.text_fields import (
+    CodeText,
+    NameText,
+    OptionalText,
+    RequiredText,
+)
 
 # --- Filières ------------------------------------------------------------------------------------
 

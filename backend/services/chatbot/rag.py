@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
+import re
+import unicodedata
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
 from typing import Any
-import re
-import unicodedata
 from uuid import UUID, uuid4
 
 from sqlalchemy import case, delete, func, select

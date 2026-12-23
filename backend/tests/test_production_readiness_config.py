@@ -1,5 +1,5 @@
-from pydantic import SecretStr, ValidationError
 import pytest
+from pydantic import SecretStr, ValidationError
 
 from backend.core.config import Settings
 

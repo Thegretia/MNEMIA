@@ -197,7 +197,7 @@ def export_memories_csv(
     today: Annotated[date, Depends(get_today)],
     request: SearchQuery,
 ):
-    spool = SpooledTemporaryFile(max_size=1024 * 1024, mode="w+", encoding="utf-8", newline="")
+    spool = SpooledTemporaryFile(max_size=1024 * 1024, mode="w+", encoding="utf-8", newline="")  # noqa: SIM115 - fermé après l'envoi de la réponse
     spool.write("\ufeff")
     writer = csv.writer(spool, delimiter=";", lineterminator="\r\n")
     writer.writerow(

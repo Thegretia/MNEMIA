@@ -7,9 +7,8 @@ Create Date: 2026-12-16
 
 from collections.abc import Sequence
 
-from alembic import op
 import sqlalchemy as sa
-
+from alembic import op
 
 revision: str = "0002_reference_lists"
 down_revision: str | Sequence[str] | None = "0001_initial"

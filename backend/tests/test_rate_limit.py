@@ -1,13 +1,13 @@
 import asyncio
 from types import SimpleNamespace
 
+import pytest
 from fastapi import HTTPException
 from pydantic import SecretStr
-import pytest
 from starlette.requests import Request
 
-from backend.core.config import Settings
 from backend.api.middleware.import_rate_limit import ImportIpRateLimitMiddleware
+from backend.core.config import Settings
 from backend.services import rate_limit
 
 

@@ -5,7 +5,6 @@ from datetime import UTC, datetime, timedelta
 from urllib.parse import parse_qs, urlparse
 
 import pytest
-from backend.services import accounts
 from sqlalchemy import select
 
 from backend.core.security import (
@@ -17,8 +16,8 @@ from backend.db.models.identity import User
 from backend.db.seed import seed_initial_data
 from backend.domain.enums import AccountStatus
 from backend.domain.password_policy import password_problems
+from backend.services import accounts
 from backend.tests.conftest import SyncASGIClient
-
 
 PASSWORD = "MotDePasse2026"
 NEW_PASSWORD = "NouveauSecret2027"

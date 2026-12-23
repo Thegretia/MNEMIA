@@ -9,7 +9,6 @@ from pydantic import AliasChoices, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -23,7 +22,7 @@ def _is_non_public_ip(hostname: str) -> bool:
 def _is_public_https_origin(origin: str) -> bool:
     try:
         parsed = urlsplit(origin)
-        parsed.port
+        _ = parsed.port  # lever ValueError si le port est invalide
     except ValueError:
         return False
     hostname = (parsed.hostname or "").casefold().rstrip(".")
@@ -227,7 +226,7 @@ class Settings(BaseSettings):
                 raise ValueError("En production, AUTH_COOKIE_SECURE doit être true (HTTPS requis).")
             frontend = urlsplit(self.frontend_base_url)
             try:
-                frontend.port
+                _ = frontend.port  # lever ValueError si le port est invalide
             except ValueError as exc:
                 raise ValueError("FRONTEND_BASE_URL contient un port invalide.") from exc
             hostname = (frontend.hostname or "").casefold().rstrip(".")

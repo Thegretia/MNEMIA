@@ -9,7 +9,6 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr, field_va
 from backend.domain.password_policy import PASSWORD_MAX_LENGTH
 from backend.schemas.admin.text_fields import NameText, OptionalText
 
-
 StaffRoleCode = Literal["admin_staff", "administrator", "super_admin", "teacher"]
 MANAGEMENT_ROLE_CODES = frozenset({"admin_staff", "administrator", "super_admin"})
 RoleCode = Literal["student", "teacher", "admin_staff", "administrator", "super_admin"]

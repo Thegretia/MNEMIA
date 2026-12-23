@@ -10,7 +10,6 @@ from backend.api.routers.administration.common import AUTH_ERRORS, AdminUser, Db
 from backend.schemas.admin.journal import AuditLogPage
 from backend.services.admin import audit_journal
 
-
 router = APIRouter(prefix="/admin", tags=["Administration"])
 
 

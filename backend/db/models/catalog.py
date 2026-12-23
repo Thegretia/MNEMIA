@@ -6,26 +6,30 @@ from uuid import UUID
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
+    JSON,
     CheckConstraint,
     Date,
     ForeignKey,
     Index,
     Integer,
-    JSON,
     String,
     Text,
-    Uuid,
     UniqueConstraint,
+    Uuid,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 from backend.db.models._types import enum_type
-from backend.domain.enums import AccessLevel, ParticipantType, PublicationStatus, ReviewStatus
+from backend.domain.enums import (
+    AccessLevel,
+    ParticipantType,
+    PublicationStatus,
+    ReviewStatus,
+)
 
 if TYPE_CHECKING:
     from backend.db.models.assistant import ChatSession
-    from backend.db.models.identity import User
     from backend.db.models.ingestion import DocumentSource
 
 

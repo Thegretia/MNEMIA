@@ -9,7 +9,6 @@ from backend.db.models.identity import Role, User
 from backend.db.session import get_db
 from backend.schemas.auth import RoleRead
 
-
 router = APIRouter(prefix="/admin", tags=["Administration"])
 AdminUser = Annotated[User, Depends(require_roles("administrator", "super_admin"))]
 
@@ -24,7 +23,7 @@ def list_roles(
 
 # Routes d’administration (comptes, rôles, listes de référence, statistiques, journal),
 # rangées dans le paquet ``administration`` et exposées par ce routeur, déjà enregistré.
-from backend.api.routers.administration import router as administration_router  # noqa: E402
+from backend.api.routers.administration import router as administration_router
 
 _roles_router = router
 router = APIRouter()

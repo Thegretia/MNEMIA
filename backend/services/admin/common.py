@@ -12,7 +12,6 @@ from sqlalchemy.orm import Session
 from backend.db.models.identity import User
 from backend.services.audit import record_audit
 
-
 ModelT = TypeVar("ModelT")
 
 

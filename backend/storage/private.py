@@ -2,20 +2,18 @@
 
 from __future__ import annotations
 
-from functools import lru_cache
 from collections.abc import Iterator
+from functools import lru_cache
 from pathlib import Path, PurePosixPath
 from uuid import uuid4
 
 from backend.core.config import Settings, get_settings
-from backend.storage.filesystem import (
-    _safe_path,
-    delete_private_file as delete_local_file,
-    read_private_file as read_local_file,
-    restore_private_file as restore_local_file,
-    save_private_file as save_local_file,
-    stage_private_file as stage_local_file,
-)
+from backend.storage.filesystem import _safe_path
+from backend.storage.filesystem import delete_private_file as delete_local_file
+from backend.storage.filesystem import read_private_file as read_local_file
+from backend.storage.filesystem import restore_private_file as restore_local_file
+from backend.storage.filesystem import save_private_file as save_local_file
+from backend.storage.filesystem import stage_private_file as stage_local_file
 
 
 class StorageError(OSError):

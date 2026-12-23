@@ -13,7 +13,6 @@ from backend.db.models.identity import Role, User, UserRole
 from backend.db.session import get_session_factory
 from backend.domain.enums import AccountStatus
 
-
 ROLE_DEFINITIONS = (
     ("student", "Étudiant", "Compte étudiant.", None),
     ("teacher", "Enseignant", "Compte enseignant et suivi des encadrements.", None),

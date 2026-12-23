@@ -1,7 +1,7 @@
 """Local multilingual embeddings with a persistent ONNX model cache."""
 
-from functools import lru_cache
 import math
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 

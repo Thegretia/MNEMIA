@@ -10,8 +10,8 @@ Lancement : ``python -m backend.services.imports.maintenance`` (au démarrage du
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
 import logging
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session

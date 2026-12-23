@@ -1,15 +1,24 @@
-from typing import Annotated        # pour déclarer les dépendances
+from typing import Annotated  # pour déclarer les dépendances
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile   # outils FastAPI
-from sqlalchemy.orm import Session                  # la connexion à la base
+from fastapi import (  # outils FastAPI
+    APIRouter,
+    Depends,
+    File,
+    HTTPException,
+    UploadFile,
+)
+from sqlalchemy.orm import Session  # la connexion à la base
 
-from backend.api.dependencies import CurrentUser    # la connexion du socle
-from backend.api.rate_limits import per_user_rate_limit     # limite de débit par compte
-from backend.core.config import get_settings     # réglages (limite d'upload)
-from backend.db.session import get_db               # la base
+from backend.api.dependencies import CurrentUser  # la connexion du socle
+from backend.api.rate_limits import per_user_rate_limit  # limite de débit par compte
+from backend.core.config import get_settings  # réglages (limite d'upload)
+from backend.db.session import get_db  # la base
 from backend.services.fichier_page import FichierRefuse, controler  # vérification
-from backend.services.lecture_page import OCRIndisponible, lire_page  # lecture de la page
-from backend.services.recherche_page import chercher        # recherche
+from backend.services.lecture_page import (  # lecture de la page
+    OCRIndisponible,
+    lire_page,
+)
+from backend.services.recherche_page import chercher  # recherche
 
 router = APIRouter(prefix="/recherche", tags=["Recherche par page"])    # groupe dans Swagger
 
@@ -35,7 +44,7 @@ router = APIRouter(prefix="/recherche", tags=["Recherche par page"])    # groupe
 def recherche_par_page(
     user: CurrentUser,                              # il faut être connecté
     session: Annotated[Session, Depends(get_db)],   # la base
-    fichier: UploadFile = File(...),                # le fichier envoyé
+    fichier: Annotated[UploadFile, File(description="Photo ou PDF de la page")],   # le fichier envoyé
 ):
     taille_max = get_settings().max_upload_bytes    # limite configurée (50 Mo par défaut)
     contenu = fichier.file.read(taille_max + 1)     # lecture limitée

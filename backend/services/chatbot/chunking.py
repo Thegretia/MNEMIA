@@ -1,8 +1,8 @@
 """Page-preserving chunks with optional model-tokenizer-aware length limits."""
 
+import hashlib
 from collections.abc import Callable
 from dataclasses import dataclass
-import hashlib
 
 
 @dataclass(frozen=True)
@@ -15,7 +15,7 @@ class TextChunk:
 
 def _make_chunk(page_number: int, number: int, words: list[str]) -> TextChunk:
     content = " ".join(words).strip()
-    digest = hashlib.sha256(f"{page_number}:{number}:{content}".encode("utf-8")).hexdigest()
+    digest = hashlib.sha256(f"{page_number}:{number}:{content}".encode()).hexdigest()
     return TextChunk(page_number, number, content, digest)
 
 

@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import os
 from collections import Counter
 from dataclasses import dataclass
-import os
 from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
@@ -31,13 +31,13 @@ from backend.domain.enums import (
     JobStatus,
     JobType,
 )
+from backend.services.notifications import add_notification
 from backend.storage.private import (
     delete_private_file,
     private_file_path,
     read_private_file,
     save_private_file_from_path,
 )
-from backend.services.notifications import add_notification
 
 PDF_SIGNATURE = b"%PDF-"
 PDF_MEDIA_TYPES = {"", "application/pdf", "application/octet-stream"}
@@ -222,7 +222,7 @@ def discard_staged_uploads(settings: Settings, files: list[StagedPdf]) -> None:
 
 
 def _request_key(user: User, key: str) -> str:
-    return sha256(f"{user.id}:{key}".encode("utf-8")).hexdigest()
+    return sha256(f"{user.id}:{key}".encode()).hexdigest()
 
 
 def _manifest(files: list[StagedPdf]) -> list[tuple[str, str, str, int]]:
@@ -570,10 +570,7 @@ def validate_pdf_content(content: bytes, max_pages: int = 2000) -> int:
 
 def validate_pdf_path(path: Path, max_pages: int = 2000) -> int:
     """Compatibility wrapper for local filesystem callers and existing tests."""
-    try:
-        return validate_pdf_content(path.read_bytes(), max_pages)
-    except OSError:
-        raise
+    return validate_pdf_content(path.read_bytes(), max_pages)
 
 
 def _start_job(job_id: UUID) -> str | None:

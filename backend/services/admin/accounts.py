@@ -19,9 +19,9 @@ from backend.db.models.ingestion import DocumentSource, ImportBatch, ProcessingJ
 from backend.domain.enums import AccountStatus
 from backend.domain.password_policy import ensure_strong_password
 from backend.schemas.admin.accounts import StaffAccountCreate
+from backend.services.accounts import normalize_matricule
 from backend.services.admin.account_queries import get_user_or_404
 from backend.services.admin.common import AdminError, audit_and_commit
-from backend.services.accounts import normalize_matricule
 from backend.services.admin.guards import (
     ensure_can_grant,
     ensure_can_manage_target,
@@ -29,7 +29,6 @@ from backend.services.admin.guards import (
     get_role,
 )
 from backend.services.notifications import add_notification
-
 
 # --- Outils communs aux actions sur un compte ------------------------------------------------
 

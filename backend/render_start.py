@@ -66,7 +66,7 @@ def main() -> int:
                 if celery_app.control.ping(timeout=1):
                     ready = True
                     break
-            except Exception:
+            except Exception:  # noqa: BLE001, S110 - le worker démarre encore : on réessaie
                 pass
             time.sleep(1)
         if not ready:

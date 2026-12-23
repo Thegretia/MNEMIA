@@ -31,7 +31,6 @@ from backend.services.email import (
     send_safely,
 )
 
-
 router = APIRouter(prefix="/admin", tags=["Administration"])
 
 NOT_FOUND = {404: {"description": "Compte introuvable."}}

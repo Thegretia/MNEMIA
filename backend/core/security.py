@@ -7,7 +7,6 @@ from pwdlib import PasswordHash
 
 from backend.core.config import Settings
 
-
 password_hash = PasswordHash.recommended()
 
 

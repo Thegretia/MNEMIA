@@ -5,7 +5,6 @@ from backend.core.security import verify_password
 from backend.db.models.identity import Role, User, UserRole
 from backend.db.seed import seed_initial_data
 
-
 ADMIN_EMAIL = "admin@mnemia.org"
 ADMIN_PASSWORD = "MNEMIA-test-super-admin-2026!"
 

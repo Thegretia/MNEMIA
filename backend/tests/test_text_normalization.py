@@ -1,11 +1,11 @@
 import pytest
 
 from backend.domain.search_vocabulary import (
+    AUTHOR_TRIGGERS,
     NOISE_WORDS,
     STOP_WORDS,
     STRONG_WORDS,
     SUPERVISOR_TRIGGERS,
-    AUTHOR_TRIGGERS,
     TITLE_WORDS,
     WEAK_WORDS,
 )

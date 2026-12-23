@@ -4,8 +4,8 @@ from backend.core.config import Settings
 from backend.services.chatbot.fastembed import FastEmbedClient
 from backend.services.chatbot.groq import GroqChatClient
 from backend.services.chatbot.mistral import MistralClient
-from backend.services.chatbot.openrouter import OpenRouterChatClient
 from backend.services.chatbot.ollama import OllamaClient
+from backend.services.chatbot.openrouter import OpenRouterChatClient
 
 
 def get_chat_provider(

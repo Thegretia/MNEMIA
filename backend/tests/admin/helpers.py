@@ -9,7 +9,6 @@ from backend.db.models.identity import Role, User, UserRole
 from backend.db.seed import seed_initial_data
 from backend.domain.enums import AccountStatus
 
-
 SUPER_ADMIN_EMAIL = "root@mnemia.org"
 SUPER_ADMIN_PASSWORD = "MNEMIA-test-super-admin-2026!"
 USER_PASSWORD = "MotDePasse2026"

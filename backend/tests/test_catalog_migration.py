@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from uuid import uuid4
 
-from alembic import command
 import pytest
+from alembic import command
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import IntegrityError
 

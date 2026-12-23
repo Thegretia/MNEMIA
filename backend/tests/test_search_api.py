@@ -8,7 +8,12 @@ from sqlalchemy import select, update
 from backend.db.models.audit import AuditLog
 from backend.db.models.catalog import Memory
 from backend.domain.enums import AccessLevel, PublicationStatus, ReviewStatus
-from backend.tests.search_factories import TEST_PASSWORD, make_memory, make_program, make_user
+from backend.tests.search_factories import (
+    TEST_PASSWORD,
+    make_memory,
+    make_program,
+    make_user,
+)
 
 SEARCH = "/api/v1/memoires"
 ITEM_KEYS = {

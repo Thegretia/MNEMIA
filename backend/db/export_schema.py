@@ -4,8 +4,8 @@ from pathlib import Path
 
 from sqlalchemy import create_mock_engine
 
-from backend.db.base import Base
 import backend.db.models  # noqa: F401 - register all models
+from backend.db.base import Base
 
 
 def export_schema(destination: Path | None = None) -> Path:

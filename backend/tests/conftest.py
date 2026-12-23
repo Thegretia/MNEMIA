@@ -7,10 +7,10 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
+import backend.db.models  # noqa: F401 - register every model
 from backend.api.main import create_app
 from backend.core.config import Settings, get_settings
 from backend.db.base import Base
-import backend.db.models  # noqa: F401 - register every model
 from backend.db.session import get_db
 from backend.services.email import OutgoingEmail, get_mailer
 
@@ -120,12 +120,12 @@ def client(app) -> Generator[SyncASGIClient, None, None]:
 # Fixtures PostgreSQL (sous-axe 2.4). Sans TEST_DATABASE_URL, les tests concernés sont
 # ignorés : une phase de recherche n'est alors PAS validée.
 # --------------------------------------------------------------------------------------
-import os  # noqa: E402
+import os
 
-from alembic import command  # noqa: E402
-from alembic.config import Config  # noqa: E402
-from sqlalchemy import text  # noqa: E402
-from sqlalchemy.engine import make_url  # noqa: E402
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import text
+from sqlalchemy.engine import make_url
 
 
 def alembic_config() -> Config:

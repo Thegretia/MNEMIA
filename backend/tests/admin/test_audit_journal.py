@@ -1,7 +1,12 @@
 from datetime import UTC, datetime, timedelta
 
 from backend.services.audit import record_audit
-from backend.tests.admin.helpers import create_user, login, login_super_admin, seed_super_admin
+from backend.tests.admin.helpers import (
+    create_user,
+    login,
+    login_super_admin,
+    seed_super_admin,
+)
 
 
 def test_journal_lists_sensitive_actions_with_actor(client, session):

@@ -10,7 +10,6 @@ from backend.tests.admin.helpers import (
     seed_super_admin,
 )
 
-
 STAFF_PAYLOAD = {
     "full_name": "  Mireille   Ekambi ",
     "email": "Secretariat@Example.org",

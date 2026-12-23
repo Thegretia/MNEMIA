@@ -8,7 +8,6 @@ from fastapi import APIRouter
 
 from backend.api.routers.administration import accounts, journal, references, stats
 
-
 router = APIRouter()
 router.include_router(accounts.router)
 router.include_router(journal.router)

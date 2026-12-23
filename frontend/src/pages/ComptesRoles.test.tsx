@@ -127,4 +127,46 @@ describe("Comptes et rôles : actions sur un compte", () => {
     await userEvent.click(within(dialogue).getByRole("button", { name: "Désactiver" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Dernier administrateur actif.");
   });
+  it("change le rôle après confirmation : attribue le nouveau, retire l'ancien", async () => {
+    document.cookie = "mnemia_csrf=test; path=/";
+    const { calls } = fakeServer({
+      [ME]: ok(session(adminUser)),
+      [STATS]: ok(stats),
+      [liste()]: ok(page([compte("u-2", "Enseignant Test", ["teacher"])])),
+      "POST /api/v1/admin/users/u-2/roles": ok({}),
+      "DELETE /api/v1/admin/users/u-2/roles/teacher": ok({}),
+    });
+    renderApp("/comptes");
+    await userEvent.selectOptions(await screen.findByLabelText("Rôle de Enseignant Test"), "Personnel");
+    expect(calls.some((c) => c.method !== "GET")).toBe(false);
+    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Changer le rôle" }));
+    expect(await screen.findByText("Rôle de Enseignant Test : Personnel.")).toBeInTheDocument();
+    const ecritures = calls.filter((c) => c.method !== "GET");
+    expect(ecritures.map((c) => `${c.method} ${c.path}`)).toEqual(["POST /api/v1/admin/users/u-2/roles", "DELETE /api/v1/admin/users/u-2/roles/teacher"]);
+    expect(ecritures[0].body).toEqual({ role_code: "admin_staff" });
+  });
+
+  it("crée un compte du personnel et refuse d'abord un mot de passe trop faible", async () => {
+    document.cookie = "mnemia_csrf=test; path=/";
+    const { calls } = fakeServer({
+      [ME]: ok(session(adminUser)),
+      [STATS]: ok(stats),
+      [liste()]: ok(page([])),
+      "POST /api/v1/admin/users/staff": () => ({ status: 201, body: {} }),
+    });
+    renderApp("/comptes");
+    await userEvent.click(await screen.findByRole("button", { name: /Créer un compte/ }));
+    const dialogue = await screen.findByRole("dialog");
+    await userEvent.type(within(dialogue).getByLabelText("Nom complet"), "Agent Test");
+    await userEvent.type(within(dialogue).getByLabelText("Adresse électronique"), "agent@example.test");
+    await userEvent.type(within(dialogue).getByLabelText("Mot de passe initial"), "court");
+    await userEvent.click(within(dialogue).getByRole("button", { name: "Créer le compte" }));
+    expect(await within(dialogue).findByRole("alert")).toBeInTheDocument();
+    expect(calls.some((c) => c.method === "POST")).toBe(false);
+    await userEvent.clear(within(dialogue).getByLabelText("Mot de passe initial"));
+    await userEvent.type(within(dialogue).getByLabelText("Mot de passe initial"), "Secretariat2026");
+    await userEvent.click(within(dialogue).getByRole("button", { name: "Créer le compte" }));
+    expect(await screen.findByText("Compte créé : Agent Test.")).toBeInTheDocument();
+    expect(calls.find((c) => c.method === "POST")?.body).toEqual({ full_name: "Agent Test", email: "agent@example.test", password: "Secretariat2026", grade: null, roles: ["admin_staff"] });
+  });
 });

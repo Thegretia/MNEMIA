@@ -251,7 +251,35 @@ def iter_private_file_range(
         body.close()
 
 
+def _vers_storage_error(fonction, message: str):
+    """Les erreurs botocore ne sont pas des OSError : on les convertit pour les nettoyages appelants."""
+    try:
+        return fonction()
+    except OSError:
+        raise
+    except Exception as error:
+        raise StorageError(message) from error
+
+
 def stage_private_file(
+    root: Path, storage_key: str, settings: Settings | None = None
+) -> str | None:
+    return _vers_storage_error(
+        lambda: _stage_private_file(root, storage_key, settings),
+        "Mise de côté du fichier privé impossible sur S3.",
+    )
+
+
+def restore_private_file(
+    root: Path, staged_key: str, storage_key: str, settings: Settings | None = None
+) -> None:
+    _vers_storage_error(
+        lambda: _restore_private_file(root, staged_key, storage_key, settings),
+        "Restauration du fichier privé impossible sur S3.",
+    )
+
+
+def _stage_private_file(
     root: Path, storage_key: str, settings: Settings | None = None
 ) -> str | None:
     settings = settings or get_settings()
@@ -283,7 +311,7 @@ def stage_private_file(
     return staged_key
 
 
-def restore_private_file(
+def _restore_private_file(
     root: Path, staged_key: str, storage_key: str, settings: Settings | None = None
 ) -> None:
     settings = settings or get_settings()

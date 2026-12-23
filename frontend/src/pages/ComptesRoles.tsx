@@ -1,11 +1,15 @@
 import { Search, ShieldCheck, UserRoundPlus, UsersRound } from "lucide-react";
 import { useEffect, useState } from "react";
-import { comptesApi, type Account, type ActionCompte } from "../api/comptesAdmin";
+import { comptesApi, type Account, type ActionCompte, type NouveauPersonnel, type Role } from "../api/comptesAdmin";
 import { ApiError } from "../api/client";
 import { statsApi, type Statistiques } from "../api/stats";
 import { AppShell } from "../components/AppShell";
 import { Dialogue } from "../components/fiche/Dialogue";
+import { passwordProblem } from "../utils/passwordRules";
 import styles from "./ComptesRoles.module.css";
+
+const ROLES: Role[] = ["Étudiant", "Enseignant", "Personnel", "Administrateur"];
+const VIDE: NouveauPersonnel = { full_name: "", email: "", password: "", grade: "", role: "Personnel" };
 
 const DROITS: { droit: string; etudiant: boolean; enseignant: boolean; personnel: boolean; admin: boolean }[] = [
   { droit: "Consulter les mémoires publiés", etudiant: true, enseignant: true, personnel: true, admin: true },
@@ -33,6 +37,9 @@ export default function ComptesRoles() {
   const [occupe, setOccupe] = useState(false);
   const [retour, setRetour] = useState<{ ok: boolean; texte: string } | null>(null);
   const [aConfirmer, setAConfirmer] = useState<{ compte: Account; action: ActionCompte } | null>(null);
+  const [aChanger, setAChanger] = useState<{ compte: Account; role: Role } | null>(null);
+  const [creation, setCreation] = useState<NouveauPersonnel | null>(null);
+  const [erreurCreation, setErreurCreation] = useState<string | null>(null);
   const cle = `${critere}|${role}|${status}|${version}`;
   const charge = !etat || etat.cle !== cle;
   const accounts = etat?.items ?? [];
@@ -75,6 +82,41 @@ export default function ComptesRoles() {
     }
   }
 
+  // Création et changement de rôle : même cycle que les autres actions (occupé, message, rechargement).
+  async function executer(travail: () => Promise<unknown>, succes: string, enErreur?: (m: string) => void) {
+    if (occupe) return false;
+    setOccupe(true);
+    setRetour(null);
+    try {
+      await travail();
+      setRetour({ ok: true, texte: succes });
+      setVersion((v) => v + 1);
+      statsApi.apercu().then(setStats).catch(() => { /* le résumé garde ses anciennes valeurs */ });
+      return true;
+    } catch (err) {
+      const message = err instanceof ApiError ? err.message : "L’action n’a pas pu être effectuée. Réessayez dans un instant.";
+      if (enErreur) enErreur(message); else setRetour({ ok: false, texte: message });
+      return false;
+    } finally {
+      setOccupe(false);
+    }
+  }
+
+  async function creer() {
+    if (!creation) return;
+    const probleme = !creation.full_name.trim() ? "Saisissez le nom complet." : !creation.email.includes("@") ? "Saisissez une adresse électronique valide." : passwordProblem(creation.password, creation.email);
+    if (probleme) { setErreurCreation(probleme); return; }
+    const donnees = { ...creation, full_name: creation.full_name.trim(), email: creation.email.trim(), grade: creation.grade.trim() };
+    if (await executer(() => comptesApi.creerPersonnel(donnees), `Compte créé : ${donnees.full_name}.`, setErreurCreation)) setCreation(null);
+  }
+
+  async function changerRole() {
+    if (!aChanger) return;
+    const { compte, role: nouveau } = aChanger;
+    await executer(() => comptesApi.changerRole(compte, nouveau), `Rôle de ${compte.name} : ${nouveau}.`);
+    setAChanger(null);
+  }
+
   // Refuser et désactiver coupent l'accès d'une personne : une confirmation avant d'agir.
   const demander = (compte: Account, action: ActionCompte) =>
     action === "reject" || action === "deactivate" ? setAConfirmer({ compte, action }) : void agir(compte, action);
@@ -86,13 +128,13 @@ export default function ComptesRoles() {
       <div className={styles.page}>
         <header className={styles.entete}>
           <div><p className={styles.surtitre}>Administration</p><h2>Comptes et rôles</h2><p>Consultez les comptes et les droits associés à chaque profil.</p></div>
-          <button className="btn btn--primary" type="button" disabled aria-describedby="actions-indispo"><UserRoundPlus size={17} aria-hidden="true" /> Créer un compte</button>
+          <button className="btn btn--primary" type="button" disabled={occupe} onClick={() => { setErreurCreation(null); setCreation(VIDE); }}><UserRoundPlus size={17} aria-hidden="true" /> Créer un compte</button>
         </header>
 
         {etat?.erreur && (
           <div className={styles.indisponible} role="alert"><UsersRound size={22} aria-hidden="true" /><div><strong>Comptes indisponibles</strong><p>{etat.erreur}</p></div></div>
         )}
-        <p id="actions-indispo" className={styles.aide}>Vous pouvez valider, refuser, désactiver et réactiver un compte. La création de comptes et les changements de rôle seront proposés dans une prochaine version.</p>
+        <p className={styles.aide}>Créez un compte du personnel, changez le rôle d’un compte, validez, refusez, désactivez ou réactivez-le.</p>
         {retour && <p className={retour.ok ? styles.aide : styles.indisponible} role={retour.ok ? "status" : "alert"}>{retour.texte}</p>}
 
         <section className={styles.resume} aria-label="Résumé des comptes">
@@ -112,7 +154,7 @@ export default function ComptesRoles() {
           </div>
           {charge ? <p className={styles.vide} role="status">Chargement des comptes…</p> : accounts.length ? (
             <div className={styles.tableWrap}><table><thead><tr><th>Nom</th><th>Rôle</th><th>Statut</th><th>Inscription</th><th>Actions</th></tr></thead><tbody>
-              {accounts.map((x) => <tr key={x.id}><td><strong>{x.name}</strong><span>{x.email}</span></td><td><span className={styles.role}>{x.role}</span></td><td><span className={`${styles.statut} ${x.status === "Actif" ? styles.actif : x.status === "En attente" ? styles.attente : styles.inactif}`}>{x.status}</span></td><td>{x.date}</td><td>{actionsDe(x).map((action) => <button key={action} type="button" className="btn btn--sm btn--outline" disabled={occupe} aria-label={`${LIBELLES[action].bouton} ${x.name}`} onClick={() => demander(x, action)}>{LIBELLES[action].bouton}</button>)}</td></tr>)}
+              {accounts.map((x) => <tr key={x.id}><td><strong>{x.name}</strong><span>{x.email}</span></td><td><label className="sr-only" htmlFor={`role-${x.id}`}>Rôle de {x.name}</label><select id={`role-${x.id}`} className={styles.role} value={x.role} disabled={occupe} onChange={(e) => setAChanger({ compte: x, role: e.target.value as Role })}>{ROLES.map((r) => <option key={r}>{r}</option>)}</select></td><td><span className={`${styles.statut} ${x.status === "Actif" ? styles.actif : x.status === "En attente" ? styles.attente : styles.inactif}`}>{x.status}</span></td><td>{x.date}</td><td>{actionsDe(x).map((action) => <button key={action} type="button" className="btn btn--sm btn--outline" disabled={occupe} aria-label={`${LIBELLES[action].bouton} ${x.name}`} onClick={() => demander(x, action)}>{LIBELLES[action].bouton}</button>)}</td></tr>)}
             </tbody></table></div>
           ) : <p className={styles.vide}>{etat?.erreur ? "Liste indisponible." : query || role || status ? "Aucun compte ne correspond à ces filtres." : "Aucun compte à afficher."}</p>}
         </section>
@@ -130,6 +172,28 @@ export default function ComptesRoles() {
           <button type="button" className="btn btn--sm btn--outline" onClick={() => setAConfirmer(null)}>Annuler</button>
           <button type="button" className="btn btn--sm btn--primary" disabled={occupe} onClick={() => aConfirmer && void agir(aConfirmer.compte, aConfirmer.action)}>{aConfirmer ? LIBELLES[aConfirmer.action].bouton : ""}</button>
         </div>
+      </Dialogue>
+      <Dialogue ouvert={!!aChanger} onFermer={() => setAChanger(null)} titre="Changer le rôle ?">
+        <p><strong>{aChanger?.compte.name}</strong> passera de {aChanger?.compte.role} à <strong>{aChanger?.role}</strong>. Ses droits changent immédiatement.</p>
+        <div className="year-options">
+          <button type="button" className="btn btn--sm btn--outline" onClick={() => setAChanger(null)}>Annuler</button>
+          <button type="button" className="btn btn--sm btn--primary" disabled={occupe} onClick={() => void changerRole()}>Changer le rôle</button>
+        </div>
+      </Dialogue>
+      <Dialogue ouvert={!!creation} onFermer={() => setCreation(null)} titre="Créer un compte du personnel">
+        {creation && (
+          <form className={styles.formulaire} onSubmit={(e) => { e.preventDefault(); void creer(); }} noValidate>
+            {([["full_name", "Nom complet", "text"], ["email", "Adresse électronique", "email"], ["grade", "Fonction (facultatif)", "text"], ["password", "Mot de passe initial", "password"]] as const).map(([champ, libelle, type]) => (
+              <label key={champ}>{libelle}<input type={type} value={creation[champ]} autoComplete={type === "password" ? "new-password" : "off"} onChange={(e) => setCreation({ ...creation, [champ]: e.target.value })} /></label>
+            ))}
+            <label>Rôle<select value={creation.role} onChange={(e) => setCreation({ ...creation, role: e.target.value as NouveauPersonnel["role"] })}><option>Personnel</option><option>Administrateur</option></select></label>
+            {erreurCreation && <p className={styles.indisponible} role="alert">{erreurCreation}</p>}
+            <div className="year-options">
+              <button type="button" className="btn btn--sm btn--outline" onClick={() => setCreation(null)}>Annuler</button>
+              <button type="submit" className="btn btn--sm btn--primary" disabled={occupe}>Créer le compte</button>
+            </div>
+          </form>
+        )}
       </Dialogue>
     </AppShell>
   );

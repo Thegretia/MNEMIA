@@ -94,3 +94,21 @@ def test_unsafe_storage_keys_are_rejected(key):
     with pytest.raises(ValueError):
         private._safe_key(key)
     assert private._safe_key("2026/memoire.pdf") == "2026/memoire.pdf"
+
+
+def test_s3_stage_and_restore_errors_are_storage_errors(monkeypatch, tmp_path: Path):
+    class Down(FakeS3):
+        def head_object(self, *, Bucket, Key):
+            raise ClientError({"Error": {"Code": "503"}, "ResponseMetadata": {"HTTPStatusCode": 503}}, "HeadObject")
+
+    monkeypatch.setattr(private, "_client", lambda _settings: Down())
+    for appel in (
+        lambda: private.stage_private_file(tmp_path, "memories/m-1/source.pdf", s3_settings()),
+        lambda: private.restore_private_file(tmp_path, ".trash/x", "memories/m-1/source.pdf", s3_settings()),
+    ):
+        try:
+            appel()
+        except private.StorageError as error:
+            assert isinstance(error.__cause__, ClientError)
+        else:
+            raise AssertionError("StorageError attendue")

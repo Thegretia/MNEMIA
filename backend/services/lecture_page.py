@@ -8,6 +8,8 @@ from PIL import Image, ImageOps  # pour préparer l'image
 from pypdf import PdfReader  # pour lire les PDF
 from pytesseract.pytesseract import TesseractError, TesseractNotFoundError
 
+from backend.services.fichier_page import FORMATS_IMAGE
+
 logger = logging.getLogger(__name__)
 
 CHEMIN_TESSERACT = r"C:\Program Files\Tesseract-OCR\tesseract.exe"  # où Windows l'installe
@@ -50,7 +52,7 @@ def lire_page(contenu: bytes, type_fichier: str) -> dict:   # lecture temporaire
                     textes.append(lire_image(image))
             texte = "\n".join(textes)                       # je lis ses images
     else:
-        with Image.open(BytesIO(contenu)) as image:         # je ferme l'image après lecture
+        with Image.open(BytesIO(contenu), formats=FORMATS_IMAGE) as image:   # JPEG/PNG uniquement
             texte = lire_image(image)                       # je lis l'image
     annee = re.search(r"\b20\d{2}\b", texte)                # une année 20xx
     return {"texte": texte.strip(), "annee": int(annee.group()) if annee else None}

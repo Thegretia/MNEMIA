@@ -208,3 +208,15 @@ def test_scanned_pdf_ocr_reads_at_most_three_images(monkeypatch):
     lecture_page.lire_page(b"%PDF-", "pdf")
 
     assert len(read) == 2  # 3 images examinées, dont une illisible ignorée
+
+
+def test_only_jpeg_and_png_decoders_are_reachable():
+    from backend.services import fichier_page
+
+    assert fichier_page.FORMATS_IMAGE == ("JPEG", "PNG")
+    # Un GIF valide est refusé sur sa signature, sans passer par un décodeur Pillow.
+    stream = BytesIO()
+    Image.new("RGB", (4, 4)).save(stream, format="GIF")
+    with pytest.raises(fichier_page.FichierRefuse) as error:
+        fichier_page.controler(stream.getvalue())
+    assert error.value.code == 415

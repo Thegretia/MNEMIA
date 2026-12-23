@@ -141,6 +141,7 @@ def index_pdf(
     except (
         rag.ChatNotFound,
         rag.ChatConflict,
+        rag.ChatExternalProviderForbidden,
         ChatConfigurationError,
         ChatProviderError,
         PdfLibraryUnavailable,
@@ -192,6 +193,7 @@ def index_ocr_pages(
     except (
         rag.ChatNotFound,
         rag.ChatConflict,
+        rag.ChatExternalProviderForbidden,
         ChatConfigurationError,
         ChatProviderError,
         NoUsablePageText,

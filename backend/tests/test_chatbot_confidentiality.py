@@ -61,3 +61,11 @@ def test_staff_question_on_confidential_memory_returns_403(session, client, sett
 
     assert response.status_code == 403
     assert "confidentiel" in response.json()["detail"]
+
+
+def test_external_embeddings_refused_for_protected_memory(session):
+    memory = make_memory(session, "Mémoire confidentiel", access=AccessLevel.CONFIDENTIAL)
+    settings = chat_settings("ollama")
+    with pytest.raises(rag.ChatExternalProviderForbidden):
+        rag.ensure_provider_allowed(memory, settings, TODAY, provider="mistral")
+    rag.ensure_provider_allowed(memory, settings, TODAY, provider="fastembed")

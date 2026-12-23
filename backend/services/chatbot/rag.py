@@ -64,9 +64,20 @@ class ChatExternalProviderForbidden(Exception):
 SELF_HOSTED_CHAT_PROVIDERS = {"ollama"}
 
 
-def ensure_provider_allowed(memory: Memory, settings: Settings, today=None) -> None:
-    """Refuse d’envoyer les passages d’un mémoire protégé à un fournisseur IA externe."""
-    if settings.chat_provider in SELF_HOSTED_CHAT_PROVIDERS:
+SELF_HOSTED_EMBEDDING_PROVIDERS = {"fastembed", "ollama"}
+
+
+def ensure_provider_allowed(
+    memory: Memory, settings: Settings, today=None, *, provider: str | None = None
+) -> None:
+    """Refuse d’envoyer les passages d’un mémoire protégé à un fournisseur IA externe.
+
+    ``provider`` vaut par défaut le fournisseur de chat ; l’indexation passe celui des embeddings.
+    """
+    if provider is None:
+        if settings.chat_provider in SELF_HOSTED_CHAT_PROVIDERS:
+            return
+    elif provider in SELF_HOSTED_EMBEDDING_PROVIDERS:
         return
     if memory.access_level == AccessLevel.CONFIDENTIAL:
         raise ChatExternalProviderForbidden
@@ -271,6 +282,8 @@ def index_page_texts(
     """Normalize OCR/page text and index it; this is the future Axis 1 handoff."""
     if document.memory_id != memory.id or document.kind != DocumentKind.MEMORY_PDF:
         raise ChatConflict
+    # Indexer = envoyer tout le texte au service d’embedding : même règle que pour le chat.
+    ensure_provider_allowed(memory, settings, provider=settings.embedding_provider)
 
     chunks: list[TextChunk] = []
     empty_pages: list[int] = []

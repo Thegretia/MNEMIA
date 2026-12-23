@@ -39,3 +39,6 @@
 .non { color: var(--muted-2); }
 @media (max-width: 760px) { .page { padding: 18px 14px 32px; } .entete { align-items: start; flex-direction: column; } .entete button { width: auto; } .filtres { grid-template-columns: 1fr 1fr; } .recherche { grid-column: 1/-1; } }
 @media (max-width: 480px) { .resume { grid-template-columns: 1fr; gap: 7px; } .resume > div { padding: 11px 13px; } .filtres { grid-template-columns: 1fr; } .recherche { grid-column: auto; } }
+.formulaire { display: grid; gap: 10px; min-width: min(420px, 80vw); }
+.formulaire label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--green); }
+.formulaire input, .formulaire select { min-height: 38px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; }

@@ -4,13 +4,13 @@ import { v1 } from "./v1";
 /**
  * Service de l'interface « Comptes et rôles » (administrateur).
  * Routes : GET /api/v1/admin/users (liste filtrable) et POST /api/v1/admin/users/{id}/{validate|reject|deactivate|
- * reactivate|unlock}. La création de compte du personnel et les changements de rôle (/admin/users/staff, /roles)
- * ne sont pas encore proposés par l'écran.
+ * reactivate|unlock}, POST /admin/users/staff (compte du personnel), POST et DELETE /admin/users/{id}/roles.
  */
 
 export type Role = "Étudiant" | "Enseignant" | "Personnel" | "Administrateur";
 export type Status = "Actif" | "En attente" | "Désactivé";
-export type Account = { id: string; name: string; email: string; role: Role; status: Status; date: string };
+export type Account = { id: string; name: string; email: string; role: Role; status: Status; date: string; codes: string[] };
+export type NouveauPersonnel = { full_name: string; email: string; password: string; grade: string; role: "Personnel" | "Administrateur" };
 export type ListeComptes = { items: Account[]; total: number };
 export type FiltresComptes = { q: string; role: string; status: string };
 
@@ -49,6 +49,19 @@ const dateAffichee = (iso: string | null) => {
 export type ActionCompte = "validate" | "reject" | "deactivate" | "reactivate" | "unlock";
 
 export const comptesApi = {
+  creerPersonnel: ({ role, grade, ...reste }: NouveauPersonnel) =>
+    v1<unknown>("/admin/users/staff", "POST", { ...reste, grade: grade || null, roles: [CODES_ROLE[role]] }),
+
+  /** Remplace le rôle affiché : attribue le nouveau, puis retire les autres (le serveur garde au moins un rôle). */
+  changerRole: async (compte: Account, role: Role) => {
+    const code = CODES_ROLE[role];
+    const id = encodeURIComponent(compte.id);
+    if (!compte.codes.includes(code)) await v1<unknown>(`/admin/users/${id}/roles`, "POST", { role_code: code });
+    for (const ancien of compte.codes.filter((c) => c !== code)) {
+      await v1<unknown>(`/admin/users/${id}/roles/${encodeURIComponent(ancien)}`, "DELETE");
+    }
+  },
+
   agir: (id: string, action: ActionCompte) => v1<unknown>(`/admin/users/${encodeURIComponent(id)}/${action}`, "POST"),
 
   lister: async ({ q, role, status }: FiltresComptes): Promise<ListeComptes> => {
@@ -65,6 +78,7 @@ export const comptesApi = {
       role: roleAffiche(u.roles ?? []),
       status: statutAffiche(u.account_status),
       date: dateAffichee(u.created_at),
+      codes: u.roles ?? [],
     }));
     return { items, total: res?.total ?? items.length };
   },

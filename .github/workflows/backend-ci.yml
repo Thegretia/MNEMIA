@@ -43,9 +43,9 @@ jobs:
       - name: Dépendances
         run: python -m pip install -r backend/requirements-dev.txt
 
+      # Pas d'APP_ENV ici : la limite de débit se coupe quand APP_ENV=test, et ses propres tests échoueraient.
+      # Les fixtures de backend/tests/conftest.py fixent déjà app_env="test" là où il le faut.
       - name: Tests
-        env:
-          APP_ENV: test
         run: python -m pytest backend/tests -q
 
       # Signalé sans bloquer : 121 remarques existantes (surtout l'ordre des imports).

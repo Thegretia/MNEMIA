@@ -104,7 +104,7 @@ python -m integration_recette.jeu_demonstration --sortie demo/pdf --nombre 8
 python -m integration_recette.pipeline --entree demo/pdf --sortie demo/sorties
 ```
 
-La première commande génère 8 PDF synthétiques (mémoires et autres documents, numériques et scannés). La seconde écrit dans `demo/sorties` : `catalogue.csv`, `predictions.json`, `extraction.json`, `temps.json` et `erreurs.json`. Pour un dossier réel, remplacer `demo/pdf` par le dossier de PDF. Les poids utilisés sont ceux de la version publiée dans `modeles_publies/`, contrôlés par empreinte SHA-256.
+La première commande génère 8 PDF synthétiques (mémoires et autres documents, numériques et scannés). La seconde écrit dans `demo/sorties` : `catalogue.csv`, `predictions.json`, `extraction.json`, `temps.json` et `erreurs.json`. Pour un dossier réel, remplacer `demo/pdf` par le dossier de PDF. Les poids utilisés sont ceux de la version publiée dans `modeles_publies/`, contrôlés par empreinte SHA-256. Ces poids (17 Mo pour MobileNetV3) sont les derniers gros binaires du dépôt : tout nouveau fichier de plus de 2 Mo doit passer par une Release GitHub (empreinte SHA-256 versionnée) ou Git LFS, et les notebooks se commitent sans sorties. La CI `repo-hygiene` le vérifie (`scripts/check_repo_hygiene.py`).
 
 ### Résultats
 

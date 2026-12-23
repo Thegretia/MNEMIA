@@ -251,17 +251,27 @@ def traiter_document(
         texte = ""
     vignette = None
     score_image: float | None = None
+    parametres = modeles.decision()
+    texte_lisible = texte_exploitable(texte, LONGUEUR_MIN_TEXTE)
+    # Poids d'image nul et texte exploitable : le score de l'image ne change pas la décision (fusion = texte seul).
+    # On ne charge donc pas la branche image (MobileNetV3, 16 Mo) : gain de temps et de mémoire, résultat identique.
+    image_inutile = texte_lisible and parametres.poids_image == 0.0
     if chemins_pages:
         vignette = image_couverture(chemins_pages[0])[None, ...]
-        if hasattr(modeles.image, "predire_chemins"):  # branche en transfert : lit la page en couleur
+        if image_inutile:
+            pass
+        elif hasattr(modeles.image, "predire_chemins"):  # branche en transfert : lit la page en couleur
             brut = float(modeles.image.predire_chemins([chemins_pages[0]])[0])
             score_image = None if np.isnan(brut) else brut
         else:
             score_image = float(modeles.image.predire(vignette, [texte])[0])
     score_texte: float | None = None
-    if texte_exploitable(texte, LONGUEUR_MIN_TEXTE):
+    if texte_lisible:
         score_texte = float(modeles.texte.predire(vignette if vignette is not None else np.zeros((1, 1, 1)), [texte])[0])
-    classification = decider(score_image, score_texte, modeles.decision())
+    if image_inutile:
+        # Même seuil qu'avec la fusion (poids 0) : le label et le score de fusion restent ceux d'avant.
+        parametres = replace(parametres, seuil_texte_seul=parametres.seuil)
+    classification = decider(score_image, score_texte, parametres)
     label, fusion, seuil = classification["label_predit"], classification["score_fusion"], classification["seuil"]
     prediction: dict[str, Any] = {"doc_id": doc_id, "classification": classification}
     if file is not None and classification["modalites"] == ["image"]:

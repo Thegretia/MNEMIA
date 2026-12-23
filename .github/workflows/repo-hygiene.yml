@@ -1,0 +1,19 @@
+# Hygiène du dépôt : pas de gros binaire ni de sorties de notebook ajoutés par erreur (voir scripts/check_repo_hygiene.py).
+name: repo-hygiene
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    name: gros fichiers et notebooks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: python3 scripts/check_repo_hygiene.py "origin/${{ github.base_ref }}"

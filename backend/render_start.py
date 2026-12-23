@@ -15,7 +15,6 @@ import time
 
 from backend.worker import celery_app
 
-
 # Render laisse maxShutdownDelaySeconds (120 s dans render.yaml) entre SIGTERM et SIGKILL : on en garde une
 # marge pour que le worker termine l'import en cours au lieu de le laisser en RUNNING.
 SHUTDOWN_GRACE_SECONDS = int(os.getenv("SHUTDOWN_GRACE_SECONDS", "100"))

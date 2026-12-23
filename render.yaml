@@ -1,9 +1,21 @@
 services:
+  # File Celery : jamais d'éviction, sinon une tâche d'import pourrait disparaître sans erreur.
   - type: keyvalue
     name: mnemia-redis
     region: frankfurt
     plan: free
     maxmemoryPolicy: noeviction
+    ipAllowList: []
+
+  # Limiteur de débit et caches : séparé de la file, avec éviction. Avec un Redis commun en « noeviction » et
+  # 25 Mo, une rafale de requêtes remplit la mémoire et fait échouer la file Celery comme le limiteur.
+  # (Render peut limiter le nombre d'instances gratuites : si la synchronisation du blueprint refuse celle-ci,
+  # passer cette instance en plan payant le plus bas plutôt que de la fusionner avec la file.)
+  - type: keyvalue
+    name: mnemia-limiter
+    region: frankfurt
+    plan: free
+    maxmemoryPolicy: allkeys-lru
     ipAllowList: []
 
   - type: web
@@ -30,7 +42,7 @@ services:
       - key: REDIS_URL
         fromService:
           type: keyvalue
-          name: mnemia-redis
+          name: mnemia-limiter
           property: connectionString
       - key: CELERY_BROKER_URL
         fromService:
@@ -95,7 +107,8 @@ services:
         value: fastembed
       - key: FASTEMBED_MODEL
         value: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+      # Modèle préchargé dans l'image (Dockerfile) : plus de téléchargement à chaque démarrage à froid.
       - key: FASTEMBED_CACHE_DIR
-        value: /tmp/mnemia-fastembed
+        value: /app/backend/var/models/fastembed
       - key: FASTEMBED_THREADS
         value: "1"

@@ -16,11 +16,16 @@ import time
 from backend.worker import celery_app
 
 
+# Render laisse maxShutdownDelaySeconds (120 s dans render.yaml) entre SIGTERM et SIGKILL : on en garde une
+# marge pour que le worker termine l'import en cours au lieu de le laisser en RUNNING.
+SHUTDOWN_GRACE_SECONDS = int(os.getenv("SHUTDOWN_GRACE_SECONDS", "100"))
+
+
 def _stop(processes: list[subprocess.Popen]) -> None:
     for process in processes:
         if process.poll() is None:
             process.terminate()
-    deadline = time.monotonic() + 20
+    deadline = time.monotonic() + SHUTDOWN_GRACE_SECONDS
     for process in processes:
         if process.poll() is None:
             try:
@@ -40,7 +45,8 @@ def main() -> int:
             "backend.worker:celery_app",
             "worker",
             "--loglevel=INFO",
-            "--concurrency=1",
+            # Un seul processus Python au lieu de deux (parent + enfant prefork) : on tient dans 512 Mo.
+            "--pool=solo",
             "--prefetch-multiplier=1",
         ]
     )

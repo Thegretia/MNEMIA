@@ -13,6 +13,7 @@ Le résultat a le même format que predict.py, avec methode_detection = "repli".
 from __future__ import annotations
 
 import argparse
+import hashlib
 import pickle
 import sys
 from pathlib import Path
@@ -86,12 +87,31 @@ def train(a) -> None:
             for c in range(4)]
     with open(a.out, "wb") as f:
         pickle.dump({"km": km, "clf": clf, "reg": reg, "pres": pres, "pretrained": not a.no_pretrained}, f)
+    _empreinte(a.out).write_text(_sha256(a.out) + "\n", encoding="utf-8")
     print(f"Repli entraîné sur {len(X)} pages, {k} gabarits -> {a.out}")
 
 
+def _sha256(chemin: Path) -> str:
+    return hashlib.sha256(chemin.read_bytes()).hexdigest()
+
+
+def _empreinte(modele: Path) -> Path:
+    return modele.with_name(modele.name + ".sha256")
+
+
+def charger_modele(chemin: Path) -> dict:
+    """Un pickle exécute du code à l'ouverture : on vérifie d'abord l'empreinte écrite à l'entraînement."""
+    fichier = _empreinte(chemin)
+    if not fichier.is_file():
+        raise SystemExit(f"Refusé : empreinte {fichier.name} absente, modèle non vérifiable.")
+    if _sha256(chemin) != fichier.read_text(encoding="utf-8").strip():
+        raise SystemExit(f"Refusé : {chemin.name} ne correspond pas à son empreinte.")
+    with open(chemin, "rb") as f:
+        return pickle.load(f)
+
+
 def predict(a) -> None:
-    with open(a.model, "rb") as f:
-        mdl = pickle.load(f)
+    mdl = charger_modele(a.model)
     desc = Descripteur(pretrained=mdl["pretrained"])
     ids = load_split_ids(a.split) if a.split else [doc_id_du_fichier(p) or p.stem for p in sorted(a.images_dir.iterdir())]
     out = []

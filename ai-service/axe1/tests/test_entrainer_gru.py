@@ -53,3 +53,23 @@ def test_fichier_modifie_refuse(tmp_path: Path) -> None:
     except ErreurEmpreinte:
         return
     raise AssertionError("un tokenizer modifié doit être refusé")
+
+
+def test_registre_sans_empreinte_du_tokeniseur_refuse(tmp_path: Path) -> None:
+    empreintes = sauvegarder(_modele(), tmp_path)
+    del empreintes["gru_tokeniseur.json"]
+    try:
+        charger("gru", PARAMETRES, tmp_path, empreintes)
+    except ErreurEmpreinte as erreur:
+        assert "gru_tokeniseur.json" in str(erreur)
+        return
+    raise AssertionError("un fichier chargé sans empreinte doit être refusé")
+
+
+def test_registre_vide_refuse(tmp_path: Path) -> None:
+    sauvegarder(_modele(), tmp_path)
+    try:
+        charger("gru", PARAMETRES, tmp_path, {})
+    except ErreurEmpreinte:
+        return
+    raise AssertionError("un registre vide doit être refusé")

@@ -3,6 +3,8 @@ from PIL import Image           # pour ouvrir les images
 from pypdf import PdfReader     # pour ouvrir les PDF
 
 TAILLE_MAX = 50 * 1024 * 1024   # 50 Mo, je convertis en octets
+# Au-delà de 2 x 30 Mpx, Pillow refuse l'image (bombe de décompression) au lieu de saturer la RAM.
+Image.MAX_IMAGE_PIXELS = 30_000_000
 
 
 class FichierRefuse(Exception):                     # mon erreur pour les fichiers refusés

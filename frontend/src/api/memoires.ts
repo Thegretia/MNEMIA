@@ -1,4 +1,4 @@
-import { api, ApiError, isMissingRoute, renameFields } from "./client";
+import { api, ApiError, isMissingRoute, renameFields, signalerSessionExpiree } from "./client";
 
 /**
  * Service des interfaces 15 « Revue de fiche » et 16 « Modification d'un mémoire »
@@ -371,6 +371,7 @@ export const memoiresApi: MemoiresService = {
         throw new ApiError(0, { code: "network", message: "Connexion perdue. Vérifiez votre connexion internet puis réessayez." });
       }
       if (!res.ok) {
+        if (res.status === 401) signalerSessionExpiree();
         // Corps JSON du backend ou vide : le message reste compréhensible dans les deux cas.
         const detail = await res.json().then((b: { detail?: unknown }) => b.detail).catch(() => null);
         const message = typeof detail === "string" && detail !== "Not Found" ? detail

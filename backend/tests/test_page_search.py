@@ -178,3 +178,33 @@ def test_embargo_date_is_consistent_between_access_check_and_sql_filter(session)
     )
     assert embargo_today.id not in visible
     assert embargo_expired.id in visible
+
+
+def test_scanned_pdf_ocr_reads_at_most_three_images(monkeypatch):
+    class FakeImage:
+        def __init__(self, broken=False):
+            self.broken = broken
+
+        @property
+        def image(self):
+            if self.broken:
+                raise ValueError("image embarquée corrompue")
+            return Image.new("RGB", (40, 40), "white")
+
+    class FakePage:
+        images = [FakeImage(broken=True)] + [FakeImage() for _ in range(9)]
+
+        def extract_text(self):
+            return ""
+
+    class FakeReader:
+        def __init__(self, _stream):
+            self.pages = [FakePage()]
+
+    read = []
+    monkeypatch.setattr(lecture_page, "PdfReader", FakeReader)
+    monkeypatch.setattr(lecture_page, "lire_image", lambda image: read.append(image) or "texte")
+
+    lecture_page.lire_page(b"%PDF-", "pdf")
+
+    assert len(read) == 2  # 3 images examinées, dont une illisible ignorée

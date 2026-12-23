@@ -15,6 +15,8 @@ export const csrfToken = () =>
 
 let onUnauthorized: (() => void) | null = null;
 export const setUnauthorizedHandler = (fn: (() => void) | null) => { onUnauthorized = fn; };
+/** Pour les appels faits sans `api()` (fetch direct d'un PDF) : même redirection vers la connexion sur 401. */
+export const signalerSessionExpiree = () => { onUnauthorized?.(); };
 
 const ERREUR_SERVEUR = "Une erreur est survenue. Réessayez dans un instant.";
 const CODES: Record<number, string> = {

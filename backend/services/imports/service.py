@@ -283,6 +283,7 @@ def _sync_batch_status(session: Session, batch_id: UUID | None) -> None:
     processed = succeeded + failed + counts[JobStatus.CANCELLED]
     batch.processed_files = min(processed, batch.total_files)
     batch.succeeded_files = succeeded
+    batch.failed_files = failed
     starts = [started for _, started in job_rows if started is not None]
     batch.started_at = min(starts) if starts else None
 

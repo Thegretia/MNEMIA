@@ -83,9 +83,12 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
           </nav>
 
           <div className={styles.actions}>
-            <button className={styles.iconeAction} type="button" aria-label={badges.toVerify ? `${badges.toVerify} mémoires à vérifier` : "Aucune notification"} title={badges.toVerify ? `${badges.toVerify} mémoires à vérifier` : "Aucune notification"} onClick={() => gestion && navigate("/memoires")}>
-              <Bell size={18} />{badges.toVerify > 0 && <span className={styles.point} />}
-            </button>
+            {/* La cloche ne signale que les fiches à vérifier : inutile (et inerte) pour les autres comptes. */}
+            {gestion && (
+              <button className={styles.iconeAction} type="button" aria-label={badges.toVerify ? `${badges.toVerify} mémoires à vérifier` : "Aucune notification"} title={badges.toVerify ? `${badges.toVerify} mémoires à vérifier` : "Aucune notification"} onClick={() => navigate("/memoires")}>
+                <Bell size={18} />{badges.toVerify > 0 && <span className={styles.point} />}
+              </button>
+            )}
             <details className={`${styles.menu} ${styles.compte}`} onMouseEnter={entrerMenu} onMouseLeave={sortirMenu}>
               <summary className={styles.compteSummary} aria-label={`Compte de ${user?.full_name ?? "l’utilisateur"}`}>
                 <span className={styles.avatar}>{initials(user?.full_name ?? "")}</span><ChevronDown size={14} />

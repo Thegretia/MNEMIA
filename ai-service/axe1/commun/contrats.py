@@ -13,6 +13,8 @@ from typing import Any
 
 import jsonschema
 
+from commun.contrat_service import SCHEMA_RESULTAT
+
 VERSION_CONTRAT = "1.0"
 CLASSES_ZONES = ["THEME", "AUTEURS", "ENCADRANTS", "ANNEE"]
 LABELS = ["memoire", "autre"]
@@ -284,6 +286,9 @@ SCHEMAS: dict[str, dict[str, Any]] = {
         },
     },
 }
+
+
+SCHEMAS["resultat_service"] = SCHEMA_RESULTAT
 
 
 class ErreurContrat(ValueError):

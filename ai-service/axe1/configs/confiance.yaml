@@ -1,0 +1,14 @@
+seuil_incertain: 0.8
+constante: 2.3763
+coefficients:
+  champ_theme: -0.6038
+  champ_authors: -0.1701
+  champ_supervisors: -0.3017
+  champ_year: 1.0884
+  scan: -0.2203
+  doute_lecture: -0.6293
+  sans_libelle: -1.9109
+  alertes: -1.1188
+resume:
+  base: 0.9
+  facteur_alerte: 0.6

@@ -52,7 +52,7 @@ Contraintes d'entrée :
 | `extraction.json` | `champs.<nom>.valeur`, `brut`, `confiance` | `valeur` alimente la fiche proposée, `brut` alimente `theme_brut`, `auteurs_bruts`, `encadrants_bruts` |
 | `extraction.json` | `source` (`natif`, `ocr_tesseract`, `ocr_easyocr`) | provenance de l'extraction |
 | `extraction.json` | `temps_cpu_s`, `nb_pages` | suivi du traitement |
-| `catalogue.csv` | colonnes du fichier `contrats/catalogue.contrat.json` | export du catalogue, UTF-8, personnes séparées par un point-virgule entouré d'espaces |
+| `catalogue.csv` | colonnes du fichier `contrats/catalogue.contrat.json` | export du catalogue, UTF-8, personnes séparées par un point-virgule entouré d'espaces. Depuis D24, `filename` (nom du fichier déposé) suit `doc_id` : lire les colonnes par leur nom, pas par leur position |
 
 Règles à respecter dans l'application : toute fiche issue du pipeline est créée à l'état « à vérifier » (RG02) ; un champ vide reste vide (RG06) ; auteurs et encadrants sont des listes enregistrées séparément (RG05). La file de vérification (`boucle/file_verification.jsonl` dans le dossier de données) reçoit les champs dont la confiance est inférieure à 0,7 ; l'interface de revue peut s'en servir pour trier les fiches à contrôler en priorité.
 

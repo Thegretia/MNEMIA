@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import os
 import tempfile
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -285,10 +286,16 @@ def traiter_document(
     }
 
 
-def ligne_catalogue(extraction: dict[str, Any], type_pdf: str) -> dict[str, str]:
+def nom_affichable(chemin: Path) -> str:
+    """Nom du fichier déposé, tel quel ; un octet non UTF-8 est remplacé pour ne pas bloquer l'écriture du catalogue."""
+    return os.fsencode(chemin.name).decode("utf-8", errors="replace")
+
+
+def ligne_catalogue(extraction: dict[str, Any], type_pdf: str, filename: str) -> dict[str, str]:
     champs = extraction["champs"]
     return {
         "doc_id": extraction["doc_id"],
+        "filename": filename,
         "theme": champs["theme"]["valeur"],
         "auteurs": SEPARATEUR_PERSONNES.join(champs["auteurs"]["valeur"]),
         "encadrants": SEPARATEUR_PERSONNES.join(champs["encadrants"]["valeur"]),
@@ -329,7 +336,7 @@ def executer(
             pdf = image_en_pdf(chemin, Path(dossier) / f"{doc_id}.pdf") if est_image(chemin) else chemin
             resultat = traiter_document(doc_id, pdf, modeles, config, Path(dossier), file)
             journal.info("%s traité en %.2f s CPU", doc_id, resultat["temps_cpu_s"])
-            return resultat
+            return {**resultat, "filename": nom_affichable(chemin)}
 
         resultats, erreurs = traiter_lot(chemins, traiter, journal.error, registre)
     if registre is not None:
@@ -352,7 +359,7 @@ def executer(
         ecrivain.writeheader()
         for r in resultats:
             if r["extraction"]:
-                ecrivain.writerow(ligne_catalogue(r["extraction"], r["type_pdf"]))
+                ecrivain.writerow(ligne_catalogue(r["extraction"], r["type_pdf"], r["filename"]))
     ecarts = controler_catalogue(sortie / "catalogue.csv", len(extractions["documents"]))
     if ecarts:
         raise RuntimeError(f"catalogue.csv non conforme au contrat : {ecarts[0]}")

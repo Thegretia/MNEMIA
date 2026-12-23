@@ -15,16 +15,30 @@ AXE1 = Path(__file__).resolve().parents[1]
 CHEMIN_FIXTURE = Path(__file__).parent / "fixtures" / "extraction" / "extraction_valide.json"
 SCHEMA = json.loads((AXE1 / "contrats" / "extraction.schema.json").read_text(encoding="utf-8"))
 VALIDE = json.loads(CHEMIN_FIXTURE.read_text(encoding="utf-8"))
-COLONNES = ["doc_id", "theme", "auteurs", "encadrants", "annee", "resume", "type_pdf", "source_extraction"]
+COLONNES = ["doc_id", "filename", "theme", "auteurs", "encadrants", "annee", "resume", "type_pdf", "source_extraction"]
 SHA = {1: "0cf67b5997241a83" + "0" * 48, 2: "161a02998f5d189c" + "1" * 48, 3: "632c9c641cb68e6e" + "2" * 48}
 
 
 def _docs():
     return [
-        {"doc_id": "MNM-000001", "sha256": SHA[1], "label": "memoire", "type_pdf": "scan", "nb_pages": 5},
-        {"doc_id": "MNM-000002", "sha256": SHA[2], "label": "memoire", "type_pdf": "numerique", "nb_pages": 3},
-        {"doc_id": "MNM-000003", "sha256": SHA[3], "label": "memoire", "type_pdf": "scan", "nb_pages": 2},
-        {"doc_id": "MNM-000004", "sha256": "f" * 64, "label": "autre", "type_pdf": "numerique", "nb_pages": 1},
+        {"doc_id": "MNM-000001", "fichier": "pdf/memoire_001.pdf", "sha256": SHA[1], "label": "memoire", "type_pdf": "scan", "nb_pages": 5},
+        {
+            "doc_id": "MNM-000002",
+            "fichier": "pdf/memoire_002.pdf",
+            "sha256": SHA[2],
+            "label": "memoire",
+            "type_pdf": "numerique",
+            "nb_pages": 3,
+        },
+        {"doc_id": "MNM-000003", "fichier": "pdf/memoire_003.pdf", "sha256": SHA[3], "label": "memoire", "type_pdf": "scan", "nb_pages": 2},
+        {
+            "doc_id": "MNM-000004",
+            "fichier": "pdf/memoire_004.pdf",
+            "sha256": "f" * 64,
+            "label": "autre",
+            "type_pdf": "numerique",
+            "nb_pages": 1,
+        },
     ]
 
 
@@ -221,6 +235,7 @@ def test_lignes_et_quoting_rfc4180(tmp_path):
     lignes, _ = ec.construire_lignes(VALIDE["documents"], docs, CONTRAT)
     assert lignes[0] == [
         "MNM-000001",
+        "memoire_001.pdf",
         "Approche par algorithmes génétiques pour l'aide au diagnostic",
         "PÉTÉYÉ Ance ; MBAMÉNOU Ando",
         "LOFONOU Luma",
@@ -229,21 +244,21 @@ def test_lignes_et_quoting_rfc4180(tmp_path):
         "scan",
         "ocr_tesseract",
     ]
-    assert lignes[2] == ["MNM-000003", "", "", "", "", "", "scan", "ocr_easyocr"]  # champ inconnu laissé vide
+    assert lignes[2] == ["MNM-000003", "memoire_003.pdf", "", "", "", "", "", "scan", "ocr_easyocr"]  # champ inconnu laissé vide
     sortie = tmp_path / "catalogue.csv"
     ec.ecrire_csv(sortie, lignes, CONTRAT)
     brut = sortie.read_bytes()
     assert not brut.startswith(b"\xef\xbb\xbf")
     assert '"Étude de ""l\'IA"", enjeux et perspectives"'.encode() in brut
-    assert _lire_csv(sortie)[2][1] == 'Étude de "l\'IA", enjeux et perspectives'
-    assert _lire_csv(sortie)[2][3] == "NOULAPEU NGAFFO Armielle ; ABENA Paul"
+    assert _lire_csv(sortie)[2][2] == 'Étude de "l\'IA", enjeux et perspectives'
+    assert _lire_csv(sortie)[2][4] == "NOULAPEU NGAFFO Armielle ; ABENA Paul"
 
 
 def test_normalisation_des_espaces_et_nfc():
     e = copy.deepcopy(VALIDE["documents"][0])
     e["champs"]["theme"]["valeur"] = "Deux\nlignes  et  e\u0301"  # « é » décomposé
     lignes, acc = ec.construire_lignes([e], {}, CONTRAT)
-    assert lignes[0][1] == "Deux lignes et é" and acc["normalisees"] == 1 and acc["type_pdf_inconnu"] == 1
+    assert lignes[0][2] == "Deux lignes et é" and acc["normalisees"] == 1 and acc["type_pdf_inconnu"] == 1
 
 
 def test_une_ligne_par_doc_id_et_tri():
@@ -267,7 +282,7 @@ def test_verifier_catalogue_et_bom(tmp_path, excel):
 
 def test_verifier_catalogue_detecte_les_defauts(tmp_path):
     f = tmp_path / "c.csv"
-    f.write_bytes((",".join(COLONNES) + "\r\nMNM-000001,a\r\nMNM-000001,a,b,c,d,e,f,g\r\n").encode("utf-8"))
+    f.write_bytes((",".join(COLONNES) + "\r\nMNM-000001,a\r\nMNM-000001,a,b,c,d,e,f,g,h\r\n").encode("utf-8"))
     rap = ec.Rapport()
     ec.verifier_catalogue(f, CONTRAT, 3, rap)
     assert any("colonnes au lieu de" in e for e in rap.erreurs)
@@ -317,7 +332,7 @@ def test_cli_exporter_de_bout_en_bout(tmp_path):
     lignes = _lire_csv(cat)
     assert lignes[0] == COLONNES
     assert [ligne[0] for ligne in lignes[1:]] == ["MNM-000001", "MNM-000002", "MNM-000003"]
-    assert [ligne[6] for ligne in lignes[1:]] == ["scan", "numerique", "scan"]
+    assert [ligne[7] for ligne in lignes[1:]] == ["scan", "numerique", "scan"]
 
 
 def test_cli_catalogue_excel(tmp_path):
@@ -382,9 +397,9 @@ def test_cli_sans_documents(tmp_path):
     assert code == 0
     lignes = _lire_csv(cat)
     assert [ligne[0] for ligne in lignes[1:]] == ["MNM-000001", "MNM-000002", "MNM-000003"]
-    assert all(ligne[6] == "" for ligne in lignes[1:]) and lignes[1][7] == "ocr_tesseract"
+    assert all(ligne[1] == ligne[7] == "" for ligne in lignes[1:]) and lignes[1][8] == "ocr_tesseract"
     avertissements = json.loads(rapport.read_text(encoding="utf-8"))["avertissements"]
-    assert any("colonne type_pdf vide" in a for a in avertissements) and any("sans type_pdf" in a for a in avertissements)
+    assert any("colonnes filename et type_pdf vides" in a for a in avertissements) and any("sans type_pdf" in a for a in avertissements)
 
 
 def test_sans_documents_et_documents_incompatibles(tmp_path):

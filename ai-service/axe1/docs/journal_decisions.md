@@ -322,3 +322,15 @@ Correctif ajouté après la mesure : vérification de la rotation proposée par 
 Traitement des données : 64 extraits lus dans un espace de travail privé, à la demande de TANKEU SEMA Aurélien. La confirmation écrite attendue en R12 ne vise que Colab ; elle doit aussi couvrir ce traitement. Aucun nom, page ou identifiant n'est publié.
 
 Détail : [evaluation_vrais_memoires.md](evaluation_vrais_memoires.md).
+
+## D24 Colonne `filename` dans catalogue.csv
+
+Contexte, 23 décembre 2026 : une ligne du catalogue ne permettait pas de retrouver le fichier déposé. Un vrai mémoire reçoit un `doc_id` du registre privé, sans rapport avec son nom.
+
+Options : (a) ajouter la colonne en fin de ligne ; (b) l'ajouter juste après `doc_id`.
+
+Choix : (b), demandé par TANKEU SEMA Aurélien. Le backend exporte déjà `filename` à cette place dans son propre `catalogue.csv`. La valeur est le nom du fichier déposé, extension comprise, sans le dossier ; une photo garde son nom d'image. `VERSION_CONTRAT` reste 1.0, car aucune colonne n'est retirée. Un lecteur qui se fie à la position des colonnes doit passer aux noms.
+
+Preuve : 14 PDF synthétiques passés dans v1.0.0 avant et après le changement. Prédictions et extractions sont identiques hors temps de calcul, le catalogue aussi hors nouvelle colonne. Le test scellé reste donc évaluable sur v1.0.0 ; son catalogue aura la colonne.
+
+Limite : le catalogue ne liste que les documents reconnus comme mémoires. Un fichier classé « autre » figure dans `predictions.json`, un fichier illisible dans `erreurs.json`. Un nom de fichier réel peut contenir le nom de l'auteur : le catalogue des vrais mémoires reste privé.

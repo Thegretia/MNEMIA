@@ -12,7 +12,7 @@ from backend.db.models.identity import User
 from backend.db.models.reference import Teacher
 from backend.domain.enums import ParticipantType
 from backend.domain.names import normalize_person_name
-from backend.schemas.admin.references import TeacherCreate, TeacherRead, TeacherUpdate
+from backend.schemas.admin.references import TeacherCreate, TeacherPublicRead, TeacherRead, TeacherUpdate
 from backend.services.admin.common import AdminError, audit_and_commit, get_or_404
 from backend.services.roles import effective_role_codes
 
@@ -43,6 +43,18 @@ def serialize_teachers(session: Session, teachers: list[Teacher]) -> list[Teache
             user_id=teacher.user_id,
             is_active=teacher.is_active,
             supervised_count=counts.get(teacher.person_id, 0),
+        )
+        for teacher in teachers
+    ]
+
+
+def serialize_public_teachers(teachers: list[Teacher]) -> list[TeacherPublicRead]:
+    return [
+        TeacherPublicRead(
+            id=teacher.id,
+            person_id=teacher.person_id,
+            full_name=teacher.person.full_name,
+            grade=teacher.grade,
         )
         for teacher in teachers
     ]

@@ -26,6 +26,7 @@ from backend.core.security import (
 )
 from backend.db.models.identity import Role, User, UserRole
 from backend.domain.enums import AccountStatus
+from backend.domain.password_policy import ensure_strong_password
 from backend.schemas.account import (
     PasswordChangeRequest,
     ProfileUpdate,
@@ -238,12 +239,21 @@ def _set_new_password(user: User, new_password: str) -> None:
     user.locked_until = None
 
 
+def _ensure_password_not_derived_from_email(password: str, email: str) -> None:
+    """Le schéma ne connaît pas l'adresse du compte : la règle « pas d'e-mail dans le mot de passe » s'applique ici."""
+    try:
+        ensure_strong_password(password, email=email)
+    except ValueError as exc:
+        raise AccountError(422, str(exc)) from exc
+
+
 def reset_password(session: Session, token: str, new_password: str, settings: Settings) -> User:
     user, fingerprint = _user_from_token(
         session, token, purpose=PASSWORD_RESET_PURPOSE, settings=settings
     )
     if fingerprint != _reset_fingerprint(user):
         raise AccountError(400, INVALID_LINK)
+    _ensure_password_not_derived_from_email(new_password, user.email)
     if verify_password(new_password, user.password_hash):
         raise AccountError(422, "Le nouveau mot de passe doit être différent de l’actuel.")
     _set_new_password(user, new_password)
@@ -308,6 +318,7 @@ def change_password(session: Session, user: User, payload: PasswordChangeRequest
         )
         session.commit()
         raise AccountError(400, "Le mot de passe actuel est incorrect.")
+    _ensure_password_not_derived_from_email(payload.new_password.get_secret_value(), user.email)
     _set_new_password(user, payload.new_password.get_secret_value())
     record_audit(
         session,

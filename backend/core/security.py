@@ -19,6 +19,15 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     return password_hash.verify(plain_password, hashed_password)
 
 
+# Empreinte Argon2 réelle d'un mot de passe jeté : sert à dépenser le même temps de calcul quand
+# le compte n'existe pas, pour ne pas révéler les adresses inscrites par le temps de réponse.
+_DUMMY_HASH = password_hash.hash("mnemia-dummy-password-never-valid")
+
+
+def verify_password_dummy(plain_password: str) -> None:
+    password_hash.verify(plain_password, _DUMMY_HASH)
+
+
 def create_access_token(
     *, user_id: UUID, token_version: int, csrf_token: str, settings: Settings
 ) -> str:

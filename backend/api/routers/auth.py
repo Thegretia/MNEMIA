@@ -10,7 +10,12 @@ from sqlalchemy.orm import Session, selectinload
 
 from backend.api.dependencies import CurrentUser
 from backend.core.config import Settings, get_settings
-from backend.core.security import create_access_token, decode_access_token, verify_password
+from backend.core.security import (
+    create_access_token,
+    decode_access_token,
+    verify_password,
+    verify_password_dummy,
+)
 from backend.db.models.identity import User, UserRole
 from backend.db.session import get_db
 from backend.domain.enums import AccountStatus
@@ -92,37 +97,43 @@ def login(
             selectinload(User.role_assignments)
             .selectinload(UserRole.role)
         )
+        # Verrou de ligne : deux essais simultanés ne peuvent plus lire le même compteur d'échecs.
+        .with_for_update()
     )
     now = datetime.now(UTC)
+    invalid = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Identifiants invalides ou compte indisponible.",
+    )
     if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Identifiants invalides ou compte indisponible.",
-        )
+        # Même coût de calcul que pour un vrai compte : pas d'oracle d'existence par le temps de réponse.
+        verify_password_dummy(payload.password.get_secret_value())
+        raise invalid
+
+    password_ok = verify_password(payload.password.get_secret_value(), user.password_hash)
     if user.locked_until is not None:
         lock_until = user.locked_until
         if lock_until.tzinfo is None:
             lock_until = lock_until.replace(tzinfo=UTC)
         if lock_until > now:
-            raise HTTPException(
-                status_code=status.HTTP_423_LOCKED,
-                detail="Compte temporairement bloqué après plusieurs échecs.",
-            )
+            # Le blocage n'est révélé qu'à qui connaît le mot de passe : sans lui, réponse uniforme,
+            # et un attaquant ne peut ni repérer les comptes bloqués ni prolonger le blocage.
+            if password_ok and user.account_status == AccountStatus.ACTIVE:
+                raise HTTPException(
+                    status_code=status.HTTP_423_LOCKED,
+                    detail="Compte temporairement bloqué après plusieurs échecs.",
+                )
+            raise invalid
         user.locked_until = None
         user.failed_login_attempts = 0
 
-    if user.account_status != AccountStatus.ACTIVE or not verify_password(
-        payload.password.get_secret_value(), user.password_hash
-    ):
+    if user.account_status != AccountStatus.ACTIVE or not password_ok:
         if user.account_status == AccountStatus.ACTIVE:
             user.failed_login_attempts += 1
             if user.failed_login_attempts >= MAX_LOGIN_ATTEMPTS:
                 user.locked_until = now + timedelta(minutes=LOCKOUT_MINUTES)
-            session.commit()
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Identifiants invalides ou compte indisponible.",
-        )
+        session.commit()
+        raise invalid
 
     user.failed_login_attempts = 0
     user.locked_until = None

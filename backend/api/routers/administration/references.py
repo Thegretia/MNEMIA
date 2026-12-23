@@ -17,10 +17,12 @@ from backend.schemas.admin.references import (
     ProgramRead,
     ProgramUpdate,
     TeacherCreate,
+    TeacherPublicRead,
     TeacherRead,
     TeacherUpdate,
 )
 from backend.services.admin import references
+from backend.services.roles import effective_role_codes
 
 
 router = APIRouter(prefix="/references", tags=["Listes de référence"])
@@ -128,13 +130,28 @@ def delete_year(year_id: UUID, actor: AdminUser, session: DbSession) -> None:
 # --- Enseignants --------------------------------------------------------------------------------
 
 
-@router.get("/teachers", response_model=list[TeacherRead], summary="Lister les enseignants")
+MANAGEMENT_ROLES = {"admin_staff", "administrator", "super_admin"}
+
+
+@router.get(
+    "/teachers",
+    response_model=list[TeacherRead | TeacherPublicRead],
+    summary="Lister les enseignants",
+    description=(
+        "Le personnel et les administrateurs reçoivent la fiche complète (e-mail, compte lié, "
+        "entrées désactivées, nombre de mémoires). Les autres comptes ne voient que les enseignants "
+        "actifs, avec nom et grade."
+    ),
+)
 def list_teachers(
-    _: CurrentUser,
+    user: CurrentUser,
     session: DbSession,
     include_inactive: IncludeInactive = False,
     q: Annotated[str | None, Query(max_length=120, description="Recherche sur le nom.")] = None,
-) -> list[TeacherRead]:
+) -> list[TeacherRead] | list[TeacherPublicRead]:
+    if not effective_role_codes(user) & MANAGEMENT_ROLES:
+        teachers = references.list_teachers(session, include_inactive=False, query=q)
+        return references.serialize_public_teachers(teachers)
     teachers = references.list_teachers(session, include_inactive=include_inactive, query=q)
     return references.serialize_teachers(session, teachers)
 

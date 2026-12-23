@@ -121,7 +121,7 @@ Après le démarrage local et l’application des migrations, exécute depuis la
 docker compose exec api python -m backend.db.seed_demo --confirm-demo-data
 ```
 
-Les comptes nouvellement créés ont le mot de passe commun `123456`, sont actifs et leurs adresses sont déjà confirmées. Exemples d’identifiants : `enseignant.demo01@demo.example.com`, `etudiant.demo01@demo.example.com`, `personnel.demo01@demo.example.com`, `administrateur.demo@demo.example.com`. Les identités sont fictives et aucun courriel n’est envoyé. Une exécution répétée n’écrase plus les mots de passe, l’état des comptes ou les rôles que tu as ensuite modifiés.
+Les comptes nouvellement créés partagent un mot de passe aléatoire, généré à chaque exécution et affiché une seule fois dans la console (le seeder refuse `APP_ENV=production`). Ils sont actifs et leurs adresses sont déjà confirmées. Exemples d’identifiants : `enseignant.demo01@demo.example.com`, `etudiant.demo01@demo.example.com`, `personnel.demo01@demo.example.com`, `administrateur.demo@demo.example.com`. Les identités sont fictives et aucun courriel n’est envoyé. Une exécution répétée n’écrase plus les mots de passe, l’état des comptes ou les rôles que tu as ensuite modifiés.
 
 Pour remplir **une seule fois la branche Neon indiquée par les URL du `.env`**, garde `APP_ENV=development` sur ta machine et lance les commandes séparément depuis la racine. Elles n’affectent pas la base Docker locale et ne changent pas le comportement de Render au démarrage :
 

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import secrets
+import string
 import unicodedata
 from datetime import UTC, datetime
 from urllib.parse import urlsplit
@@ -20,7 +22,17 @@ from backend.db.session import get_session_factory
 from backend.domain.enums import AccountStatus
 
 
-DEMO_PASSWORD = "123456"
+
+
+def generate_demo_password(length: int = 16) -> str:
+    """Mot de passe aléatoire propre à chaque exécution (plus de secret partagé écrit dans le code)."""
+    alphabet = string.ascii_letters + string.digits
+    while True:
+        candidate = "".join(secrets.choice(alphabet) for _ in range(length))
+        if any(c.islower() for c in candidate) and any(c.isupper() for c in candidate) and any(c.isdigit() for c in candidate):
+            return candidate
+
+
 DEMO_DOMAIN = "demo.example.com"
 
 # Specialities transcribed from the official ENSPD student handbook. These are
@@ -113,10 +125,10 @@ def _assign_role(
         )
 
 
-def seed_demo_data(session: Session) -> dict[str, int]:
+def seed_demo_data(session: Session, password: str) -> dict[str, int]:
     roles, _ = ensure_roles(session)
     admin_id = session.scalar(select(User.id).where(User.email == "admin@mnemia.org"))
-    password_hash = hash_password(DEMO_PASSWORD)
+    password_hash = hash_password(password)
 
     for code, name in PROGRAMS:
         program = session.scalar(select(Program).where(Program.code == code))
@@ -212,7 +224,7 @@ def main() -> None:
         "--confirm-demo-data",
         action="store_true",
         required=True,
-        help="Confirme l’écriture des comptes de démonstration avec le mot de passe partagé 123456.",
+        help="Confirme l’écriture de comptes de démonstration avec un mot de passe commun aléatoire (affiché une fois).",
     )
     parser.add_argument(
         "--target-neon-production",
@@ -221,6 +233,8 @@ def main() -> None:
     )
     args = parser.parse_args()
     settings = get_settings()
+    if settings.app_env == "production":
+        raise SystemExit("Refusé : les comptes de démonstration ne doivent jamais être créés avec APP_ENV=production.")
     if args.target_neon_production:
         if not settings.database_url or not settings.migration_database_url:
             raise SystemExit(
@@ -242,12 +256,14 @@ def main() -> None:
             raise SystemExit(
                 "Refusé : sans --target-neon-production, ce seeder ne fonctionne qu’en développement local."
             )
+    password = generate_demo_password()
     with get_session_factory().begin() as session:
-        summary = seed_demo_data(session)
+        summary = seed_demo_data(session, password)
     target = "Neon" if args.target_neon_production else "PostgreSQL local"
     print(f"Données de démonstration ajoutées ou déjà présentes dans {target}.")
     print("Comptes créés au premier passage : 50 enseignants, 50 étudiants, 3 personnels, 1 administrateur.")
-    print("Mot de passe initial commun : 123456. Change-le après les essais.")
+    print(f"Mot de passe initial commun (généré, affiché une seule fois) : {password}")
+    print("Il ne s'applique qu'aux comptes créés par cette exécution ; change-le après les essais.")
     print("Adresses : *@demo.example.com (domaine réservé, aucun courriel ne part).")
     print(", ".join(f"{key}={value}" for key, value in summary.items()))
 

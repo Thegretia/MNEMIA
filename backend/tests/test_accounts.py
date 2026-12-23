@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 from urllib.parse import parse_qs, urlparse
 
 import pytest
+from backend.services import accounts
 from sqlalchemy import select
 
 from backend.core.security import (
@@ -412,3 +413,31 @@ def test_password_policy():
         "awa2026abcd", email="awa2026abcd@example.org"
     )
     assert " au début" in " ".join(password_problems(" Espace2026 "))
+
+
+def test_change_password_refuses_the_account_email_and_is_rate_limited(client, session, outbox, monkeypatch):
+    """MED-4 : la règle « pas d'e-mail » s'applique aussi au changement ; la route est limitée par compte."""
+    from fastapi import HTTPException
+
+    from backend.api import rate_limits
+
+    register_active_student(client, session)
+    with pytest.raises(accounts.AccountError) as refused:
+        accounts._ensure_password_not_derived_from_email("awa2026abcd", "awa2026abcd@example.org")
+    assert refused.value.status_code == 422 and "adresse" in refused.value.detail
+    accounts._ensure_password_not_derived_from_email("Robuste2026", "awa2026abcd@example.org")
+
+    seen = []
+
+    def refuse(_request, _settings, **kwargs):
+        seen.append(kwargs)
+        raise HTTPException(status_code=429, detail="Trop de requêtes.")
+
+    monkeypatch.setattr(rate_limits, "enforce_rate_limit", refuse)
+    limited = client.post(
+        "/api/v1/profile/password",
+        json={"current_password": PASSWORD, "new_password": NEW_PASSWORD},
+        headers=csrf(client),
+    )
+    assert limited.status_code == 429
+    assert seen[0]["action"] == "password_change" and seen[0]["subject_limit"] == 5

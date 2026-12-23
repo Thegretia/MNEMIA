@@ -77,6 +77,15 @@ class TeacherRead(BaseModel):
     supervised_count: int = Field(description="Nombre de mémoires encadrés enregistrés.")
 
 
+class TeacherPublicRead(BaseModel):
+    """Vue minimale pour les comptes sans rôle de gestion : ni e-mail, ni compte lié, ni compteur."""
+
+    id: UUID
+    person_id: UUID
+    full_name: str
+    grade: str | None
+
+
 class TeacherCreate(BaseModel):
     model_config = ConfigDict(
         json_schema_extra={

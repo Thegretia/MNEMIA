@@ -53,6 +53,13 @@ VARIABLE_MOT_DE_PASSE = "MNEMIA_MOT_DE_PASSE_SCELLE"
 # Paramètres scrypt : 2^17 itérations, environ 128 Mo de mémoire et moins d'une seconde sur un portable.
 SCRYPT_N, SCRYPT_R, SCRYPT_P = 1 << 17, 8, 1
 SUFFIXE_CHIFFRE = ".chiffre"
+# Bornes acceptées à la lecture d'un en-tête : un fichier fourni ne doit pas pouvoir imposer un scrypt
+# de plusieurs gigaoctets (déni de service) ni des paramètres trop faibles.
+SCRYPT_N_MIN, SCRYPT_N_MAX = 1 << 10, 1 << 20
+SCRYPT_R_MAX, SCRYPT_P_MAX = 16, 4
+MEMOIRE_SCRYPT_MAX = 1 << 30  # 128 * n * r octets
+TAILLE_SEL, TAILLE_NONCE = 16, 12
+MODE_PRIVE = 0o600
 journal = configurer_journal("chiffrer_scelle")
 
 
@@ -68,6 +75,36 @@ def empreinte_publiee(fichier: Path) -> str:
 def fichier_empreinte_chiffree(fichier_clair: Path = FICHIER_EMPREINTE_PUBLIEE) -> Path:
     """``test_scelle_v1.sha256`` donne ``test_scelle_v1.chiffre.sha256``, à côté du fichier publié."""
     return fichier_clair.with_name(fichier_clair.name.removesuffix(".sha256") + SUFFIXE_CHIFFRE + ".sha256")
+
+
+def _ouvrir_prive(chemin: Path) -> BinaryIO:
+    """Crée le fichier en 0o600 dès sa création (pas de fenêtre où le clair serait lisible par d'autres)."""
+    descripteur = os.open(chemin, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, MODE_PRIVE)
+    os.chmod(chemin, MODE_PRIVE)
+    return os.fdopen(descripteur, "wb")
+
+
+def _valider_entete(entete: Any) -> tuple[bytes, bytes, int, int, int]:
+    """Contrôle type, longueurs et bornes de l'en-tête avant toute dérivation de clé."""
+    try:
+        kdf = entete["kdf"]
+        n, r, p = kdf["n"], kdf["r"], kdf["p"]
+        sel = base64.b64decode(kdf["sel"], validate=True)
+        nonce = base64.b64decode(entete["nonce"], validate=True)
+        nom_kdf, algorithme = kdf["nom"], entete["algorithme"]
+    except (KeyError, TypeError, ValueError) as erreur:
+        raise ErreurScelle("en-tête illisible ou incomplet") from erreur
+    if algorithme != "AES-256-GCM" or nom_kdf != "scrypt":
+        raise ErreurScelle("algorithme non pris en charge")
+    if not all(type(v) is int for v in (n, r, p)):
+        raise ErreurScelle("paramètres scrypt invalides")
+    if not (SCRYPT_N_MIN <= n <= SCRYPT_N_MAX and n & (n - 1) == 0):
+        raise ErreurScelle("paramètre scrypt n hors bornes")
+    if not (1 <= r <= SCRYPT_R_MAX and 1 <= p <= SCRYPT_P_MAX) or 128 * n * r > MEMOIRE_SCRYPT_MAX:
+        raise ErreurScelle("paramètres scrypt hors bornes")
+    if len(sel) != TAILLE_SEL or len(nonce) != TAILLE_NONCE:
+        raise ErreurScelle("sel ou nonce de longueur invalide")
+    return sel, nonce, n, r, p
 
 
 def _cle(mot_de_passe: str, sel: bytes, n: int, r: int, p: int) -> bytes:
@@ -92,7 +129,7 @@ def chiffrer(archive: Path, sortie: Path, mot_de_passe: str, empreinte_attendue:
     empreinte_clair = sha256_fichier(archive)
     if empreinte_attendue is not None and empreinte_clair != empreinte_attendue:
         raise ErreurScelle("l'archive en clair n'a pas l'empreinte publiée : chiffrement refusé")
-    sel, nonce = secrets.token_bytes(16), secrets.token_bytes(12)
+    sel, nonce = secrets.token_bytes(TAILLE_SEL), secrets.token_bytes(TAILLE_NONCE)
     entete = {
         "algorithme": "AES-256-GCM",
         "kdf": {"nom": "scrypt", "n": SCRYPT_N, "r": SCRYPT_R, "p": SCRYPT_P, "sel": base64.b64encode(sel).decode()},
@@ -104,7 +141,7 @@ def chiffrer(archive: Path, sortie: Path, mot_de_passe: str, empreinte_attendue:
     chiffreur = Cipher(algorithms.AES(_cle(mot_de_passe, sel, SCRYPT_N, SCRYPT_R, SCRYPT_P)), modes.GCM(nonce)).encryptor()
     chiffreur.authenticate_additional_data(MAGIQUE + ligne_entete)
     sortie.parent.mkdir(parents=True, exist_ok=True)
-    with archive.open("rb") as source, sortie.open("wb") as cible:
+    with archive.open("rb") as source, _ouvrir_prive(sortie) as cible:
         cible.write(MAGIQUE + ligne_entete)
         _copier(source, cible, chiffreur)
         cible.write(chiffreur.finalize())
@@ -117,26 +154,52 @@ def lire_entete(chiffre: Path) -> tuple[dict[str, Any], int]:
     with chiffre.open("rb") as flux:
         if flux.read(len(MAGIQUE)) != MAGIQUE:
             raise ErreurScelle("fichier non reconnu : ligne magique absente")
-        ligne = flux.readline()
-        return json.loads(ligne.decode("utf-8")), len(MAGIQUE) + len(ligne)
+        ligne = flux.readline(1 << 16)
+        try:
+            entete = json.loads(ligne.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError) as erreur:
+            raise ErreurScelle("en-tête illisible") from erreur
+        return entete, len(MAGIQUE) + len(ligne)
 
 
 def dechiffrer(chiffre: Path, sortie: Path, mot_de_passe: str, empreinte_attendue: str | None) -> str:
-    """Restitue l'archive en clair ; renvoie son empreinte. Rien n'est laissé sur le disque en cas d'échec."""
+    """Restitue l'archive en clair ; renvoie son empreinte. Rien n'est laissé sur le disque en cas d'échec.
+
+    Deux passes : la première authentifie tout le contenu (étiquette GCM) sans rien écrire, la seconde
+    écrit le clair. Ainsi, un fichier altéré ou un mauvais mot de passe ne produit jamais de clair sur le disque.
+    """
     entete, debut = lire_entete(chiffre)
-    kdf = entete["kdf"]
-    cle = _cle(mot_de_passe, base64.b64decode(kdf["sel"]), kdf["n"], kdf["r"], kdf["p"])
+    sel, nonce, n, r, p = _valider_entete(entete)
     taille = chiffre.stat().st_size
+    if taille < debut + TAILLE_ETIQUETTE:
+        raise ErreurScelle("fichier tronqué")
+    cle = _cle(mot_de_passe, sel, n, r, p)
     with chiffre.open("rb") as flux:
         entete_brut = flux.read(debut)
         flux.seek(taille - TAILLE_ETIQUETTE)
         etiquette = flux.read(TAILLE_ETIQUETTE)
-        flux.seek(debut)
-        dechiffreur = Cipher(algorithms.AES(cle), modes.GCM(base64.b64decode(entete["nonce"]), etiquette)).decryptor()
-        dechiffreur.authenticate_additional_data(entete_brut)
+
+        def nouveau_dechiffreur() -> Any:
+            d = Cipher(algorithms.AES(cle), modes.GCM(nonce, etiquette)).decryptor()
+            d.authenticate_additional_data(entete_brut)
+            return d
+
+        class _Puits:
+            def write(self, _octets: bytes) -> None:  # le clair de la passe de contrôle est jeté
+                return None
+
+        try:
+            flux.seek(debut)
+            controle = nouveau_dechiffreur()
+            _copier(flux, _Puits(), controle, taille - TAILLE_ETIQUETTE - debut)  # type: ignore[arg-type]
+            controle.finalize()
+        except Exception as erreur:
+            raise ErreurScelle("authentification refusée : mot de passe erroné ou fichier altéré") from erreur
         temporaire = sortie.with_name(sortie.name + ".partiel")
         try:
-            with temporaire.open("wb") as cible:
+            flux.seek(debut)
+            dechiffreur = nouveau_dechiffreur()
+            with _ouvrir_prive(temporaire) as cible:
                 _copier(flux, cible, dechiffreur, taille - TAILLE_ETIQUETTE - debut)
                 cible.write(dechiffreur.finalize())
         except Exception as erreur:

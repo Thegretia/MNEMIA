@@ -7,6 +7,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
 
 from backend.api.dependencies import CurrentUser
+from backend.api.rate_limits import per_user_rate_limit
 from backend.api.routers.auth import set_session_cookies
 from backend.core.config import Settings, get_settings
 from backend.core.security import create_access_token
@@ -77,7 +78,16 @@ def update_profile(payload: ProfileUpdate, user: CurrentUser, session: DbSession
         "sessions; la session courante reçoit de nouveaux cookies (donc un nouveau jeton "
         "CSRF à relire dans le cookie `mnemia_csrf`). Requiert l’en-tête `X-CSRF-Token`."
     ),
-    responses={400: ERROR, 422: {"description": "Mot de passe trop faible"}},
+    dependencies=[
+        per_user_rate_limit(
+            "password_change", "password_change_rate_limit_per_user", "password_change_rate_window_seconds"
+        )
+    ],
+    responses={
+        400: ERROR,
+        422: {"description": "Mot de passe trop faible"},
+        429: {"description": "Trop d’essais : réessaie après le délai indiqué."},
+    },
 )
 def change_password(
     payload: PasswordChangeRequest,

@@ -153,6 +153,9 @@ class Settings(BaseSettings):
     # Indexation d'un PDF / du texte OCR (personnel) : embeddings FastEmbed, donc coûteux en CPU et RAM.
     index_rate_limit_per_user: int = 20
     index_rate_window_seconds: int = 3600
+    # Changement de mot de passe connecté : sinon la route sert à deviner le mot de passe actuel.
+    password_change_rate_limit_per_user: int = 5
+    password_change_rate_window_seconds: int = 900
     # Plages CIDR (séparées par des virgules) des proxys autorisés à fournir CF-Connecting-IP.
     # Vide : l'en-tête est accepté tel quel (comportement historique). À renseigner dès que le proxy
     # est connu, sinon n'importe quel client qui atteint l'API directement peut usurper son IP.
@@ -290,6 +293,8 @@ class Settings(BaseSettings):
             "PAGE_SEARCH_RATE_WINDOW_SECONDS": self.page_search_rate_window_seconds,
             "INDEX_RATE_LIMIT_PER_USER": self.index_rate_limit_per_user,
             "INDEX_RATE_WINDOW_SECONDS": self.index_rate_window_seconds,
+            "PASSWORD_CHANGE_RATE_LIMIT_PER_USER": self.password_change_rate_limit_per_user,
+            "PASSWORD_CHANGE_RATE_WINDOW_SECONDS": self.password_change_rate_window_seconds,
         }
         for setting_name, value in positive_limits.items():
             if value < 1:

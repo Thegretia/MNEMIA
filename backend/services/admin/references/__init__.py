@@ -16,6 +16,7 @@ from backend.services.admin.references.teachers import (
     delete_teacher,
     get_teacher,
     list_teachers,
+    serialize_public_teachers,
     serialize_teachers,
     update_teacher,
 )
@@ -40,6 +41,7 @@ __all__ = [
     "list_programs",
     "list_teachers",
     "list_years",
+    "serialize_public_teachers",
     "serialize_teachers",
     "update_program",
     "update_teacher",

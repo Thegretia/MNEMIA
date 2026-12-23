@@ -132,3 +132,24 @@ def test_five_bad_passwords_temporarily_lock_the_account(client, session):
         json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD},
     )
     assert locked.status_code == 423
+
+
+def test_login_does_not_reveal_unknown_or_locked_accounts(client, session, monkeypatch):
+    """MED-3 : même coût pour un compte inconnu, et blocage non révélé sans le bon mot de passe."""
+    from backend.api.routers import auth as auth_router
+
+    dummy_calls = []
+    monkeypatch.setattr(auth_router, "verify_password_dummy", lambda password: dummy_calls.append(password))
+    seed_admin(session)
+    session.commit()
+
+    unknown = client.post("/api/v1/auth/login", json={"email": "inconnu@tests.mnemia.org", "password": "whatever-password"})
+    assert unknown.status_code == 401 and dummy_calls == ["whatever-password"]
+
+    for _ in range(5):
+        assert client.post("/api/v1/auth/login", json={"email": ADMIN_EMAIL, "password": "wrong-password"}).status_code == 401
+    wrong_while_locked = client.post("/api/v1/auth/login", json={"email": ADMIN_EMAIL, "password": "still-wrong"})
+    assert wrong_while_locked.status_code == 401
+    assert wrong_while_locked.json() == unknown.json()
+    right_while_locked = client.post("/api/v1/auth/login", json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD})
+    assert right_while_locked.status_code == 423

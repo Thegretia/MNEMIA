@@ -67,3 +67,56 @@ def test_fichiers_d_empreinte(tmp_path: Path) -> None:
     publie.write_text("abc123  test_scelle_v1.tar\n", encoding="utf-8")
     assert cs.empreinte_publiee(publie) == "abc123"
     assert cs.fichier_empreinte_chiffree(publie).name == "test_scelle_v1.chiffre.sha256"
+
+
+def test_entete_hors_bornes_refuse_avant_scrypt(tmp_path: Path, archive: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """MED-7 : un en-tête fourni ne peut pas imposer un scrypt gigantesque ni des longueurs invalides."""
+    import json
+
+    chiffre = tmp_path / "a.chiffre"
+    cs.chiffrer(archive, chiffre, MOT_DE_PASSE, None)
+    brut = chiffre.read_bytes()
+    entete, debut = cs.lire_entete(chiffre)
+    appels: list[int] = []
+    monkeypatch.setattr(cs, "_cle", lambda *a, **k: appels.append(1) or b"\0" * 32)
+
+    def reecrit(modif) -> Path:
+        e = json.loads(json.dumps(entete))
+        modif(e)
+        ligne = (json.dumps(e, sort_keys=True) + "\n").encode()
+        cible = tmp_path / "forge.chiffre"
+        cible.write_bytes(cs.MAGIQUE + ligne + brut[debut:])
+        return cible
+
+    for modif in (
+        lambda e: e["kdf"].update(n=1 << 30),
+        lambda e: e["kdf"].update(n=3000),
+        lambda e: e["kdf"].update(r=1 << 12),
+        lambda e: e["kdf"].update(p=99),
+        lambda e: e["kdf"].update(n="beaucoup"),
+        lambda e: e["kdf"].update(sel="AAAA"),
+        lambda e: e.update(nonce="AAAA"),
+        lambda e: e.pop("kdf"),
+    ):
+        with pytest.raises(cs.ErreurScelle):
+            cs.dechiffrer(reecrit(modif), tmp_path / "x.tar", MOT_DE_PASSE, None)
+    assert appels == [] and not list(tmp_path.glob("x.tar*"))
+
+
+def test_fichiers_prives_et_aucun_clair_si_alteration_en_fin_de_fichier(tmp_path: Path, archive: Path) -> None:
+    import stat
+
+    chiffre = tmp_path / "a.chiffre"
+    cs.chiffrer(archive, chiffre, MOT_DE_PASSE, None)
+    assert stat.S_IMODE(chiffre.stat().st_mode) == 0o600
+    sortie = tmp_path / "restituee.tar"
+    cs.dechiffrer(chiffre, sortie, MOT_DE_PASSE, None)
+    assert stat.S_IMODE(sortie.stat().st_mode) == 0o600
+
+    contenu = bytearray(chiffre.read_bytes())
+    contenu[-1] ^= 1  # étiquette GCM altérée : le clair ne doit jamais toucher le disque
+    chiffre.write_bytes(bytes(contenu))
+    cible = tmp_path / "jamais.tar"
+    with pytest.raises(cs.ErreurScelle):
+        cs.dechiffrer(chiffre, cible, MOT_DE_PASSE, None)
+    assert not list(tmp_path.glob("jamais.tar*"))

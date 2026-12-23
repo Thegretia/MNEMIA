@@ -135,3 +135,28 @@ def test_delete_unused_teacher(client, session):
     session.expire_all()
     assert session.scalar(select(Teacher)) is None
     assert session.scalar(select(Person)) is None
+
+
+def test_teacher_list_hides_contact_data_from_non_managers(client, session):
+    seed_super_admin(session)
+    account = create_user(session, "nana@example.org", "teacher")
+    student = create_user(session, "awa@example.org", "student")
+    session.commit()
+    headers = login_super_admin(client)
+    shown = client.post(
+        f"{BASE}/teachers",
+        json={"full_name": "Dr Eric Nana", "email": "nana@example.org", "grade": "MC", "user_id": str(account.id)},
+        headers=headers,
+    ).json()
+    hidden = client.post(f"{BASE}/teachers", json={"full_name": "Dr Paul Inactif", "email": "p@example.org"}, headers=headers).json()
+    client.request("PATCH", f"{BASE}/teachers/{hidden['id']}", json={"is_active": False}, headers=headers)
+
+    full = client.get(f"{BASE}/teachers", params={"include_inactive": "true"}).json()
+    assert {item["id"] for item in full} == {shown["id"], hidden["id"]}
+    assert full[0]["email"] and "supervised_count" in full[0]
+
+    client.post("/api/v1/auth/logout", headers={"X-CSRF-Token": client.cookies.get("mnemia_csrf")})
+    login(client, student.email)
+    public = client.get(f"{BASE}/teachers", params={"include_inactive": "true"}).json()
+    assert [item["id"] for item in public] == [shown["id"]]
+    assert set(public[0]) == {"id", "person_id", "full_name", "grade"}

@@ -94,3 +94,37 @@ describe("Comptes et rôles : branchés sur le serveur", () => {
     expect(screen.getByText("Liste indisponible.")).toBeInTheDocument();
   });
 });
+
+describe("Comptes et rôles : actions sur un compte", () => {
+  it("valide un compte en attente, puis recharge la liste", async () => {
+    document.cookie = "mnemia_csrf=test; path=/";
+    let valide = false;
+    const { calls } = fakeServer({
+      [ME]: ok(session(adminUser)),
+      [STATS]: ok(stats),
+      [liste()]: () => ({ status: 200, body: page(valide ? [compte("u-3", "Personnel Test", ["admin_staff"], "active")] : [compte("u-3", "Personnel Test", ["admin_staff"], "pending")]) }),
+      "POST /api/v1/admin/users/u-3/validate": () => { valide = true; return { status: 200, body: {} }; },
+    });
+    renderApp("/comptes");
+    await userEvent.click(await screen.findByRole("button", { name: "Valider Personnel Test" }));
+    expect(await screen.findByText("Compte validé : Personnel Test.")).toBeInTheDocument();
+    expect(calls.filter((c) => c.method === "POST")).toHaveLength(1);
+    expect(await screen.findByRole("button", { name: "Désactiver Personnel Test" })).toBeInTheDocument();
+  });
+
+  it("demande confirmation avant de désactiver et affiche le refus du serveur", async () => {
+    document.cookie = "mnemia_csrf=test; path=/";
+    const { calls } = fakeServer({
+      [ME]: ok(session(adminUser)),
+      [STATS]: ok(stats),
+      [liste()]: ok(page([compte("u-1", "Étudiante Test", ["student"])])),
+      "POST /api/v1/admin/users/u-1/deactivate": refuse(409, "Dernier administrateur actif."),
+    });
+    renderApp("/comptes");
+    await userEvent.click(await screen.findByRole("button", { name: "Désactiver Étudiante Test" }));
+    const dialogue = await screen.findByRole("dialog");
+    expect(calls.some((c) => c.method === "POST")).toBe(false);
+    await userEvent.click(within(dialogue).getByRole("button", { name: "Désactiver" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Dernier administrateur actif.");
+  });
+});

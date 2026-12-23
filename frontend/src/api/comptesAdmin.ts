@@ -1,9 +1,11 @@
 import { api } from "./client";
+import { v1 } from "./v1";
 
 /**
  * Service de l'interface « Comptes et rôles » (administrateur).
- * Route : GET /api/v1/admin/users (liste filtrable). Lecture seule : la validation, le refus
- * et les changements de rôle ont aussi leurs routes (/admin/users/{id}/validate…), pas encore reliées à l'écran.
+ * Routes : GET /api/v1/admin/users (liste filtrable) et POST /api/v1/admin/users/{id}/{validate|reject|deactivate|
+ * reactivate|unlock}. La création de compte du personnel et les changements de rôle (/admin/users/staff, /roles)
+ * ne sont pas encore proposés par l'écran.
  */
 
 export type Role = "Étudiant" | "Enseignant" | "Personnel" | "Administrateur";
@@ -44,7 +46,11 @@ const dateAffichee = (iso: string | null) => {
   return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "—";
 };
 
+export type ActionCompte = "validate" | "reject" | "deactivate" | "reactivate" | "unlock";
+
 export const comptesApi = {
+  agir: (id: string, action: ActionCompte) => v1<unknown>(`/admin/users/${encodeURIComponent(id)}/${action}`, "POST"),
+
   lister: async ({ q, role, status }: FiltresComptes): Promise<ListeComptes> => {
     const params = new URLSearchParams();
     if (q) params.set("q", q);

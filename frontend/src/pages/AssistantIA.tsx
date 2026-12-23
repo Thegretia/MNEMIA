@@ -2,9 +2,11 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Bot, FileText, Mic, Paperclip, Send, Square, X } from "lucide-react";
 import { AppShell } from "../components/AppShell";
 import { demoMode } from "../api/demo";
+import { assistantApi, messageAssistant } from "../api/assistant";
+import { catalogueApi, type Notice } from "../api/catalogue";
 import styles from "./AssistantIA.module.css";
 
-type Message = { id: number; role: "assistant" | "user"; text: string; files?: File[] };
+type Message = { id: number; role: "assistant" | "user"; text: string; files?: File[]; sources?: { page: number; extrait: string }[] };
 const suggestions = [
   "Quels mémoires parlent d’intelligence artificielle ?",
   "Résume les travaux récents sur les réseaux récurrents.",
@@ -17,37 +19,94 @@ export default function AssistantIA() {
   const [files, setFiles] = useState<File[]>([]);
   const [recording, setRecording] = useState(false);
   const [notice, setNotice] = useState("");
+  // Le service répond à propos d'un seul mémoire : on le choisit dans le catalogue avant de poser la question.
+  const [recherche, setRecherche] = useState("");
+  const [propositions, setPropositions] = useState<Notice[]>([]);
+  const [memoire, setMemoire] = useState<Notice | null>(null);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [attente, setAttente] = useState(false);
+  const requete = useRef<AbortController | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const recorder = useRef<MediaRecorder | null>(null);
   const stream = useRef<MediaStream | null>(null);
   const transcript = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    transcript.current?.scrollTo({ top: transcript.current.scrollHeight, behavior: "smooth" });
+    if (transcript.current) transcript.current.scrollTop = transcript.current.scrollHeight;
   }, [messages]);
+
+  useEffect(() => {
+    if (demoMode) return;
+    const critere = recherche.trim();
+    const minuterie = setTimeout(() => {
+      const controle = new AbortController();
+      catalogueApi
+        .rechercher({ q: critere, annee: "", filiere: "" }, controle.signal)
+        .then((r) => setPropositions(r.items.slice(0, 8)))
+        .catch(() => setPropositions([]));
+    }, 300);
+    return () => clearTimeout(minuterie);
+  }, [recherche]);
+
+  useEffect(() => () => requete.current?.abort(), []);
 
   useEffect(() => () => {
     recorder.current?.state !== "inactive" && recorder.current?.stop();
     stream.current?.getTracks().forEach((track) => track.stop());
   }, []);
 
-  function envoyer(event?: FormEvent) {
+  async function envoyer(event?: FormEvent) {
     event?.preventDefault();
+    if (attente) return;
     if (!draft.trim() && files.length === 0) return;
-    if (!demoMode) {
-      setNotice("Le service de conversation IA n’est pas encore connecté. Votre message n’a pas été envoyé.");
-      return;
-    }
     const question = draft.trim() || "Peux-tu analyser les fichiers joints ?";
     const joined = files;
     const now = Date.now();
-    setMessages((items) => [...items,
-      { id: now, role: "user", text: question, files: joined },
-      { id: now + 1, role: "assistant", text: "Merci. Ceci est une réponse de démonstration : le service IA et l’index des archives ne sont pas encore reliés. Une fois connectée, cette page pourra répondre à partir des mémoires autorisés." },
-    ]);
-    setDraft("");
-    setFiles([]);
+    if (demoMode) {
+      setMessages((items) => [...items,
+        { id: now, role: "user", text: question, files: joined },
+        { id: now + 1, role: "assistant", text: "Merci. Ceci est une réponse de démonstration : le service IA et l’index des archives ne sont pas reliés en mode démo." },
+      ]);
+      setDraft("");
+      setFiles([]);
+      setNotice("");
+      return;
+    }
+    if (!memoire) {
+      setNotice("Choisissez d’abord le mémoire sur lequel porte votre question.");
+      return;
+    }
+    if (joined.length) {
+      setNotice("Les fichiers joints ne sont pas encore transmis à l’assistant : retirez-les ou envoyez la question seule.");
+      return;
+    }
+    const controle = new AbortController();
+    requete.current?.abort();
+    requete.current = controle;
+    setAttente(true);
     setNotice("");
+    setMessages((items) => [...items, { id: now, role: "user", text: question }]);
+    setDraft("");
+    try {
+      const r = await assistantApi.poser(memoire.id, question, sessionId, controle.signal);
+      setSessionId(r.sessionId);
+      setMessages((items) => [...items, { id: now + 1, role: "assistant", text: r.reponse, sources: r.sources }]);
+    } catch (err) {
+      if (controle.signal.aborted) return;
+      setNotice(messageAssistant(err));
+    } finally {
+      if (requete.current === controle) setAttente(false);
+    }
+  }
+
+  function choisir(notice: Notice | null) {
+    // Une conversation appartient à un mémoire : changer de mémoire repart d'une conversation neuve.
+    requete.current?.abort();
+    setAttente(false);
+    setMemoire(notice);
+    setSessionId(null);
+    setNotice("");
+    setMessages((items) => items.slice(0, 1));
   }
 
   async function basculerMicro() {
@@ -90,7 +149,26 @@ export default function AssistantIA() {
           <span className={styles.icon}><Bot size={23} aria-hidden="true" /></span>
           <div><p className={styles.eyebrow}>Explorer les archives</p><h2>Assistant IA</h2><p>Posez une question sur les mémoires, ou joignez un document à votre demande.</p></div>
         </header>
-        {!demoMode && <p className={styles.backend} role="status">Interface prête à relier au service IA. Les conversations ne sont pas encore transmises au serveur.</p>}
+        {!demoMode && (
+          <div className={styles.backend}>
+            {memoire ? (
+              <p role="status">
+                Mémoire interrogé : <strong>{memoire.theme}</strong>{" "}
+                <button type="button" onClick={() => choisir(null)}>Changer</button>
+              </p>
+            ) : (
+              <>
+                <label htmlFor="assistant-memoire">Mémoire à interroger</label>
+                <input id="assistant-memoire" type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Thème, auteur ou mot-clé" />
+                <ul aria-label="Mémoires proposés">
+                  {propositions.map((p) => (
+                    <li key={p.id}><button type="button" onClick={() => choisir(p)}>{p.theme}{p.annee ? ` · ${p.annee}` : ""}</button></li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        )}
         {demoMode && <p className={styles.demo} role="status">Mode démo · les réponses sont fictives et ne consultent pas les archives.</p>}
 
         <section className={styles.chat} aria-label="Conversation avec l’assistant MNEMIA">
@@ -99,6 +177,7 @@ export default function AssistantIA() {
               {message.role === "assistant" && <span className={styles.messageIcon}><Bot size={17} aria-hidden="true" /></span>}
               <div className={styles.bubble}>
                 <p>{message.text}</p>
+                {!!message.sources?.length && <p className={styles.note}>Sources : {message.sources.map((source) => `page ${source.page}`).join(", ")}</p>}
                 {!!message.files?.length && <ul className={styles.messageFiles}>{message.files.map((file, index) => <li key={`${file.name}-${index}`}><FileText size={14} aria-hidden="true" />{file.name}</li>)}</ul>}
               </div>
             </article>)}
@@ -117,11 +196,11 @@ export default function AssistantIA() {
                 <button type="button" className={styles.tool} onClick={() => input.current?.click()}><Paperclip size={17} aria-hidden="true" /> Joindre</button>
                 <button type="button" className={`${styles.tool} ${recording ? styles.recording : ""}`} onClick={() => void basculerMicro()} aria-pressed={recording}>{recording ? <Square size={16} aria-hidden="true" /> : <Mic size={17} aria-hidden="true" />}{recording ? "Arrêter" : "Vocal"}</button>
               </div>
-              <button type="submit" className={styles.send} disabled={!draft.trim() && files.length === 0}><Send size={17} aria-hidden="true" /> Envoyer</button>
+              <button type="submit" className={styles.send} disabled={attente || (!draft.trim() && files.length === 0)}><Send size={17} aria-hidden="true" /> {attente ? "Réflexion…" : "Envoyer"}</button>
             </div>
             {notice && <p className={styles.notice} role="status">{notice}</p>}
           </form>
-          <p className={styles.note}>Les fichiers joints ne sont pas conservés dans ce prototype.</p>
+          <p className={styles.note}>Les réponses s’appuient sur les pages indexées du mémoire choisi. Les fichiers joints ne sont pas encore transmis.</p>
         </section>
       </div>
     </AppShell>

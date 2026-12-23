@@ -3,7 +3,11 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { scopeCss } from "./scopeCss.ts";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // `vite --mode demo` (npm run dev:demo) : mode démonstration sans backend, sauvegardes comprises (voir src/api/demo.ts).
+  define: mode === "demo"
+    ? { "import.meta.env.VITE_DEMO_MODE": '"true"', "import.meta.env.VITE_API_ACTIVE": '"backups"' }
+    : {},
   css: { postcss: { plugins: [scopeCss] } },
   plugins: [
     react(),
@@ -37,4 +41,4 @@ export default defineConfig({
     port: 5173,
     proxy: { "/api": { target: process.env.VITE_API_TARGET ?? "http://localhost:8000", changeOrigin: true } },
   },
-});
+}));

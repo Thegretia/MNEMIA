@@ -92,9 +92,6 @@
   border: 1px solid var(--couleur-bordure);
   border-radius: var(--rayon);
   color: var(--couleur-primaire);
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
 }
 textarea.saisie {
   min-height: 72px;
@@ -103,15 +100,6 @@ textarea.saisie {
 }
 .saisie::placeholder {
   color: var(--muted-2);
-}
-.saisie:hover:not(:disabled) {
-  border-color: var(--muted-2);
-}
-.saisie:focus,
-.saisie:focus-within {
-  outline: none;
-  border-color: var(--couleur-primaire);
-  box-shadow: 0 0 0 3px var(--sage);
 }
 .saisie:disabled {
   background: var(--track);
@@ -200,7 +188,7 @@ textarea.saisie {
   border: 0;
   color: var(--couleur-primaire);
 }
-.personnesSaisie:focus {
+.personnesSaisie:focus-visible {
   outline: none;
 }
 
@@ -258,7 +246,6 @@ textarea.saisie {
 }
 .btnContour:hover:not(:disabled) {
   background: var(--couleur-fond);
-  border-color: var(--muted-2);
 }
 .btnDanger {
   background: var(--couleur-surface);
@@ -378,10 +365,6 @@ textarea.saisie {
   border: 1px solid var(--couleur-bordure-douce);
   border-radius: 10px;
   cursor: pointer;
-  transition: border-color 0.15s;
-}
-.option:hover {
-  border-color: var(--couleur-bordure);
 }
 .optionActive {
   border-color: var(--couleur-primaire);

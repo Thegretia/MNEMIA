@@ -7,7 +7,7 @@ import { Sidebar } from "../pages/navigation/naviagation.jsx";
 
 /**
  * Relie le menu latéral de Sandra (pages/navigation/naviagation.jsx, maquette 05) au compte connecté
- * et au routeur, sans modifier son composant. AppShell l'affiche fixe sur grand écran, en tiroir sur mobile.
+ * et au routeur. Il est utilisé comme menu complémentaire dans le tiroir mobile.
  */
 type UtilisateurMenu = { nom: string; prenom: string; roles: string[] };
 // Le menu est en JavaScript : ses propriétés sont décrites ici pour TypeScript.
@@ -17,7 +17,6 @@ const Menu = Sidebar as unknown as ComponentType<{
   actif?: string;
   onNavigate: (id: string) => void;
   onLogout: () => void;
-  onProfil: () => void;
   ouvert?: boolean;
   onFermer?: () => void;
 }>;
@@ -25,12 +24,13 @@ const Menu = Sidebar as unknown as ComponentType<{
 /** Identifiant d'entrée du menu → adresse de l'écran. */
 const CHEMINS: Record<string, string> = {
   catalogue: "/catalogue",
-  "recherche-page": "/recherche-par-page",
+  assistant: "/assistant",
   "mes-encadrements": "/encadrements",
   import: "/import",
   memoires: "/memoires",
   statistiques: "/statistiques",
   comptes: "/comptes",
+  administration: "/administration",
   listes: "/references",
   journal: "/journal",
   sauvegardes: "/sauvegardes",
@@ -62,7 +62,6 @@ export function MenuLateral({ ouvert, onFermer }: { ouvert?: boolean; onFermer?:
       compteurs={{ memoires_a_verifier: badges.toVerify, inscriptions_en_attente: badges.pendingAccounts }}
       actif={entreeActive(pathname)}
       onNavigate={(id) => navigate(CHEMINS[id] ?? "/catalogue")}
-      onProfil={() => navigate("/profil")}
       onLogout={async () => { if (await logout()) navigate("/connexion", { replace: true }); }}
       ouvert={ouvert}
       onFermer={onFermer}

@@ -34,12 +34,11 @@
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: background-color 0.15s ease;
 }
 .p6-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.p6-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(229, 161, 126, 0.45); }
 .p6-btn--outline { background: #fff; border: 1px solid var(--mn-bordure-forte); color: var(--mn-encre); }
-.p6-btn--outline:hover:not(:disabled) { background: var(--mn-fond); border-color: #b6c2cf; }
+.p6-btn--outline:hover:not(:disabled) { background: var(--mn-fond); }
 .p6-btn--primary {
   height: 52px;
   min-width: 136px;
@@ -69,9 +68,7 @@
   border-radius: var(--mn-radius);
   background: #fff;
   color: var(--mn-texte-2);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.p6-search-input:focus-within { border-color: var(--mn-encre); box-shadow: 0 0 0 3px rgba(36, 66, 59, 0.08); }
 .p6-search-input input {
   flex: 1;
   min-width: 0;
@@ -97,7 +94,6 @@
   font-size: 14px;
   color: var(--mn-encre);
   outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .p6-field input::placeholder, .p6-search-input input::placeholder { color: #7a8a85; }
 .p6-field select {
@@ -109,7 +105,6 @@
   background-repeat: no-repeat;
   background-position: right 12px center;
 }
-.p6-field input:focus, .p6-field select:focus { border-color: var(--mn-encre); box-shadow: 0 0 0 3px rgba(36, 66, 59, 0.08); }
 
 .p6-active { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 16px; }
 .p6-active-label { font-size: 13px; color: var(--mn-texte-2); }

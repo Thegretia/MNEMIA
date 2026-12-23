@@ -509,7 +509,6 @@
 }
 
 .landing__card:hover {
-  border-color: var(--couleur-bordure);
   box-shadow: var(--landing-ombre);
 }
 
@@ -589,13 +588,10 @@
   border-radius: var(--rayon);
   background: var(--couleur-surface);
   color: var(--couleur-primaire);
-  transition:
-    background-color 200ms ease,
-    border-color 200ms ease;
+  transition: background-color 200ms ease;
 }
 
 .landing__icon-btn:hover {
-  border-color: var(--couleur-accent);
   background: var(--landing-accent-doux);
 }
 

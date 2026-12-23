@@ -25,9 +25,9 @@
 .thesis {
   display: block; text-decoration: none; background: var(--card);
   border: 1px solid var(--couleur-bordure-douce); border-radius: 16px; padding: 20px 20px 18px;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: box-shadow 0.15s;
 }
-.thesis:hover { border-color: var(--couleur-bordure); box-shadow: var(--shadow); }
+.thesis:hover { box-shadow: var(--shadow); }
 .thesis__title { margin: 0; font-size: 17px; line-height: 1.4; font-weight: 800; color: var(--green); }
 .thesis__meta { margin-top: 10px; color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
 .thesis__meta abbr { text-decoration: none; }

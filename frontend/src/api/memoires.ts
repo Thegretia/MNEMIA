@@ -114,6 +114,8 @@ export type MemoiresService = {
   modifierAcces: (id: string, acces: AccesMemoire) => Promise<Memoire>;
   changerStatut: (id: string, action: ActionStatut) => Promise<Memoire>;
   rechercherParPage: (page: File) => Promise<ResultatRecherchePage>;
+  /** PDF complet pour le lecteur (interface 9). */
+  telechargerPdf: (id: string) => Promise<Blob>;
 };
 
 export const NOT_IMPLEMENTED = "not_implemented";
@@ -350,5 +352,27 @@ export const memoiresApi: MemoiresService = {
       // Le backend ne renvoie que l'identifiant, le thème et l'année : on lit chaque fiche (5 au plus).
       const [memoire = null, ...travaux_proches] = await Promise.all(reponse.resultats.map((r) => lireMemoireProche(r.id)));
       return { memoire, travaux_proches };
+    }),
+  telechargerPdf: (id) =>
+    guarded(async () => {
+      // Route du catalogue : elle vérifie les droits du compte connecté (cookie de session) et l'embargo.
+      let res: Response;
+      try {
+        res = await fetch(`/api${MEMOIRES_ENDPOINTS.lecturePdf(id)}`, { credentials: "same-origin", cache: "no-store" });
+      } catch {
+        throw new ApiError(0, { code: "network", message: "Connexion perdue. Vérifiez votre connexion internet puis réessayez." });
+      }
+      if (!res.ok) {
+        // Corps JSON du backend ou vide : le message reste compréhensible dans les deux cas.
+        const detail = await res.json().then((b: { detail?: unknown }) => b.detail).catch(() => null);
+        const message = typeof detail === "string" && detail !== "Not Found" ? detail
+          : detail && typeof detail === "object" && "message" in detail ? String((detail as { message: unknown }).message)
+          : res.status === 404 ? "Document introuvable." : "Le document PDF n'a pas pu être chargé.";
+        throw new ApiError(res.status, { code: res.status === 404 && detail === "Not Found" ? "http_error" : "pdf_error", message });
+      }
+      if (!(res.headers.get("content-type") ?? "").includes("application/pdf")) {
+        throw new ApiError(502, { code: "invalid_document", message: "Le serveur n'a pas renvoyé un document PDF valide." });
+      }
+      return res.blob();
     }),
 };

@@ -4,6 +4,7 @@
  * et les classes partagées (.card, .btn, .alert, .pill, .empty, .skeleton, .icon-tile).
  * Importé par la page : aucune modification des styles globaux.
  */
+.backups-page { width: 100%; max-width: 960px; margin: 0 auto; padding: 10px 4px 28px; }
 .backups-stack { display: grid; gap: 18px; margin-top: 20px; }
 .backups-card { display: grid; gap: 14px; padding: 24px; }
 .backups-card + .backups-card { margin-top: 0; }
@@ -48,6 +49,7 @@
 .restore-dialog__actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 
 @media (max-width: 420px) {
+  .backups-page { padding-inline: 10px; }
   .backups-actions .btn, .restore-dialog__actions .btn { width: 100%; }
   .restore-dialog__actions { flex-direction: column-reverse; }
 }

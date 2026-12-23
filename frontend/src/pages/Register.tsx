@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { ArrowLeft } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { authApi, type Profile } from "../api/auth";
 import { ApiError } from "../api/client";
@@ -57,6 +58,7 @@ export default function Register() {
   return (
     <PublicLayout>
       <section className="card">
+        <Link to="/connexion" className="auth-back" aria-label="Retour à la connexion"><ArrowLeft size={18} aria-hidden="true" /> Retour</Link>
         <h1 style={{ fontSize: 26 }}>Inscription</h1>
         <p className="card__lead">Tous les champs sont obligatoires.</p>
 

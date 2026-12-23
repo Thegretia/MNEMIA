@@ -1,7 +1,7 @@
-.shell.shell--large .shell__main:has(.admin-view) {
-  max-width: 1280px;
-}
 .admin-view {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
   display: grid;
   gap: 24px;
   grid-template-columns: minmax(0, 1fr);
@@ -13,8 +13,9 @@
   margin-top: 6px;
 }
 .admin-view h2 {
-  font-size: 28px;
-  line-height: 1.25;
+  font-size: clamp(30px, 3vw, 36px);
+  line-height: 1.16;
+  letter-spacing: -.025em;
   margin-top: 6px;
 }
 .admin-view h3 {
@@ -314,7 +315,7 @@
   }
 }
 @media (max-width: 900px) {
-  .admin-view header :is(h2, small) {
+  .admin-view header small {
     display: none;
   }
   .admin-view header p {

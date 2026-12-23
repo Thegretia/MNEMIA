@@ -19,7 +19,7 @@ type Etat =
 const listeOuVide = (noms: string[]) => (noms.length ? noms.join(", ") : "Non renseigné");
 
 /** Interface 7 « Recherche par page » : dépôt d'une page, mémoire correspondant, travaux proches. */
-export default function RechercheParPage() {
+export default function RechercheParPage({ embedded = false }: { embedded?: boolean }) {
   const [fichier, setFichier] = useState<File | null>(null);
   const [etat, setEtat] = useState<Etat>({ etat: "vide" });
   const [survol, setSurvol] = useState(false);
@@ -78,8 +78,7 @@ export default function RechercheParPage() {
     choisir(e.dataTransfer.files);
   }
 
-  return (
-    <AppShell title="Recherche par page">
+  const contenu = (
       <div className={r.page}>
         <p className={r.intro}>
           Déposez la photo ou le PDF d'une page. MNEMIA affiche le mémoire correspondant, puis les travaux proches.
@@ -192,6 +191,6 @@ export default function RechercheParPage() {
           </section>
         </div>
       </div>
-    </AppShell>
   );
+  return embedded ? contenu : <AppShell title="Recherche par page">{contenu}</AppShell>;
 }

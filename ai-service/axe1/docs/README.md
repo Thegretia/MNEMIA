@@ -8,7 +8,7 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | Document | Contenu |
 |---|---|
 | [regles_decision.md](regles_decision.md) | Règles de décision préenregistrées avant les expériences : principes statistiques communs, seuils, critères et ordre de simplicité pour chaque choix technique. |
-| [pipeline_vrais_memoires.md](pipeline_vrais_memoires.md) | Pipeline complet étape par étape, version v1.1.0 pour les vraies couvertures : règles, rôle de YOLOv8n, mesures, limites. |
+| [pipeline_vrais_memoires.md](pipeline_vrais_memoires.md) | Pipeline complet étape par étape, version principale v1.2.0 et secours v1.0.0 : règles, rôle de YOLOv8n, mesures, limites. |
 | [recensement_taches.md](recensement_taches.md) | Toutes les tâches du pipeline avec auteurs, état et preuve ; tâches restantes au nom de TANKEU SEMA Aurélien. |
 | [journal_decisions.md](journal_decisions.md) | Historique daté des décisions techniques de l'axe 1 : options comparées, critères, résultats chiffrés avec incertitude, choix retenu et alternative écartée. |
 | [plan_evaluation_scellee.md](plan_evaluation_scellee.md) | Plan de l'évaluation scellée : conditions d'ouverture de l'archive de test, calendrier, mesures, critères de réussite et procédure d'exécution. |

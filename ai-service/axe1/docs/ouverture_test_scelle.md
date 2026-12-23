@@ -42,7 +42,7 @@ Le mot de passe (16 caractères au moins) est saisi au clavier, jamais en argume
 
 1. La personne qui exécute a rejoué toute la procédure sur un clone neuf avec des documents de développement, jusqu'à obtenir `predictions.json`, `extraction.json` et `catalogue.csv`, et a envoyé la sortie. Commande : `python -m integration_recette.repetition_generale --memoires 38 --autres 44`. Elle fabrique une fausse archive, la chiffre, la déchiffre, promeut la version dans un registre temporaire, exécute l'évaluation et vérifie le refus d'une seconde ouverture. Bilan : `resultats/recette/repetition_generale.json`.
 2. Sur un clone neuf, depuis `ai-service/axe1`, `python -m pip install -r requirements.txt`, puis `python -m ruff check .` et `python -m pytest -q` : aucun test en échec.
-3. La version évaluée est v1.0.0. La version v1.1.0 est une candidate dont la promotion n'est pas décidée (R8).
+3. La version évaluée est v1.0.0, celle de l'autorisation. La version principale du service est v1.2.0 depuis D26 ; l'évaluer aussi demande une nouvelle autorisation.
 
 ## 4 Par la personne qui exécute
 

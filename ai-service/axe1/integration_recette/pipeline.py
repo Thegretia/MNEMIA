@@ -5,9 +5,9 @@ Les images JPG et PNG (couvertures photographiées) sont converties en PDF d'une
 Les modèles sont ceux de la version active du registre (ou ``--version``). Sans
 registre, par exemple depuis un clone neuf, la chaîne charge la version publiée
 dans ``modeles_publies/`` (``--source publiee``, ou ``auto`` par défaut).
-v1.0.0 est la version de la recette ; v1.1.0 (``--version v1.1.0``) ajoute les règles des vraies couvertures
-et, si ses poids privés sont dans ``modeles/``, YOLOv8n (docs/pipeline_vrais_memoires.md). v1.2.0 les corrige d'après
-de vrais documents : c'est la candidate à utiliser sur de vrais mémoires (docs/evaluation_vrais_memoires.md).
+v1.2.0 est la version principale (D26) : règles des vraies couvertures, résumé, numérotation d'un fichier au nom
+quelconque et, si ses poids privés sont dans ``modeles/``, YOLOv8n. v1.0.0, version de la recette, reprend un document
+que v1.2.0 n'a pas pu traiter. ``--version`` impose une version, sans secours (docs/pipeline_vrais_memoires.md).
 L'ajout d'un document ne modifie aucun poids : les cas à faible confiance
 partent dans la file de vérification humaine.
 """
@@ -28,7 +28,7 @@ import torch
 
 from commun.config import Configuration, charger_configuration
 from commun.contrats import COLONNES_CATALOGUE, SEPARATEUR_PERSONNES, VERSION_CONTRAT
-from commun.corpus import RegistreIdentifiants
+from commun.corpus import FICHIER_REGISTRE, RegistreIdentifiants, doc_id_depuis_nom
 from commun.fichiers_json import ecrire_json
 from commun.hachage import sha256_fichier
 from commun.images import est_image, image_en_pdf, lister_entrees
@@ -76,6 +76,8 @@ class ModelesCharges:
     extraction: ParametresExtraction
     seuil_texte_seul: float | None = None
     orientation: dict[str, Any] | None = None
+    # La version numérote elle-même un fichier déposé sous un nom quelconque, avec le registre privé (v1.2.0, D25).
+    numerotation_automatique: bool = False
 
     def decision(self) -> ParametresDecision:
         return ParametresDecision(self.poids_image, self.seuil, self.seuil_image_seule, self.seuil_texte_seul)
@@ -91,6 +93,13 @@ def version_publiee_par_defaut(config: Configuration) -> str:
     if attendue in disponibles or not disponibles:
         return attendue
     return disponibles[-1]
+
+
+def version_de_secours(config: Configuration, principale: str) -> str | None:
+    """Version de secours de la configuration (``projet.version_secours``) ; None si absente ou égale à la principale."""
+    secours = config.section("projet").get("version_secours")
+    nom = "v" + str(secours).removeprefix("v") if secours else None
+    return nom if nom != principale and nom in versions_disponibles() else None
 
 
 def entree_de_version(config: Configuration, version: str | None, source: str) -> tuple[dict[str, Any], Path]:
@@ -166,8 +175,9 @@ def charger_version(config: Configuration, version: str | None = None, source: s
         ex["dpi_ocr"],
         e["marge"],
         e["pretraitement"],
-        ex["pages_max_resume"],
+        e.get("pages_max_resume", ex["pages_max_resume"]),
         e.get("regles", "figees"),
+        e.get("resume_etendu", False),
     )
     return ModelesCharges(
         entree["version"],
@@ -182,6 +192,7 @@ def charger_version(config: Configuration, version: str | None = None, source: s
         c.get("seuil_texte_seul"),
         # Remise à l'endroit : propre à la version quand elle la déclare, sinon celle de la configuration.
         e.get("orientation", ex.get("orientation", {"active": False})),
+        bool(composants.get("entree", {}).get("numerotation_automatique", False)),
     )
 
 
@@ -264,6 +275,7 @@ def traiter_document(
         repere = temps_cpu()
         couverture = Couverture(doc_id, chemins_pages[0], pages[0].width, pages[0].height, type_pdf, chemin_pdf, -1, [])
         boites = meilleure_par_classe(modeles.detecteur.predire(couverture), config.section("detection")["seuil_confiance"])
+        boites = borner_zones(boites, pages[0].width, pages[0].height)
         prediction["detection"] = {"page": 1, "methode": modeles.detecteur.nom, "boites": boites}
         etapes["detection"] = temps_cpu() - repere
         repere = temps_cpu()
@@ -284,6 +296,22 @@ def traiter_document(
         "nb_pages": nb_pages,
         "type_pdf": type_pdf,
     }
+
+
+def borner_zones(boites: list[dict[str, Any]], largeur: int, hauteur: int) -> list[dict[str, Any]]:
+    """Ramène les zones dans la page : le contrat refuse une coordonnée négative et ferait perdre tout le lot (D25)."""
+    bornees = []
+    for b in boites:
+        zone = {
+            **b,
+            "x0": max(0.0, b["x0"]),
+            "y0": max(0.0, b["y0"]),
+            "x1": min(float(largeur), b["x1"]),
+            "y1": min(float(hauteur), b["y1"]),
+        }
+        if zone["x1"] > zone["x0"] and zone["y1"] > zone["y0"]:
+            bornees.append(b if all(zone[c] == b[c] for c in ("x0", "y0", "x1", "y1")) else zone)
+    return bornees
 
 
 def nom_affichable(chemin: Path) -> str:
@@ -325,26 +353,51 @@ def executer(
     """Traite les PDF et écrit les trois sorties du contrat ; le test scellé n'alimente jamais la file.
 
     Identifiant : lu dans le nom du fichier (MNM-XXXXXX) ; un PDF sans identifiant reçoit celui du registre
-    privé des documents réels si ``registre`` est donné, sinon il est rejeté dans erreurs.json."""
+    privé des documents réels, donné par ``registre`` ou ouvert par la version elle-même (v1.2.0). Sinon (v1.0.0,
+    v1.1.0) il est rejeté dans erreurs.json.
+
+    Secours : quand aucune ``version`` n'est demandée, un document en échec est repris par ``projet.version_secours``,
+    inscrit dans ``predictions.json`` (``modeles.secours``) et envoyé en vérification. Une version demandée travaille
+    seule : l'évaluation scellée et les comparaisons ne mélangent jamais deux versions."""
     torch.set_num_threads(1)
     file = config.chemin_boucle("file_verification") if alimenter_file else None
     modeles = charger_version(config, version, source)
+    nom_secours = version_de_secours(config, modeles.version) if version is None else None
+    repris: list[str] = []
+    enregistrer = registre is not None
+    if registre is None and modeles.numerotation_automatique:
+        # Numéros réservés d'avance sous verrou : deux envois simultanés ne reçoivent pas le même identifiant.
+        sans_id = [sha256_fichier(c) for c in chemins if doc_id_depuis_nom(c.name) is None]
+        registre = RegistreIdentifiants.reserver(config.racine_donnees / FICHIER_REGISTRE, sans_id)
+        enregistrer = False
     sortie.mkdir(parents=True, exist_ok=True)
+    secours: dict[str, ModelesCharges] = {}
     with tempfile.TemporaryDirectory() as dossier:
 
         def traiter(doc_id: str, chemin: Path) -> dict[str, Any]:
             pdf = image_en_pdf(chemin, Path(dossier) / f"{doc_id}.pdf") if est_image(chemin) else chemin
-            resultat = traiter_document(doc_id, pdf, modeles, config, Path(dossier), file)
+            try:
+                resultat = traiter_document(doc_id, pdf, modeles, config, Path(dossier), file)
+            except Exception as erreur:
+                if nom_secours is None:
+                    raise
+                journal.warning("%s en échec avec %s (%s) : repris par %s", doc_id, modeles.version, type(erreur).__name__, nom_secours)
+                if nom_secours not in secours:
+                    secours[nom_secours] = charger_version(config, nom_secours, "publiee")
+                resultat = traiter_document(doc_id, pdf, secours[nom_secours], config, Path(dossier), file)
+                repris.append(doc_id)
+                if file is not None:
+                    ajouter_a_la_file(file, doc_id, 1, f"traité par la version de secours {nom_secours}", type(erreur).__name__, None)
             journal.info("%s traité en %.2f s CPU", doc_id, resultat["temps_cpu_s"])
             return {**resultat, "filename": nom_affichable(chemin)}
 
         resultats, erreurs = traiter_lot(chemins, traiter, journal.error, registre)
-    if registre is not None:
+    if registre is not None and enregistrer:
         registre.enregistrer()
     ecrire_json(sortie / "erreurs.json", {"documents_en_erreur": len(erreurs), "erreurs": erreurs})
     predictions = {
         "version_contrat": VERSION_CONTRAT,
-        "modeles": {"version": modeles.version},
+        "modeles": {"version": modeles.version, **({"secours": {"version": nom_secours, "doc_id": repris}} if repris else {})},
         "documents": [r["prediction"] for r in resultats],
     }
     extractions = {
@@ -384,7 +437,10 @@ def main() -> None:
     analyseur.add_argument("--sortie", type=Path, required=True)
     analyseur.add_argument("--version", default=None)
     analyseur.add_argument(
-        "--registre", type=Path, default=None, help="registre privé des documents réels : numérote les PDF dont le nom n'est pas MNM-XXXXXX"
+        "--registre",
+        type=Path,
+        default=None,
+        help="registre privé des documents réels : numérote les PDF dont le nom n'est pas MNM-XXXXXX ; automatique avec v1.2.0",
     )
     analyseur.add_argument(
         "--source",

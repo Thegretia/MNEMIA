@@ -45,7 +45,12 @@
         "confiance_min": 0.5,
         "verifier": true
       },
-      "regles": "couvertures"
+      "regles": "couvertures",
+      "resume_etendu": true,
+      "pages_max_resume": 25
+    },
+    "entree": {
+      "numerotation_automatique": true
     }
   },
   "metriques": {
@@ -79,5 +84,7 @@
       "fn": 0,
       "vn": 264
     }
-  }
+  },
+  "modifie_le": "2026-12-23T18:30:00+01:00",
+  "modification": "D25 : fichier au nom quelconque numéroté par le registre privé, résumé des vrais mémoires. Poids et règles de couverture inchangés."
 }

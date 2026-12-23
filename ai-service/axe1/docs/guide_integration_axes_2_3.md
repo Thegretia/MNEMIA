@@ -2,7 +2,9 @@
 
 Version livrée : v0.5.0, commit de la branche Linamou-Lot-scanné-lisible-et-paramètres-ocr. Ce guide décrit comment appeler le pipeline d'IA, ce qu'il renvoie et ce qui n'est pas encore mesuré. Les chiffres cités viennent des fichiers de `resultats/`.
 
-> Mise à jour du 21 décembre 2026. La version par défaut est v1.0.0 : aucune copie de poids ni registre n'est nécessaire, `python -m integration_recette.pipeline --entree <dossier> --sortie <dossier>` suffit depuis un clone neuf. L'entrée accepte aussi les images JPG et PNG. `--version v1.1.0` active les règles des vraies couvertures, voir [pipeline_vrais_memoires.md](pipeline_vrais_memoires.md). Le contrat des sorties ne change pas ; une boîte de détection peut porter une clé facultative `ancrage`. Les sections 1, 2, 3 et 5 décrivent l'installation historique de v0.5.0.
+> Mise à jour du 23 décembre 2026 (D26). La version principale est v1.2.0, avec v1.0.0 en secours. Pour un envoi : `executer([chemin], dossier_sorties, charger_configuration())`, sans `version`, puis lire `catalogue.csv` ou `extraction.json`. Trois cas à prévoir : une ligne au catalogue ; aucune ligne et `label_predit` à `autre` dans `predictions.json` ; aucune ligne et le motif dans `erreurs.json`. Un document repris par le secours est cité dans `predictions.json`, clé `modeles.secours`. `MNEMIA_AXE1_DONNEES` désigne un dossier privé, persistant et accessible en écriture : le registre des identifiants y est créé. Ne pas y copier un registre de modèles où v1.0.0 est active : elle remplacerait la version principale.
+
+> Mise à jour du 21 décembre 2026. Depuis v1.0.0, aucune copie de poids ni registre n'est nécessaire, `python -m integration_recette.pipeline --entree <dossier> --sortie <dossier>` suffit depuis un clone neuf. L'entrée accepte aussi les images JPG et PNG. Règles des vraies couvertures : voir [pipeline_vrais_memoires.md](pipeline_vrais_memoires.md). Le contrat des sorties ne change pas ; une boîte de détection peut porter une clé facultative `ancrage`. Les sections 1, 2, 3 et 5 décrivent l'installation historique de v0.5.0.
 
 ## 1 Ce que l'axe 1 fournit
 
@@ -38,7 +40,7 @@ Depuis Python, la fonction `integration_recette.pipeline.executer(chemins, sorti
 
 Contraintes d'entrée :
 
-- le `doc_id` est lu dans le nom du fichier (`MNM-000123.pdf`, motif `MNM-` suivi de six chiffres). Un PDF dont le nom ne porte pas d'identifiant n'est pas traité : il est listé dans `erreurs.json` (`IdentifiantHorsContrat`). Pour des documents réels déposés sous leur nom d'origine, l'option `--registre <dossier privé>/registre_identifiants.json` leur attribue un identifiant `MNM-4xxxxx` d'après leur contenu (deux copies exactes reçoivent le même) ; le registre reste privé ;
+- le `doc_id` est lu dans le nom du fichier (`MNM-000123.pdf`, motif `MNM-` suivi de six chiffres). Un PDF dont le nom ne porte pas d'identifiant n'est pas traité : il est listé dans `erreurs.json` (`IdentifiantHorsContrat`). Pour des documents réels déposés sous leur nom d'origine, l'option `--registre <dossier privé>/registre_identifiants.json` leur attribue un identifiant `MNM-4xxxxx` d'après leur contenu (deux copies exactes reçoivent le même) ; le registre reste privé. Avec `--version v1.2.0`, cette numérotation est automatique, y compris pour plusieurs tâches Celery sur la même machine (D25) ;
 - les PDF et les images JPG et PNG sont traités ; une image est convertie en PDF d'une page ;
 - l'axe 1 ne contrôle pas la taille de 50 Mo ni le type MIME : ces contrôles appartiennent à l'API.
 

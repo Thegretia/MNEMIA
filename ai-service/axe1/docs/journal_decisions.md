@@ -334,3 +334,47 @@ Choix : (b), demandé par TANKEU SEMA Aurélien. Le backend exporte déjà `file
 Preuve : 14 PDF synthétiques passés dans v1.0.0 avant et après le changement. Prédictions et extractions sont identiques hors temps de calcul, le catalogue aussi hors nouvelle colonne. Le test scellé reste donc évaluable sur v1.0.0 ; son catalogue aura la colonne.
 
 Limite : le catalogue ne liste que les documents reconnus comme mémoires. Un fichier classé « autre » figure dans `predictions.json`, un fichier illisible dans `erreurs.json`. Un nom de fichier réel peut contenir le nom de l'auteur : le catalogue des vrais mémoires reste privé.
+
+## D25 Un fichier envoyé à v1.2.0 donne une ligne complète du catalogue
+
+Contexte, 23 décembre 2026 : envoyé seul sous son nom d'origine, un mémoire était rejeté par toutes les versions (`IdentifiantHorsContrat`) et `catalogue.csv` sortait vide. Le résumé n'était cherché que dans les dix premières pages, sous un titre seul sur sa ligne.
+
+Choix, pour v1.2.0 seulement, toujours candidate :
+
+1. un fichier sans `MNM-XXXXXX` dans son nom reçoit un identifiant du registre privé, réservé sous verrou pour que deux envois simultanés n'aient pas le même ; un même contenu garde le sien ;
+2. le résumé est cherché dans les 25 premières pages, y compris dans un scan ; en-têtes et pieds de page retirés, suite sur la page suivante ajoutée, abstract repris à défaut de résumé français (`resume_reel.py`).
+
+Correctif commun à toutes les versions : une zone qui dépasse le bord de la page y est ramenée. Sur un vrai scan, une zone de v1.0.0 à -0,2 pixel faisait refuser `predictions.json` et perdre tout le lot. Une zone déjà dans la page n'est pas modifiée.
+
+Mesure sur 22 vrais mémoires complets, tirés en deux moitiés avant d'écrire les règles. Résumés trouvés en réglage : 11 sur 11, contre 8. En contrôle, code figé : 11 trouvés sur 11 contre 9, dont 10 corrects ; le onzième était l'abstract d'un fichier sans couverture, dont le résumé est en page 1. Ce cas est corrigé après la mesure.
+
+| 17 mémoires avec couverture, 67 champs présents | v1.0.0 | v1.2.0 |
+|---|---|---|
+| exacts | 25 | 46 |
+| faux | 33 | 14 |
+| vides | 9 | 7 |
+| valeurs inventées sur les 5 fichiers sans couverture | 7 | 0 |
+| résumés trouvés, sur 22 | 17 | 22 |
+| CPU par document | 1,3 s | 3,0 s |
+
+La référence de ce tableau a été établie en partie à partir de sorties de v1.2.0 relues par un assistant IA : il favorise v1.2.0. La mesure indépendante reste celle de D23 (0,388 contre 0,793).
+
+Non-régression : 47 extraits de vrais mémoires, quatre champs identiques avant et après ; 226 mémoires synthétiques, 0,968 pour v1.0.0 et 0,977 pour v1.2.0, 212 et 213 résumés exacts, aucun perdu.
+
+Limites : un champ lu dans le texte natif a toujours une confiance de 1, même faux. La file de vérification ne suffit donc pas : toute fiche doit rester « à vérifier » (RG02). La précision de la classification sur de vrais documents « autre » n'est pas mesurée.
+
+## D26 v1.2.0 version principale, v1.0.0 en secours
+
+Contexte, 23 décembre 2026 : le backend a besoin d'une version à appeler. D23 gardait v1.0.0 par défaut en attendant la relecture des transcriptions et la recette scellée.
+
+Options : (a) garder v1.0.0 ; (b) v1.2.0 seule ; (c) v1.2.0 en principal et v1.0.0 en secours.
+
+Choix : (c), décidé par TANKEU SEMA Aurélien ; l'approbation de la pull request par un autre membre vaut validation. Sur les vrais mémoires, v1.2.0 est exacte deux fois plus souvent (0,793 contre 0,388 en contrôle, D23) et laisse vide un champ qu'elle ne trouve pas, là où v1.0.0 prend une dédicace pour un thème. Sur le synthétique, elle ne perd rien (0,977 contre 0,968).
+
+1. `configs/axe1.yaml` sépare trois rôles : `version` (1.2.0), `version_secours` (1.0.0) et `version_recette` (1.0.0, rapport et test scellé).
+2. Le secours ne sert qu'en cas d'erreur de v1.2.0 et seulement si aucune version n'est demandée. Le document est cité dans `predictions.json` et envoyé en vérification. Un champ vide n'est jamais rempli par v1.0.0.
+3. Un libellé en gras suivi du nom (« Encadreur école : Dr X ») rognait le nom. La zone part maintenant du libellé. Effet sur 69 vrais documents : un champ gagné, aucun perdu ; 226 synthétiques inchangés.
+
+Ce qui ne change pas : v1.0.0, l'évaluation scellée et l'autorisation D22, qui nomment leur version. Si un registre privé déclare une version active, elle l'emporte sur la configuration : le dossier de données du service ne doit pas contenir un registre où v1.0.0 est active.
+
+Réserves : les 60 transcriptions de D23 ne sont pas relues par une personne (R4) ; v1.2.0 n'a pas de résultat sur le test scellé ; YOLOv8n reste facultatif, ses poids sont privés et sous AGPL-3.0.

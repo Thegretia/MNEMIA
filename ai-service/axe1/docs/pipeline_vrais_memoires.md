@@ -1,16 +1,18 @@
-# Pipeline complet et version v1.1.0 pour les vrais mémoires
+# Pipeline complet pour les vrais mémoires
 
 > Mise à jour du 22 décembre 2026 : v1.2.0 corrige v1.1.0 d'après de vrais documents et la dépasse nettement (0,793 contre 0,621 de champs exacts sur la moitié de contrôle). Utiliser `--version v1.2.0` pour les vrais mémoires. Voir [evaluation_vrais_memoires.md](evaluation_vrais_memoires.md).
+
+> Mise à jour du 23 décembre 2026 (D25, D26) : v1.2.0 est la version principale. `python -m integration_recette.pipeline --entree memoire.pdf --sortie <sorties>` suffit pour un fichier au nom quelconque, et v1.0.0 reprend un document que v1.2.0 n'a pas pu traiter. `--registre` n'est plus nécessaire : le registre `registre_identifiants.json` de `MNEMIA_AXE1_DONNEES` est utilisé.
 
 Une commande transforme un dossier de PDF ou de photos de couverture en fiches de catalogue.
 
 ```bash
 cd ai-service/axe1
 export MNEMIA_AXE1_DONNEES=/chemin/prive/mnemia_axe1
-python -m integration_recette.pipeline --entree <dossier> --sortie <sorties> --version v1.1.0 --registre <prive>/registre_identifiants.json
+python -m integration_recette.pipeline --entree <dossier> --sortie <sorties>
 ```
 
-`--registre` numérote les vrais documents (`MNM-400001` et suivants) ; il est inutile si les fichiers se nomment déjà `MNM-XXXXXX.pdf`. Sans `--version`, la chaîne utilise v1.0.0, la version de la recette.
+Les vrais documents sont numérotés `MNM-400001` et suivants ; un fichier déjà nommé `MNM-XXXXXX.pdf` garde son numéro. `--version` impose une version, sans secours.
 
 ## Étapes
 

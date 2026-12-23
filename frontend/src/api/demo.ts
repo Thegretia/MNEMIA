@@ -257,8 +257,22 @@ async function route(method: string, path: string, params: URLSearchParams, init
   if (path === "/v1/admin/audit-logs") return json({ items: auditLogs, page: 1, page_size: 10, total: auditLogs.length });
   if (path === "/v1/admin/users") {
     const q = (params.get("q") ?? "").toLowerCase();
-    const items = users.filter((u) => !q || u.full_name.toLowerCase().includes(q)).map((u) => ({ id: u.id, full_name: u.full_name, email: u.email, roles: u.roles }));
-    return json({ items, page: 1, page_size: 10, total: items.length });
+    const items = users
+      .filter((u) => (!q || `${u.full_name} ${u.email}`.toLowerCase().includes(q)) && (!params.get("role") || u.roles.includes(params.get("role")!)) && (!params.get("status") || params.get("status") === "active"))
+      .map((u) => ({ id: u.id, full_name: u.full_name, email: u.email, roles: u.roles, account_status: "active", created_at: "2026-09-01T08:00:00Z" }));
+    return json({ items, page: 1, page_size: 100, total: items.length });
+  }
+  if (path === "/v1/stats/overview") {
+    const c = counts();
+    const parAnnee = [...new Set(memoires.map((m) => m.year))].sort().map((year) => ({ year, total: memoires.filter((m) => m.year === year).length, published: memoires.filter((m) => m.year === year && m.status === "publie").length }));
+    return json({
+      memories: {
+        total: c.total,
+        by_publication_status: [{ key: "needs_review", count: c.a_verifier }, { key: "published", count: c.publie }, { key: "unpublished", count: c.depublie }, { key: "archived", count: c.archive }],
+        by_year: parAnnee,
+      },
+      accounts: { total: users.length, by_status: [{ key: "active", count: users.length }] },
+    });
   }
   m = /^\/v1\/references\/(programs|years|teachers)(?:\/([^/]+))?$/.exec(path);
   if (m) {

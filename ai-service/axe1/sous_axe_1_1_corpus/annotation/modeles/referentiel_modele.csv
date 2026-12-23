@@ -1,0 +1,3 @@
+﻿document_id,source_kind,document_type,theme_brut,theme,auteurs_brut,auteurs,encadrants_brut,encadrants,annee_brut,annee,zones_presentes,statut_verification,ambiguite,verifie_par,date_verification
+MNM-000001,synthetic,memoire,THÈME : Conception d'un système fictif de gestion,Conception d'un système fictif de gestion,NOM Prénom (fictif),NOM Prénom (fictif),Pr EXEMPLE Alpha | Dr EXEMPLE Bêta,Pr EXEMPLE Alpha | Dr EXEMPLE Bêta,Année académique : 2025-2026,2025-2026,theme|auteurs|encadrants|annee,valide,,XX,2026-12-18
+MNM-000002,synthetic,autre,,,,,,,,,,valide,,XX,2026-12-18

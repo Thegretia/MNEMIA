@@ -1,0 +1,21 @@
+{
+  "positive_class": "memoire",
+  "negative_class": "autre",
+  "weight_cnn": 0.5,
+  "weight_gru": 0.5,
+  "bias": 0.0,
+  "calibration_method": "platt",
+  "platt_a": 2.4186226673957787,
+  "platt_b": -0.8978574984846642,
+  "isotonic_x": null,
+  "isotonic_y": null,
+  "threshold": 0.55,
+  "criterion": "f1",
+  "cost_fp": 1.0,
+  "cost_fn": 1.0,
+  "validation_split": "validation",
+  "test_sealed": true,
+  "locked": true,
+  "config_sha256": "b5090c7c96dce79f4eb48c5b20c7ec88a66f7818d2d9b20609a2f38957bf792d",
+  "justification": "Seuil retenu à 0.5500 sur validation (n=98) via le critère 'f1' (poids CNN=0.50, GRU=0.50, calibration='platt', coûts FP=1.0/FN=1.0) : F1=1.0000, précision=1.0000, rappel=1.0000, Brier=0.0987."
+}

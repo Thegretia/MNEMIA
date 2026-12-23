@@ -1,0 +1,23 @@
+# Réglages YOLOv8n du sous-axe 1.3 (cahier des charges v5.0, §7.5 « Détection des zones »).
+# Toute modification est consignée dans docs/fiches-modele/detecteur.md.
+model: yolov8n.pt        # initialisé sur COCO
+imgsz: 640               # passer à 800 si l'année est trop petite (rappel « annee » faible)
+epochs: 100              # au plus 100
+patience: 20             # arrêt anticipé
+batch: 16
+seed: 42
+deterministic: true
+optimizer: auto
+# Augmentations : une page de garde n'est jamais retournée et reste presque droite.
+degrees: 3.0             # rotation ±3°
+translate: 0.05          # translation 5 %
+scale: 0.2               # échelle 20 %
+fliplr: 0.0
+flipud: 0.0
+mosaic: 0.5              # mosaïque réduite…
+close_mosaic: 10         # …et coupée sur les 10 dernières époques
+hsv_h: 0.0
+hsv_s: 0.3
+hsv_v: 0.3
+# Sauvegarde à chaque époque pour survivre à une coupure Colab/électricité (risque R10).
+save_period: 1

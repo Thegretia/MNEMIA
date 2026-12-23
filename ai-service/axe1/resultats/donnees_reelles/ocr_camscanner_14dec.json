@@ -1,0 +1,34 @@
+{
+ "lot": "pages de garde CamScanner du 14/12 (64 pages, iOS Quartz)",
+ "pages_evaluees": 63,
+ "moteur": "Tesseract 5.3.4, fra, psm 3, 300 ppp, niveaux de gris, sans pretraitement",
+ "reference": "transcription humaine A2 de la couverture",
+ "cer_theme_moyen": 0.058,
+ "cer_theme_ic95": [
+  0.017,
+  0.118
+ ],
+ "cer_theme_median": 0.0,
+ "theme_exact_apres_normalisation": 0.714,
+ "theme_exact_ic95": [
+  0.593,
+  0.829
+ ],
+ "auteurs_tous_retrouves": 0.905,
+ "auteurs_ic95": [
+  0.818,
+  0.982
+ ],
+ "annee_retrouvee": 0.984,
+ "annee_ic95": [
+  0.947,
+  1.0
+ ],
+ "temps_cpu_par_page_s": 3.11,
+ "temps_ic95": [
+  2.902,
+  3.348
+ ],
+ "note": "normalisation : majuscules, accents et ponctuation retires; theme cherche par alignement partiel dans le texte OCR de la page; bootstrap 2000 tirages, graine 20261216; intervalles par bootstrap groupé par couverture (photos répétées d'une même couverture tirées ensemble)",
+ "couvertures_distinctes": 44
+}

@@ -1,0 +1,52 @@
+{
+  "doc_id": "MNM-200004",
+  "source_kind": "synthetic",
+  "style": "enspd",
+  "label": "memoire",
+  "width": 1240,
+  "height": 1754,
+  "fields": {
+    "THEME": {
+      "text": "Mise en place d'un système de télésurveillance de cultures par capteurs",
+      "box_px": [
+        206.1640625,
+        728,
+        1056.5625,
+        882
+      ]
+    },
+    "AUTEURS": {
+      "text": [
+        "MIREILLE TCHOUAMENI"
+      ],
+      "box_px": [
+        230.1796875,
+        1068,
+        1010.1796875,
+        1110
+      ]
+    },
+    "ENCADRANTS": {
+      "text": [
+        "Dr. Mathieu TCHOUAMENI",
+        "Dr. Hervé ABENA",
+        "Pr. Sandrine TCHOUAMENI"
+      ],
+      "box_px": [
+        150.375,
+        1260,
+        1093.6796875,
+        1428
+      ]
+    },
+    "ANNEE": {
+      "text": "Année académique : 2024-2025",
+      "box_px": [
+        329.7890625,
+        1531,
+        910.2109375,
+        1587
+      ]
+    }
+  }
+}

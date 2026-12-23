@@ -1,23 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { BookOpen, ScanSearch, Search, SlidersHorizontal, X } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AppShell } from "../../components/AppShell";
+import { catalogueApi, messageCatalogue, type Notice, type ReferencesCatalogue } from "../../api/catalogue";
 import RechercheParPage from "../RechercheParPage/RechercheParPage";
 import styles from "./Catalogue.module.css";
-
-type Notice = { id: number; theme: string; auteurs: string[]; encadrants: string[]; annee: number; filiere: string; resume: string; motsCles: string[] };
-
-// Exemples de conception visibles en développement uniquement. Ils ne sont pas des archives réelles.
-const EXEMPLES: Notice[] = [
-  { id: 101, theme: "Classification automatique des pages de garde par réseaux convolutifs légers", auteurs: ["Ngo Bassa Line"], encadrants: ["Pr. Mbarga Étienne"], annee: 2026, filiere: "SDIA", resume: "Une chaîne de classification combinant MobileNetV3 et un réseau récurrent pour identifier les pages de garde de mémoires.", motsCles: ["CNN", "GRU", "classification"] },
-  { id: 102, theme: "Recherche sémantique dans un corpus de mémoires universitaires", auteurs: ["Mabou Nadège", "Tchoumi Armand"], encadrants: ["Dr. Ekambi Paul"], annee: 2025, filiere: "SDIA", resume: "Indexation de passages et comparaison de méthodes lexicales et vectorielles pour retrouver des travaux pertinents.", motsCles: ["recherche", "embeddings", "RAG"] },
-  { id: 103, theme: "Détection des défauts sur les routes à partir d'images mobiles", auteurs: ["Fotsing Mireille"], encadrants: ["Dr. Ngassa Hélène"], annee: 2025, filiere: "Génie logiciel", resume: "Conception d'un outil de signalement et d'analyse des dégradations routières à partir d'images géolocalisées.", motsCles: ["vision", "détection", "mobile"] },
-  { id: 104, theme: "Prévision de la consommation électrique par réseaux récurrents", auteurs: ["Mouafo Kevin"], encadrants: ["Pr. Mbarga Étienne", "Dr. Ekambi Paul"], annee: 2024, filiere: "SDIA", resume: "Modélisation de séries temporelles avec LSTM et GRU, comparée à des méthodes statistiques classiques.", motsCles: ["RNN", "LSTM", "énergie"] },
-  { id: 105, theme: "Plateforme de suivi des stocks pour une pharmacie hospitalière", auteurs: ["Bilong Marc"], encadrants: ["Dr. Nkoulou Samuel"], annee: 2024, filiere: "Génie logiciel", resume: "Suivi des entrées, sorties et dates de péremption pour faciliter la gestion quotidienne des stocks médicaux.", motsCles: ["application", "santé", "gestion"] },
-  { id: 106, theme: "Analyse des performances d'un réseau de capteurs sans fil", auteurs: ["Djoumessi Raoul"], encadrants: ["Dr. Ngassa Hélène"], annee: 2023, filiere: "Réseaux et télécoms", resume: "Évaluation de protocoles de routage économes en énergie sur plusieurs topologies de capteurs.", motsCles: ["IoT", "réseau", "routage"] },
-];
-
-const normaliser = (texte: string) => texte.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("fr");
 
 export default function Catalogue() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -25,22 +12,40 @@ export default function Catalogue() {
   const [requete, setRequete] = useState("");
   const [annee, setAnnee] = useState("");
   const [filiere, setFiliere] = useState("");
-  const apercu = import.meta.env.DEV;
-  const notices = useMemo(() => {
-    if (!apercu) return [];
-    const q = normaliser(requete.trim());
-    return EXEMPLES.filter((n) => {
-      const texte = normaliser([n.theme, n.resume, n.filiere, ...n.auteurs, ...n.encadrants, ...n.motsCles].join(" "));
-      return (!q || texte.includes(q)) && (!annee || n.annee === Number(annee)) && (!filiere || n.filiere === filiere);
-    });
-  }, [apercu, requete, annee, filiere]);
-  const referencesDemo = apercu ? EXEMPLES : [];
-  const annees = [...new Set(referencesDemo.map((m) => m.annee))].sort((a, b) => b - a);
-  const filieres = [...new Set(referencesDemo.map((m) => m.filiere))].sort();
+  const [critere, setCritere] = useState("");
+  const [references, setReferences] = useState<ReferencesCatalogue>({ filieres: [], annees: [] });
+  const [etat, setEtat] = useState<{ cle: string; items: Notice[]; total: number; erreur: string | null } | null>(null);
+  const cle = `${critere}|${annee}|${filiere}`;
+  const charge = !etat || etat.cle !== cle;
+  const notices = etat?.items ?? [];
+  const total = etat?.total ?? 0;
+  const annees = references.annees;
+  const filieres = references.filieres;
+
+  // La saisie n'interroge le serveur qu'après une courte pause.
+  useEffect(() => {
+    const minuterie = setTimeout(() => setCritere(requete.trim()), 300);
+    return () => clearTimeout(minuterie);
+  }, [requete]);
+
+  useEffect(() => {
+    catalogueApi.references().then(setReferences).catch(() => { /* les listes de filtres restent vides */ });
+  }, []);
+
+  useEffect(() => {
+    if (mode !== "texte") return undefined;
+    let actif = true;
+    catalogueApi.rechercher({ q: critere, annee, filiere })
+      .then((r) => actif && setEtat({ cle, items: r.items, total: r.total, erreur: null }))
+      .catch((err) => actif && setEtat({ cle, items: [], total: 0, erreur: messageCatalogue(err) }));
+    return () => { actif = false; };
+  }, [mode, critere, annee, filiere, cle]);
+
   const filtresActifs = Boolean(requete || annee || filiere);
 
   function effacer() {
     setRequete("");
+    setCritere("");
     setAnnee("");
     setFiliere("");
   }
@@ -67,12 +72,10 @@ export default function Catalogue() {
 
         {mode === "page" ? <div role="tabpanel"><RechercheParPage embedded /></div> : <>
 
-        {apercu ? (
-          <p className={styles.demo} role="status">Aperçu local · les exemples affichés sont fictifs et ne proviennent pas du serveur.</p>
-        ) : (
-          <div className={styles.indisponible} role="status">
+        {etat?.erreur && (
+          <div className={styles.indisponible} role="alert">
             <BookOpen size={22} aria-hidden="true" />
-            <div><strong>Catalogue en attente des données serveur</strong><p>La recherche et les résultats réels seront activés avec le service de consultation.</p></div>
+            <div><strong>Catalogue indisponible</strong><p>{etat.erreur}</p></div>
           </div>
         )}
 
@@ -86,26 +89,28 @@ export default function Catalogue() {
             <select value={annee} onChange={(e) => setAnnee(e.target.value)}><option value="">Tout</option>{annees.map((x) => <option key={x}>{x}</option>)}</select>
           </label>
           <label className={styles.filtre}>Filière
-            <select value={filiere} onChange={(e) => setFiliere(e.target.value)}><option value="">Tout</option>{filieres.map((x) => <option key={x}>{x}</option>)}</select>
+            <select value={filiere} onChange={(e) => setFiliere(e.target.value)}><option value="">Tout</option>{filieres.map((f) => <option key={f.code} value={f.code}>{f.libelle}</option>)}</select>
           </label>
           {filtresActifs && <button type="button" className={styles.effacer} onClick={effacer}><X size={16} aria-hidden="true" /> Effacer</button>}
         </section>
 
         <div className={styles.resultatsEntete}>
-          <p aria-live="polite"><strong>{notices.length}</strong> {notices.length > 1 ? "mémoires" : "mémoire"} affiché{notices.length > 1 ? "s" : ""}</p>
+          <p aria-live="polite"><strong>{charge ? "…" : notices.length}</strong> {notices.length > 1 ? "mémoires" : "mémoire"} affiché{notices.length > 1 ? "s" : ""}{!charge && total > notices.length ? ` sur ${total}` : ""}</p>
           <span><SlidersHorizontal size={16} aria-hidden="true" /> Année décroissante</span>
         </div>
 
-        {notices.length ? (
+        {charge ? (
+          <div className={styles.vide} role="status"><BookOpen size={25} aria-hidden="true" /><p>Chargement du catalogue…</p></div>
+        ) : notices.length ? (
           <div className={styles.liste}>
             {notices.map((m) => (
               <article className={styles.carte} key={m.id}>
-                <div className={styles.carteEntete}><span>{m.filiere}</span><time dateTime={String(m.annee)}>{m.annee}</time></div>
+                <div className={styles.carteEntete}><span>{m.filiere}</span><time dateTime={String(m.annee ?? "")}>{m.annee ?? "Année inconnue"}</time></div>
                 <h3><Link to={`/memoires/${m.id}`}>{m.theme}</Link></h3>
-                <p className={styles.personnes}><strong>Auteur{m.auteurs.length > 1 ? "s" : ""}</strong> · {m.auteurs.join(", ")}<br /><strong>Encadrement</strong> · {m.encadrants.join(", ")}</p>
+                <p className={styles.personnes}><strong>Auteur{m.auteurs.length > 1 ? "s" : ""}</strong> · {m.auteurs.join(", ") || "Non renseigné"}<br /><strong>Encadrement</strong> · {m.encadrants.join(", ") || "Non renseigné"}</p>
                 <p className={styles.resume}>{m.resume}</p>
                 <div className={styles.piedCarte}>
-                  <ul className={styles.motsCles} aria-label="Mots-clés">{m.motsCles.map((x) => <li key={x}>{x}</li>)}</ul>
+                  {m.motsCles.length > 0 ? <ul className={styles.motsCles} aria-label="Mots-clés">{m.motsCles.map((x) => <li key={x}>{x}</li>)}</ul> : <span />}
                   <Link to={`/memoires/${m.id}`} className={styles.ouvrir}>Consulter la fiche <span aria-hidden="true">→</span></Link>
                 </div>
               </article>
@@ -114,8 +119,8 @@ export default function Catalogue() {
         ) : (
           <div className={styles.vide}>
             <BookOpen size={25} aria-hidden="true" />
-            <h3>{filtresActifs ? "Aucun résultat pour ces critères" : "Aucun mémoire à afficher"}</h3>
-            <p>{filtresActifs ? "Essayez d'autres mots ou retirez un filtre." : "Les mémoires publiés apparaîtront ici lorsque le catalogue sera connecté."}</p>
+            <h3>{etat?.erreur ? "Résultats indisponibles" : filtresActifs ? "Aucun résultat pour ces critères" : "Aucun mémoire à afficher"}</h3>
+            <p>{etat?.erreur ? "Réessayez dans un instant." : filtresActifs ? "Essayez d'autres mots ou retirez un filtre." : "Aucun mémoire publié pour le moment."}</p>
             {filtresActifs && <button type="button" className="btn btn--outline" onClick={effacer}>Effacer les filtres</button>}
           </div>
         )}

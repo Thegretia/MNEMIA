@@ -1,0 +1,5 @@
+{
+  "retenue": "fond",
+  "source": "pretraitement_confirmation_permutation.json",
+  "regle": "docs/regles_decision.md, section 3, amendement de confirmation du 16 décembre 2026"
+}

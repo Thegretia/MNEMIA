@@ -1,0 +1,175 @@
+{
+  "detecteur": "heuristique",
+  "n_documents": 45,
+  "seuil_cer_lisible": 0.1,
+  "zones": {
+    "THEME": {
+      "boite_vraie": {
+        "numerique": {
+          "n": 27,
+          "cer_moyen": 0.0,
+          "ic95_bootstrap": [
+            0.0,
+            0.0
+          ],
+          "part_lisible": 1.0
+        },
+        "scan": {
+          "n": 18,
+          "cer_moyen": 0.0017688966964329285,
+          "ic95_bootstrap": [
+            0.0,
+            0.004660127848533646
+          ],
+          "part_lisible": 1.0
+        }
+      },
+      "boite_predite": {
+        "numerique": {
+          "n": 27,
+          "cer_moyen": 0.023319615912208505,
+          "ic95_bootstrap": [
+            0.0,
+            0.06995884773662552
+          ],
+          "part_lisible": 0.9629629629629629
+        },
+        "scan": {
+          "n": 18,
+          "cer_moyen": 0.0017688966964329285,
+          "ic95_bootstrap": [
+            0.0,
+            0.004660127848533646
+          ],
+          "part_lisible": 1.0
+        }
+      }
+    },
+    "AUTEURS": {
+      "boite_vraie": {
+        "numerique": {
+          "n": 27,
+          "cer_moyen": 0.005075445816186557,
+          "ic95_bootstrap": [
+            0.0,
+            0.013854595336076818
+          ],
+          "part_lisible": 1.0
+        },
+        "scan": {
+          "n": 18,
+          "cer_moyen": 0.0,
+          "ic95_bootstrap": [
+            0.0,
+            0.0
+          ],
+          "part_lisible": 1.0
+        }
+      },
+      "boite_predite": {
+        "numerique": {
+          "n": 27,
+          "cer_moyen": 0.040687981428722174,
+          "ic95_bootstrap": [
+            0.0,
+            0.11561675635749709
+          ],
+          "part_lisible": 0.9629629629629629
+        },
+        "scan": {
+          "n": 18,
+          "cer_moyen": 0.0,
+          "ic95_bootstrap": [
+            0.0,
+            0.0
+          ],
+          "part_lisible": 1.0
+        }
+      }
+    },
+    "ENCADRANTS": {
+      "boite_vraie": {
+        "numerique": {
+          "n": 27,
+          "cer_moyen": 0.0,
+          "ic95_bootstrap": [
+            0.0,
+            0.0
+          ],
+          "part_lisible": 1.0
+        },
+        "scan": {
+          "n": 18,
+          "cer_moyen": 0.01999158249158249,
+          "ic95_bootstrap": [
+            0.0,
+            0.05765993265993266
+          ],
+          "part_lisible": 0.9444444444444444
+        }
+      },
+      "boite_predite": {
+        "numerique": {
+          "n": 27,
+          "cer_moyen": 0.0,
+          "ic95_bootstrap": [
+            0.0,
+            0.0
+          ],
+          "part_lisible": 1.0
+        },
+        "scan": {
+          "n": 18,
+          "cer_moyen": 0.03514309764309764,
+          "ic95_bootstrap": [
+            0.0,
+            0.10311447811447812
+          ],
+          "part_lisible": 0.9444444444444444
+        }
+      }
+    },
+    "ANNEE": {
+      "boite_vraie": {
+        "numerique": {
+          "n": 27,
+          "cer_moyen": 0.0,
+          "ic95_bootstrap": [
+            0.0,
+            0.0
+          ],
+          "part_lisible": 1.0
+        },
+        "scan": {
+          "n": 18,
+          "cer_moyen": 0.0,
+          "ic95_bootstrap": [
+            0.0,
+            0.0
+          ],
+          "part_lisible": 1.0
+        }
+      },
+      "boite_predite": {
+        "numerique": {
+          "n": 27,
+          "cer_moyen": 0.0,
+          "ic95_bootstrap": [
+            0.0,
+            0.0
+          ],
+          "part_lisible": 1.0
+        },
+        "scan": {
+          "n": 18,
+          "cer_moyen": 0.1111111111111111,
+          "ic95_bootstrap": [
+            0.0,
+            0.2777777777777778
+          ],
+          "part_lisible": 0.8888888888888888
+        }
+      }
+    }
+  }
+}

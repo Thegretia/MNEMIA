@@ -1,0 +1,40 @@
+{
+  "graine": 20261216,
+  "proportions_cibles": {
+    "test": 0.15,
+    "validation_du_developpement": 0.2
+  },
+  "effectifs": {
+    "entrainement": 336,
+    "validation": 84,
+    "test": 70
+  },
+  "classes": {
+    "entrainement": {
+      "autre": 181,
+      "memoire": 155
+    },
+    "validation": {
+      "autre": 45,
+      "memoire": 39
+    },
+    "test": {
+      "autre": 38,
+      "memoire": 32
+    }
+  },
+  "groupes": {
+    "entrainement": 330,
+    "validation": 82,
+    "test": 68
+  },
+  "recouvrement_documents": false,
+  "recouvrement_groupes": false,
+  "archive_test": "test_scelle.tar",
+  "sha256_archive_test": "927006f024b23d11beb796df9fdac17dc066910eb8a6077a07f8eadd45902e7c",
+  "avertissement": "Archive non chiffrée : le scellement repose sur le stockage privé et l'interdiction d'ouverture avant la recette autorisée.",
+  "date": "2026-12-18",
+  "jeu": "490 documents du développement (contrat de l axe 1) ; le test scellé n est pas lu",
+  "commande": "python -m sous_axe_1_1_corpus.splits_dassi.generer_splits_mnemia --manifest <données>/corpus/manifest/documents.json --out <dossier privé>",
+  "reproductible": true
+}

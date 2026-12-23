@@ -1,0 +1,71 @@
+{
+  "dhash": {
+    "paires_injectees": 12,
+    "paires_distinctes_comparees": 54410,
+    "distances_injectees": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0996,
+      0.1492,
+      0.3664,
+      0.5547,
+      0.5945,
+      0.6516
+    ],
+    "distance_max_injectee": 0.6516,
+    "distance_min_distincte": 0.0234,
+    "distinctes_sous_max_injectee": 51442,
+    "separables": false,
+    "seuil": null
+  },
+  "densite_encre": {
+    "paires_injectees": 12,
+    "paires_distinctes_comparees": 54410,
+    "distances_injectees": [
+      0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      0.0,
+      0.0,
+      0.0368,
+      0.0517,
+      0.6272,
+      0.8173,
+      0.8556,
+      0.8599
+    ],
+    "distance_max_injectee": 0.8599,
+    "distance_min_distincte": 0.0155,
+    "distinctes_sous_max_injectee": 41346,
+    "separables": false,
+    "seuil": null
+  },
+  "texte_couverture": {
+    "paires_injectees": 12,
+    "paires_distinctes_comparees": 163294,
+    "distances_injectees": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0017,
+      0.003,
+      0.0213
+    ],
+    "distance_max_injectee": 0.0213,
+    "distance_min_distincte": 0.075,
+    "distinctes_sous_max_injectee": 0,
+    "separables": true,
+    "seuil": 0.0482
+  }
+}

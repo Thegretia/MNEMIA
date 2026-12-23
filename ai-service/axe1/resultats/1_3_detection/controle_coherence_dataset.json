@@ -1,0 +1,25 @@
+{
+  "images": 226,
+  "labels": 226,
+  "images_par_split": {
+    "train": 181,
+    "val": 45
+  },
+  "dimensions": {
+    "1241x1754": 134,
+    "1241x1755": 92
+  },
+  "orientations": {
+    "portrait": 226
+  },
+  "boites_par_classe": {
+    "theme": 226,
+    "auteurs": 226,
+    "encadrants": 226,
+    "annee": 226
+  },
+  "erreurs": {},
+  "avertissements": {},
+  "nb_erreurs": 0,
+  "statut": "conforme"
+}

@@ -1,0 +1,55 @@
+{
+  "version_contrat": "1.0",
+  "corpus": "exemple_tests",
+  "synthetique": true,
+  "documents": [
+    {
+      "doc_id": "MNM-000001",
+      "fichier": "memoire_001.pdf",
+      "sha256": "0cf67b5997241a83000000000000000000000000000000000000000000000000",
+      "type_pdf": "scan",
+      "label": "memoire",
+      "sous_type": "synthetique",
+      "annee": 2019,
+      "nb_pages": 5,
+      "pages": [],
+      "provenance": "synthetique"
+    },
+    {
+      "doc_id": "MNM-000002",
+      "fichier": "memoire_002.pdf",
+      "sha256": "161a02998f5d189c111111111111111111111111111111111111111111111111",
+      "type_pdf": "numerique",
+      "label": "memoire",
+      "sous_type": "synthetique",
+      "annee": 2021,
+      "nb_pages": 3,
+      "pages": [],
+      "provenance": "synthetique"
+    },
+    {
+      "doc_id": "MNM-000003",
+      "fichier": "memoire_003.pdf",
+      "sha256": "632c9c641cb68e6e222222222222222222222222222222222222222222222222",
+      "type_pdf": "scan",
+      "label": "memoire",
+      "sous_type": "synthetique",
+      "annee": 2020,
+      "nb_pages": 2,
+      "pages": [],
+      "provenance": "synthetique"
+    },
+    {
+      "doc_id": "MNM-000004",
+      "fichier": "facture_004.pdf",
+      "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "type_pdf": "numerique",
+      "label": "autre",
+      "sous_type": "facture",
+      "annee": 2020,
+      "nb_pages": 1,
+      "pages": [],
+      "provenance": "synthetique"
+    }
+  ]
+}

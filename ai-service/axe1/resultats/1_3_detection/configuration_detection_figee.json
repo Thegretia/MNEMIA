@@ -1,0 +1,35 @@
+{
+  "pli_validation": 0,
+  "graine_decoupage": 20261216,
+  "classes": [
+    "THEME",
+    "AUTEURS",
+    "ENCADRANTS",
+    "ANNEE"
+  ],
+  "parties": {
+    "train": {
+      "documents": 181,
+      "fonds": 0,
+      "sha256_identifiants": "5b5689777dbc09bbb461e1c787f0d4c7d1910d4c2438b667d71535a4b329be80",
+      "sha256_etiquettes": "7b16eaecb2609b28eec6e94798a688adfeca7c5641788e9a24342fd539c88a78"
+    },
+    "val": {
+      "documents": 45,
+      "fonds": 0,
+      "sha256_identifiants": "87f2f785f2e4495ffc51cd3d34a62e161b6982f39193452fa2eef9492752fb67",
+      "sha256_etiquettes": "4b36d476ed32af1bf95937e955a3ab79eba90614731bbe5cc9d1ed5c2e9a3384"
+    }
+  },
+  "data_yaml_sha256": "2072f0ce092f1822b82f537ea810649358a274fbfaeca00eba3d94e69b15b60a",
+  "entrainement_yolo": {
+    "taille_image": 320,
+    "epoques": 20,
+    "graines": [
+      11,
+      22,
+      33
+    ],
+    "seuil_iou": 0.5
+  }
+}

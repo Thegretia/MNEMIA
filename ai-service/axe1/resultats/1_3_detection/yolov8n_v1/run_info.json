@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-21T00:06:20",
+  "modele": "yolov8n",
+  "classes": [
+    "theme",
+    "auteurs",
+    "encadrants",
+    "annee"
+  ],
+  "ultralytics": "8.4.251",
+  "torch": "2.14.1+cu130",
+  "seed": 42,
+  "epochs": 100,
+  "imgsz": 960,
+  "batch": 16,
+  "images_train": 155,
+  "images_val": 27,
+  "empreinte_ids_train": "8f709ea3bc1880d4",
+  "empreinte_ids_val": "a3d28e61e43901b5",
+  "map50": 0.9691,
+  "ap50_par_classe": {
+    "theme": 1.0,
+    "auteurs": 0.916,
+    "encadrants": 1.0,
+    "annee": 0.96
+  },
+  "cible_map50": 0.4,
+  "cible_atteinte": true,
+  "donnees": "reelles"
+}

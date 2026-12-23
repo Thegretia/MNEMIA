@@ -20,7 +20,7 @@ Les données réelles et les secrets ne doivent jamais être ajoutés au dépôt
 │   ├── storage/            # stockage privé des PDF
 │   ├── worker.py           # worker Celery (traitement des imports)
 │   └── tests/              # tests pytest de l'API
-├── ai-service/             # axe 1 : classification, détection, OCR, pipeline (en cours)
+├── ai-service/             # axe 1 : classification, détection, OCR, pipeline (voir ai-service/axe1/README.md)
 ├── data-contracts/         # JSON Schema, annotations, formats CSV
 ├── scripts/                # outils (mesure de la recherche…)
 ├── tests/                  # tests de recette (qa-taches-17-18)
@@ -77,6 +77,50 @@ npm run dev
 Vite renvoie `/api` vers `http://localhost:8000`. Pour viser un autre serveur : `VITE_API_TARGET=http://127.0.0.1:8017 npm run dev`.
 Détails : [frontend/README.md](frontend/README.md).
 
+## Axe 1 : du dossier de PDF au catalogue
+
+Le pipeline IA est dans `ai-service/axe1/` ; sa documentation complète est dans `ai-service/axe1/README.md`.
+
+### Installation
+
+Python 3.12 ou plus récent, Tesseract 5 avec le français, poppler. Sous Ubuntu ou Colab :
+
+```bash
+sudo apt-get install -y tesseract-ocr tesseract-ocr-fra poppler-utils
+cd ai-service/axe1
+python -m venv .venv && source .venv/bin/activate
+pip install torch==2.14.1 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+```
+
+Sous Windows (Git Bash), installer Tesseract avec le paquet de langue française, l'ajouter au `PATH`, puis remplacer `source .venv/bin/activate` par `source .venv/Scripts/activate`.
+
+### Commande
+
+Depuis `ai-service/axe1`, sur un clone neuf, sans données privées :
+
+```bash
+python -m integration_recette.jeu_demonstration --sortie demo/pdf --nombre 8
+python -m integration_recette.pipeline --entree demo/pdf --sortie demo/sorties
+```
+
+La première commande génère 8 PDF synthétiques (mémoires et autres documents, numériques et scannés). La seconde écrit dans `demo/sorties` : `catalogue.csv`, `predictions.json`, `extraction.json`, `temps.json` et `erreurs.json`. Pour un dossier réel, remplacer `demo/pdf` par le dossier de PDF. Les poids utilisés sont ceux de la version publiée dans `modeles_publies/`, contrôlés par empreinte SHA-256.
+
+### Résultats
+
+Mesurés sur la validation du corpus synthétique (les mesures du test scellé seront ajoutées après son ouverture unique) :
+
+| Objectif | Cible | Mesure | Effectif |
+|---|---|---|---|
+| O1 rappel « mémoire » | au moins 0,85 | 1,00 hors pli | 226 mémoires, 264 autres |
+| O2 mAP@0,5 des quatre zones | au moins 0,40 | 0,974 (IC 0,926 à 1,0) | 45 couvertures |
+| O3 champs exacts | au moins 55 % | 95,1 % (IC 91,6 à 98,2 %) | 45 mémoires, 225 champs |
+| O5 temps CPU par page | moins de 30 s | 0,38 s | 98 documents |
+
+Ces mesures sont celles de la version par défaut, v1.0.0, sur du synthétique. Pour de vrais mémoires, `--version v1.1.0` active les règles des vraies couvertures ; sa performance réelle reste à mesurer (`ai-service/axe1/docs/pipeline_vrais_memoires.md`). Tâches faites et restantes : `ai-service/axe1/docs/recensement_taches.md`.
+
+Décisions et mesures : `docs/journal.md` et `ai-service/axe1/docs/journal_decisions.md`.
+
 ## Tests
 
 ```bash
@@ -100,19 +144,21 @@ Les tests propres à PostgreSQL ne tournent que si `TEST_DATABASE_URL` est défi
 | Accueil, connexion, inscription, confirmation, compte en attente ou bloqué | `/`, `/connexion`, `/inscription`, `/confirmer-email`… | branché sur l'API |
 | Mot de passe oublié, réinitialisation | `/forgot-password`, `/reinitialiser-mot-de-passe` | branché sur l'API |
 | Cadre de navigation (menu, mobile et ordinateur) | tous les écrans connectés | livré |
-| Catalogue | `/catalogue` | sur la branche `sandra-cadre-navigation-et-catalogue`, à intégrer |
-| Recherche par page | `/recherche-par-page` | branché sur l'API |
+| Catalogue (recherche par mots et par page) | `/catalogue`, `/catalogue?mode=page` | branché sur l'API (la recherche par mots demande PostgreSQL) |
+| Recherche par page | `/recherche-par-page` (renvoie vers le catalogue) | branché sur l'API |
 | Fiche mémoire | `/memoires/:id` | branché sur l'API |
-| Lecteur PDF | `/memoires/:id/lecture` | sur la branche `wambo-boutchin-marc-wilfried`, à intégrer |
+| Lecteur PDF | `/memoires/:id/lecture` | branché sur l'API |
 | Mon profil | `/profil` | branché sur l'API |
 | Mes encadrements | `/encadrements` | branché sur l'API |
 | Import des mémoires | `/import` | branché sur l'API (Redis et worker nécessaires) |
 | Gestion des mémoires, revue, modification | `/memoires`, `/revue/:id`, `/memoires/:id/modification` | branché sur l'API |
-| Statistiques, comptes et rôles | `/statistiques`, `/comptes` | à faire |
+| Statistiques | `/statistiques` | branché sur l'API (`/stats/overview`) |
+| Comptes et rôles | `/comptes` | liste et filtres branchés sur l'API (`/admin/users`) ; validation, refus et changement de rôle pas encore reliés à l'écran |
+| Assistant IA | `/assistant` | écran prêt, pas encore relié au chatbot de l'API |
 | Référentiels, journal | `/references`, `/journal` | branché sur l'API |
 | Sauvegardes et restauration | `/sauvegardes` | écran prêt, route serveur pas encore livrée |
 
-L'API propose aussi un chatbot (`/api/v1/chat…`) et des notifications (`/api/v1/notifications`), qui n'ont pas encore d'écran.
+Les notifications de l'API (`/api/v1/notifications`) n'ont pas encore d'écran. `npm run dev:demo` (dans `frontend/`) parcourt toute l'application sans backend, avec des données fictives.
 
 ## Travailler sur le dépôt
 

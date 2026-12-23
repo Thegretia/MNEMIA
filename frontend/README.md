@@ -63,7 +63,7 @@ frontend/
 | Confirmation, compte en attente, compte bloqué | `ConfirmEmail.tsx`, `AccountPending.tsx`, `AccountLocked.tsx` | `/confirmer-email`, `/compte-en-attente`, `/compte-bloque` | branché sur l'API |
 | Mot de passe oublié, réinitialisation | `pages/MotDePasseOublie/`, `pages/ReinitialisationMotDePasse/` | `/forgot-password`, `/reinitialiser-mot-de-passe` | branché sur l'API |
 | Cadre de navigation | `components/AppShell.tsx`, `components/MenuLateral.tsx` | tous les écrans connectés | livré |
-| Catalogue, avec la recherche par page dans l'onglet « À partir d'une page » | `pages/Catalogue/` | `/catalogue` (`/recherche-par-page` y renvoie) | interface livrée ; exemples fictifs en développement, liste à brancher sur l'API |
+| Catalogue, avec la recherche par page dans l'onglet « À partir d'une page » | `pages/Catalogue/` | `/catalogue` (`/recherche-par-page` y renvoie) | branché sur l'API (`/v1/memoires`, `/v1/references`) ; la recherche par mots demande PostgreSQL |
 | Fiche mémoire | `pages/FicheMemoire/` | `/memoires/:id` | branché sur l'API |
 | Lecteur PDF | `pages/LecteurPdf.tsx` | `/memoires/:id/lecture` | branché sur l'API (`/v1/memoires/:id/pdf`) |
 | Assistant IA | `pages/AssistantIA.tsx` | `/assistant` | interface livrée ; service IA pas encore relié |
@@ -73,8 +73,8 @@ frontend/
 | Gestion des mémoires | `pages/GestionMemoires/` | `/memoires` | branché sur l'API |
 | Revue d'une fiche, saisie manuelle | `pages/RevueFiche/` | `/revue/:id`, `/revue/nouveau` | branché sur l'API |
 | Modification d'un mémoire | `pages/ModificationMemoire/` | `/memoires/:id/modification` | branché sur l'API |
-| Statistiques | `pages/Statistiques.tsx` | `/statistiques` | interface livrée ; exemples fictifs en développement, API à brancher |
-| Comptes et rôles | `pages/ComptesRoles.tsx` | `/comptes` | interface livrée ; exemples fictifs en développement, API à brancher |
+| Statistiques | `pages/Statistiques.tsx` | `/statistiques` | branché sur l'API (`/v1/stats/overview`) |
+| Comptes et rôles | `pages/ComptesRoles.tsx` | `/comptes` | liste, recherche et filtres branchés sur l'API (`/v1/admin/users`) ; validation, refus et changement de rôle pas encore reliés à l'écran |
 | Référentiels, journal | `pages/administration/` | `/references`, `/journal` (`/administration` renvoie vers `/references`) | branché sur l'API |
 | Sauvegardes et restauration | `pages/Backups.tsx` | `/sauvegardes` | route serveur pas encore livrée |
 

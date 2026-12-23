@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-18",
+  "jeu": "pli 0 de decoupage.json (98 documents : 45 mémoires, 53 autres)",
+  "modeles": {
+    "mobilenetv3_std_aug": {
+      "auc_pli0_par_graine": {
+        "11": 0.818,
+        "22": 0.883,
+        "33": 0.806
+      },
+      "auc_pli0_moyenne": 0.836,
+      "choix_sur_pli0": false
+    },
+    "pixels_lr": {
+      "auc_pli0_par_graine": {
+        "11": 0.846,
+        "22": 0.846,
+        "33": 0.846
+      },
+      "auc_pli0_moyenne": 0.846,
+      "choix_sur_pli0": false
+    },
+    "mobilenetv3": {
+      "auc_pli0_par_graine": {
+        "11": 0.558,
+        "22": 0.488,
+        "33": 0.565
+      },
+      "auc_pli0_moyenne": 0.537,
+      "choix_sur_pli0": false
+    },
+    "noumedem_portrait_degel2": {
+      "auc_pli0": 0.93,
+      "source": "notebooks/1_2_noumedem_entrainement_mnm.ipynb (Colab GPU, graine 42)",
+      "epoque_retenue": 21,
+      "choix_sur_pli0": true,
+      "remarque": "époque choisie sur l'AUC du pli 0, mesurée sur ce même pli : estimation optimiste"
+    }
+  },
+  "protocole_equitable": "branche_image_mobilenetv3 cv : 5 plis x graines 11, 22, 33, 21 époques fixées d avance (à lancer, poids ImageNet requis)"
+}

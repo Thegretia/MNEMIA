@@ -1,0 +1,58 @@
+{
+  "n_documents": 92,
+  "marge": 0.005,
+  "moteurs": {
+    "tesseract": {
+      "cer_moyen_par_document": {
+        "n": 92,
+        "moyenne": 0.008684169333887595,
+        "ecart_type": 0.0373429578425211,
+        "ic_bas": 0.0009506618100908054,
+        "ic_haut": 0.016417676857684384
+      },
+      "exactitude_champs": 0.9282608695652174,
+      "n_champs": 460,
+      "temps_cpu_s_par_page": {
+        "n": 92,
+        "moyenne": 0.43907771739130436,
+        "ecart_type": 0.14028641673248649,
+        "ic_bas": 0.4100252233745655,
+        "ic_haut": 0.46813021140804323
+      },
+      "temps_ecoule_s_par_page": {
+        "n": 92,
+        "moyenne": 0.4502494565217392,
+        "ecart_type": 0.1468289402504206,
+        "ic_bas": 0.4198420442614072,
+        "ic_haut": 0.4806568687820712
+      }
+    },
+    "easyocr": {
+      "cer_moyen_par_document": {
+        "n": 92,
+        "moyenne": 0.060111568978414305,
+        "ecart_type": 0.09952086529733893,
+        "ic_bas": 0.03950138154234116,
+        "ic_haut": 0.08072175641448745
+      },
+      "exactitude_champs": 0.7434782608695653,
+      "n_champs": 460,
+      "temps_cpu_s_par_page": {
+        "n": 92,
+        "moyenne": 10.11287536231884,
+        "ecart_type": 3.5108458263728552,
+        "ic_bas": 9.385799785508773,
+        "ic_haut": 10.839950939128908
+      },
+      "temps_ecoule_s_par_page": {
+        "n": 92,
+        "moyenne": 10.145007427536234,
+        "ecart_type": 3.5236512091032677,
+        "ic_bas": 9.415279931076192,
+        "ic_haut": 10.874734923996275
+      }
+    }
+  },
+  "wilcoxon_easyocr_inferieur": 0.9999999999458495,
+  "retenu": "tesseract"
+}

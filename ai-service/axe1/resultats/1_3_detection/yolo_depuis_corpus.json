@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-18",
+  "commande": "contract_to_yolo.py --corpus",
+  "pages": {
+    "train": 181,
+    "val": 45
+  },
+  "boites": {
+    "titre": 226,
+    "auteurs": 226,
+    "encadrants": 226,
+    "annee": 226
+  },
+  "comparaison_donnees_detection": {
+    "fichiers_identiques": true,
+    "labels_compares": 226,
+    "ecart_max_coordonnees": 0.0,
+    "reference": "sous_axe_1_3_detection/donnees_detection.exporter_yolo (pli 0 = val)"
+  },
+  "test_scelle_utilise": false
+}

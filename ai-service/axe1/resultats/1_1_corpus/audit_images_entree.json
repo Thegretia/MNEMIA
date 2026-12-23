@@ -1,0 +1,75 @@
+{
+  "images": 490,
+  "images_sans_anomalie": 483,
+  "anomalies_par_sorte": {
+    "inclinaison non mesurable": 7
+  },
+  "anomalies_par_label": {
+    "autre": 2,
+    "memoire": 5
+  },
+  "mesures_par_type": {
+    "numerique": {
+      "nettete": {
+        "mediane": 801.6,
+        "min": 496.0,
+        "max": 2574.3
+      },
+      "contraste": {
+        "mediane": 32.21,
+        "min": 22.24,
+        "max": 44.54
+      },
+      "luminosite": {
+        "mediane": 250.04,
+        "min": 245.62,
+        "max": 252.6
+      },
+      "part_encre": {
+        "mediane": 0.01953,
+        "min": 0.00934,
+        "max": 0.03807
+      },
+      "inclinaison": {
+        "mediane": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      }
+    },
+    "scan": {
+      "nettete": {
+        "mediane": 341.1,
+        "min": 40.6,
+        "max": 1407.7
+      },
+      "contraste": {
+        "mediane": 25.28,
+        "min": 15.48,
+        "max": 38.31
+      },
+      "luminosite": {
+        "mediane": 226.8,
+        "min": 197.28,
+        "max": 250.97
+      },
+      "part_encre": {
+        "mediane": 0.01727,
+        "min": 0.00396,
+        "max": 0.03794
+      },
+      "inclinaison": {
+        "mediane": 0.0,
+        "min": -3.0,
+        "max": 3.0
+      }
+    }
+  },
+  "regles": {
+    "part_encre_min": 0.003,
+    "marge_bord": 0.01,
+    "inclinaison_max": 2.0,
+    "ecart_format_a4_max": 0.03,
+    "cote_min_px": 1000,
+    "z_robuste_max": 3.5
+  }
+}

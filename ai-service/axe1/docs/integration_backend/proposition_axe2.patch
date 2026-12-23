@@ -1,0 +1,382 @@
+diff --git a/backend/Dockerfile.worker b/backend/Dockerfile.worker
+new file mode 100644
+index 0000000..66f2c54
+--- /dev/null
++++ b/backend/Dockerfile.worker
+@@ -0,0 +1,31 @@
++# Worker Celery avec le pipeline de l'axe 1. Contexte de construction : la racine du dépôt.
++FROM python:3.12-slim
++
++ENV PYTHONDONTWRITEBYTECODE=1 \
++    PYTHONUNBUFFERED=1 \
++    PYTHONPATH=/app \
++    OMP_NUM_THREADS=1
++
++WORKDIR /app
++
++RUN apt-get update \
++    && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-fra tesseract-ocr-osd \
++    && rm -rf /var/lib/apt/lists/*
++
++# PyTorch pour processeur d'abord : sans cet index, pip installe la version CUDA (plus de 5 Go).
++RUN pip install --no-cache-dir torch==2.14.1 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
++
++COPY backend/requirements.txt /app/backend/requirements.txt
++RUN pip install --no-cache-dir -r /app/backend/requirements.txt
++
++COPY ai-service/axe1 /tmp/axe1
++RUN pip install --no-cache-dir /tmp/axe1 && rm -rf /tmp/axe1
++
++COPY backend /app/backend
++RUN useradd --create-home --uid 10001 mnemia \
++    && mkdir -p /app/backend/var/documents /app/backend/var/models/fastembed \
++    && chown -R mnemia:mnemia /app/backend/var \
++    && chmod +x /app/backend/entrypoint.sh
++
++USER mnemia
++ENTRYPOINT ["/app/backend/entrypoint.sh"]
+diff --git a/backend/core/config.py b/backend/core/config.py
+index bc79e52..6320e6b 100644
+--- a/backend/core/config.py
++++ b/backend/core/config.py
+@@ -129,6 +129,8 @@ class Settings(BaseSettings):
+         default=None,
+         validation_alias=AliasChoices("S3_SECRET_ACCESS_KEY", "AWS_SECRET_ACCESS_KEY"),
+     )
++    # Lecture des mémoires par le paquet mnemia_axe1; à activer seulement dans le worker qui le contient.
++    axe1_enabled: bool = False
+     max_upload_bytes: int = 50 * 1024 * 1024
+     max_import_files_per_batch: int = 20
+     max_import_batch_bytes: int = 200 * 1024 * 1024
+diff --git a/backend/services/imports/axe1.py b/backend/services/imports/axe1.py
+new file mode 100644
+index 0000000..895dac7
+--- /dev/null
++++ b/backend/services/imports/axe1.py
+@@ -0,0 +1,49 @@
++"""Appel du pipeline de l'axe 1 (paquet ``mnemia_axe1``) et enregistrement de son résultat.
++
++Mode d'emploi du paquet : ``ai-service/axe1/docs/integration_backend.md``."""
++
++from __future__ import annotations
++
++from typing import Any
++from uuid import UUID
++
++from sqlalchemy import select
++from sqlalchemy.orm import Session
++
++from backend.db.models.catalog import Memory, Program
++from backend.db.models.ingestion import ExtractionResult, ProcessingJob
++from backend.db.repositories import ParticipantInput, create_memory, get_program_by_code
++
++
++def analyze(session: Session, content: bytes, *, filename: str, job_id: UUID) -> dict[str, Any]:
++    """Lit le document. Lève une exception si une nouvelle tentative de la tâche peut réussir."""
++    # Import ici : seul le worker IA contient le paquet et PyTorch.
++    from mnemia_axe1 import get_service
++
++    programs = [
++        {"code": code, "name": name}
++        for code, name in session.execute(
++            select(Program.code, Program.name).where(Program.is_active.is_(True))
++        )
++    ]
++    session.rollback()  # aucune transaction ouverte pendant la lecture, qui dure quelques secondes
++    return get_service().process(content, filename=filename, identifier=job_id, programs=programs)
++
++
++def save_extraction(session: Session, job: ProcessingJob, result: dict[str, Any]) -> None:
++    session.add(ExtractionResult(job=job, document=job.document, **result["extraction"]))
++
++
++def create_memory_from(session: Session, result: dict[str, Any]) -> Memory:
++    """Fiche « à vérifier » préremplie; un champ non trouvé reste vide."""
++    fields = result["memory"]
++    code = fields["program_code"]
++    return create_memory(
++        session,
++        theme=fields["theme"],
++        abstract=fields["abstract"],
++        year=fields["year"],
++        program=get_program_by_code(session, code) if code else None,
++        authors=[ParticipantInput(**person) for person in fields["authors"]],
++        supervisors=[ParticipantInput(**person) for person in fields["supervisors"]],
++    )
+diff --git a/backend/services/imports/service.py b/backend/services/imports/service.py
+index 583b194..f07af19 100644
+--- a/backend/services/imports/service.py
++++ b/backend/services/imports/service.py
+@@ -1,4 +1,4 @@
+-"""Durable import workflow. OCR and metadata extraction are intentionally not run here."""
++"""Durable import workflow. OCR and metadata extraction are done by axis 1 when ``axe1_enabled`` is set."""
+ 
+ from __future__ import annotations
+ 
+@@ -8,7 +8,7 @@ from datetime import UTC, datetime
+ from hashlib import sha256
+ from pathlib import Path
+ from tempfile import gettempdir
+-from typing import BinaryIO
++from typing import Any, BinaryIO
+ from uuid import UUID, uuid4
+ 
+ from pypdf import PdfReader
+@@ -30,6 +30,7 @@ from backend.domain.enums import (
+     JobStatus,
+     JobType,
+ )
++from backend.services.imports import axe1
+ from backend.storage.private import (
+     delete_private_file,
+     private_file_path,
+@@ -599,7 +600,13 @@ def _start_job(job_id: UUID) -> str | None:
+         return storage_key
+ 
+ 
+-def _finish_job(job_id: UUID, *, page_count: int | None = None, error: InvalidPdf | None = None) -> None:
++def _finish_job(
++    job_id: UUID,
++    *,
++    page_count: int | None = None,
++    error: InvalidPdf | None = None,
++    result: dict[str, Any] | None = None,
++) -> None:
+     factory = get_session_factory()
+     with factory.begin() as session:
+         job = session.scalar(
+@@ -614,9 +621,21 @@ def _finish_job(job_id: UUID, *, page_count: int | None = None, error: InvalidPd
+             job.error_code = error.code
+             job.error_message = error.message
+             document.status = DocumentStatus.REJECTED
++        elif result is not None and result["status"] != JobStatus.SUCCEEDED:
++            job.status = JobStatus(result["status"])  # not_recognized ou failed
++            job.progress = 100
++            job.model_versions = result["model_versions"]
++            job.error_code = result["error_code"]
++            job.error_message = result["error_message"]
++            axe1.save_extraction(session, job, result)
++            document.status = DocumentStatus.REJECTED
+         else:
++            if result is not None:
++                axe1.save_extraction(session, job, result)
+             if document.memory_id is None:
+-                memory: Memory = create_memory(session)
++                memory: Memory = (
++                    create_memory(session) if result is None else axe1.create_memory_from(session, result)
++                )
+                 document.memory_id = memory.id
+                 session.add(
+                     AuditLog(
+@@ -629,7 +648,7 @@ def _finish_job(job_id: UUID, *, page_count: int | None = None, error: InvalidPd
+                             "document_id": str(document.id),
+                             "batch_id": str(job.batch_id),
+                             "pdf_pages": page_count,
+-                            "ocr": "pending_axis_1",
++                            "ocr": "pending_axis_1" if result is None else result["model_versions"]["pipeline"],
+                         },
+                     )
+                 )
+@@ -641,7 +660,7 @@ def _finish_job(job_id: UUID, *, page_count: int | None = None, error: InvalidPd
+                 "pdf_pages": page_count,
+                 "ocr": "pending_axis_1",
+                 "classification": "pending_axis_1",
+-            }
++            } if result is None else {**result["model_versions"], "pdf_pages": page_count}
+             job.error_code = None
+             job.error_message = None
+         job.finished_at = datetime.now(UTC)
+@@ -658,7 +677,12 @@ def process_import_job(job_id: UUID, settings: Settings) -> None:
+     except InvalidPdf as error:
+         _finish_job(job_id, error=error)
+         return
+-    _finish_job(job_id, page_count=page_count)
++    result = None
++    if settings.axe1_enabled:
++        with get_session_factory()() as session:
++            filename = session.get(ProcessingJob, job_id).document.original_filename
++            result = axe1.analyze(session, content, filename=filename, job_id=job_id)
++    _finish_job(job_id, page_count=page_count, result=result)
+ 
+ 
+ def catalogue_csv_rows(
+diff --git a/backend/services/imports/tasks.py b/backend/services/imports/tasks.py
+index 1c53987..77e3c39 100644
+--- a/backend/services/imports/tasks.py
++++ b/backend/services/imports/tasks.py
+@@ -5,7 +5,7 @@ from __future__ import annotations
+ import logging
+ from uuid import UUID
+ 
+-from celery.signals import worker_ready
++from celery.signals import worker_process_init, worker_ready
+ from sqlalchemy import select
+ 
+ from backend.core.config import get_settings
+@@ -43,6 +43,15 @@ def validate_import_pdf(self, job_id: str) -> None:
+         )
+ 
+ 
++@worker_process_init.connect
++def load_axe1_models(**_kwargs) -> None:
++    """Charge les modèles au démarrage de chaque processus, pas au premier import."""
++    if get_settings().axe1_enabled:
++        from mnemia_axe1 import get_service
++
++        get_service()
++
++
+ @worker_ready.connect
+ def resume_queued_imports(**_kwargs) -> None:
+     """Re-publish DB jobs left queued if the API stopped between commit and enqueue."""
+diff --git a/backend/tests/test_import_axe1.py b/backend/tests/test_import_axe1.py
+new file mode 100644
+index 0000000..ec26bdc
+--- /dev/null
++++ b/backend/tests/test_import_axe1.py
+@@ -0,0 +1,120 @@
++"""Import d'un PDF avec le résultat de l'axe 1; le paquet mnemia_axe1 est simulé."""
++
++from io import BytesIO
++from uuid import uuid4
++
++import pytest
++from pypdf import PdfWriter
++from sqlalchemy import select
++from sqlalchemy.orm import sessionmaker
++
++from backend.db.models.catalog import Memory, Program
++from backend.db.models.identity import User
++from backend.db.models.ingestion import DocumentSource, ExtractionResult, ProcessingJob
++from backend.db.repositories import missing_fields, participant_names
++from backend.domain.enums import (
++    AccountStatus,
++    DocumentKind,
++    DocumentStatus,
++    JobStatus,
++    JobType,
++    ParticipantType,
++    PublicationStatus,
++)
++from backend.services.imports import axe1, service
++
++EMPTY = {"classification_scores": {"label": "other"}, "zones": [], "fields_raw": {}, "fields_normalized": {}}
++
++
++def result(status, memory=None, code=None, message=None):
++    return {
++        "status": status,
++        "error_code": code,
++        "error_message": message,
++        "model_versions": {"pipeline": "v1.2.0", "fallback_used": False},
++        "memory": memory,
++        "extraction": EMPTY,
++    }
++
++
++@pytest.fixture
++def job_id(engine, settings, tmp_path, monkeypatch):
++    factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
++    monkeypatch.setattr(service, "get_session_factory", lambda: factory)
++    settings.storage_root = tmp_path / "documents"
++    settings.axe1_enabled = True
++    writer, buffer = PdfWriter(), BytesIO()
++    writer.add_blank_page(200, 300)
++    writer.write(buffer)
++    key = f"imports/{uuid4().hex}.pdf"
++    path = settings.storage_root / key
++    path.parent.mkdir(parents=True)
++    path.write_bytes(buffer.getvalue())
++    with factory() as session:
++        user = User(
++            full_name="Personnel test",
++            email="axe1@example.test",
++            password_hash="not-used",
++            account_status=AccountStatus.ACTIVE,
++        )
++        document = DocumentSource(
++            uploaded_by=user,
++            original_filename="mémoire.pdf",
++            media_type="application/pdf",
++            kind=DocumentKind.MEMORY_PDF,
++            status=DocumentStatus.RECEIVED,
++            size_bytes=1,
++            sha256="a" * 64,
++            storage_key=key,
++        )
++        job = ProcessingJob(document=document, requested_by=user, job_type=JobType.MEMORY_IMPORT)
++        session.add_all([user, document, job, Program(code="GLO", name="Génie Logiciel")])
++        session.commit()
++        return job.id
++
++
++def test_recognized_memory_is_prefilled_and_needs_review(job_id, session, settings, monkeypatch):
++    memory = {
++        "theme": "Un thème",
++        "abstract": None,
++        "year": 2025,
++        "authors": [{"full_name": "NANA Jean-Paul", "source_text": "Par : NANA Jean-Paul"}],
++        "supervisors": [],
++        "program_code": "GLO",
++    }
++    monkeypatch.setattr(axe1, "analyze", lambda *_a, **_k: result("succeeded", memory))
++    service.process_import_job(job_id, settings)
++    service.process_import_job(job_id, settings)  # message livré deux fois : aucun doublon
++    (saved,) = session.scalars(select(Memory)).all()
++    assert saved.publication_status == PublicationStatus.NEEDS_REVIEW and saved.program.code == "GLO"
++    assert participant_names(saved, ParticipantType.AUTHOR) == ["NANA Jean-Paul"]
++    assert saved.participants[0].source_text == "Par : NANA Jean-Paul"
++    assert missing_fields(saved) == ["supervisors", "abstract"]
++    job = session.get(ProcessingJob, job_id)
++    assert job.status == JobStatus.SUCCEEDED and job.model_versions["pipeline"] == "v1.2.0"
++    assert len(session.scalars(select(ExtractionResult)).all()) == 1
++
++
++def test_other_document_creates_no_record(job_id, session, settings, monkeypatch):
++    refusal = result("not_recognized", code="not_a_memory", message="Le document n’a pas été reconnu.")
++    monkeypatch.setattr(axe1, "analyze", lambda *_a, **_k: refusal)
++    service.process_import_job(job_id, settings)
++    job = session.get(ProcessingJob, job_id)
++    assert job.status == JobStatus.NOT_RECOGNIZED and job.error_code == "not_a_memory"
++    assert session.scalars(select(Memory)).all() == []
++
++
++def test_technical_error_reaches_the_task_for_a_retry(job_id, session, settings, monkeypatch):
++    def fail(*_args, **_kwargs):
++        raise RuntimeError("panne")
++
++    monkeypatch.setattr(axe1, "analyze", fail)
++    with pytest.raises(RuntimeError):
++        service.process_import_job(job_id, settings)
++    assert session.get(ProcessingJob, job_id).status == JobStatus.RUNNING
++
++
++def test_without_axe1_the_import_stays_unchanged(job_id, session, settings):
++    settings.axe1_enabled = False
++    service.process_import_job(job_id, settings)
++    assert session.get(ProcessingJob, job_id).model_versions["pipeline"] == "pdf-validation-only"
+diff --git a/docker-compose.yml b/docker-compose.yml
+index 40214ca..d03cc54 100644
+--- a/docker-compose.yml
++++ b/docker-compose.yml
+@@ -164,13 +164,16 @@ services:
+     restart: unless-stopped
+ 
+   worker:
+-    image: mnemia-backend:local
++    image: mnemia-worker-ia:local
+     build:
+-      context: ./backend
+-      dockerfile: Dockerfile
++      context: .
++      dockerfile: backend/Dockerfile.worker
++    # Un traitement à la fois : chaque processus garde ses modèles en mémoire.
+     command:
+-      ["celery", "-A", "backend.worker:celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
++      ["celery", "-A", "backend.worker:celery_app", "worker", "--loglevel=INFO", "--concurrency=1", "--time-limit=300"]
++    mem_limit: 2g
+     environment:
++      AXE1_ENABLED: "true"
+       APP_NAME: MNEMIA API
+       APP_ENV: ${APP_ENV:-development}
+       MNEMIA_SKIP_STARTUP_INIT: "true"

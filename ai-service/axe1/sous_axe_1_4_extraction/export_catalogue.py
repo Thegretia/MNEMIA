@@ -15,6 +15,7 @@ Rien n'est écrit en sortie (catalogue) si la validation échoue. Code de sortie
 
 Origine des colonnes du catalogue
   doc_id             extraction.json
+  filename           documents.json (nom seul du champ fichier) ; vide si le document n'y figure pas
   theme, auteurs, encadrants, annee, resume
                      champs.<nom>.valeur ; listes jointes par `separateur_personnes` du contrat
   type_pdf           documents.json (champ type_pdf) ; vide si le document n'y figure pas
@@ -22,7 +23,7 @@ Origine des colonnes du catalogue
 Champ inconnu : cellule vide. Valeurs normalisées en NFC, retours à la ligne et espaces multiples
 réduits à un espace. CSV : UTF-8 sans BOM (--excel ajoute le BOM), RFC 4180 (fins de ligne CRLF).
 
-Sans manifeste : --sans-documents (pas d'appariement, type_pdf vide). Sans cette option, le manifeste de la
+Sans manifeste : --sans-documents (pas d'appariement, filename et type_pdf vides). Sans cette option, le manifeste de la
 chaîne (chemins.manifeste de configs/axe1.yaml) est utilisé si MNEMIA_AXE1_DONNEES est défini.
 
 Exemple, depuis ai-service/axe1 :
@@ -52,7 +53,7 @@ CONTRAT_PAR_DEFAUT = RACINE_AXE1 / "contrats" / "catalogue.contrat.json"
 PRIORITE_DEFAUT = "natif,ocr_tesseract,ocr_easyocr"
 PERSONNES = ("auteurs", "encadrants")
 CHAMPS_TEXTE = ("theme", "annee", "resume")
-COLONNES_GEREES = {"doc_id", "type_pdf", "source_extraction", *PERSONNES, *CHAMPS_TEXTE}
+COLONNES_GEREES = {"doc_id", "filename", "type_pdf", "source_extraction", *PERSONNES, *CHAMPS_TEXTE}
 
 
 class Rapport:
@@ -379,6 +380,8 @@ def construire_lignes(entrees, docs, contrat):
         for col in contrat["colonnes"]:
             if col == "doc_id":
                 v = e["doc_id"]
+            elif col == "filename":
+                v = re.split(r"[\\/]", str(meta.get("fichier") or ""))[-1]
             elif col == "type_pdf":
                 v = meta.get("type_pdf") or ""
                 acc["type_pdf_inconnu"] += not v
@@ -442,7 +445,7 @@ def _valider_complet(chemin_extraction, args, rap, schema):
             ids = charger_ids(args.ids_attendus) if args.ids_attendus else None
             docs = verifier_appariement(res[0], res[1], charger_documents(documents, rap), rap, ids, motif_doc_id(schema))
         else:
-            rap.avert("[appariement] documents.json non utilisé (absent ou --sans-documents) : appariement ignoré, colonne type_pdf vide")
+            rap.avert("[appariement] documents.json non utilisé (absent ou --sans-documents) : colonnes filename et type_pdf vides")
     return res, docs
 
 
@@ -482,7 +485,9 @@ def afficher(rap, max_details=10):
 
 def _options_communes(p):
     p.add_argument("--documents", type=Path, default=None, help="défaut : manifeste de la chaîne si MNEMIA_AXE1_DONNEES est défini")
-    p.add_argument("--sans-documents", action="store_true", help="ne pas lire documents.json : pas d'appariement, colonne type_pdf vide")
+    p.add_argument(
+        "--sans-documents", action="store_true", help="ne pas lire documents.json : pas d'appariement, colonnes filename et type_pdf vides"
+    )
     p.add_argument("--ids-attendus", type=Path, help="fichier d'identifiants (un par ligne) : mémoires à couvrir")
     p.add_argument("--schema", type=Path, default=SCHEMA_PAR_DEFAUT, help="schéma de extraction.json")
     p.add_argument("--contrat-catalogue", type=Path, default=CONTRAT_PAR_DEFAUT)

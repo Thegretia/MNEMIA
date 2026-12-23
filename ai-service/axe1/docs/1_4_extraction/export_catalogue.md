@@ -11,17 +11,18 @@ Tâche : « Assembler `extraction.json` et produire `catalogue.csv` UTF-8, une l
 | `tests/fixtures/extraction/extraction_valide.json` | fixture : 1 document réel (extrait de `extraction_validation.json`) + 2 documents fictifs |
 | `tests/fixtures/extraction/documents_exemple.json` | `documents.json` fictif de 4 documents, conforme à `documents.schema.json` |
 | `tests/fixtures/extraction/catalogue_exemple.csv` | catalogue produit à partir de ces deux fixtures (test « octet pour octet ») |
-| `contrats/extraction.schema.json`, `contrats/catalogue.contrat.json` | contrats du dépôt, **non modifiés** |
+| `contrats/extraction.schema.json`, `contrats/catalogue.contrat.json` | contrats du dépôt ; colonne `filename` ajoutée au second par D24 |
 
 Dépendance : `jsonschema`.
 
 ## 2. Ce que fixe le contrat du dépôt
 
-`catalogue.contrat.json` : fichier `catalogue.csv`, UTF-8, séparateur `,`, guillemets RFC 4180, colonnes `doc_id, theme, auteurs, encadrants, annee, resume, type_pdf, source_extraction`, personnes séparées par ` ; `, « une ligne par doc_id ; champ inconnu laissé vide ». Le script **lit** ces colonnes dans le contrat : un changement du contrat se répercute sans modifier le code, et une colonne qu'il ne sait pas remplir est une erreur.
+`catalogue.contrat.json` : fichier `catalogue.csv`, UTF-8, séparateur `,`, guillemets RFC 4180, colonnes `doc_id, filename, theme, auteurs, encadrants, annee, resume, type_pdf, source_extraction`, personnes séparées par ` ; `, « une ligne par doc_id ; champ inconnu laissé vide ». Le script **lit** ces colonnes dans le contrat : un changement du contrat se répercute sans modifier le code, et une colonne qu'il ne sait pas remplir est une erreur.
 
 | Colonne | Origine |
 |---|---|
 | `doc_id` | `extraction.json` |
+| `filename` | `documents.json`, nom seul du champ `fichier` ; vide si le document n'y figure pas. Dans `pipeline.py` : nom du fichier déposé (D24) |
 | `theme`, `auteurs`, `encadrants`, `annee`, `resume` | `champs.<nom>.valeur` ; listes jointes par ` ; ` |
 | `type_pdf` | `documents.json` (`numerique` ou `scan`) ; vide si le document n'y figure pas |
 | `source_extraction` | `extraction.json` (`natif`, `ocr_tesseract`, `ocr_easyocr`) |
@@ -42,7 +43,7 @@ python -m sous_axe_1_4_extraction.export_catalogue valider --extraction extracti
 python -m sous_axe_1_4_extraction.export_catalogue catalogue --extraction extraction.json --sortie-catalogue catalogue.csv
 ```
 
-Options : `--sans-documents` (ne pas lire `documents.json` : pas d'appariement, colonne `type_pdf` vide ; à utiliser tant que le manifeste du vrai corpus n'existe pas), `--excel` (BOM UTF-8 pour Excel ; absent par défaut), `--ids-attendus` (mémoires à couvrir, un `MNM-…` par ligne), `--documents` (défaut : manifeste de la chaîne), `--schema`, `--contrat-catalogue`, `--rapport-json`, `--max-details`. Code de sortie `0` sans erreur, `1` sinon. **Le catalogue n'est pas écrit si la validation échoue**, et l'assemblage n'écrit rien en cas de conflit. Tests : `pytest ai-service/axe1/tests/test_export_catalogue.py`.
+Options : `--sans-documents` (ne pas lire `documents.json` : pas d'appariement, colonnes `filename` et `type_pdf` vides ; à utiliser tant que le manifeste du vrai corpus n'existe pas), `--excel` (BOM UTF-8 pour Excel ; absent par défaut), `--ids-attendus` (mémoires à couvrir, un `MNM-…` par ligne), `--documents` (défaut : manifeste de la chaîne), `--schema`, `--contrat-catalogue`, `--rapport-json`, `--max-details`. Code de sortie `0` sans erreur, `1` sinon. **Le catalogue n'est pas écrit si la validation échoue**, et l'assemblage n'écrit rien en cas de conflit. Tests : `pytest ai-service/axe1/tests/test_export_catalogue.py`.
 
 ## 4. Contrôles
 

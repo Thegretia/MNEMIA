@@ -8,6 +8,7 @@ Chaque pull request de l'axe ajoute au moins une ligne dans la section « Non pu
 
 ### Ajouté
 
+- Branche `axe1/1.4-tankeu-colonne-filename` (D24) : colonne `filename` dans `catalogue.csv`, juste après `doc_id`, dans le pipeline, l'export et le contrat ; 7 tests. Modèles, prédictions et extractions inchangés.
 - Branche `axe1/1.5-tankeu-mesure-vrais-memoires` (D23) : première mesure sur 60 vrais mémoires (v1.0.0 0,388, v1.1.0 0,621, v1.2.0 0,793 de champs exacts en contrôle) ; v1.2.0 candidate (`normalisation_couverture.py`, `HeuristiqueCouvertures`, page ramenée à l'A4, rotation vérifiée) ; `donnees_reelles/comparer_versions.py`.
 - Branche `axe1/1.5-tankeu-finition-livraison` (D22) : autorisation d'ouverture reçue de LINAMOU ; évaluation scellée corrigée avant l'ouverture (catalogue publié, PDF illisible toléré, intervalles de O2 et O3), répétition générale, colonne du test scellé dans le rapport, licence de PyMuPDF clarifiée et vérifiée par un test, contrôle de style ramené de 280 violations à 0.
 - Branche `axe1/1.5-tankeu-pipeline-vrais-memoires` : pipeline complet pour les vrais mémoires, version candidate v1.1.0 (règles sur les libellés, encadrants sur deux colonnes, YOLOv8n privé en arbitre, photos JPG et PNG en entrée, contrôle des crops et du catalogue), inscription d'une version publiée au registre, référence de recette sur v1.0.0, évaluation réelle sur une convention commune, géométrie des boîtes et galerie des erreurs, recensement des tâches (D19 à D21), 31 tests.

@@ -22,7 +22,7 @@ python -m integration_recette.pipeline --entree <dossier> --sortie <sorties> --v
 | 4. Détection | page 1 | quatre zones : règles sur les libellés, arbitrées par YOLOv8n | `sous_axe_1_3_detection/regles_couverture_reelle.py` |
 | 5. Contrôle des crops | zones | crop vide : pas d'OCR, champ vide et confiance 0 ; texte clair sur fond sombre inversé | `sous_axe_1_4_extraction/qualite_crops.py` |
 | 6. Extraction | zones | texte natif lu colonne par colonne, ou Tesseract ; titres, fonctions et matricules retirés | `extraire.py`, `normalisation_reelle.py` |
-| 7. Catalogue | champs | `predictions.json`, `extraction.json`, `catalogue.csv`, relu et contrôlé avant la fin | `export_catalogue.py` |
+| 7. Catalogue | champs | `predictions.json`, `extraction.json`, `catalogue.csv`, relu et contrôlé avant la fin ; `filename` rappelle le fichier déposé (D24), à ne pas publier car un nom de fichier contient souvent celui de l'auteur | `export_catalogue.py` |
 | 8. Vérification humaine | champs vides ou peu sûrs | file de vérification ; aucun poids n'est modifié | `boucle_controlee/` |
 
 ## Ce que v1.1.0 change par rapport à v1.0.0

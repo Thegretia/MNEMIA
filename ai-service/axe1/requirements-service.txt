@@ -1,0 +1,17 @@
+# Dépendances d'exécution du paquet mnemia_axe1, pour le worker du backend (Python 3.12 ou plus récent).
+# Sans EasyOCR, Ultralytics, PyMuPDF (AGPL-3.0) ni outils de corpus. Compatible avec backend/requirements.txt.
+# Installer d'abord PyTorch pour processeur, sinon pip prend la version CUDA (plus de 5 Go) :
+#   pip install torch==2.14.1 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
+torch==2.14.1
+torchvision==0.29.2
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.10.0
+joblib==1.6.0
+opencv-python-headless==5.1.0.95
+pillow==13.0.0
+pypdfium2==5.15.2
+pdfplumber==0.11.11
+pytesseract==0.3.13
+PyYAML==6.0.5
+jsonschema==4.26.0

@@ -2,6 +2,8 @@
 
 > Mise à jour du 22 décembre 2026 : v1.2.0 corrige v1.1.0 d'après de vrais documents et la dépasse nettement (0,793 contre 0,621 de champs exacts sur la moitié de contrôle). Utiliser `--version v1.2.0` pour les vrais mémoires. Voir [evaluation_vrais_memoires.md](evaluation_vrais_memoires.md).
 
+> Mise à jour du 23 décembre 2026 (D25) : avec v1.2.0, `python -m integration_recette.pipeline --entree memoire.pdf --sortie <sorties> --version v1.2.0` suffit pour un fichier au nom quelconque. `--registre` n'est plus nécessaire : le registre `registre_identifiants.json` de `MNEMIA_AXE1_DONNEES` est utilisé.
+
 Une commande transforme un dossier de PDF ou de photos de couverture en fiches de catalogue.
 
 ```bash

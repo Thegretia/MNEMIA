@@ -217,7 +217,7 @@ def resume_scan(
         return trouve[1] if trouve else None
 
     secours: dict[str, Any] | None = None
-    for i in range(1, len(natives)):
+    for i in range(len(natives)):
         titre = titre_de(i)
         if titre is None:
             continue

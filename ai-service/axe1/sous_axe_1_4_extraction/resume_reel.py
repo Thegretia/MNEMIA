@@ -20,7 +20,7 @@ LONGUEUR_MAX = 6000
 PAGES_ENTETE = 3  # une ligne identique en haut ou en bas d'au moins trois pages est un en-tête ou un pied de page
 RE_POINTS_DE_SUITE = re.compile(r"\.{5}|…{2}|(?:\. ){5}")
 RE_FIN = re.compile(r"\b\w?ots?[\s-]*cl[ée]f?s?\b|key[\s-]*words?\b", flags=re.IGNORECASE)
-RE_TITRE_SUIVI = re.compile(r"^\W*(résumé|resume|abstract|summary)\s*[:\-–]\s*(\w.{30,})$", flags=re.IGNORECASE)
+RE_TITRE_SUIVI = re.compile(r"^\W*(résumé|resume|abstract|summary)\s*[:\-\u2013]\s*(\w.{30,})$", flags=re.IGNORECASE)
 RE_NUMERO_DE_PAGE = re.compile(r"^\W*(?:page\s*)?(?:[ivxlc]{1,7}|\d{1,3})(?:\s*/\s*\d{1,3})?\W*$", flags=re.IGNORECASE)
 RE_TITRE_SEUL = re.compile(r"^(?:[ivxlc]{0,5}|\d{0,2})(resume|abstract|summary)$")
 AUTRES_TITRES = (
@@ -105,7 +105,7 @@ def chercher_resume(pages: Sequence[Sequence[str]]) -> tuple[int, list[str]] | N
     """Rang de la page et lignes du résumé ; le français d'abord, sinon l'abstract. None si rien n'est sûr."""
     repetees = entetes(pages)
     candidats = {}
-    for rang in range(1, len(pages)):  # la page 0 est la couverture
+    for rang in range(len(pages)):  # page 0 comprise : un fichier déposé sans couverture peut commencer par son résumé
         trouve = corps_du_resume(pages, rang, repetees)
         if trouve and trouve[0] not in candidats:
             candidats[trouve[0]] = (rang, trouve[1])

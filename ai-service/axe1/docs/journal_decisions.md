@@ -334,3 +334,31 @@ Choix : (b), demandé par TANKEU SEMA Aurélien. Le backend exporte déjà `file
 Preuve : 14 PDF synthétiques passés dans v1.0.0 avant et après le changement. Prédictions et extractions sont identiques hors temps de calcul, le catalogue aussi hors nouvelle colonne. Le test scellé reste donc évaluable sur v1.0.0 ; son catalogue aura la colonne.
 
 Limite : le catalogue ne liste que les documents reconnus comme mémoires. Un fichier classé « autre » figure dans `predictions.json`, un fichier illisible dans `erreurs.json`. Un nom de fichier réel peut contenir le nom de l'auteur : le catalogue des vrais mémoires reste privé.
+
+## D25 Un fichier envoyé à v1.2.0 donne une ligne complète du catalogue
+
+Contexte, 23 décembre 2026 : envoyé seul sous son nom d'origine, un mémoire était rejeté par toutes les versions (`IdentifiantHorsContrat`) et `catalogue.csv` sortait vide. Le résumé n'était cherché que dans les dix premières pages, sous un titre seul sur sa ligne.
+
+Choix, pour v1.2.0 seulement, toujours candidate :
+
+1. un fichier sans `MNM-XXXXXX` dans son nom reçoit un identifiant du registre privé, réservé sous verrou pour que deux envois simultanés n'aient pas le même ; un même contenu garde le sien ;
+2. le résumé est cherché dans les 25 premières pages, y compris dans un scan ; en-têtes et pieds de page retirés, suite sur la page suivante ajoutée, abstract repris à défaut de résumé français (`resume_reel.py`).
+
+Correctif commun à toutes les versions : une zone qui dépasse le bord de la page y est ramenée. Sur un vrai scan, une zone de v1.0.0 à -0,2 pixel faisait refuser `predictions.json` et perdre tout le lot. Une zone déjà dans la page n'est pas modifiée.
+
+Mesure sur 22 vrais mémoires complets, tirés en deux moitiés avant d'écrire les règles. Résumés trouvés en réglage : 11 sur 11, contre 8. En contrôle, code figé : 11 trouvés sur 11 contre 9, dont 10 corrects ; le onzième était l'abstract d'un fichier sans couverture, dont le résumé est en page 1. Ce cas est corrigé après la mesure.
+
+| 17 mémoires avec couverture, 67 champs présents | v1.0.0 | v1.2.0 |
+|---|---|---|
+| exacts | 25 | 46 |
+| faux | 33 | 14 |
+| vides | 9 | 7 |
+| valeurs inventées sur les 5 fichiers sans couverture | 7 | 0 |
+| résumés trouvés, sur 22 | 17 | 22 |
+| CPU par document | 1,3 s | 3,0 s |
+
+La référence de ce tableau a été établie en partie à partir de sorties de v1.2.0 relues par un assistant IA : il favorise v1.2.0. La mesure indépendante reste celle de D23 (0,388 contre 0,793).
+
+Non-régression : 47 extraits de vrais mémoires, quatre champs identiques avant et après ; 226 mémoires synthétiques, 0,968 pour v1.0.0 et 0,977 pour v1.2.0, 212 et 213 résumés exacts, aucun perdu.
+
+Limites : un champ lu dans le texte natif a toujours une confiance de 1, même faux. La file de vérification ne suffit donc pas : toute fiche doit rester « à vérifier » (RG02). La précision de la classification sur de vrais documents « autre » n'est pas mesurée.

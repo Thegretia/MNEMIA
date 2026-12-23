@@ -38,7 +38,7 @@ Depuis Python, la fonction `integration_recette.pipeline.executer(chemins, sorti
 
 Contraintes d'entrée :
 
-- le `doc_id` est lu dans le nom du fichier (`MNM-000123.pdf`, motif `MNM-` suivi de six chiffres). Un PDF dont le nom ne porte pas d'identifiant n'est pas traité : il est listé dans `erreurs.json` (`IdentifiantHorsContrat`). Pour des documents réels déposés sous leur nom d'origine, l'option `--registre <dossier privé>/registre_identifiants.json` leur attribue un identifiant `MNM-4xxxxx` d'après leur contenu (deux copies exactes reçoivent le même) ; le registre reste privé ;
+- le `doc_id` est lu dans le nom du fichier (`MNM-000123.pdf`, motif `MNM-` suivi de six chiffres). Un PDF dont le nom ne porte pas d'identifiant n'est pas traité : il est listé dans `erreurs.json` (`IdentifiantHorsContrat`). Pour des documents réels déposés sous leur nom d'origine, l'option `--registre <dossier privé>/registre_identifiants.json` leur attribue un identifiant `MNM-4xxxxx` d'après leur contenu (deux copies exactes reçoivent le même) ; le registre reste privé. Avec `--version v1.2.0`, cette numérotation est automatique, y compris pour plusieurs tâches Celery sur la même machine (D25) ;
 - les PDF et les images JPG et PNG sont traités ; une image est convertie en PDF d'une page ;
 - l'axe 1 ne contrôle pas la taille de 50 Mo ni le type MIME : ces contrôles appartiennent à l'API.
 

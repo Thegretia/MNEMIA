@@ -1,7 +1,11 @@
 """Mesure du temps de réponse de la recherche (objectif O4 : < 3 s, p95).
 
-Données 100 % FICTIVES, générées ici. À lancer sur une base jetable déjà migrée :
-    DATABASE_URL=postgresql+psycopg://... python scripts/measure_search.py
+Données 100 % FICTIVES, générées ici. ATTENTION : le script VIDE la base ciblée (TRUNCATE ... CASCADE) avant de la remplir.
+À lancer uniquement sur une base PostgreSQL locale jetable, déjà migrée :
+    BENCHMARK_DATABASE_URL=postgresql+psycopg://...@localhost/mnemia_bench \
+    MNEMIA_BENCHMARK_CONFIRM=WIPE python scripts/measure_search.py
+
+DATABASE_URL n'est jamais lu : un .env de production chargé par erreur ne peut pas être visé.
 """
 
 from __future__ import annotations
@@ -14,6 +18,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+from urllib.parse import urlsplit
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
@@ -38,7 +43,25 @@ QUERIES = {
     "faute de frappe": dict(q="detectoin fisures"),
 }
 
-url = os.environ["DATABASE_URL"]
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "db"}
+
+
+def benchmark_url() -> str:
+    """Renvoie l'URL de la base jetable, ou arrête le script si la cible n'est pas sûre."""
+    url = os.environ.get("BENCHMARK_DATABASE_URL", "").strip()
+    if not url:
+        sys.exit("Refusé : définis BENCHMARK_DATABASE_URL (DATABASE_URL n'est volontairement pas lu).")
+    if os.environ.get("MNEMIA_BENCHMARK_CONFIRM") != "WIPE":
+        sys.exit("Refusé : ce script vide la base. Confirme avec MNEMIA_BENCHMARK_CONFIRM=WIPE.")
+    if os.environ.get("APP_ENV", "").strip().casefold() == "production":
+        sys.exit("Refusé : APP_ENV=production.")
+    host = (urlsplit(url).hostname or "").casefold()
+    if host not in LOCAL_HOSTS:
+        sys.exit(f"Refusé : l'hôte {host or '(vide)'} n'est pas local. Utilise une base PostgreSQL locale jetable.")
+    return url
+
+
+url = benchmark_url()
 engine = create_engine(url, pool_size=N_CLIENTS, max_overflow=0)
 rng = random.Random(42)
 

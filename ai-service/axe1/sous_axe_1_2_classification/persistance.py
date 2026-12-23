@@ -32,6 +32,17 @@ class ErreurEmpreinte(RuntimeError):
     """Le fichier de poids ne correspond pas à l'empreinte publiée."""
 
 
+# Fichiers lus par ``charger`` : chacun doit avoir son empreinte, sinon il serait chargé sans contrôle.
+FICHIERS_ATTENDUS: dict[str, frozenset[str]] = {
+    "gru": frozenset({"gru.pt", "gru_tokeniseur.json"}),
+    "mobilenetv3_imagenet": frozenset({"mobilenetv3_cnn.pt", "config.json"}),
+    "mobilenetv3": frozenset({"mobilenetv3_small.pt"}),
+    "mobilenetv3_std_aug": frozenset({"mobilenetv3_small.pt"}),
+    "tfidf_lr": frozenset({"tfidf_lr.joblib"}),
+    "pixels_lr": frozenset({"pixels_lr.joblib"}),
+}
+
+
 def sauvegarder(modele: Modele, dossier: Path) -> dict[str, str]:
     """Écrit les fichiers du modèle et renvoie {nom de fichier : SHA-256}."""
     dossier.mkdir(parents=True, exist_ok=True)
@@ -44,14 +55,22 @@ def sauvegarder(modele: Modele, dossier: Path) -> dict[str, str]:
     return {f.name: sha256_fichier(f) for f in fichiers}
 
 
-def verifier(dossier: Path, empreintes: dict[str, str]) -> None:
+def verifier(dossier: Path, empreintes: dict[str, str], requis: frozenset[str] = frozenset()) -> None:
+    """Refuse un fichier modifié, mais aussi un registre vide ou qui oublie un fichier requis."""
+    if not empreintes:
+        raise ErreurEmpreinte("aucune empreinte fournie : chargement refusé")
+    manquants = sorted(requis - set(empreintes))
+    if manquants:
+        raise ErreurEmpreinte(f"empreinte absente du registre pour : {', '.join(manquants)}")
     for nom, attendu in empreintes.items():
         if sha256_fichier(dossier / nom) != attendu:
             raise ErreurEmpreinte(f"{nom} : empreinte différente du registre")
 
 
 def charger(nom: str, parametres: dict[str, Any], dossier: Path, empreintes: dict[str, str]) -> Modele:
-    verifier(dossier, empreintes)
+    if nom not in FICHIERS_ATTENDUS:
+        raise KeyError(nom)
+    verifier(dossier, empreintes, FICHIERS_ATTENDUS[nom])
     if nom == "gru":
         gru = ModeleGRU(parametres, 0)
         etat = json.loads((dossier / "gru_tokeniseur.json").read_text(encoding="utf-8"))

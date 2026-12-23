@@ -145,6 +145,11 @@ class Settings(BaseSettings):
     import_rate_limit_per_ip: int = 30
     import_rate_limit_per_user: int = 10
     import_rate_window_seconds: int = 3600
+    # Routes coûteuses ouvertes à tout compte connecté : quota IA partagé et OCR.
+    chat_rate_limit_per_user: int = 30
+    chat_rate_window_seconds: int = 3600
+    page_search_rate_limit_per_user: int = 20
+    page_search_rate_window_seconds: int = 3600
     rate_limit_client_ip_header: Literal["socket", "cf-connecting-ip"] = "socket"
     # Comptes : liens envoyés par e-mail (confirmation d’adresse, réinitialisation).
     frontend_base_url: str = "http://localhost:5173"

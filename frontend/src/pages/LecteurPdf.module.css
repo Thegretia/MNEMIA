@@ -16,3 +16,6 @@
 @keyframes shimmer { to { background-position: -200% 0; } }
 @media (max-width: 720px) { .page { padding: 16px 13px 24px; grid-template-rows: auto auto minmax(380px,1fr); } .entete { align-items: start; flex-direction: column; } .actions { width: 100%; } .titre h2 { font-size: 30px; } .titre p:last-child { max-width: 45ch; } .lecteur { min-height: 65vh; } }
 @media (prefers-reduced-motion: reduce) { .squelette { animation: none; } }
+/* Safari iOS et Chrome Android n'affichent pas un PDF (blob:) dans une iframe : on propose d'ouvrir le fichier. */
+.mobile { display: none; color: var(--muted); font-size: 14px; }
+@media (hover: none) and (pointer: coarse) { .lecteur { display: none; } .mobile { display: block; } }

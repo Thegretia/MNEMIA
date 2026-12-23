@@ -55,6 +55,9 @@ export default function LecteurPdf() {
         {state.status === "unavailable" && <div className={styles.etat}><StatusAlert kind="warn">{state.message} Aucun document n’a été simulé.</StatusAlert></div>}
         {state.status === "error" && <div className={styles.etat}><StatusAlert kind="error">{state.message}</StatusAlert><button className="btn btn--outline" type="button" onClick={() => setAttempt((n) => n + 1)}><RefreshCw size={16} aria-hidden="true" /> Réessayer</button></div>}
         {state.status === "ready" && <iframe className={styles.lecteur} src={state.url} title={`Document PDF du mémoire ${id}`} />}
+        {state.status === "ready" && (
+          <p className={styles.mobile}>Sur téléphone, le navigateur n'affiche pas le PDF dans la page : utilisez « Nouvel onglet » ou « Télécharger » ci-dessus.</p>
+        )}
       </div>
     </AppShell>
   );

@@ -17,6 +17,14 @@ from backend.storage.filesystem import (
 )
 
 
+class StorageError(OSError):
+    """Échec du stockage distant (S3).
+
+    Hérite d'OSError pour que les nettoyages qui capturent déjà ``OSError`` couvrent aussi S3 :
+    boto3 lève des ``ClientError``/``BotoCoreError`` qui n'en héritent pas.
+    """
+
+
 def _safe_key(storage_key: str) -> str:
     key = PurePosixPath(storage_key)
     if key.is_absolute() or any(part in {"", ".", ".."} for part in key.parts):
@@ -131,7 +139,12 @@ def delete_private_file(root: Path, storage_key: str, settings: Settings | None 
     if settings.storage_backend == "filesystem":
         delete_local_file(root, key)
     else:
-        _client(settings).delete_object(Bucket=settings.s3_bucket, Key=key)
+        try:
+            _client(settings).delete_object(Bucket=settings.s3_bucket, Key=key)
+        except OSError:
+            raise
+        except Exception as error:
+            raise StorageError("Suppression du fichier privé impossible sur S3.") from error
 
 
 def read_private_file(root: Path, storage_key: str, settings: Settings | None = None) -> bytes:

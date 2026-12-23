@@ -298,7 +298,7 @@ def train(train_rows, val_rows, out_dir, epochs=12, batch_size=16, lr=1e-3, seed
     except Exception as e:  # matplotlib facultatif
         log_fn(f"(courbes non tracées : {e})")
 
-    model.load_state_dict(torch.load(out / WEIGHTS_FILE, map_location=device))  # meilleur checkpoint
+    model.load_state_dict(torch.load(out / WEIGHTS_FILE, map_location=device, weights_only=True))  # meilleur checkpoint
     y_v, s_v, ids_v, _ = _predict_loader(model, vl, device)
     thr, reached = choose_threshold(y_v, s_v, target_recall)
     with open(out / "scores_val.csv", "w", newline="", encoding="utf-8") as f:
@@ -438,7 +438,7 @@ def load_model(weights_dir=None):
     if key not in _MODEL_CACHE:
         cfg = json.loads((wd / CONFIG_FILE).read_text(encoding="utf-8"))
         model = build_model(pretrained=False)
-        model.load_state_dict(torch.load(wd / WEIGHTS_FILE, map_location="cpu"))
+        model.load_state_dict(torch.load(wd / WEIGHTS_FILE, map_location="cpu", weights_only=True))
         model.eval()
         _MODEL_CACHE[key] = (model, make_transforms(False, cfg["img_size"], cfg["mean"], cfg["std"]), cfg)
     return _MODEL_CACHE[key]

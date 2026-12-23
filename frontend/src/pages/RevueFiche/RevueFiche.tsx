@@ -178,7 +178,16 @@ export default function RevueFiche() {
   }
 
   function traiterErreur(err: unknown, defaut: string) {
-    if (err instanceof ApiError && err.code === "doublon_probable") { setDialogue("doublon"); return; }
+    if (err instanceof ApiError && err.code === "doublon_probable") {
+      const creee = err.detail.fiche_id;
+      if (nouveau && typeof creee === "string") {
+        // La fiche a bien été enregistrée : on continue la revue dessus, sans en recréer une à chaque clic.
+        navigate(`/revue/${creee}`, { replace: true, state: { retour: { kind: "warn", text: "Fiche enregistrée, mais un mémoire proche existe déjà. Vérifiez-la avant de la publier." } } });
+        return;
+      }
+      setDialogue("doublon");
+      return;
+    }
     if (err instanceof ApiError && err.detail.fields) { signalerErreurs(err.detail.fields as Erreurs); return; }
     setRetour({ kind: isNotImplemented(err) ? "warn" : "error", text: messageDe(err, defaut) });
   }
@@ -439,8 +448,10 @@ export default function RevueFiche() {
 
         <Dialogue ouvert={dialogue === "doublon"} onFermer={() => setDialogue(null)} titre="Publier malgré le doublon probable ?">
           <p className={s.dialogueTexte}>
-            Un mémoire proche existe déjà : « {revue?.doublon?.theme} » ({revue?.doublon?.annee}). Publiez seulement s'il s'agit bien
-            d'un travail différent.
+            {revue?.doublon
+              ? <>Un mémoire proche existe déjà : « {revue.doublon.theme} » ({revue.doublon.annee}). </>
+              : <>Un mémoire proche existe déjà dans l'archive. </>}
+            Publiez seulement s'il s'agit bien d'un travail différent.
           </p>
           <div className={s.actions}>
             <button type="button" className={`${s.btn} ${s.btnContour}`} onClick={() => setDialogue("comparer")}>Comparer</button>

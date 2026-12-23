@@ -108,3 +108,10 @@ VITE_API_TARGET=http://127.0.0.1:8000 npm run dev
 - Le nombre de pages d'un PDF n'est pas fourni par le serveur.
 - Les liens des e-mails ouvrent `/confirmer-email` et `/reinitialiser-mot-de-passe`.
 - `/references` et `/journal` demandent un compte administrator ou super_admin.
+
+## Déploiement sur Vercel
+
+- Racine du projet Vercel : `frontend`. Le fichier [vercel.json](vercel.json) fournit la construction (`npm run build`, dossier `dist`), le retour vers `index.html` pour les routes de l'application et le relais de `/api/*` vers l'API Render.
+- Le frontend appelle `/api/...` sur sa propre origine (cookies de session HttpOnly). Le relais de `vercel.json` garde donc une seule origine : si l'URL du service Render n'est pas `https://mnemia-api.onrender.com`, changez la destination de la règle `/api/:path*`.
+- Sur Render, `FRONTEND_BASE_URL` et `CORS_ORIGINS` reçoivent l'URL Vercel (sans chemin).
+- `VITE_USE_MOCK` et `VITE_DEMO_MODE` ne servent qu'en développement : ils sont ignorés dans un build de production.

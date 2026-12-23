@@ -13,8 +13,8 @@ describe("validation du profil", () => {
   });
   it("applique la règle de mot de passe déjà définie côté serveur", () => {
     const base = { current_password: "ancien1", new_password_confirm: "" };
-    expect(validatePassword({ ...base, new_password: "court1" }).new_password).toBe("Au moins 8 caractères.");
+    expect(validatePassword({ ...base, new_password: "court1" }).new_password).toBe("Au moins 10 caractères.");
     expect(validatePassword({ ...base, new_password: "sanschiffre" }).new_password).toBe("Utilisez au moins une lettre et un chiffre.");
-    expect(validatePassword({ ...base, new_password: "valide123", new_password_confirm: "valide123" })).toEqual({});
+    expect(validatePassword({ ...base, new_password: "valide12345", new_password_confirm: "valide12345" })).toEqual({});
   });
 });

@@ -67,7 +67,7 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
             <NavLink to="/assistant" className={lienClass}>Assistant IA</NavLink>
             {gestion && <NavLink to="/import" className={lienClass}>Déposer</NavLink>}
             {gestion && <NavLink to="/memoires" className={lienClass}>Mémoires{badges.toVerify > 0 && <span className={styles.badge}>{badges.toVerify}</span>}</NavLink>}
-            {roles.includes("enseignant") && !gestion && <NavLink to="/encadrements" className={lienClass}>Encadrements</NavLink>}
+            {roles.includes("enseignant") && <NavLink to="/encadrements" className={lienClass}>Encadrements</NavLink>}
             {gestion && <NavLink to="/statistiques" className={lienClass}>Statistiques</NavLink>}
             {administration && (
               <details className={styles.menu} onMouseEnter={entrerMenu} onMouseLeave={sortirMenu}>
@@ -108,7 +108,12 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
         })}
         <button type="button" className={`${styles.mobileLink} ${menuMobileOuvert ? styles.mobileActive : ""}`} onClick={() => setMenuMobileOuvert(true)} aria-expanded={menuMobileOuvert} aria-label="Ouvrir le menu complet"><MenuIcon size={20} aria-hidden="true" /><span>Menu</span></button>
       </nav>
-      {menuMobileOuvert && <><MenuLateral ouvert onFermer={() => setMenuMobileOuvert(false)} /><button className={styles.fermerTiroir} type="button" aria-label="Fermer le menu" onClick={() => setMenuMobileOuvert(false)}>×</button></>}
+      {menuMobileOuvert && (
+        <div role="dialog" aria-modal="true" aria-label="Menu principal" style={{ display: "contents" }} onKeyDown={(e) => { if (e.key === "Escape") setMenuMobileOuvert(false); }}>
+          <MenuLateral ouvert onFermer={() => setMenuMobileOuvert(false)} />
+          <button className={styles.fermerTiroir} type="button" aria-label="Fermer le menu" onClick={() => setMenuMobileOuvert(false)}>×</button>
+        </div>
+      )}
     </div>
   );
 }

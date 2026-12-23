@@ -6,6 +6,7 @@ import { ApiError } from "../api/client";
 import { Field } from "../components/Field";
 import { IconAlert, IconLoader } from "../components/Icon";
 import { PublicLayout } from "../components/PublicLayout";
+import { passwordProblem } from "../utils/passwordRules";
 
 type Errors = Partial<Record<"full_name" | "email" | "identifier" | "password" | "password_confirm", string>>;
 
@@ -14,8 +15,8 @@ function validate(v: { full_name: string; email: string; identifier: string; pas
   if (v.full_name.trim().length < 2) e.full_name = "Saisissez votre nom complet.";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) e.email = "Saisissez une adresse électronique valide.";
   if (v.identifier.trim().length < 2) e.identifier = profile === "etudiant" ? "Saisissez votre matricule." : "Saisissez votre grade.";
-  if (v.password.length < 8) e.password = "Au moins 8 caractères.";
-  else if (!/[A-Za-z]/.test(v.password) || !/\d/.test(v.password)) e.password = "Utilisez au moins une lettre et un chiffre.";
+  const problem = passwordProblem(v.password, v.email);
+  if (problem) e.password = problem;
   if (v.password_confirm !== v.password) e.password_confirm = "Les mots de passe ne correspondent pas.";
   return e;
 }
@@ -39,7 +40,8 @@ export default function Register() {
     const errs = validate(v, profile);
     setErrors(errs);
     if (Object.keys(errs).length) {
-      document.querySelector<HTMLElement>("[aria-invalid='true']")?.focus();
+      // Après l'affichage des erreurs : le champ fautif n'est marqué aria-invalid qu'une fois le rendu validé.
+      requestAnimationFrame(() => document.querySelector<HTMLElement>("[aria-invalid='true']")?.focus());
       return;
     }
     setBusy(true);

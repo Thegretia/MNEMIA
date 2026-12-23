@@ -55,16 +55,17 @@ export default function Import() {
       .finally(() => setChargement(false))
   }, [appliquer])
 
-  // Suivi en direct tant que le lot n'est pas terminé.
+  // Suivi en direct tant que le lot n'est pas terminé (dépend d'un booléen : la minuterie n'est pas recréée à chaque tour).
+  const suivre = !!lot && !lot.finished
   useEffect(() => {
-    if (!lot || lot.finished) return undefined
+    if (!suivre) return undefined
     const minuterie = setInterval(() => {
       importsApi.dernierLot().then(appliquer).catch(() => {
         /* on réessaie au prochain tour */
       })
     }, 1500)
     return () => clearInterval(minuterie)
-  }, [lot, appliquer])
+  }, [suivre, appliquer])
 
   async function envoyer(liste: File[]) {
     if (!liste.length || envoiEnCours) return
@@ -126,7 +127,7 @@ export default function Import() {
   return (
     <>
       <p className="eyebrow">Gestion</p>
-      <h1 className="titre-page">Importer des mémoires</h1>
+      <h2 className="titre-page">Importer des mémoires</h2>
       <p className="chapo">
         Import unitaire ou par lot. Chaque fiche créée reste « à vérifier » jusqu'à sa publication.
       </p>
@@ -149,13 +150,13 @@ export default function Import() {
       >
         <div className="depot__icone"><Upload size={26} aria-hidden /></div>
         <h2>Glissez un ou plusieurs fichiers ici</h2>
-        <p>Mémoires complets (PDF) ou pages de garde (JPG, PNG) · 50 Mo maximum par fichier</p>
+        <p>Mémoires complets au format PDF · 50 Mo maximum par fichier</p>
         <input
           ref={champ}
           type="file"
           multiple
           hidden
-          accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+          accept=".pdf,application/pdf"
           onChange={(e) => envoyer(Array.from(e.target.files ?? []))}
         />
         <button type="button" className="btn btn--principal" onClick={() => champ.current?.click()} disabled={envoiEnCours}>
@@ -253,7 +254,7 @@ function CarteFichier({ f, onRelancer }: { f: FichierImporte; onRelancer: () => 
         <Link to={`/revue/${f.memoire_id}`} className="btn btn--principal">Vérifier</Link>
       )}
       {f.status === 'non_reconnu' && (
-        <Link to={`/revue/nouveau?fichier=${f.id}`} className="btn btn--contour">
+        <Link to={f.memoire_id ? `/revue/${f.memoire_id}` : "/revue/nouveau"} className="btn btn--contour">
           <Pencil size={17} aria-hidden /> Saisir à la main
         </Link>
       )}

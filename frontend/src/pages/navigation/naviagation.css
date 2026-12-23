@@ -1,8 +1,6 @@
 /* MNEMIA · Page 5 — Cadre de navigation par rôle
  * Charte : Encre forestière #24423B, Argile solaire #E5A17E,
  * fonds #F8FAF9 / #FFFFFF, police Manrope. */
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
-
 :root {
   --mn-encre: #24423b;
   --mn-encre-hover: #2e5249;
@@ -18,7 +16,7 @@
   --mn-side-texte: #e9efed;
   --mn-side-muted: #a8bbb5;
   --mn-radius: 8px;
-  --mn-font: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mn-font: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 .mn-icon { flex-shrink: 0; display: block; }

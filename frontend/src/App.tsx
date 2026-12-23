@@ -1,31 +1,37 @@
-import Journal from "./pages/administration/Journal";
-import References from "./pages/administration/References";
+import { Suspense, lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { RequireAuth, RequireRole } from "./components/Guards";
 import { EcranImport, EcranMemoires, VersModification } from "./pages/EcransGestion";
 import AccountLocked from "./pages/AccountLocked";
 import AccountPending from "./pages/AccountPending";
 import { EcranOubli, EcranReinitialisation, VersOubli } from "./pages/EcransMotDePasse";
-import Backups from "./pages/Backups";
-import Supervisions from "./pages/Supervisions";
 import ConfirmEmail from "./pages/ConfirmEmail";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
-import ModificationMemoire from "./pages/ModificationMemoire/ModificationMemoire";
-import Profile from "./pages/Profile";
 import { NotFound } from "./pages/Placeholders";
-import Catalogue from "./pages/Catalogue/Catalogue";
-import LecteurPdf from "./pages/LecteurPdf";
-import Statistiques from "./pages/Statistiques";
-import ComptesRoles from "./pages/ComptesRoles";
 import Register from "./pages/Register";
 import RegisterSent from "./pages/RegisterSent";
-import RevueFiche from "./pages/RevueFiche/RevueFiche";
-import FicheMemoire from "./pages/FicheMemoire/FicheMemoire";
-import AssistantIA from "./pages/AssistantIA";
+
+const Journal = lazy(() => import("./pages/administration/Journal"));
+const References = lazy(() => import("./pages/administration/References"));
+const Backups = lazy(() => import("./pages/Backups"));
+const Supervisions = lazy(() => import("./pages/Supervisions"));
+const ModificationMemoire = lazy(() => import("./pages/ModificationMemoire/ModificationMemoire"));
+const Catalogue = lazy(() => import("./pages/Catalogue/Catalogue"));
+const LecteurPdf = lazy(() => import("./pages/LecteurPdf"));
+const Statistiques = lazy(() => import("./pages/Statistiques"));
+const ComptesRoles = lazy(() => import("./pages/ComptesRoles"));
+const RevueFiche = lazy(() => import("./pages/RevueFiche/RevueFiche"));
+const FicheMemoire = lazy(() => import("./pages/FicheMemoire/FicheMemoire"));
+const AssistantIA = lazy(() => import("./pages/AssistantIA"));
+const Profile = lazy(() => import("./pages/Profile"));
+
+/** Écran d'attente pendant le chargement d'une page (chaque page est un morceau de code chargé à la demande). */
+const Attente = () => <div role="status" style={{ padding: 40, textAlign: "center", color: "var(--muted)" }}>Chargement…</div>;
 
 export default function App() {
   return (
+    <Suspense fallback={<Attente />}>
     <Routes>
       {/* Page d'accueil publique ; un utilisateur connecté est envoyé au catalogue */}
       <Route path="/" element={<Landing />} />
@@ -75,7 +81,7 @@ export default function App() {
       {/* Tâche 12 : Mes encadrements (rôle Enseignant ; le backend doit refaire ce contrôle) */}
       <Route path="/encadrements" element={
         <RequireAuth>
-          <RequireRole roles={["enseignant"]} action="consulter les encadrements" reserved="aux enseignants">
+          <RequireRole roles={["enseignant"]} strict action="consulter les encadrements" reserved="aux enseignants">
             <Supervisions />
           </RequireRole>
         </RequireAuth>
@@ -106,5 +112,6 @@ export default function App() {
       } />
       <Route path="*" element={<NotFound />} />
     </Routes>
+    </Suspense>
   );
 }

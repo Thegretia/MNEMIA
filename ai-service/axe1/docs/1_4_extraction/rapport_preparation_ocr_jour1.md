@@ -45,7 +45,7 @@ Score de risque (flou ≥ 0,8, bruit ≥ 7, JPEG ≤ 45, rotation ≥ 1,5°, pli
 6. **Classe « autre » absente** : les 60 scans sont des pages de garde « mémoire ». La vérification « classés correctement » ne peut porter que sur cette classe tant qu'aucun scan « autre » n'est fourni.
 
 ## 4. Prétraitement recommandé (ordre)
-1. Agrandir x2 (150 → 300 dpi), conversion en niveaux de gris.
+1. Agrandir x2 (de 150 à 300 dpi), conversion en niveaux de gris.
 2. Débruitage (non-local means léger) ; flou ≥ 0,8 : accentuation modérée.
 3. Redressement si |rotation| > 1° (les angles et décalages sont connus dans le manifeste).
 4. Binarisation adaptative (gaussienne) ; test de comparaison avec/sans, comme fait par `verif_scans_ocr.py`.

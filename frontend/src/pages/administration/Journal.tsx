@@ -140,7 +140,8 @@ function Audit() {
   const [to, setTo] = useState("");
   const [page, setPage] = useState(1);
   const { data: types, status: typesStatus } = useRead<string[]>(endpoint + "/actions");
-  const invalid = (!!from && !!to && from > to) || from.length > 10 || to.length > 10;
+  const dateInvalide = (d: string) => !!d && Number.isNaN(new Date(d + "T00:00:00").getTime());
+  const invalid = (!!from && !!to && from > to) || from.length > 10 || to.length > 10 || dateInvalide(from) || dateInvalide(to);
   const params = new URLSearchParams({ page: String(page), page_size: "10" });
   if (action) params.set("action", action);
   if (actor) params.set("actor_id", actor.id);

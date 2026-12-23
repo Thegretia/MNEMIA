@@ -21,6 +21,8 @@ export default function ConfirmEmail() {
   useEffect(() => {
     if (done.current) return; // évite le double appel du mode strict
     done.current = true;
+    // Le jeton ne doit pas rester dans la barre d'adresse (historique, partage de lien, en-tête Referer).
+    if (token) window.history.replaceState(null, "", window.location.pathname);
     if (!token) return setState({ s: "error", code: "token_invalid", message: "Ce lien de confirmation n'est pas valide." });
     authApi.confirm(token)
       .then((r) => setState({ s: "ok", ...r }))

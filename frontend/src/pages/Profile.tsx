@@ -3,6 +3,7 @@ import { MonitorSmartphone, Share } from "lucide-react";
 import type { User } from "../api/auth";
 import { ApiError } from "../api/client";
 import { profileApi } from "../api/profile";
+import { useAuth } from "../auth/AuthContext";
 import { AppShell } from "../components/AppShell";
 import { PasswordCard } from "../components/profile/PasswordCard";
 import { ProfileForm } from "../components/profile/ProfileForm";
@@ -17,6 +18,7 @@ type State = { status: "loading" } | { status: "error"; message: string } | { st
 /** Interface 11 : « Mon profil ». Les données viennent de GET /api/auth/me, jamais d'un objet constant. */
 export default function Profile() {
   const { canInstall, install } = usePwaInstall();
+  const { refresh } = useAuth();
   const [aideInstallation, setAideInstallation] = useState(false);
   const installationId = useId();
   const installee = window.matchMedia?.("(display-mode: standalone)").matches === true || (navigator as Navigator & { standalone?: boolean }).standalone === true;
@@ -78,7 +80,7 @@ export default function Profile() {
           <>
             <section className="card profile-card" aria-label="Informations personnelles">
               <ProfileIdentity user={state.user} />
-              <ProfileForm user={state.user} onSaved={(user) => setState({ status: "ready", user })} />
+              <ProfileForm user={state.user} onSaved={(user) => { setState({ status: "ready", user }); void refresh(); }} />
             </section>
             <PasswordCard />
           </>

@@ -1,6 +1,4 @@
-==========================================================================
-RAPPORT D'EXACTITUDE O3 — OCR, EXTRACTION STRUCTURÉE ET CATALOGUE
-==========================================================================
+RAPPORT D'EXACTITUDE O3 : OCR, EXTRACTION STRUCTURÉE ET CATALOGUE
 Documents évalués       : 45 (manquants=0, orphelins=0)
 Champs évalués          : 225
 Champs exactement OK    : 214
@@ -18,4 +16,3 @@ Taux d'exactitude exact : 95.11% (cible >= 55% -> ATTEINTE)
   * FORMAT_OU_CASSE            : 2
   * MANQUANT                   : 2
   * VALEUR_INCORRECTE          : 2
-==========================================================================

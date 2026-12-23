@@ -1,4 +1,4 @@
-# Rapport — Jour 2  : pipeline image pour MobileNetV3
+# Rapport : Jour 2  : pipeline image pour MobileNetV3
 
 ## Mise à jour du 18/12 : identifiants de la chaîne
 

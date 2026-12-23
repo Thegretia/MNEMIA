@@ -1,4 +1,4 @@
-# Guide d'annotation v1.1 (règle unique 1.1 / 1.3 — confirmation de TCHAKOENG à enregistrer dans JIRA)
+# Guide d'annotation v1.1 (règle unique 1.1 / 1.3 : confirmation de TCHAKOENG à enregistrer dans JIRA)
 Format YOLO normalisé : `classe x_centre y_centre largeur hauteur` avec coordonnées flottantes dans `[0.0, 1.0]` par rapport aux dimensions de l'image.
 
 **Règle de base : au plus UNE boîte par classe et par page (4 boîtes maximum).** Aucune exception : même règle pour tous les annotateurs et pour les labels de référence.
@@ -33,4 +33,4 @@ Format YOLO normalisé : `classe x_centre y_centre largeur hauteur` avec coordon
 
 ## Historique
 - v1 (16/12) : une boîte `encadrants` par bloc ; exemple à 5 boîtes.
-- v1.1 (17/12) : une boîte par classe (règle unique) ; libellés « THEME : » et « Année Académique : » inclus ; exemple recalculé (union des deux boîtes `encadrants` de v1 : x 0.0350–0.8680, y 0.7980–0.9380).
+- v1.1 (17/12) : une boîte par classe (règle unique) ; libellés « THEME : » et « Année Académique : » inclus ; exemple recalculé (union des deux boîtes `encadrants` de v1 : x de 0,0350 à 0,8680, y de 0,7980 à 0,9380).

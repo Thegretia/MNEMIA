@@ -1,7 +1,7 @@
-# Dictionnaire d'étiquettes — corpus mémoires (sous-axe 1.1)
+# Dictionnaire d'étiquettes : corpus mémoires (sous-axe 1.1)
 
 Responsable : TSAGUE TIP Nydhelle Audrey Chloé
-Version : v1 — 16/12/2026
+Version : v1, 16/12/2026
 
 ## 1. Colonnes ajoutées au `manifest.csv`
 

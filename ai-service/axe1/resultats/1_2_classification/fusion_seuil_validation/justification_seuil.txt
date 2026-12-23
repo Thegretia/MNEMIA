@@ -1,6 +1,4 @@
-==========================================================================
-FUSION, CALIBRATION ET CHOIX DU SEUIL — VALIDATION (MOBILENETV3 + GRU)
-==========================================================================
+FUSION, CALIBRATION ET CHOIX DU SEUIL : VALIDATION (MOBILENETV3 + GRU)
 Échantillons validation : 98
 Poids fusion          : CNN=0.50 | GRU=0.50 | biais=0.0000
 Calibration           : platt
@@ -15,4 +13,3 @@ Seuil retenu à 0.5500 sur validation (n=98) via le critère 'f1' (poids CNN=0.5
   GRU seul         : F1=1.0000 | P=1.0000 | R=1.0000 | Brier=0.0000
   Fusion calibrée  : F1=1.0000 | P=1.0000 | R=1.0000 | Brier=0.0987
   Matrice conf.    : TP=45, FP=0, TN=53, FN=0
-==========================================================================

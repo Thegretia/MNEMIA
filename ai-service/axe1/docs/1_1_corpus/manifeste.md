@@ -196,7 +196,7 @@ Les améliorations prévues concernent notamment :
 
 ---
 
-**Projet : MNEMIA — Gestion et structuration du corpus documentaire**
+**Projet : MNEMIA : Gestion et structuration du corpus documentaire**
 
 ## 7. Règles du manifeste et des identifiants
 

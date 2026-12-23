@@ -40,7 +40,7 @@ pip install label-studio
 label-studio start            # http://localhost:8080, en local : les pages réelles ne quittent pas la machine (niveau N2)
 ```
 
-Projet → *Labeling Setup* → *Custom template*, coller :
+Projet > *Labeling Setup* > *Custom template*, coller :
 
 ```xml
 <View>
@@ -55,7 +55,7 @@ Projet → *Labeling Setup* → *Custom template*, coller :
 </View>
 ```
 
-Export : *Export → JSON* puis le script d'export du sous-axe 1.1 produit `annotations.json`. Ne pas exporter directement au format YOLO : le contrat commun est `annotations.json`, la conversion YOLO est faite par `sous_axe_1_3_detection/yolo/contract_to_yolo.py`.
+Export : *Export > JSON* puis le script d'export du sous-axe 1.1 produit `annotations.json`. Ne pas exporter directement au format YOLO : le contrat commun est `annotations.json`, la conversion YOLO est faite par `sous_axe_1_3_detection/yolo/contract_to_yolo.py`.
 
 Raccourcis utiles : touches 1 à 4 pour choisir la classe, `Ctrl+Entrée` pour valider.
 

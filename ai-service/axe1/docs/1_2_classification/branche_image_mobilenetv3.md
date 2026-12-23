@@ -65,7 +65,7 @@ python ai-service/axe1/sous_axe_1_2_classification/branche_image_mobilenetv3.py 
 python ai-service/axe1/sous_axe_1_2_classification/branche_image_mobilenetv3.py train --index ... --train-ids train.txt --val-ids validation.txt --out ../poids_cnn_v0
 python ai-service/axe1/sous_axe_1_2_classification/branche_image_mobilenetv3.py predict page.png --weights ../poids_cnn_v0
 ```
-En Python : `image_predict(path, weights_dir)` → float, ou `None` si l'image est absente ou corrompue (le wrapper de Djontu traite la modalité manquante). `predict_batch` ne s'arrête jamais sur une image illisible. `predict_dataset(rows, "score_cnn.csv", weights_dir)` écrit `doc_id,score_cnn`.
+En Python : `image_predict(path, weights_dir)` renvoie un float, ou `None` si l'image est absente ou corrompue (le wrapper de Djontu traite la modalité manquante). `predict_batch` ne s'arrête jamais sur une image illisible. `predict_dataset(rows, "score_cnn.csv", weights_dir)` écrit `doc_id,score_cnn`.
 
 ## Règles respectées
 - Splits par **document** (jamais deux images d'un même doc_id dans deux splits). Les splits de Dassi (`train.txt`, `validation.txt`, un doc_id par ligne ; `.csv` accepté) priment ; le split provisoire n'a **pas de test**.

@@ -10,6 +10,8 @@ type Ctx = {
   loading: boolean;
   login: (email: string, password: string) => Promise<SessionUser>;
   logout: () => Promise<boolean>;
+  /** Relit la session sur le serveur (après un changement de profil, par exemple). */
+  refresh: () => Promise<void>;
   hasRole: (...roles: Role[]) => boolean;
 };
 
@@ -24,7 +26,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     try { await v1("/auth/logout", "POST"); }
     catch (error) {
-      if (!(error instanceof ApiError && error.status === 401)) {
+      // 401 (session déjà expirée) ou 403 (jeton CSRF absent ou périmé) : le serveur ne peut plus fermer
+      // cette session, mais on ne doit pas laisser l'utilisateur bloqué : on vide l'état local.
+      const sessionPerdue = error instanceof ApiError && (error.status === 401 || error.status === 403);
+      if (!sessionPerdue) {
         toast("Déconnexion impossible. Réessayez.", "error");
         return false;
       }
@@ -54,10 +59,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return current;
   }, []);
 
+  const refresh = useCallback(async () => {
+    try { setUser(await sessionUser()); } catch { /* la session reste telle quelle */ }
+  }, []);
+
   const value = useMemo<Ctx>(() => ({
-    user, loading, login, logout,
+    user, loading, login, logout, refresh,
     hasRole: (...roles) => !!user && (user.roles.includes("admin") || roles.some((r) => user.roles.includes(r))),
-  }), [user, loading, login, logout]);
+  }), [user, loading, login, logout, refresh]);
 
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }

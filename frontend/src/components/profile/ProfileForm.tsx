@@ -34,10 +34,11 @@ export function ProfileForm({ user, onSaved }: Props) {
     e.preventDefault();
     if (busy || !canSave) return;
     setFeedback(null);
-    const errs = validateProfile(values, user.profile);
+    const errs = validateProfile(values, user.profile, user.profile === "etudiant" || !!initial.identifier);
     setErrors(errs);
     if (Object.keys(errs).length) {
-      document.querySelector<HTMLElement>(".profile-form [aria-invalid='true']")?.focus();
+      // Après l'affichage des erreurs : le champ fautif n'est marqué aria-invalid qu'une fois le rendu validé.
+      requestAnimationFrame(() => document.querySelector<HTMLElement>(".profile-form [aria-invalid='true']")?.focus());
       return;
     }
     const patch = changedFields(initial, values);

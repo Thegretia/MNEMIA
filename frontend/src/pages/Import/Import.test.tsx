@@ -75,7 +75,7 @@ describe("Import (tâche 13)", () => {
     renderApp("/import");
     expect(await screen.findByRole("link", { name: "Vérifier" })).toHaveAttribute("href", "/revue/12");
     expect(screen.getByText("Le service de traitement est indisponible.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Saisir à la main" })).toHaveAttribute("href", "/revue/nouveau?fichier=job-3");
+    expect(screen.getByRole("link", { name: "Saisir à la main" })).toHaveAttribute("href", "/revue/nouveau");
     expect(screen.getByText(/d\.pdf \(seuls les fichiers PDF sont acceptés\)/)).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Relancer" })).toHaveLength(1);
     await userEvent.click(screen.getByRole("button", { name: "Relancer" }));

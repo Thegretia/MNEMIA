@@ -289,3 +289,36 @@ Contexte : l'évaluation réelle comparait les champs caractère par caractère.
 Choix : vérité et prédiction passent par la même mise en forme (dernière année, personnes sans titre ni ordre, thème sans libellé) ; l'ancienne mesure reste publiée sous le nom `exactitude_stricte`. La référence de recette est régénérée pour v1.0.0, avec les empreintes de son manifeste. La commande `gerer_registre inscrire-publiee` inscrit une version publiée comme candidate depuis un clone neuf ; la promotion reste nominative.
 
 État : le contrôle du 21 décembre rend NON PRET pour deux raisons qui demandent une personne : l'archive rescellée (D13) n'est pas dans l'environnement de contrôle, et v1.0.0 n'est pas promue.
+
+## D22 Autorisation d'ouverture du test scellé et corrections faites avant l'ouverture
+
+Contexte, 22 décembre 2026 : LINAMOU Guy Aristide, responsable de l'axe 1, a remis une autorisation signée. Elle valide v1.0.0 et autorise une seule ouverture de l'archive d'empreinte `766953742b59c4b78a8e9a5399743b142ead41ea8fec15768d7139129dcfa47f`, fournie chiffrée. Le document signé reste hors du dépôt ; SHA-256 du PDF : `919535e63c419ec1f875a4f9fc0bfe240292f4a99f6808e1c2c624b44dabda59`.
+
+Relecture de `evaluer_test_scelle.py` avant l'ouverture, sans accès à l'archive. Deux défauts auraient gâché l'unique ouverture :
+
+1. `catalogue.csv` du test, livrable demandé, était écrit dans un dossier temporaire puis supprimé ;
+2. un seul PDF illisible faisait échouer le calcul des métriques avant la sauvegarde des sorties.
+
+Choix : sorties sauvegardées avant les métriques, catalogue publié, document illisible compté comme non reconnu, intervalles de O2 et de O3 calculés comme le prévoit `plan_evaluation_scellee.md`. Les définitions de O1, O2, O3 et O5, les seuils et les modèles ne changent pas.
+
+Preuve : `repetition_generale.py` rejoue toute la procédure sur 38 mémoires et 44 autres documents du développement, les effectifs du test, plus un PDF tronqué. Les quatre contrôles sont réussis (`resultats/recette/repetition_generale.json`). Aucun score n'est publié pour cette répétition : elle porte sur des documents déjà vus.
+
+Reste à recevoir : l'archive chiffrée et son mot de passe, par un autre canal que le dépôt et la messagerie du projet.
+
+## D23 Première mesure sur de vrais mémoires et version v1.2.0 candidate
+
+Contexte, 22 décembre 2026 : accès aux deux dossiers du Drive. Jusque-là, aucune version complète n'avait été mesurée sur de vrais mémoires.
+
+Options : (a) garder v1.1.0 candidate ; (b) écrire v1.2.0 d'après les erreurs vues sur de vrais documents, avec une moitié de contrôle.
+
+Critère : gain significatif sur la moitié de contrôle (McNemar exact, 5 %), sans dégrader le corpus synthétique.
+
+Résultat, moitié de contrôle de 29 mémoires, code figé avant la mesure : v1.0.0 0,388, v1.1.0 0,621, v1.2.0 0,793 (0,689 à 0,888). Contre v1.1.0 : 20 champs gagnés, aucun perdu, p < 0,001. Sur 226 mémoires synthétiques : 0,977 contre 0,968 pour v1.0.0 (9 champs gagnés, 1 perdu) et 0,976 pour v1.1.0, donc aucune régression.
+
+Choix : (b), v1.2.0 publiée comme **candidate**. v1.0.0 reste la version par défaut et celle du test scellé : la changer maintenant invaliderait la recette autorisée en D22. La promotion demande la relecture humaine des transcriptions et une validation nominative.
+
+Correctif ajouté après la mesure : vérification de la rotation proposée par l'OSD. Il porte le contrôle à 0,853, valeur non indépendante.
+
+Traitement des données : 64 extraits lus dans un espace de travail privé, à la demande de TANKEU SEMA Aurélien. La confirmation écrite attendue en R12 ne vise que Colab ; elle doit aussi couvrir ce traitement. Aucun nom, page ou identifiant n'est publié.
+
+Détail : [evaluation_vrais_memoires.md](evaluation_vrais_memoires.md).

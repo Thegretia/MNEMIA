@@ -29,6 +29,8 @@ O5 est mesuré une première fois sur le pli de validation du développement (`i
 
 ## 4 Commandes du 20 décembre
 
+Procédure complète et état des conditions : [ouverture_test_scelle.md](ouverture_test_scelle.md).
+
 Version évaluée depuis D18 : v1.0.0. Depuis un clone neuf, l'inscrire puis la faire promouvoir par une personne nommée (détail et contrôle préalable dans [reference_recette.md](reference_recette.md)) :
 
 ```bash

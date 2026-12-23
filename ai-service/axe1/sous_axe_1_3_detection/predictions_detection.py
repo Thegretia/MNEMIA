@@ -306,9 +306,9 @@ def verifier_appariement(nom, data, documents, rap, split=None, ids_attendus=Non
         if regex:
             hors = [o for o in orphelines if not regex.match(o)]
             if hors:
-                msg += f" — dont {len(hors)} hors motif {motif} (ancien schéma d'identifiants)"
+                msg += f", dont {len(hors)} hors motif {motif} (ancien schéma d'identifiants)"
         if aides:
-            msg += f" — correspondances trouvées pour {len(aides)} : {_echantillon(aides, 4)}"
+            msg += f", correspondances trouvées pour {len(aides)} : {_echantillon(aides, 4)}"
         rap.erreur(msg)
 
     # --- page et boîtes dans la page

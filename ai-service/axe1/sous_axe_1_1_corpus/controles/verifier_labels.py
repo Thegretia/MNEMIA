@@ -498,9 +498,7 @@ def verify_corpus_labels(
 
     # Génération et sauvegarde du rapport texte lisible ("Rapport de cohérence des labels")
     lines = [
-        "=" * 72,
-        "RAPPORT DE COHÉRENCE DES LABELS — CORPUS SYNTHÉTIQUE V1",
-        "=" * 72,
+        "RAPPORT DE COHÉRENCE DES LABELS : CORPUS SYNTHÉTIQUE V1",
         f"Statut global       : {report['status']}",
         f"Documents manifeste : {report['summary']['manifest_documents_count']}",
         f"Annotations         : {report['summary']['annotations_count']}",
@@ -544,7 +542,6 @@ def verify_corpus_labels(
             doc_str = f" [{warn['document_id']}]" if warn["document_id"] else ""
             lines.append(f"  [WARN]{doc_str} {warn['code']} : {warn['message']}")
 
-    lines.append("=" * 72)
     report_text = "\n".join(lines)
 
     Path(report_txt_path).write_text(report_text, encoding="utf-8")
@@ -553,9 +550,7 @@ def verify_corpus_labels(
     return report
 
 
-# ---------------------------------------------------------------------------
 # Lecture des fichiers du corpus au format des contrats (ajout du 18/12/2026)
-# ---------------------------------------------------------------------------
 # Le corpus produit par construire_corpus.py suit commun/contrats.py : `doc_id`,
 # boîtes en pixels (x0, y0, x1, y1) en capitales, champs dans `champs`, découpage
 # dans splits/decoupage.json. Ces fonctions le traduisent dans le format lu par

@@ -29,7 +29,6 @@ h1, h2, h3, p { margin: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .btn:focus-visible { outline: none !important; box-shadow: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- Page publique (connexion, inscription...) ---------- */
@@ -102,7 +101,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .segmented input:checked + label { background: #fff; color: var(--green); font-weight: 700; box-shadow: 0 1px 3px rgba(36, 65, 60, 0.15); }
 .segmented input:checked + label .dot { border-color: var(--green); }
 .segmented input:checked + label .dot::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
-.segmented input:focus-visible + label { outline: none; }
+.segmented input:focus-visible + label { outline: 2px solid var(--green); outline-offset: 2px; }
 
 .steps { background: var(--bg); border-radius: 14px; padding: 18px; display: grid; gap: 22px; margin: 26px 0 22px; }
 .step { display: flex; gap: 14px; align-items: flex-start; }

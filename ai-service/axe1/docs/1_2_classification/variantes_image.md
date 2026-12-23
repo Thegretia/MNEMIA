@@ -19,13 +19,13 @@ Le calcul a tourné dans l'espace de travail de Claude (2 cœurs, CPU) : de 1 à
 
 | Variante | Époques | AUC moyenne | IC 95 % | Écart à la référence | p |
 |---|---|---|---|---|---|
-| Référence (réglage de la chaîne) | 14 | 0,536 | 0,434 à 0,637 | — | — |
+| Référence (réglage de la chaîne) | 14 | 0,536 | 0,434 à 0,637 | sans objet | sans objet |
 | 40 époques | 40 | 0,644 | 0,552 à 0,736 | +0,109 | 0,34 |
 | Binarisation d'Otsu | 40 | 0,692 | 0,604 à 0,780 | +0,157 | 0,08 |
 | Augmentation (décalage ± 4 px, contraste et luminosité ± 15 %, bruit) | 40 | 0,723 | 0,555 à 0,891 | +0,188 | 0,054 |
 | Standardisation par image (moyenne 0, écart-type 1) | 40 | 0,729 | 0,678 à 0,781 | +0,194 | 0,047 |
 | **Standardisation + augmentation** | 40 | **0,851** | 0,785 à 0,917 | **+0,315** | **0,015** |
-| Repère : régression logistique sur pixels | — | 0,855 | 0,817 à 0,894 | | |
+| Repère : régression logistique sur pixels | sans objet | 0,855 | 0,817 à 0,894 | | |
 
 AUC par pli de la meilleure variante : 0,849, 0,872, 0,910, 0,766 et 0,858.
 

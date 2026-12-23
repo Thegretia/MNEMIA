@@ -1,5 +1,7 @@
 # Pipeline complet et version v1.1.0 pour les vrais mémoires
 
+> Mise à jour du 22 décembre 2026 : v1.2.0 corrige v1.1.0 d'après de vrais documents et la dépasse nettement (0,793 contre 0,621 de champs exacts sur la moitié de contrôle). Utiliser `--version v1.2.0` pour les vrais mémoires. Voir [evaluation_vrais_memoires.md](evaluation_vrais_memoires.md).
+
 Une commande transforme un dossier de PDF ou de photos de couverture en fiches de catalogue.
 
 ```bash
@@ -66,4 +68,4 @@ Aucune régression ; le gain n'est pas significatif au seuil de 5 %. Les règles
 
 ## Ce qui n'est pas prouvé
 
-La performance de v1.1.0 sur les vrais mémoires n'est pas mesurée. Il faut le Drive privé : le notebook `notebooks/colab_donnees_reelles.ipynb` lance v1.0.0 et v1.1.0 sur les mêmes documents et compare les détecteurs sur des pages annotées. Tant que cette mesure manque, v1.1.0 reste **candidate** : elle n'est ni promue ni utilisée par défaut. La règle 6 de [regles_decision.md](regles_decision.md) demande en plus un gain significatif avant de retenir par défaut un détecteur sous AGPL-3.0.
+Écrit le 21 décembre, avant la mesure de D23. La performance de v1.1.0 sur les vrais mémoires n'était pas mesurée. Le notebook `notebooks/colab_donnees_reelles.ipynb` lance v1.0.0 et v1.1.0 sur les mêmes documents et compare les détecteurs sur des pages annotées. Tant que cette mesure manque, v1.1.0 reste **candidate** : elle n'est ni promue ni utilisée par défaut. La règle 6 de [regles_decision.md](regles_decision.md) demande en plus un gain significatif avant de retenir par défaut un détecteur sous AGPL-3.0.

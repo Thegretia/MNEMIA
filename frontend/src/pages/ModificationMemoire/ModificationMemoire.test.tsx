@@ -27,10 +27,19 @@ describe("Interface 16 · Modification d'un mémoire", () => {
     expect(await screen.findByText(/pas encore disponible côté serveur/)).toBeInTheDocument();
   });
 
+  it("fiche publiée : le formulaire est verrouillé (le serveur refuse de la modifier) jusqu'à la dépublication", async () => {
+    fakeServer({ [ME]: ok(session(staffUser)), [REFS]: ok(references), [`GET ${M}/3`]: ok(catalogue(fichePubliee)) });
+    renderApp("/memoires/3/modification");
+    expect(await screen.findByLabelText("Thème")).toBeDisabled();
+    expect(screen.getByText(/dépubliez-la pour modifier/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Enregistrer les modifications" })).not.toBeInTheDocument();
+  });
+
   it("modifie la fiche : Enregistrer reste inactif tant que rien ne change, puis envoie la fiche", async () => {
+    const depubliee = { ...fichePubliee, publication_status: "unpublished" as const };
     const { calls } = fakeServer({
-      [ME]: ok(session(staffUser)), [REFS]: ok(references), [`GET ${M}/3`]: ok(catalogue(fichePubliee)),
-      [`PATCH ${F}/3`]: ok({ ...fichePubliee, theme: "Nouveau thème de test" }),
+      [ME]: ok(session(staffUser)), [REFS]: ok(references), [`GET ${M}/3`]: ok(catalogue(depubliee)),
+      [`PATCH ${F}/3`]: ok({ ...depubliee, theme: "Nouveau thème de test" }),
     });
     renderApp("/memoires/3/modification");
     const theme = await screen.findByLabelText("Thème");

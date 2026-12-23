@@ -258,6 +258,8 @@ export default function ModificationMemoire() {
   }
 
   const archive = memoire.status === "archive";
+  // Le serveur refuse de modifier une fiche publiée (409) : il faut la dépublier d'abord.
+  const fichePubliee = memoire.status === "publie";
   const occupe = enCours !== null;
   const action = actionStatut ? ACTIONS_STATUT[actionStatut] : null;
 
@@ -285,8 +287,13 @@ export default function ModificationMemoire() {
         <div className={m.grille}>
           <form className={s.carte} onSubmit={(e) => void enregistrerFiche(e)} aria-labelledby="titre-fiche" noValidate>
             <h2 id="titre-fiche" className={s.carteTitre}>Fiche</h2>
+            {fichePubliee && (
+              <div className={m.retour}>
+                <StatusAlert kind="warn">Cette fiche est publiée : dépubliez-la pour modifier ses informations, puis republiez-la.</StatusAlert>
+              </div>
+            )}
             <ChampsFiche
-              prefixe="modif" valeurs={valeurs} erreurs={erreurs} filieres={filieres} disabled={archive || enCours === "fiche"}
+              prefixe="modif" valeurs={valeurs} erreurs={erreurs} filieres={filieres} disabled={archive || fichePubliee || enCours === "fiche"}
               onChange={(cle, v) => {
                 setValeurs((old) => ({ ...old, [cle]: v }));
                 setErreurs((e) => ({ ...e, [cle]: undefined }));
@@ -294,7 +301,7 @@ export default function ModificationMemoire() {
               }}
             />
             {retourFiche && <div className={m.retour}><StatusAlert kind={retourFiche.kind}>{retourFiche.text}</StatusAlert></div>}
-            {!archive && (
+            {!archive && !fichePubliee && (
               <div className={s.actions}>
                 <button type="button" className={`${s.btn} ${s.btnContour}`} disabled={!ficheModifiee || occupe}
                   onClick={() => { setValeurs(initial); setErreurs({}); setRetourFiche(null); }}>

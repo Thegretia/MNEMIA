@@ -41,7 +41,9 @@ RE_SYMBOLES = re.compile("[\U0001f300-\U0001faff☀-➿←-⇿⬀-⯿✓✔✗�
 RE_SEPARATEUR = re.compile(r"^\s*(#\s*)?([-=*_~#])\2{3,}\s*$")
 RE_MARQUEURS = re.compile(r"\b(TODO|FIXME|XXX)\b|\[(à compléter|a completer|insérer)[^\]]*\]", re.IGNORECASE)
 RE_PONCTUATION = re.compile(r"(?<=[^\s  (\[|/:])([;:?!])(?=\s|$)")
-RE_DECIMALE = re.compile(r"(?<![\w.\-/])\d+\.\d+(?![\w.])")
+# Une seule décimale après un entier non nul désigne une section, un sous-axe ou une version (1.2, §8.5, 1.0) : la règle
+# ne vise donc que les nombres en 0.x et ceux à deux décimales ou plus. « Python 3.12 » et « > 0.85 » restent distingués.
+RE_DECIMALE = re.compile(r"(?<![\w.\-/])(?<!Python )(?:0\.\d+|\d+\.\d{2,})(?![\w.])")
 INSECABLE = " "
 FINE = " "
 

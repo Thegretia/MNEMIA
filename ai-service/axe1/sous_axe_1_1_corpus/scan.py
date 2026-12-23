@@ -57,6 +57,21 @@ def rendre_pages(chemin_pdf: Path, dpi: int, nombre: int | None = None) -> list[
         document.close()
 
 
+# Grand côté d'une page A4, en points PDF.
+GRAND_COTE_A4_PT = 842.0
+
+
+def facteur_a4(chemin_pdf: Path) -> float:
+    """Facteur de résolution (au plus 1) qui ramène la page 1 à la taille d'une page A4.
+
+    Certaines photos sont déposées avec une page PDF trois à quatre fois plus grande que l'A4."""
+    document = pdfium.PdfDocument(str(chemin_pdf))
+    try:
+        return min(1.0, GRAND_COTE_A4_PT / max(document[0].get_size()))
+    finally:
+        document.close()
+
+
 def compter_pages(chemin_pdf: Path) -> int:
     document = pdfium.PdfDocument(str(chemin_pdf))
     try:

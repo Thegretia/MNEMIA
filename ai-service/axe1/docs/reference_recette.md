@@ -77,7 +77,7 @@ Référence régénérée pour v1.0.0, version retenue par D18 (avant : v0.5.0).
 | Contrôle anti-fuite | ok | VALIDE |
 | Date d'ouverture | ok | le 20/12 est passé |
 
-Sur la machine qui détient l'archive, dans l'ordre :
+Procédure complète, de l'archive chiffrée à l'étiquette : [ouverture_test_scelle.md](ouverture_test_scelle.md). Sur la machine qui détient l'archive, dans l'ordre :
 
 ```bash
 python -m integration_recette.boucle_controlee.gerer_registre inscrire-publiee --version v1.0.0

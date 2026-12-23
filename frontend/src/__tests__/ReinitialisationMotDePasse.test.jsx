@@ -34,12 +34,11 @@ test("règles visibles et se cochent en direct + toggle afficher/masquer", async
   const pwd = screen.getByLabelText("Nouveau mot de passe", { selector: "input" });
   expect(pwd).toHaveAttribute("type", "password");
   const rule = (name) => screen.getByText(name).closest("li");
-  expect(rule("Au moins 8 caractères")).toHaveAttribute("class", expect.stringContaining("rule"));
-  await userEvent.type(pwd, "Abcdefg1");
-  expect(rule("Au moins 8 caractères")).toHaveAttribute("class", expect.stringContaining("rule--ok"));
-  expect(rule("Une majuscule")).toHaveAttribute("class", expect.stringContaining("rule--ok"));
-  expect(rule("Une minuscule")).toHaveAttribute("class", expect.stringContaining("rule--ok"));
-  expect(rule("Un chiffre")).toHaveAttribute("class", expect.stringContaining("rule--ok"));
+  expect(rule("Au moins 10 caractères")).toHaveAttribute("class", expect.stringContaining("rule"));
+  await userEvent.type(pwd, "Abcdefgh12");
+  expect(rule("Au moins 10 caractères")).toHaveAttribute("class", expect.stringContaining("rule--ok"));
+  expect(rule("Au moins une lettre")).toHaveAttribute("class", expect.stringContaining("rule--ok"));
+  expect(rule("Au moins un chiffre")).toHaveAttribute("class", expect.stringContaining("rule--ok"));
   await userEvent.click(screen.getByRole("button", { name: "Afficher le mot de passe" }));
   expect(pwd).toHaveAttribute("type", "text");
   await userEvent.click(screen.getByRole("button", { name: "Masquer le mot de passe" }));
@@ -48,7 +47,7 @@ test("règles visibles et se cochent en direct + toggle afficher/masquer", async
 
 test("mots de passe différents : erreur, aucun appel", async () => {
   setup();
-  await fill("Abcdefg1", "Autre1234");
+  await fill("Abcdefgh12", "Autre123456");
   expect(screen.getByText(/sont différents/i)).toBeInTheDocument();
   expect(resetPassword).not.toHaveBeenCalled();
 });
@@ -63,24 +62,24 @@ test("mot de passe faible côté client : refusé", async () => {
 test("succès : appel avec jeton puis redirection vers /login", async () => {
   resetPassword.mockResolvedValue({});
   setup();
-  await fill("Abcdefg1", "Abcdefg1");
-  expect(resetPassword).toHaveBeenCalledWith("tok", "Abcdefg1");
+  await fill("Abcdefgh12", "Abcdefgh12");
+  expect(resetPassword).toHaveBeenCalledWith("tok", "Abcdefgh12");
   expect(await screen.findByText("Page de connexion")).toBeInTheDocument();
 });
 
 test("jeton expiré renvoyé par le serveur : proposer un nouveau lien", async () => {
   resetPassword.mockRejectedValue(Object.assign(new Error(), { code: "TOKEN_EXPIRED" }));
   setup();
-  await fill("Abcdefg1", "Abcdefg1");
+  await fill("Abcdefgh12", "Abcdefgh12");
   expect(await screen.findByRole("link", { name: /nouveau lien/i })).toBeInTheDocument();
 });
 
 test("mot de passe refusé par le serveur : message, formulaire conservé", async () => {
   resetPassword.mockRejectedValue(Object.assign(new Error(), { code: "WEAK_PASSWORD" }));
   setup();
-  await fill("Abcdefg1", "Abcdefg1");
+  await fill("Abcdefgh12", "Abcdefgh12");
   expect(await screen.findByRole("alert")).toHaveTextContent(/ne respecte pas les règles/i);
-  expect(screen.getByLabelText("Nouveau mot de passe", { selector: "input" })).toHaveValue("Abcdefg1");
+  expect(screen.getByLabelText("Nouveau mot de passe", { selector: "input" })).toHaveValue("Abcdefgh12");
 });
 
 test("la page reprend les textes de la maquette", () => {

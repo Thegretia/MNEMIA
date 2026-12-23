@@ -1,4 +1,4 @@
-"""Recette finale O1 : consolidation de la fusion figée sur le test scellé — tâche J5 d'EVENGUE Philomène.
+"""Recette finale O1 : consolidation de la fusion figée sur le test scellé, tâche J5 d'EVENGUE Philomène.
 
 Vérifie l'intégrité (verrou et SHA-256) de ``fusion_seuil_config.json``, applique la fusion et la calibration
 figées sur la validation aux scores finaux des branches image et texte, alignés par ``doc_id``, puis mesure le
@@ -358,9 +358,7 @@ def evaluer_recette_o1_test_scelle(
     (out_dir / "rapport_o1_test_scelle.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
 
     lines = [
-        "=" * 74,
-        "RAPPORT O1 — RECETTE FINALE SUR TEST SCELLÉ (MOBILENETV3 + GRU)",
-        "=" * 74,
+        "RAPPORT O1 : RECETTE FINALE SUR TEST SCELLÉ (MOBILENETV3 + GRU)",
         f"Autorisé par          : {autorise_par.strip()}",
         f"SHA-256 config figée  : {cfg.config_sha256[:16]}...",
         f"Seuil figé appliqué   : {cfg.threshold:.4f}",
@@ -373,7 +371,6 @@ def evaluer_recette_o1_test_scelle(
         f"                  pred={cfg.negative_class:<8} pred={cfg.positive_class:<8}",
         f"  réel={cfg.negative_class:<8}   TN={tn:<6}         FP={fp:<6}",
         f"  réel={cfg.positive_class:<8}   FN={fn:<6}         TP={tp:<6}",
-        "=" * 74,
     ]
     texte = "\n".join(lines)
     (out_dir / "rapport_o1_test_scelle.txt").write_text(texte, encoding="utf-8")

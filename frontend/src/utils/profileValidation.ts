@@ -1,18 +1,22 @@
 import type { Profile } from "../api/auth";
 import type { PasswordChange } from "../api/profile";
-import { passwordProblem } from "./passwordRules.ts";
+import { passwordProblem } from "./passwordRules";
 
 export type ProfileValues = { full_name: string; identifier: string };
 export type ProfileErrors = Partial<Record<keyof ProfileValues, string>>;
 export type PasswordErrors = Partial<Record<keyof PasswordChange, string>>;
 
-/** Mêmes bornes que l'inscription (RegisterIn : 2 à 120 caractères pour le nom, 2 à 60 pour l'identifiant). */
-export function validateProfile(v: ProfileValues, profile: Profile): ProfileErrors {
+/**
+ * Mêmes bornes que le serveur (nom : 2 à 180 caractères ; identifiant : 2 à 60).
+ * `identifiantRequis` vaut false pour un compte sans matricule ni grade (personnel, administrateur) qui n'en saisit pas.
+ */
+export function validateProfile(v: ProfileValues, profile: Profile, identifiantRequis = true): ProfileErrors {
   const e: ProfileErrors = {};
   const name = v.full_name.trim();
   const ident = v.identifier.trim();
   if (name.length < 2) e.full_name = "Saisissez votre nom complet.";
-  else if (name.length > 120) e.full_name = "120 caractères au maximum.";
+  else if (name.length > 180) e.full_name = "180 caractères au maximum.";
+  if (!ident && !identifiantRequis) return e;
   if (ident.length < 2) e.identifier = profile === "etudiant" ? "Saisissez votre matricule." : "Saisissez votre grade.";
   else if (ident.length > 60) e.identifier = "60 caractères au maximum.";
   return e;

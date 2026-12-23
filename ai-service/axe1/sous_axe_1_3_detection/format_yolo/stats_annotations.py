@@ -102,8 +102,8 @@ def fiche_gel(stats: dict[str, Any]) -> str:
     lignes += [f"## Effectifs ({stats['pages']} pages)", ""]
     lignes += ["| Classe | Boîtes | Pages sans la zone | Part des pages | Largeur moy. | Hauteur moy. |", "|---|---|---|---|---|---|"]
     for nom, d in stats["classes"].items():
-        largeur = d["largeur"]["moy"] if d["largeur"] else "-"
-        hauteur = d["hauteur"]["moy"] if d["hauteur"] else "-"
+        largeur = str(d["largeur"]["moy"]).replace(".", ",") if d["largeur"] else "-"
+        hauteur = str(d["hauteur"]["moy"]).replace(".", ",") if d["hauteur"] else "-"
         part = f"{d['part_des_pages']:.1%}".replace(".", ",")
         lignes.append(f"| {nom} | {d['boites']} | {d['pages_sans_cette_zone']} | {part} | {largeur} | {hauteur} |")
     lignes += ["", "## Pages par nombre de zones annotées", ""]

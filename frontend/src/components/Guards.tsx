@@ -36,8 +36,10 @@ export function Forbidden({ action, reserved }: { action: string; reserved: stri
   );
 }
 
-export function RequireRole({ roles, action, reserved, children }: { roles: Role[]; action: string; reserved: string; children: ReactNode }) {
-  const { hasRole } = useAuth();
-  if (!hasRole(...roles)) return <Forbidden action={action} reserved={reserved} />;
+/** `strict` : l'administrateur n'entre pas d'office (écran propre à un rôle, comme « Mes encadrements »). */
+export function RequireRole({ roles, action, reserved, strict = false, children }: { roles: Role[]; action: string; reserved: string; strict?: boolean; children: ReactNode }) {
+  const { hasRole, user } = useAuth();
+  const autorise = strict ? !!user && roles.some((r) => user.roles.includes(r)) : hasRole(...roles);
+  if (!autorise) return <Forbidden action={action} reserved={reserved} />;
   return <>{children}</>;
 }

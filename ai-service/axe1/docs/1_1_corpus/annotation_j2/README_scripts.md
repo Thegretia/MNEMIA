@@ -1,4 +1,4 @@
-# Scripts du Jour 2 — rôle de chacun
+# Scripts du Jour 2 : rôle de chacun
 Tous prennent les classes depuis `config/data.yaml` (`--classes config/data.yaml`) : une seule source de vérité.
 
 | Script | Rôle | Quand l'utiliser |

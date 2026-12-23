@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { IconCheck, IconX, IconXCircle } from "./Icon";
 
 type T = { id: number; text: string; kind: "ok" | "error" };
@@ -7,10 +7,19 @@ export const useToast = () => useContext(Ctx);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<T[]>([]);
+  const minuteries = useRef(new Set<ReturnType<typeof setTimeout>>());
+  useEffect(() => {
+    const toutes = minuteries.current;
+    return () => { toutes.forEach(clearTimeout); toutes.clear(); };
+  }, []);
   const push = useCallback((text: string, kind: T["kind"] = "ok") => {
     const id = Date.now() + Math.random();
     setItems((l) => [...l, { id, text, kind }]);
-    setTimeout(() => setItems((l) => l.filter((t) => t.id !== id)), 6000);
+    const m = setTimeout(() => {
+      minuteries.current.delete(m);
+      setItems((l) => l.filter((t) => t.id !== id));
+    }, 6000);
+    minuteries.current.add(m);
   }, []);
   return (
     <Ctx.Provider value={push}>

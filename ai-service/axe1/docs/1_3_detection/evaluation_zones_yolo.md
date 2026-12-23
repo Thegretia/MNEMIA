@@ -1,6 +1,5 @@
 # Grille d'évaluation par classe et seuils de confiance de la détection
 
-```markdown
 # Grille d'évaluation par classe et analyse des seuils (YOLOv8n)
 
 Module d'évaluation pour la détection des quatre zones documentaires avec **YOLOv8n** : `0: THEME`, `1: AUTEURS`, `2: ENCADRANTS`, `3: ANNEE`. Il apparie les boîtes prédites aux boîtes de référence par `doc_id` et IoU, calcule les métriques par classe et balaie une grille de seuils de confiance.
@@ -33,6 +32,7 @@ preds = [
 ]
 
 summary = build_evaluation_grid(preds, gt, iou_threshold=0.5, map_target=0.40)
+```
 
 ## Intégration dans la chaîne (18 décembre 2026)
 

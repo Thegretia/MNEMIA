@@ -16,6 +16,7 @@ Consultation du 16 décembre 2026 : fichier LICENSE du dépôt source (raw.gith
 | scikit-learn | 1.10.0 | 1.10.0 (9 décembre 2026) | BSD-3-Clause | PyPI | TF-IDF, régressions logistiques, plis |
 | reportlab | 5.1.3 | 5.1.3 (1er décembre 2026) | BSD | PyPI | génération des PDF synthétiques |
 | opencv-python-headless | 5.1.0.95 | 5.1.0.95 (17 novembre 2026) | Apache-2.0 | PyPI | prétraitement d'image |
+| PyMuPDF | 2.2 | non relevée | AGPL-3.0 ou licence commerciale | PyPI | outils de corpus et tests, hors pipeline |
 | rapidfuzz | 3.14.7 | 3.14.7 (1er décembre 2026) | MIT | PyPI | distances d'édition (CER, WER) |
 | scipy | 1.18.1 | 1.18.1 (21 août 2026) | BSD | PyPI | tests statistiques |
 | numpy | 2.5.5 | 2.5.5 (15 novembre 2026) | BSD-3-Clause et licences tierces | PyPI | calcul |
@@ -23,7 +24,7 @@ Consultation du 16 décembre 2026 : fichier LICENSE du dépôt source (raw.gith
 ## 1 Conséquences
 
 1. YOLOv8n et ses poids sont sous AGPL-3.0. Un service réseau qui les utilise doit pouvoir fournir son code source complet à ses utilisateurs. Pour cette raison, la règle 6 du document `regles_decision.md` exige que YOLOv8n dépasse significativement la meilleure méthode sous licence permissive avant d'être retenu par défaut. Les deux méthodes permissives comparées sont les zones fixes et l'heuristique de mise en page, écrites pour ce projet.
-2. PyMuPDF (AGPL-3.0 ou licence commerciale) a été écarté au profit de pypdfium2 et de pdfplumber pour ne pas étendre la contrainte AGPL au rendu et à la lecture des PDF.
+2. PyMuPDF (AGPL-3.0 ou licence commerciale) n'entre pas dans le pipeline livré : la chaîne lit et rend les PDF avec pypdfium2 et pdfplumber. Il reste installé par `requirements.txt` pour des outils de préparation du corpus (typologie, inventaire, rendu et simulation de scans, analyse du texte natif, contrôle des vrais PDF) et pour les tests. `tests/test_licences_service.py` vérifie que ni PyMuPDF ni Ultralytics n'est chargé quand la version par défaut traite un document. Un déploiement qui ne garde que le pipeline peut retirer ces deux paquets ; redistribuer les outils de corpus demande de respecter l'AGPL-3.0. Précision du 22 décembre 2026, sur un point relevé par LINAMOU Guy Aristide.
 3. EasyOCR est sous Apache-2.0, mais ses poids (craft_mlt_25k, latin_g2) sont téléchargés à part. Il n'est pas retenu (journal, D9) : ses poids ne sont pas livrés et n'ont pas de fiche.
 4. MobileNetV3-Small est entraîné sans poids préentraînés (paramètre `weights=None`) : l'hôte de téléchargement des poids ImageNet de torchvision n'est pas accessible depuis l'environnement de calcul. Aucune licence de jeu de données ImageNet n'est donc engagée par les poids livrés.
 5. Les versions plus récentes publiées après l'installation (ultralytics 8.4.242, torch 2.15.0) n'ont pas été adoptées pendant le gel : les mesures restent liées aux versions épinglées dans `requirements.txt`.

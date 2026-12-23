@@ -2,7 +2,7 @@
 
     python sous_axe_1_1_corpus/generateurs/scans_synthetiques/controler_lot.py --lot lot60b [--lot-precedent lot60] --out rapport_qualite_lot60b.md
 Contrôles : fichiers présents pour chaque doc_id ; source_kind=synthetic ; dimensions ; une boîte YOLO max par classe,
-dans l'image ; cohérence YOLO ↔ fields (IoU) ; règles du guide d'annotation (libellé « Thème : » ou « Année académique »
+dans l'image ; cohérence entre YOLO et fields (IoU) ; règles du guide d'annotation (libellé « Thème : » ou « Année académique »
 inclus dans la boîte, année au format AAAA-AAAA) ; doc_id réutilisés avec un contenu différent d'un lot précédent ;
 doc_id au format de la chaîne (MNM-XXXXXX).
 """
@@ -117,7 +117,7 @@ def en_markdown(r: dict, precedent: str | None) -> str:
     if precedent:
         n = len(r["doc_id_reutilises_contenu_different"])
         md.append(f"- doc_id identiques à {precedent} mais contenu différent : **{n}**"
-                  + (" → identifiants non stables entre versions : générer la nouvelle version dans un autre lot (--lot, plage MNM-2LLNNN, voir commun/corpus.py) ou figer v1." if n else ""))
+                  + (" : identifiants non stables entre versions : générer la nouvelle version dans un autre lot (--lot, plage MNM-2LLNNN, voir commun/corpus.py) ou figer v1." if n else ""))
     err = [d for d in r["documents"] if d["erreurs"]]
     if err:
         md += ["", "## Erreurs bloquantes", ""] + [f"- {d['doc_id']} : " + " ; ".join(d["erreurs"]) for d in err]

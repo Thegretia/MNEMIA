@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { screen, fireEvent, waitFor } from "@testing-library/react";
+import { screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { renderApp } from "../../test/renderApp";
 import { fakeServer, ok, fail } from "../../test/server";
 import { v1 } from "../../api/v1";
@@ -49,7 +49,6 @@ it("bloque les écritures sans CSRF et relit le cookie avant chaque mutation", a
 });
 it("préserve une année utilisée après un conflit et propose la désactivation", async () => {
   document.cookie = "mnemia_csrf=test; path=/";
-  vi.spyOn(window, "confirm").mockReturnValue(true);
   const path = "/api/v1/references/years/abc";
   const { calls } = fakeServer({
     [me]: admin,
@@ -62,6 +61,10 @@ it("préserve une année utilisée après un conflit et propose la désactivatio
   renderApp("/references");
   fireEvent.click(await screen.findByRole("button", { name: "Gérer 2025" }));
   fireEvent.click(screen.getByText("Supprimer"));
+  // Une vraie fenêtre de confirmation (et non window.confirm) : rien n'est supprimé avant le second clic.
+  const dialogue = await screen.findByRole("dialog");
+  expect(calls.some((c) => c.method === "DELETE")).toBe(false);
+  fireEvent.click(within(dialogue).getByText("Supprimer définitivement"));
   expect(await screen.findByRole("alert")).toHaveTextContent("Suppression refusée");
   expect(screen.getByText("Aucune filière.")).toBeInTheDocument();
   expect(screen.queryByText("Mémoires", { selector: "th" })).toBeNull();

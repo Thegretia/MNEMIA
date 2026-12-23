@@ -3,6 +3,7 @@ import { Pencil, Plus, X } from "lucide-react";
 import { ApiError } from "../../api/client";
 import { v1 } from "../../api/v1";
 import { Field } from "../../components/Field";
+import { Dialogue } from "../../components/fiche/Dialogue";
 
 import { AdminPage } from "./AdminPage";
 import { message, useRead } from "./useRead";
@@ -178,6 +179,7 @@ function Programs() {
 function Years() {
   const { data, status, busy, save, error, clear } = useList<Year>("years");
   const [selected, select] = useState<Year>();
+  const [confirmDelete, setConfirmDelete] = useState(false);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -219,23 +221,33 @@ function Years() {
           >
             {selected.is_active ? "Désactiver" : "Réactiver"}
           </button>
-          <button
-            className={outline}
-            disabled={busy}
-            onClick={async () => {
-              if (
-                window.confirm(
-                  "Supprimer définitivement l’année " + selected.year + " si elle est inutilisée ?",
-                ) &&
-                (await save(null, selected.id))
-              )
-                select(undefined);
-            }}
-          >
+          <button className={outline} disabled={busy} onClick={() => setConfirmDelete(true)}>
             Supprimer
           </button>
         </div>
       )}
+      <Dialogue ouvert={confirmDelete && !!selected} onFermer={() => setConfirmDelete(false)} titre="Supprimer cette année ?">
+        <p>
+          Supprimer définitivement l’année {selected?.year} ? Elle ne sera supprimée que si aucun mémoire ne l’utilise.
+        </p>
+        <div className="year-options">
+          <button className={outline} onClick={() => setConfirmDelete(false)}>
+            Annuler
+          </button>
+          <button
+            className={outline}
+            disabled={busy}
+            onClick={async () => {
+              if (!selected) return;
+              const deleted = await save(null, selected.id);
+              setConfirmDelete(false);
+              if (deleted) select(undefined);
+            }}
+          >
+            Supprimer définitivement
+          </button>
+        </div>
+      </Dialogue>
       {error}
       <form onSubmit={submit} className="year-form">
         <input

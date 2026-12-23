@@ -3,10 +3,10 @@ import { useLocation, useNavigate } from "react-router-dom";
 import type { SessionUser } from "../api/v1";
 import { useAuth } from "../auth/AuthContext";
 import { useBadges } from "../hooks/useBadges";
-import { Sidebar } from "../pages/navigation/naviagation.jsx";
+import { Sidebar } from "../pages/navigation/navigation.jsx";
 
 /**
- * Relie le menu latéral de Sandra (pages/navigation/naviagation.jsx, maquette 05) au compte connecté
+ * Relie le menu latéral de Sandra (pages/navigation/navigation.jsx, maquette 05) au compte connecté
  * et au routeur. Il est utilisé comme menu complémentaire dans le tiroir mobile.
  */
 type UtilisateurMenu = { nom: string; prenom: string; roles: string[] };

@@ -144,6 +144,10 @@ class Settings(BaseSettings):
     email_rate_window_seconds: int = 3600
     import_rate_limit_per_ip: int = 30
     import_rate_limit_per_user: int = 10
+    # Maintenance des imports : un job RUNNING plus vieux que ce délai est considéré perdu ; un PDF rejeté
+    # est supprimé du stockage après ce nombre de jours.
+    import_job_stale_seconds: int = 1800
+    rejected_pdf_retention_days: int = 7
     import_rate_window_seconds: int = 3600
     # Routes coûteuses ouvertes à tout compte connecté : quota IA partagé et OCR.
     chat_rate_limit_per_user: int = 30
@@ -286,6 +290,8 @@ class Settings(BaseSettings):
             "EMAIL_RATE_WINDOW_SECONDS": self.email_rate_window_seconds,
             "IMPORT_RATE_LIMIT_PER_IP": self.import_rate_limit_per_ip,
             "IMPORT_RATE_LIMIT_PER_USER": self.import_rate_limit_per_user,
+            "IMPORT_JOB_STALE_SECONDS": self.import_job_stale_seconds,
+            "REJECTED_PDF_RETENTION_DAYS": self.rejected_pdf_retention_days,
             "IMPORT_RATE_WINDOW_SECONDS": self.import_rate_window_seconds,
             "CHAT_RATE_LIMIT_PER_USER": self.chat_rate_limit_per_user,
             "CHAT_RATE_WINDOW_SECONDS": self.chat_rate_window_seconds,

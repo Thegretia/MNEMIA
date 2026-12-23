@@ -13,7 +13,7 @@ from backend.domain.enums import ChatMessageRole
 
 class ChatSession(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "chat_sessions"
-    __table_args__ = (Index("ix_chat_sessions_user_memory", "user_id", "memory_id"),)
+    __table_args__ = (Index("ix_chat_sessions_user_memory_updated", "user_id", "memory_id", "updated_at"),)
 
     user_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False

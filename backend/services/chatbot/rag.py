@@ -28,6 +28,7 @@ from backend.domain.enums import (
     JobType,
 )
 from backend.schemas.chatbot import ChatSource, IndexResult, PageText
+from backend.services.audit import record_audit
 from backend.services.chatbot.chunking import TextChunk, chunk_page_text
 from backend.services.chatbot.errors import (
     NoUsablePageText,
@@ -370,6 +371,19 @@ def index_page_texts(
             finished_at=datetime.now(UTC),
         )
         session.add(job)
+        record_audit(
+            session,
+            action="memory.index",
+            actor_id=user.id,
+            target_type="memory",
+            target_id=memory.id,
+            details={
+                "document_id": str(document.id),
+                "pages": len({chunk.page_number for chunk in chunks}),
+                "chunks": len(chunks),
+                "embedding_model": settings.active_embedding_model,
+            },
+        )
         session.commit()
         session.refresh(job)
     except Exception:

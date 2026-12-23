@@ -12,6 +12,7 @@ from backend.core.config import get_settings
 from backend.db.models.ingestion import ProcessingJob
 from backend.db.session import get_session_factory
 from backend.domain.enums import JobStatus, JobType
+from backend.services.imports.maintenance import run_maintenance
 from backend.services.imports.service import process_import_job, record_worker_error
 from backend.worker import celery_app
 
@@ -46,6 +47,10 @@ def validate_import_pdf(self, job_id: str) -> None:
 @worker_ready.connect
 def resume_queued_imports(**_kwargs) -> None:
     """Re-publish DB jobs left queued if the API stopped between commit and enqueue."""
+    try:
+        logger.info("Entretien des imports au démarrage : %s", run_maintenance())
+    except Exception:
+        logger.exception("Entretien des imports impossible au démarrage du worker.")
     factory = get_session_factory()
     with factory() as session:
         job_ids = list(

@@ -2,11 +2,11 @@
 set -eu
 
 if [ "${MNEMIA_SKIP_STARTUP_INIT:-false}" != "true" ]; then
-    echo "Application des migrations Alembic..."
-    alembic -c /app/backend/alembic.ini upgrade head
+    # Migrations et seeding sous verrou PostgreSQL : plusieurs réplicas peuvent démarrer ensemble.
+    python -m backend.db.startup
 
-    echo "Création/vérification des rôles et du super administrateur..."
-    python -m backend.db.seed
+    # Entretien des imports (jobs perdus, PDF rejetés) : un échec ne doit pas empêcher le démarrage.
+    python -m backend.services.imports.maintenance || echo "Entretien des imports ignoré (voir l'erreur ci-dessus)."
 fi
 
 exec "$@"

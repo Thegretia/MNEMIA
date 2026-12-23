@@ -368,8 +368,7 @@ def _inline_disposition(filename: str) -> str:
     ),
     responses={
         206: {"description": "Contenu partiel demandé avec Range."},
-        403: {"description": "Le mémoire est confidentiel ou sous embargo."},
-        404: {"description": "Mémoire ou PDF introuvable."},
+        404: {"description": "Mémoire ou PDF introuvable, ou mémoire non accessible (même réponse : pas d'oracle d'existence)."},
         416: {"description": "Plage d’octets invalide ou hors du fichier."},
     },
 )

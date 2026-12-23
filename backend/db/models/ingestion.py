@@ -35,6 +35,8 @@ class DocumentSource(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         CheckConstraint("size_bytes >= 0 AND size_bytes <= 52428800", name="file_size_limit"),
         Index("ix_document_sources_sha256", "sha256"),
         Index("ix_document_sources_memory", "memory_id"),
+        Index("ix_document_sources_memory_kind_status", "memory_id", "kind", "status"),
+        Index("ix_document_sources_status_updated", "status", "updated_at"),
     )
 
     memory_id: Mapped[UUID | None] = mapped_column(
@@ -114,6 +116,7 @@ class ProcessingJob(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         UniqueConstraint("idempotency_key", name="uq_processing_jobs_idempotency_key"),
         Index("ix_processing_jobs_document_status", "document_id", "status"),
         Index("ix_processing_jobs_batch_status", "batch_id", "status"),
+        Index("ix_processing_jobs_status_started", "status", "started_at"),
     )
 
     batch_id: Mapped[UUID | None] = mapped_column(

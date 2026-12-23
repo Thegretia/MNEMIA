@@ -44,12 +44,13 @@ def check_access(user: User, memory: Memory, today: date | None = None) -> Acces
 
 
 def ensure_access(user: User, memory: Memory) -> None:
-    result = check_access(user, memory)
-    if result.allowed:
-        return
-    if memory.publication_status != PublicationStatus.PUBLISHED:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Fiche introuvable.")
-    raise HTTPException(status.HTTP_403_FORBIDDEN, detail=result.reason)
+    """Refuse l'accès par un 404 identique à celui d'une fiche absente (LOW-3).
+
+    Politique unique, la même que ``GET /memoires/{id}`` et la recherche : une fiche que l'on ne peut pas
+    voir (non publiée, confidentielle, sous embargo) est indiscernable d'une fiche qui n'existe pas.
+    """
+    if not check_access(user, memory).allowed:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Mémoire introuvable.")
 
 
 def visible_filter(user: User, today: date | None = None):
@@ -79,16 +80,14 @@ def get_memory(session: Session, memory_id: UUID, lock: bool = False) -> Memory:
         query = query.with_for_update()
     memory = session.scalar(query)
     if memory is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Fiche introuvable.")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Mémoire introuvable.")
     return memory
 
 
 def read_access_check(session: Session, user: User, memory_id: UUID) -> AccessCheck:
     memory = get_memory(session, memory_id)
-    result = check_access(user, memory)
-    if not result.allowed and memory.publication_status != PublicationStatus.PUBLISHED:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Fiche introuvable.")
-    return result
+    ensure_access(user, memory)
+    return check_access(user, memory)
 
 
 def set_access(

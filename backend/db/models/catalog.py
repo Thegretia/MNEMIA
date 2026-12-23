@@ -130,6 +130,7 @@ class IndexedPassage(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         ),
         Index("ix_indexed_passages_memory_page", "memory_id", "page_number"),
         Index("ix_indexed_passages_content_hash", "content_hash"),
+        Index("ix_indexed_passages_document", "document_id"),
     )
 
     memory_id: Mapped[UUID] = mapped_column(

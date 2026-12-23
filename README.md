@@ -144,19 +144,21 @@ Les tests propres à PostgreSQL ne tournent que si `TEST_DATABASE_URL` est défi
 | Accueil, connexion, inscription, confirmation, compte en attente ou bloqué | `/`, `/connexion`, `/inscription`, `/confirmer-email`… | branché sur l'API |
 | Mot de passe oublié, réinitialisation | `/forgot-password`, `/reinitialiser-mot-de-passe` | branché sur l'API |
 | Cadre de navigation (menu, mobile et ordinateur) | tous les écrans connectés | livré |
-| Catalogue | `/catalogue` | sur la branche `sandra-cadre-navigation-et-catalogue`, à intégrer |
-| Recherche par page | `/recherche-par-page` | branché sur l'API |
+| Catalogue (recherche par mots et par page) | `/catalogue`, `/catalogue?mode=page` | branché sur l'API (la recherche par mots demande PostgreSQL) |
+| Recherche par page | `/recherche-par-page` (renvoie vers le catalogue) | branché sur l'API |
 | Fiche mémoire | `/memoires/:id` | branché sur l'API |
-| Lecteur PDF | `/memoires/:id/lecture` | sur la branche `wambo-boutchin-marc-wilfried`, à intégrer |
+| Lecteur PDF | `/memoires/:id/lecture` | branché sur l'API |
 | Mon profil | `/profil` | branché sur l'API |
 | Mes encadrements | `/encadrements` | branché sur l'API |
 | Import des mémoires | `/import` | branché sur l'API (Redis et worker nécessaires) |
 | Gestion des mémoires, revue, modification | `/memoires`, `/revue/:id`, `/memoires/:id/modification` | branché sur l'API |
-| Statistiques, comptes et rôles | `/statistiques`, `/comptes` | à faire |
+| Statistiques | `/statistiques` | branché sur l'API (`/stats/overview`) |
+| Comptes et rôles | `/comptes` | liste et filtres branchés sur l'API (`/admin/users`) ; validation, refus et changement de rôle pas encore reliés à l'écran |
+| Assistant IA | `/assistant` | écran prêt, pas encore relié au chatbot de l'API |
 | Référentiels, journal | `/references`, `/journal` | branché sur l'API |
 | Sauvegardes et restauration | `/sauvegardes` | écran prêt, route serveur pas encore livrée |
 
-L'API propose aussi un chatbot (`/api/v1/chat…`) et des notifications (`/api/v1/notifications`), qui n'ont pas encore d'écran.
+Les notifications de l'API (`/api/v1/notifications`) n'ont pas encore d'écran. `npm run dev:demo` (dans `frontend/`) parcourt toute l'application sans backend, avec des données fictives.
 
 ## Travailler sur le dépôt
 

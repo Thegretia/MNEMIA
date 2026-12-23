@@ -14,10 +14,26 @@ npm run dev          # http://localhost:5173
 
 | Commande | Rôle |
 |---|---|
+| `npm run dev:demo` | mode démonstration sans backend (voir plus bas) |
 | `npm test` | tous les tests (vitest + jsdom) |
 | `npm run typecheck` | vérifie les types TypeScript |
 | `npm run lint` | vérifie le code (oxlint) |
 | `npm run build` | version finale dans `dist/` (avec la PWA) |
+
+### Mode démonstration (sans backend)
+
+Pour parcourir toutes les interfaces sans serveur API :
+
+```bash
+cd frontend
+npm run dev:demo     # http://localhost:5173
+```
+
+Se connecter avec l'un de ces comptes, mot de passe commun `mnemia-demo` : `admin@mnemia.local`, `personnel@mnemia.local`, `enseignant@mnemia.local` ou `etudiant@mnemia.local`.
+
+- Tout le mode démo est dans `src/api/demo.ts` : il répond à la place du backend (`/api/v1`, cookie de session) avec des données fictives.
+- Rien n'est enregistré : recharger la page remet les données à zéro.
+- Réservé au serveur de développement : la version finale (`npm run build`) ne le contient pas.
 
 ## Où mettre ses fichiers
 
@@ -47,19 +63,22 @@ frontend/
 | Confirmation, compte en attente, compte bloqué | `ConfirmEmail.tsx`, `AccountPending.tsx`, `AccountLocked.tsx` | `/confirmer-email`, `/compte-en-attente`, `/compte-bloque` | branché sur l'API |
 | Mot de passe oublié, réinitialisation | `pages/MotDePasseOublie/`, `pages/ReinitialisationMotDePasse/` | `/forgot-password`, `/reinitialiser-mot-de-passe` | branché sur l'API |
 | Cadre de navigation | `components/AppShell.tsx`, `components/MenuLateral.tsx` | tous les écrans connectés | livré |
-| Catalogue | branche `sandra-cadre-navigation-et-catalogue` | `/catalogue` | à intégrer |
-| Recherche par page | `pages/RechercheParPage/` | `/recherche-par-page` | branché sur l'API |
+| Catalogue, avec la recherche par page dans l'onglet « À partir d'une page » | `pages/Catalogue/` | `/catalogue` (`/recherche-par-page` y renvoie) | branché sur l'API (`/v1/memoires`, `/v1/references`) ; la recherche par mots demande PostgreSQL |
 | Fiche mémoire | `pages/FicheMemoire/` | `/memoires/:id` | branché sur l'API |
-| Lecteur PDF | branche `wambo-boutchin-marc-wilfried` | `/memoires/:id/lecture` | à intégrer |
+| Lecteur PDF | `pages/LecteurPdf.tsx` | `/memoires/:id/lecture` | branché sur l'API (`/v1/memoires/:id/pdf`) |
+| Assistant IA | `pages/AssistantIA.tsx` | `/assistant` | interface livrée ; service IA pas encore relié |
 | Mon profil | `pages/Profile.tsx` | `/profil` | branché sur l'API |
 | Mes encadrements | `pages/Supervisions.tsx` | `/encadrements` | branché sur l'API |
 | Import | `pages/Import/` | `/import` | branché sur l'API |
 | Gestion des mémoires | `pages/GestionMemoires/` | `/memoires` | branché sur l'API |
 | Revue d'une fiche, saisie manuelle | `pages/RevueFiche/` | `/revue/:id`, `/revue/nouveau` | branché sur l'API |
 | Modification d'un mémoire | `pages/ModificationMemoire/` | `/memoires/:id/modification` | branché sur l'API |
-| Statistiques, comptes et rôles | emplacements réservés dans `App.tsx` | `/statistiques`, `/comptes` | à faire |
-| Référentiels, journal | `pages/administration/` | `/references`, `/journal` | branché sur l'API |
+| Statistiques | `pages/Statistiques.tsx` | `/statistiques` | branché sur l'API (`/v1/stats/overview`) |
+| Comptes et rôles | `pages/ComptesRoles.tsx` | `/comptes` | liste, recherche et filtres branchés sur l'API (`/v1/admin/users`) ; validation, refus et changement de rôle pas encore reliés à l'écran |
+| Référentiels, journal | `pages/administration/` | `/references`, `/journal` (`/administration` renvoie vers `/references`) | branché sur l'API |
 | Sauvegardes et restauration | `pages/Backups.tsx` | `/sauvegardes` | route serveur pas encore livrée |
+
+En production, le catalogue, les statistiques et les comptes n'affichent pas de données inventées.
 
 Les premiers écrans ont des noms de fichiers en anglais (livraison de Teuda) ; les suivants ont leur dossier `pages/<Ecran>/`.
 

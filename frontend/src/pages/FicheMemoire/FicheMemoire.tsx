@@ -56,7 +56,7 @@ export default function FicheMemoire() {
   return (
     <AppShell title="Fiche mémoire">
       <div className={r.page}>
-        <Link to="/recherche-par-page" className={r.retour}>
+        <Link to="/catalogue?mode=page" className={r.retour}>
           <IconBack size={16} aria-hidden="true" /> Retour aux résultats
         </Link>
 

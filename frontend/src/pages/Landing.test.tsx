@@ -23,7 +23,7 @@ describe("Page d'accueil (/)", () => {
     fakeServer({ "GET /api/v1/auth/me": ok(session(studentUser)) });
     renderApp("/");
 
-    expect(await screen.findByText(/tâche 6/)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Catalogue des mémoires" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Comment ça marche" })).not.toBeInTheDocument();
   });
 

@@ -4,9 +4,13 @@ import { BrowserRouter } from "react-router-dom";
 import "@fontsource-variable/manrope";
 import { registerSW } from "virtual:pwa-register";
 import App from "./App";
+import { demoMode, installDemo } from "./api/demo";
 import { AuthProvider } from "./auth/AuthContext";
 import { ToastProvider } from "./components/Toast";
 import "./styles/index.css";
+
+// `npm run dev:demo` seulement : réponses fictives à la place du backend (voir api/demo.ts).
+if (demoMode) installDemo();
 
 registerSW({ immediate: true });
 

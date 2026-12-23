@@ -2,8 +2,7 @@
  * MNEMIA · Page 5 — Cadre de navigation par rôle
  * ------------------------------------------------------------------
  * Ce fichier exporte :
- *   - <Sidebar />    : le menu latéral réutilisable (utilisé par Page6 et
- *                      par tous les écrans connectés).
+ *   - <Sidebar />    : le menu latéral utilisé comme tiroir de navigation mobile.
  *   - <Icon />       : les icônes Lucide (SVG intégrés, aucune dépendance).
  *   - <Logo />       : le pictogramme MNEMIA.
  *   - chargerSession(): LE point de branchement avec l'API Flask.
@@ -68,6 +67,7 @@ const ICONES = {
   upload: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" /></>,
   library: <><path d="m16 6 4 14" /><path d="M12 6v14" /><path d="M8 8v12" /><path d="M4 4v16" /></>,
   chart: <><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></>,
+  sparkles: <><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z" /><path d="m19 14 1.1 2.4L22.5 17.5l-2.4 1.1L19 21l-1.1-2.4-2.4-1.1 2.4-1.1L19 14Z" /></>,
   users: (
     <>
       <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
@@ -77,7 +77,6 @@ const ICONES = {
   list: <><path d="M3 12h.01" /><path d="M3 18h.01" /><path d="M3 6h.01" /><path d="M8 12h13" /><path d="M8 18h13" /><path d="M8 6h13" /></>,
   history: <><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></>,
   database: <><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5V19A9 3 0 0 0 21 19V5" /><path d="M3 12A9 3 0 0 0 21 12" /></>,
-  smartphone: <><rect width="14" height="20" x="5" y="2" rx="2" ry="2" /><path d="M12 18h.01" /></>,
   logOut: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></>,
   x: <><path d="M18 6 6 18" /><path d="m6 6 12 12" /></>,
   download: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></>,
@@ -140,13 +139,6 @@ export function Logo({ size = 40 }) {
  * Chaque entrée indique les rôles qui la voient. L'administrateur voit
  * aussi la section « Gérer » (cf. cahier des charges, écrans 13 à 17).
  */
-export const LIBELLES_ROLES = {
-  etudiant: { F: 'Étudiante', M: 'Étudiant' },
-  enseignant: { F: 'Enseignante', M: 'Enseignant' },
-  personnel: { F: 'Personnel administratif', M: 'Personnel administratif' },
-  administrateur: { F: 'Administratrice', M: 'Administrateur' },
-};
-
 const TOUS = ['etudiant', 'enseignant', 'personnel', 'administrateur'];
 const GESTION = ['personnel', 'administrateur'];
 
@@ -155,7 +147,7 @@ export const MENU = [
     section: 'Consulter',
     items: [
       { id: 'catalogue', label: 'Catalogue', icon: 'search', roles: TOUS },
-      { id: 'recherche-page', label: 'Recherche par page', icon: 'scanSearch', roles: TOUS },
+      { id: 'assistant', label: 'Assistant IA', icon: 'sparkles', roles: TOUS },
       { id: 'mes-encadrements', label: 'Mes encadrements', icon: 'graduationCap', roles: ['enseignant'] },
     ],
   },
@@ -170,6 +162,7 @@ export const MENU = [
   {
     section: 'Administrer',
     items: [
+      { id: 'administration', label: 'Vue d’administration', icon: 'database', roles: ['administrateur'] },
       { id: 'comptes', label: 'Comptes et rôles', icon: 'users', roles: ['administrateur'], compteur: 'inscriptions_en_attente' },
       { id: 'listes', label: 'Listes de référence', icon: 'list', roles: ['administrateur'] },
       { id: 'journal', label: 'Journal', icon: 'history', roles: ['administrateur'] },
@@ -186,39 +179,7 @@ export function menuPourRoles(roles = []) {
   })).filter((s) => s.items.length > 0);
 }
 
-function initiales(u) {
-  // On ignore les titres (Pr., Dr.) : « Pr. Mbarga Étienne » → « ME »
-  const sansTitre = (s) => (s || '').replace(/^\s*(Pr|Dr|Mme|M)\.?\s+/i, '').trim();
-  const p = sansTitre(u?.prenom)[0] || '';
-  const n = sansTitre(u?.nom)[0] || '';
-  return (n + p).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
-}
-
-function libelleRole(u) {
-  const roles = u?.roles || [];
-  // On affiche le rôle le plus élevé
-  const ordre = ['administrateur', 'personnel', 'enseignant', 'etudiant'];
-  const r = ordre.find((x) => roles.includes(x)) || 'etudiant';
-  return LIBELLES_ROLES[r][u?.sexe === 'F' ? 'F' : 'M'];
-}
-
 /* Installation PWA : capte l'évènement beforeinstallprompt du navigateur */
-function useInstallPwa() {
-  const [evt, setEvt] = useState(null);
-  useEffect(() => {
-    const h = (e) => { e.preventDefault(); setEvt(e); };
-    window.addEventListener('beforeinstallprompt', h);
-    return () => window.removeEventListener('beforeinstallprompt', h);
-  }, []);
-  return async () => {
-    if (!evt) return false;
-    evt.prompt();
-    await evt.userChoice;
-    setEvt(null);
-    return true;
-  };
-}
-
 /* =================================================================
  * 5. COMPOSANT <Sidebar />
  * =================================================================
@@ -228,7 +189,6 @@ function useInstallPwa() {
  *   actif        id de l'entrée active (ex. 'catalogue')
  *   onNavigate   (id) => void          — branchez votre routeur ici
  *   onLogout     () => void
- *   onProfil     () => void            — clic sur le bloc utilisateur
  *   ouvert       bool (mobile)         — menu déroulé sur petit écran
  *   onFermer     () => void (mobile)
  *   className    classes additionnelles
@@ -239,12 +199,10 @@ export function Sidebar({
   actif,
   onNavigate = () => {},
   onLogout = () => {},
-  onProfil = () => {},
   ouvert = false,
   onFermer = () => {},
   className = '',
 }) {
-  const installer = useInstallPwa();
   const sections = menuPourRoles(utilisateur?.roles);
 
   const aller = (id) => { onNavigate(id); onFermer(); };
@@ -290,28 +248,6 @@ export function Sidebar({
         </nav>
 
         <div className="p5-bottom">
-          <button
-            type="button"
-            className="p5-install"
-            onClick={async () => {
-              const ok = await installer();
-              if (!ok) alert("Utilisez le menu de votre navigateur : « Installer l'application » ou « Ajouter à l'écran d'accueil ».");
-            }}
-          >
-            <Icon name="smartphone" size={17} />
-            <span>Installer l'application</span>
-          </button>
-
-          <div className="p5-sep" />
-
-          <button type="button" className="p5-user" onClick={onProfil} title="Mon profil">
-            <span className="p5-avatar">{initiales(utilisateur)}</span>
-            <span className="p5-user-text">
-              <span className="p5-user-name">{utilisateur ? `${utilisateur.nom} ${utilisateur.prenom}` : ''}</span>
-              <span className="p5-user-role">{libelleRole(utilisateur)}</span>
-            </span>
-          </button>
-
           <button type="button" className="p5-item p5-logout" onClick={onLogout}>
             <Icon name="logOut" />
             <span className="p5-item-label">Déconnexion</span>

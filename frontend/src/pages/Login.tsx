@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { ArrowLeft } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { authApi } from "../api/auth";
@@ -50,6 +51,7 @@ export default function Login() {
   return (
     <PublicLayout>
       <section className="card">
+        <Link to="/" className="auth-back" aria-label="Retour à l’accueil"><ArrowLeft size={18} aria-hidden="true" /> Retour</Link>
         <h1>Connexion</h1>
         <p className="card__lead">Accédez au catalogue avec votre compte.</p>
 

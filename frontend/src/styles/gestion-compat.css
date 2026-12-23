@@ -1,3 +1,4 @@
 /* Annule, dans les écrans de gestion, ce que app.css impose aux classes du même nom. */
+.ecran-gestion { width: 100%; max-width: 1080px; margin: 0 auto; padding: 12px 0 28px; }
 .ecran-gestion .btn { width: auto; height: auto; transition: none; }
 .ecran-gestion .eyebrow { letter-spacing: normal; text-transform: none; font-weight: 400; }

@@ -90,9 +90,9 @@ Le registre des versions de modèles (`boucle_controlee`) vit aussi dans ce doss
 python -m integration_recette.pipeline --entree <dossier_pdf> --sortie <dossier_sorties>
 ```
 
-La commande lit tous les `*.pdf` du dossier et écrit dans `<dossier_sorties>` : `extraction.json`, `catalogue.csv`, `predictions.json` et `temps.json`. Dans `catalogue.csv`, une ligne par mémoire reconnu, la colonne `filename` donne le nom du fichier traité. La commande utilise la version active du registre, ou celle passée par `--version`. Prérequis : une version a été figée puis promue (étapes « Entraînement final et gel » et « Promotion humaine » du tableau ci-dessous). Sans registre, la commande s'arrête sur « aucune version active dans le registre ».
+La commande lit tous les `*.pdf` du dossier et écrit dans `<dossier_sorties>` : `extraction.json`, `catalogue.csv`, `predictions.json` et `temps.json`. Dans `catalogue.csv`, une ligne par mémoire reconnu, la colonne `filename` donne le nom du fichier traité. La commande utilise la version active du registre, ou celle passée par `--version`. Aucun registre ni poids privé n'est nécessaire depuis un clone neuf.
 
-Pour de vrais mémoires, ajouter `--version v1.1.0 --registre <registre privé>` : règles des vraies couvertures, encadrants sur deux colonnes, photos JPG et PNG, YOLOv8n si ses poids privés sont présents. Étapes, mesures et limites : [docs/pipeline_vrais_memoires.md](docs/pipeline_vrais_memoires.md). Tâches faites et restantes : [docs/recensement_taches.md](docs/recensement_taches.md).
+Sans `--version` ni registre actif, la commande utilise v1.2.0, la version principale (D26) : règles des vraies couvertures, résumé, photos JPG et PNG, YOLOv8n si ses poids privés sont présents. Un document qu'elle ne peut pas traiter est repris par v1.0.0. `--entree` accepte aussi un seul fichier, sous n'importe quel nom. Étapes, mesures et limites : [docs/pipeline_vrais_memoires.md](docs/pipeline_vrais_memoires.md). Tâches faites et restantes : [docs/recensement_taches.md](docs/recensement_taches.md).
 
 ## 6 Reproduction, dans l'ordre
 

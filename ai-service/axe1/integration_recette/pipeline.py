@@ -5,9 +5,9 @@ Les images JPG et PNG (couvertures photographiées) sont converties en PDF d'une
 Les modèles sont ceux de la version active du registre (ou ``--version``). Sans
 registre, par exemple depuis un clone neuf, la chaîne charge la version publiée
 dans ``modeles_publies/`` (``--source publiee``, ou ``auto`` par défaut).
-v1.0.0 est la version de la recette ; v1.1.0 (``--version v1.1.0``) ajoute les règles des vraies couvertures
-et, si ses poids privés sont dans ``modeles/``, YOLOv8n (docs/pipeline_vrais_memoires.md). v1.2.0 les corrige d'après
-de vrais documents : c'est la candidate à utiliser sur de vrais mémoires (docs/evaluation_vrais_memoires.md).
+v1.2.0 est la version principale (D26) : règles des vraies couvertures, résumé, numérotation d'un fichier au nom
+quelconque et, si ses poids privés sont dans ``modeles/``, YOLOv8n. v1.0.0, version de la recette, reprend un document
+que v1.2.0 n'a pas pu traiter. ``--version`` impose une version, sans secours (docs/pipeline_vrais_memoires.md).
 L'ajout d'un document ne modifie aucun poids : les cas à faible confiance
 partent dans la file de vérification humaine.
 """
@@ -93,6 +93,13 @@ def version_publiee_par_defaut(config: Configuration) -> str:
     if attendue in disponibles or not disponibles:
         return attendue
     return disponibles[-1]
+
+
+def version_de_secours(config: Configuration, principale: str) -> str | None:
+    """Version de secours de la configuration (``projet.version_secours``) ; None si absente ou égale à la principale."""
+    secours = config.section("projet").get("version_secours")
+    nom = "v" + str(secours).removeprefix("v") if secours else None
+    return nom if nom != principale and nom in versions_disponibles() else None
 
 
 def entree_de_version(config: Configuration, version: str | None, source: str) -> tuple[dict[str, Any], Path]:
@@ -347,10 +354,16 @@ def executer(
 
     Identifiant : lu dans le nom du fichier (MNM-XXXXXX) ; un PDF sans identifiant reçoit celui du registre
     privé des documents réels, donné par ``registre`` ou ouvert par la version elle-même (v1.2.0). Sinon (v1.0.0,
-    v1.1.0) il est rejeté dans erreurs.json."""
+    v1.1.0) il est rejeté dans erreurs.json.
+
+    Secours : quand aucune ``version`` n'est demandée, un document en échec est repris par ``projet.version_secours``,
+    inscrit dans ``predictions.json`` (``modeles.secours``) et envoyé en vérification. Une version demandée travaille
+    seule : l'évaluation scellée et les comparaisons ne mélangent jamais deux versions."""
     torch.set_num_threads(1)
     file = config.chemin_boucle("file_verification") if alimenter_file else None
     modeles = charger_version(config, version, source)
+    nom_secours = version_de_secours(config, modeles.version) if version is None else None
+    repris: list[str] = []
     enregistrer = registre is not None
     if registre is None and modeles.numerotation_automatique:
         # Numéros réservés d'avance sous verrou : deux envois simultanés ne reçoivent pas le même identifiant.
@@ -358,11 +371,23 @@ def executer(
         registre = RegistreIdentifiants.reserver(config.racine_donnees / FICHIER_REGISTRE, sans_id)
         enregistrer = False
     sortie.mkdir(parents=True, exist_ok=True)
+    secours: dict[str, ModelesCharges] = {}
     with tempfile.TemporaryDirectory() as dossier:
 
         def traiter(doc_id: str, chemin: Path) -> dict[str, Any]:
             pdf = image_en_pdf(chemin, Path(dossier) / f"{doc_id}.pdf") if est_image(chemin) else chemin
-            resultat = traiter_document(doc_id, pdf, modeles, config, Path(dossier), file)
+            try:
+                resultat = traiter_document(doc_id, pdf, modeles, config, Path(dossier), file)
+            except Exception as erreur:
+                if nom_secours is None:
+                    raise
+                journal.warning("%s en échec avec %s (%s) : repris par %s", doc_id, modeles.version, type(erreur).__name__, nom_secours)
+                if nom_secours not in secours:
+                    secours[nom_secours] = charger_version(config, nom_secours, "publiee")
+                resultat = traiter_document(doc_id, pdf, secours[nom_secours], config, Path(dossier), file)
+                repris.append(doc_id)
+                if file is not None:
+                    ajouter_a_la_file(file, doc_id, 1, f"traité par la version de secours {nom_secours}", type(erreur).__name__, None)
             journal.info("%s traité en %.2f s CPU", doc_id, resultat["temps_cpu_s"])
             return {**resultat, "filename": nom_affichable(chemin)}
 
@@ -372,7 +397,7 @@ def executer(
     ecrire_json(sortie / "erreurs.json", {"documents_en_erreur": len(erreurs), "erreurs": erreurs})
     predictions = {
         "version_contrat": VERSION_CONTRAT,
-        "modeles": {"version": modeles.version},
+        "modeles": {"version": modeles.version, **({"secours": {"version": nom_secours, "doc_id": repris}} if repris else {})},
         "documents": [r["prediction"] for r in resultats],
     }
     extractions = {

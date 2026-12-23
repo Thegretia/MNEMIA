@@ -86,7 +86,7 @@ Chacune demande une donnée privée, une décision ou un travail humain : aucune
 | R5 | Lancer le contrôle d'ingestion sur les vrais PDF | dossier privé, `controle_ingestion.py` | bilan agrégé publié, échecs expliqués |
 | R6 | Ouvrir le test scellé une fois sur v1.0.0 | autorisation de LINAMOU reçue le 22 décembre (D22), répétition générale réussie ; il manque l'archive chiffrée `766953742b…` et son mot de passe | `reference_recette controler` rend PRET, puis `test_scelle_resultats.json` et `catalogue_test_scelle.csv` existent |
 | R7 | Terminer la double annotation de LOT01 et la relecture des 48 transcriptions | deux relecteurs | colonnes `relu_par` et `accord` remplies |
-| R8 | Décider de la promotion de v1.2.0, avec ou sans YOLO (v1.1.0 est dépassée) | R4 ; règle 6 : le gain de YOLO n'est pas significatif | entrée dédiée du journal |
+| R8 | Confirmer v1.2.0, version principale depuis D26 | relecture R4 et approbation de la pull request par un autre membre | pull request fusionnée, bilan R4 sans réserve |
 | R9 | Chiffrer l'archive scellée et remettre le mot de passe à l'enseignante | détenteur de l'archive (LINAMOU), `chiffrer_scelle.py` | archive chiffrée déposée, clair supprimé |
 | R10 | Choisir la diffusion des poids YOLO | accord sur les vraies pages, licence AGPL-3.0 | décision au journal |
 | R11 | Évaluer le lot scellé réel, une fois | R1, R4, R8, autorisation nominative | `evaluation_scelle_*.json` |

@@ -13,6 +13,8 @@ ModeleInvalide (poids, classes, seuils), avec un message en français : l'appela
 """
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import time
 from dataclasses import dataclass, field
@@ -38,6 +40,49 @@ class EntreeInvalide(ValueError):
 
 class ModeleInvalide(RuntimeError):
     """Poids, classes ou seuils inutilisables."""
+
+
+def sha256_fichier(chemin: Path) -> str:
+    h = hashlib.sha256()
+    with open(chemin, "rb") as f:
+        for bloc in iter(lambda: f.read(1 << 20), b""):
+            h.update(bloc)
+    return h.hexdigest()
+
+
+def fichier_empreinte(poids: Path) -> Path:
+    return poids.with_name(poids.name + ".sha256")
+
+
+def ecrire_empreinte(poids: Path) -> str:
+    """Écrit `<poids>.sha256` à l'entraînement ; `Detecteur` la relit avant de charger les poids."""
+    empreinte = sha256_fichier(poids)
+    fichier_empreinte(poids).write_text(empreinte + "\n", encoding="utf-8")
+    return empreinte
+
+
+def verifier_empreinte(poids: Path, attendu: str | None = None) -> None:
+    """Un .pt est un pickle : YOLO() exécuterait du code arbitraire. On vérifie le SHA-256 avant.
+
+    L'empreinte attendue vient de l'argument, sinon de `<poids>.sha256`, sinon du champ `sha256`
+    du `<poids>.json` écrit par train_yolo.py. Absente ou différente : refus.
+    """
+    if attendu is None:
+        fichier = fichier_empreinte(poids)
+        if fichier.is_file():
+            contenu = fichier.read_text(encoding="utf-8").split()
+            attendu = contenu[0] if contenu else None
+        else:
+            meta = poids.with_suffix(".json")
+            if meta.is_file():
+                try:
+                    attendu = json.loads(meta.read_text(encoding="utf-8")).get("sha256")
+                except (OSError, ValueError, AttributeError):
+                    attendu = None
+    if not isinstance(attendu, str) or not attendu.strip():
+        raise ModeleInvalide(f"empreinte SHA-256 absente pour {poids.name} : poids non vérifiables, chargement refusé")
+    if not hmac.compare_digest(sha256_fichier(poids), attendu.strip().lower()):
+        raise ModeleInvalide(f"{poids.name} ne correspond pas à son empreinte SHA-256 : chargement refusé")
 
 
 @dataclass(frozen=True)
@@ -191,13 +236,14 @@ def meilleure_boite_par_classe(xyxy, cls, conf, largeur: int, hauteur: int,
 
 class Detecteur:
     def __init__(self, poids: str | Path | None = None, seuils=None, imgsz: int = 640,
-                 device: str = "cpu", version: str = "v0", modele=None):
-        """`modele` permet d'injecter un objet compatible (tests) ; sinon YOLO(poids)."""
+                 device: str = "cpu", version: str = "v0", modele=None, empreinte: str | None = None):
+        """`modele` permet d'injecter un objet compatible (tests) ; sinon YOLO(poids), après contrôle SHA-256."""
         self.seuils = charger_seuils(seuils)
         self.imgsz, self.device, self.version = imgsz, device, version
         if modele is None:
             if poids is None or not Path(poids).is_file():
                 raise ModeleInvalide(f"poids introuvables : {poids}")
+            verifier_empreinte(Path(poids), empreinte)
             try:
                 from ultralytics import YOLO
                 modele = YOLO(str(poids))

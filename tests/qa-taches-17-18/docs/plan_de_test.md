@@ -14,7 +14,7 @@ La mission du sous-axe 3.4 est de préparer et exécuter les tests unitaires, d'
 | 17 | Statistiques (Plus) : mémoires publiés par année, par filière et par encadrant | Personnel administratif, administrateur | Moyenne (fonction « Plus ») |
 | 18 | Comptes et rôles : créer les comptes du personnel, valider les inscriptions en attente, désactiver ou supprimer un compte, attribuer et retirer les rôles (cumul possible) | Administrateur | Haute |
 
-Sources : PDF « Interfaces et fonctionnalités associées », maquettes 17 et 18 (`Downloads.rar`), charte graphique MNEMIA (police Manrope), liste de répartition des équipes.
+Sources : PDF « Interfaces et fonctionnalités associées », maquettes 17 et 18 (`docs/maquettes/ecran_17_statistiques.png` et `docs/maquettes/ecran_18_comptes_roles.png`), charte graphique MNEMIA (police Manrope), liste de répartition des équipes.
 
 **Hors périmètre** : connexion, inscription et réinitialisation (tâches 1 à 4), catalogue, import, revue de fiche (tâches 6 à 16), listes de référence, journal, sauvegardes (tâches 19 à 21). Ils ne sont touchés que lorsqu'ils interagissent avec 17 et 18 (journalisation, publication d'une fiche, statut « bloqué », rôles et menus).
 

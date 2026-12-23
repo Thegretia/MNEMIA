@@ -1,6 +1,6 @@
 from email.utils import parseaddr
 from functools import lru_cache
-from ipaddress import ip_address
+from ipaddress import ip_address, ip_network
 from pathlib import Path
 from typing import Literal
 from urllib.parse import urlencode, urlsplit
@@ -150,6 +150,13 @@ class Settings(BaseSettings):
     chat_rate_window_seconds: int = 3600
     page_search_rate_limit_per_user: int = 20
     page_search_rate_window_seconds: int = 3600
+    # Indexation d'un PDF / du texte OCR (personnel) : embeddings FastEmbed, donc coûteux en CPU et RAM.
+    index_rate_limit_per_user: int = 20
+    index_rate_window_seconds: int = 3600
+    # Plages CIDR (séparées par des virgules) des proxys autorisés à fournir CF-Connecting-IP.
+    # Vide : l'en-tête est accepté tel quel (comportement historique). À renseigner dès que le proxy
+    # est connu, sinon n'importe quel client qui atteint l'API directement peut usurper son IP.
+    trusted_proxy_cidrs: str = ""
     rate_limit_client_ip_header: Literal["socket", "cf-connecting-ip"] = "socket"
     # Comptes : liens envoyés par e-mail (confirmation d’adresse, réinitialisation).
     frontend_base_url: str = "http://localhost:5173"
@@ -277,10 +284,21 @@ class Settings(BaseSettings):
             "IMPORT_RATE_LIMIT_PER_IP": self.import_rate_limit_per_ip,
             "IMPORT_RATE_LIMIT_PER_USER": self.import_rate_limit_per_user,
             "IMPORT_RATE_WINDOW_SECONDS": self.import_rate_window_seconds,
+            "CHAT_RATE_LIMIT_PER_USER": self.chat_rate_limit_per_user,
+            "CHAT_RATE_WINDOW_SECONDS": self.chat_rate_window_seconds,
+            "PAGE_SEARCH_RATE_LIMIT_PER_USER": self.page_search_rate_limit_per_user,
+            "PAGE_SEARCH_RATE_WINDOW_SECONDS": self.page_search_rate_window_seconds,
+            "INDEX_RATE_LIMIT_PER_USER": self.index_rate_limit_per_user,
+            "INDEX_RATE_WINDOW_SECONDS": self.index_rate_window_seconds,
         }
         for setting_name, value in positive_limits.items():
             if value < 1:
                 raise ValueError(f"{setting_name} doit être supérieur à zéro.")
+        for cidr in self.trusted_proxy_cidr_list:
+            try:
+                ip_network(cidr, strict=False)
+            except ValueError as exc:
+                raise ValueError(f"TRUSTED_PROXY_CIDRS contient une plage invalide : {cidr!r}.") from exc
         if not 1 <= self.smtp_port <= 65535:
             raise ValueError("SMTP_PORT doit être compris entre 1 et 65535.")
         if not 1 <= self.smtp_timeout_seconds <= 60:
@@ -350,6 +368,10 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @property
+    def trusted_proxy_cidr_list(self) -> list[str]:
+        return [cidr.strip() for cidr in self.trusted_proxy_cidrs.split(",") if cidr.strip()]
 
     @property
     def openrouter_fallback_model_list(self) -> list[str]:

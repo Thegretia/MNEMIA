@@ -603,10 +603,11 @@ def ask_memory(
     if has_index is None:
         raise ChatNotIndexed
 
-    if chat_session_id is None:
-        chat_session = ChatSession(user_id=user.id, memory_id=memory.id, title=question[:200])
-        session.add(chat_session)
-        session.flush()
+    new_chat_session = chat_session_id is None
+    if new_chat_session:
+        # La conversation n'est enregistrée qu'avec la réponse : aucune écriture (ni flush)
+        # ne doit garder une transaction ouverte pendant les calculs d'embedding et l'appel LLM.
+        chat_session = ChatSession(id=uuid4(), user_id=user.id, memory_id=memory.id, title=question[:200])
         history: list[ChatMessage] = []
     else:
         chat_session = session.scalar(
@@ -625,6 +626,10 @@ def ask_memory(
             .limit(settings.chat_history_messages)
         ).all()
         history.reverse()
+
+    # Lectures terminées : on rend la connexion au pool avant le calcul FastEmbed et l'appel HTTP LLM
+    # (90 à 300 s), sinon quelques questions simultanées saturent le pool de connexions.
+    session.commit()
 
     embedding_client = get_embedding_provider(settings)
     token_counter = None
@@ -649,8 +654,9 @@ def ask_memory(
         )
         for passage, similarity in retrieved
     ]
+    context, source_pages = build_context(retrieved) if retrieved else ("", {})
+    session.commit()  # fin de la lecture des passages : connexion rendue avant l'appel LLM
     if retrieved:
-        context, source_pages = build_context(retrieved)
         chat_client = get_chat_provider(settings)
         messages = render_chat_messages(
             context,
@@ -691,6 +697,8 @@ def ask_memory(
             "usage": usage,
         },
     )
+    if new_chat_session:
+        session.add(chat_session)
     session.add_all([user_message, assistant_message])
     chat_session.updated_at = datetime.now(UTC)
     session.commit()

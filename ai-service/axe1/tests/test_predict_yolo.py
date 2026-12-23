@@ -12,7 +12,8 @@ DET = Path(__file__).resolve().parents[1] / "sous_axe_1_3_detection" / "yolo"
 sys.path.insert(0, str(DET))
 
 from detecteur import (Boite, Detecteur, EntreeInvalide, ModeleInvalide,  # noqa: E402
-                       charger_page, charger_seuils, meilleure_boite_par_classe)
+                       charger_page, charger_seuils, ecrire_empreinte, meilleure_boite_par_classe,
+                       verifier_empreinte)
 
 NOMS = {0: "titre", 1: "auteurs", 2: "encadrants", 3: "annee"}
 
@@ -253,3 +254,31 @@ def test_predict_modele_inutilisable(tmp_path):
     import predict
     assert predict.main(["--weights", str(tmp_path / "absent.pt"), "--inputs", str(tmp_path),
                          "--out", str(tmp_path / "p.json")]) == 2
+
+
+def test_poids_sans_empreinte_ou_alteres_sont_refuses_avant_chargement(tmp_path, monkeypatch):
+    """Un .pt est un pickle : le SHA-256 est contrôlé avant tout appel à YOLO()."""
+    poids = tmp_path / "detecteur.pt"
+    poids.write_bytes(b"faux poids")
+    appels = []
+    monkeypatch.setitem(sys.modules, "ultralytics", SimpleNamespace(YOLO=lambda chemin: appels.append(chemin)))
+
+    with pytest.raises(ModeleInvalide, match="empreinte SHA-256 absente"):
+        Detecteur(poids)
+
+    ecrire_empreinte(poids)
+    poids.write_bytes(b"poids remplaces")
+    with pytest.raises(ModeleInvalide, match="ne correspond pas"):
+        Detecteur(poids)
+    assert appels == []   # YOLO() n'a jamais été appelé
+
+
+def test_empreinte_valide_ou_fournie_est_acceptee(tmp_path):
+    poids = tmp_path / "detecteur.pt"
+    poids.write_bytes(b"poids sains")
+    empreinte = ecrire_empreinte(poids)
+    verifier_empreinte(poids)                      # via <poids>.sha256
+    verifier_empreinte(poids, empreinte.upper())   # via l'argument, casse indifférente
+    poids.with_name(poids.name + ".sha256").unlink()
+    poids.with_suffix(".json").write_text(json.dumps({"sha256": empreinte}))
+    verifier_empreinte(poids)                      # via le JSON écrit par train_yolo.py

@@ -345,3 +345,68 @@ def test_openrouter_handles_text_blocks_and_empty_reasoning_output(
     else:
         answer, _usage = client.complete([{"role": "user", "content": "Question"}])
         assert answer == expected
+
+
+def test_ask_memory_releases_the_db_connection_before_embedding_and_llm(monkeypatch) -> None:
+    """HIGH-1 : aucune écriture ni transaction ouverte pendant FastEmbed et l'appel LLM (90 à 300 s)."""
+    from types import SimpleNamespace
+    from uuid import uuid4
+
+    from backend.services.chatbot import rag
+
+    events: list[str] = []
+
+    class FakeSession:
+        def scalar(self, *_args, **_kwargs):
+            return 1  # le mémoire est indexé
+
+        def commit(self):
+            events.append("commit")
+
+        def add(self, _obj):
+            events.append("add")
+
+        def add_all(self, _objs):
+            events.append("add_all")
+
+        def flush(self):
+            events.append("flush")
+
+        def refresh(self, _obj):
+            pass
+
+    class FakeEmbedding:
+        def token_count(self, _text):
+            return 3
+
+        def embed(self, _texts):
+            events.append("embed")
+            return [[0.1, 0.2]]
+
+    class FakeChat:
+        def complete(self, _messages, **_kwargs):
+            events.append("llm")
+            return "Réponse [S1]", {}
+
+    passage = SimpleNamespace(id=uuid4(), page_number=4, content="Contenu du passage.")
+    monkeypatch.setattr(rag, "ensure_provider_allowed", lambda *_a, **_k: None)
+    monkeypatch.setattr(rag, "get_embedding_provider", lambda _s: FakeEmbedding())
+    monkeypatch.setattr(rag, "get_chat_provider", lambda _s: FakeChat())
+    monkeypatch.setattr(rag, "retrieve_passages", lambda *_a, **_k: events.append("retrieve") or [(passage, 0.9)])
+
+    settings = Settings(
+        app_env="test",
+        jwt_secret_key="unit-test-secret-not-used-outside-the-test-suite-2026",
+        embedding_provider="fastembed",
+        chat_provider="groq",
+    )
+    chat_session, answer, sources, _model = rag.ask_memory(
+        FakeSession(), SimpleNamespace(id=uuid4()), SimpleNamespace(id=uuid4()), "De quoi parle-t-il ?", None, settings
+    )
+
+    assert events.index("commit") < events.index("embed")
+    assert events.index("retrieve") < events.index("commit", events.index("retrieve")) < events.index("llm")
+    assert "flush" not in events
+    assert "add" not in events[: events.index("llm")] and "add_all" not in events[: events.index("llm")]
+    assert events[-2:] == ["add_all", "commit"] or events[-3:] == ["add", "add_all", "commit"]
+    assert chat_session.id is not None and sources[0].page_number == 4 and "[p. 4]" in answer.content

@@ -23,7 +23,7 @@ Les données réelles et les secrets ne doivent jamais être ajoutés au dépôt
 ├── ai-service/             # axe 1 : classification, détection, OCR, pipeline (voir ai-service/axe1/README.md)
 ├── data-contracts/         # JSON Schema, annotations, formats CSV
 ├── scripts/                # outils (mesure de la recherche…)
-├── tests/                  # tests de recette (qa-taches-17-18)
+├── tests/                  # tests de recette (qa-taches-17-18, seul dossier QA conservé)
 ├── docs/                   # API, architecture, contrats, journal des décisions
 ├── infra/                  # Docker, GitHub Actions
 ├── .env.example            # modèle de configuration à copier en .env

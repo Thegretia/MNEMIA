@@ -41,11 +41,13 @@ class MemoryPdfNotFound(Exception):
     pass
 
 
-def validate_pdf(filename: str | None, content: bytes) -> tuple[str, str]:
+def validate_pdf(
+    filename: str | None, content: bytes, max_bytes: int = MAX_MEMORY_PDF_BYTES
+) -> tuple[str, str]:
     if not content:
         raise MemoryPdfError(422, "Le PDF est vide.")
-    if len(content) > MAX_MEMORY_PDF_BYTES:
-        raise MemoryPdfError(413, "Le PDF dépasse la limite de 50 Mio.")
+    if len(content) > max_bytes:
+        raise MemoryPdfError(413, f"Le PDF dépasse la limite de {max_bytes // (1024 * 1024)} Mio.")
     if b"%PDF-" not in content[:1024]:
         raise MemoryPdfError(415, "Le fichier transmis n’a pas une signature PDF valide.")
     try:
@@ -154,7 +156,7 @@ def replace_memory_pdf(
     settings: Settings,
 ) -> MemoryPdfRead:
     memory = get_memory(session, memory_id, lock=True)
-    safe_name, digest = validate_pdf(filename, content)
+    safe_name, digest = validate_pdf(filename, content, settings.max_upload_bytes)
     old_documents = _existing_documents(session, memory.id)
     old_ids = [document.id for document in old_documents]
     staged: list[tuple[str, str]] = []

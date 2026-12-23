@@ -464,7 +464,7 @@ def replace_memory_pdf(
     settings: AppSettings,
     file: Annotated[UploadFile, File(description="Nouveau PDF du mémoire, 50 Mio maximum.")],
 ) -> MemoryPdfRead:
-    content = file.file.read(document_service.MAX_MEMORY_PDF_BYTES + 1)
+    content = file.file.read(settings.max_upload_bytes + 1)
     try:
         return document_service.replace_memory_pdf(
             session, user, memory_id, file.filename, content, settings

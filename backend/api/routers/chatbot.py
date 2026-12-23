@@ -41,7 +41,6 @@ StaffUser = Annotated[
 ]
 DbSession = Annotated[Session, Depends(get_db)]
 AppSettings = Annotated[Settings, Depends(get_settings)]
-MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 
 
 def _map_chat_error(error: Exception) -> HTTPException:
@@ -111,7 +110,8 @@ def _map_chat_error(error: Exception) -> HTTPException:
         "scanné reste privé et renvoie `ocr_required`; son texte pourra ensuite être envoyé "
         "avec `/index-pages`. Limite : 50 Mio."
     ),
-    responses={401: {"description": "Authentification requise."}, 403: {"description": "Rôle personnel requis."}},
+    dependencies=[per_user_rate_limit("index", "index_rate_limit_per_user", "index_rate_window_seconds")],
+    responses={401: {"description": "Authentification requise."}, 403: {"description": "Rôle personnel requis."}, 429: {"description": "Trop d’indexations : réessaie plus tard."}},
 )
 def index_pdf(
     memory_id: UUID,
@@ -122,11 +122,12 @@ def index_pdf(
 ) -> IndexResult:
     try:
         memory = rag.accessible_memory(session, user, memory_id)
-        content = file.file.read(MAX_UPLOAD_BYTES + 1)
+        limit = settings.max_upload_bytes
+        content = file.file.read(limit + 1)
         if not content:
             raise HTTPException(status_code=422, detail="Le PDF est vide.")
-        if len(content) > MAX_UPLOAD_BYTES:
-            raise HTTPException(status_code=413, detail="Le PDF dépasse la limite de 50 Mio.")
+        if len(content) > limit:
+            raise HTTPException(status_code=413, detail=f"Le PDF dépasse la limite de {limit // (1024 * 1024)} Mio.")
         if b"%PDF-" not in content[:1024]:
             raise HTTPException(status_code=415, detail="Le fichier transmis n’a pas une signature PDF valide.")
         return rag.index_pdf(
@@ -157,6 +158,7 @@ def index_pdf(
         "de page, crée les passages et embeddings, puis enregistre les versions de modèles. "
         "Le PDF correspondant doit d’abord être enregistré via `/index-pdf`."
     ),
+    dependencies=[per_user_rate_limit("index", "index_rate_limit_per_user", "index_rate_window_seconds")],
 )
 def index_ocr_pages(
     memory_id: UUID,

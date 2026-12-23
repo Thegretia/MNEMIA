@@ -21,4 +21,4 @@ Exigence (PDF « Interfaces et fonctionnalités », maquettes) → cas de test. 
 | R18.8 | Liste des comptes, recherche, statuts (Actif, Bloqué temporairement, Désactivé) | Maquette 18 (+ fonction 1) | Tableau « Tous les comptes » | TC-18-40, -60 à -67 ; UI-18-10, -11, -20 |
 | R18.9 | Traçabilité des actions sensibles | Fonction 20 | Menu Journal | TC-18-70 à -74 |
 | R18.10 | Sécurité de session et absence de fuite de secrets | Backend 2.1 | — | TC-18-21, -41, -42, -61 |
-| RT.1 | Affichage adapté aux écrans, PWA, accessibilité et conformité à la charte graphique MNEMIA | Fonction 5 (PWA), charte graphique, répartition 3.1 | Maquettes 17 et 18 | UI-17-11 à -13 ; UI-18-21, -22 |
+| RT.1 | Affichage adapté aux écrans, PWA, accessibilité et conformité à la charte graphique MNEMIA | Fonction 5 (PWA), charte graphique, répartition 3.1 | Maquettes 17 et 18 (`docs/maquettes/`) | UI-17-11 à -13 ; UI-18-21, -22 |

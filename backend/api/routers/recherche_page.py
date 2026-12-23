@@ -5,8 +5,9 @@ from sqlalchemy.orm import Session                  # la connexion à la base
 
 from backend.api.dependencies import CurrentUser    # la connexion du socle
 from backend.api.rate_limits import per_user_rate_limit     # limite de débit par compte
+from backend.core.config import get_settings     # réglages (limite d'upload)
 from backend.db.session import get_db               # la base
-from backend.services.fichier_page import TAILLE_MAX, FichierRefuse, controler  # vérification
+from backend.services.fichier_page import FichierRefuse, controler  # vérification
 from backend.services.lecture_page import OCRIndisponible, lire_page  # lecture de la page
 from backend.services.recherche_page import chercher        # recherche
 
@@ -36,9 +37,10 @@ def recherche_par_page(
     session: Annotated[Session, Depends(get_db)],   # la base
     fichier: UploadFile = File(...),                # le fichier envoyé
 ):
-    contenu = fichier.file.read(TAILLE_MAX + 1)     # lecture limitée
+    taille_max = get_settings().max_upload_bytes    # limite configurée (50 Mo par défaut)
+    contenu = fichier.file.read(taille_max + 1)     # lecture limitée
     try:
-        type_fichier = controler(contenu)           # je vérifie le fichier
+        type_fichier = controler(contenu, taille_max)   # je vérifie le fichier
     except FichierRefuse as erreur:
         raise HTTPException(status_code=erreur.code, detail=erreur.message)
     try:

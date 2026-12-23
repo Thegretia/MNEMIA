@@ -2,7 +2,7 @@ from io import BytesIO          # pour lire le fichier directement en mémoire
 from PIL import Image           # pour ouvrir les images
 from pypdf import PdfReader     # pour ouvrir les PDF
 
-TAILLE_MAX = 50 * 1024 * 1024   # 50 Mo, je convertis en octets
+TAILLE_MAX = 50 * 1024 * 1024   # valeur par défaut ; la route utilise settings.max_upload_bytes
 # Au-delà de 2 x 30 Mpx, Pillow refuse l'image (bombe de décompression) au lieu de saturer la RAM.
 Image.MAX_IMAGE_PIXELS = 30_000_000
 
@@ -14,11 +14,11 @@ class FichierRefuse(Exception):                     # mon erreur pour les fichie
         self.message = message                      # je garde le message
 
 
-def controler(contenu: bytes) -> str:               # je vérifie le fichier
+def controler(contenu: bytes, taille_max: int = TAILLE_MAX) -> str:   # je vérifie le fichier
     if not contenu:                                 # si le fichier est vide
         raise FichierRefuse(422, "Fichier vide.")   # je refuse
-    if len(contenu) > TAILLE_MAX:                   # s'il dépasse 50 Mo
-        raise FichierRefuse(413, "Fichier trop volumineux (50 Mo maximum).")
+    if len(contenu) > taille_max:                   # s'il dépasse la limite configurée
+        raise FichierRefuse(413, f"Fichier trop volumineux ({taille_max // (1024 * 1024)} Mo maximum).")
     if contenu.startswith(b"%PDF-"):                # un PDF commence toujours comme ça
         try:                                        # j'essaie de le lire
             if not PdfReader(BytesIO(contenu)).pages:   # s'il n'a aucune page

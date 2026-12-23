@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from hmac import new as hmac_new
-from ipaddress import ip_address
+from ipaddress import ip_address, ip_network
 from typing import Any
 
 from fastapi import HTTPException, Request, status
@@ -40,6 +40,27 @@ def _bucket_key(settings: Settings, action: str, dimension: str, value: str) -> 
     return f"mnemia:rate:v1:{action}:{dimension}:{digest}"
 
 
+def _require_trusted_proxy(request: Request, settings: Settings) -> None:
+    """Refuse CF-Connecting-IP quand la requête ne vient pas d'un proxy déclaré (TRUSTED_PROXY_CIDRS).
+
+    Sans plages configurées, l'en-tête reste accepté tel quel (comportement historique).
+    """
+    cidrs = settings.trusted_proxy_cidr_list
+    if not cidrs:
+        return
+    peer = request.client.host if request.client is not None else ""
+    try:
+        peer_ip = ip_address(peer)
+    except ValueError:
+        peer_ip = None
+    if peer_ip is None or not any(peer_ip in ip_network(cidr, strict=False) for cidr in cidrs):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="L’adresse IP validée par le proxy est indisponible.",
+            headers={"Retry-After": "5"},
+        )
+
+
 def enforce_rate_limit(
     request: Request,
     settings: Settings,
@@ -60,6 +81,7 @@ def enforce_rate_limit(
         return
 
     if settings.rate_limit_client_ip_header == "cf-connecting-ip":
+        _require_trusted_proxy(request, settings)
         forwarded_ip = request.headers.get("cf-connecting-ip", "").strip()
         try:
             client_ip = str(ip_address(forwarded_ip))

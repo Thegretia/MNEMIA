@@ -1,4 +1,0 @@
-# Dépendances minimales des tests (les tests eux-mêmes n'utilisent que unittest, de la bibliothèque standard)
-Flask>=3.0        # API de référence uniquement
-PyJWT>=2.8        # API de référence + test des jetons falsifiés
-requests>=2.31    # uniquement pour viser le vrai backend (API_BASE_URL)

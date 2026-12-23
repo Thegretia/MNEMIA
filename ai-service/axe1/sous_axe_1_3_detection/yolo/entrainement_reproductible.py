@@ -158,7 +158,9 @@ def main() -> None:
     if a.poids_sortie is not None and meilleur.is_file():
         a.poids_sortie.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(meilleur, a.poids_sortie)
-        journal.info("poids copiés vers %s, SHA-256 %s", a.poids_sortie, sha256(a.poids_sortie))
+        empreinte = sha256(a.poids_sortie)
+        a.poids_sortie.with_name(a.poids_sortie.name + ".sha256").write_text(empreinte + "\n", encoding="utf-8")
+        journal.info("poids copiés vers %s, SHA-256 %s", a.poids_sortie, empreinte)
 
 
 if __name__ == "__main__":

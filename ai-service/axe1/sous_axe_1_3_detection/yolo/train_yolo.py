@@ -66,9 +66,11 @@ def main() -> None:
     best = Path(model.trainer.best)
     a.weights_out.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(best, a.weights_out)
+    empreinte = sha256(a.weights_out)
+    a.weights_out.with_name(a.weights_out.name + ".sha256").write_text(empreinte + "\n", encoding="utf-8")
     info = {
         "poids": str(a.weights_out),
-        "sha256": sha256(a.weights_out),
+        "sha256": empreinte,
         "taille_mo": round(a.weights_out.stat().st_size / 1e6, 2),
         "duree_entrainement_s": round(duree),
         "config": {"model": model_name, **cfg},

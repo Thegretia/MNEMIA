@@ -3,13 +3,15 @@
 Sous-axe 3.4 — Tests & assurance qualité. Deux familles de cas :
 
 - **Cas automatisés (`TC-xx-yy`)** : exécutés par `python -m unittest discover -s tests -t . -v` (dossier `tests/`).
-- **Cas d'interface manuels (`UI-xx-yy`)** : à dérouler sur l'application React, écran par écran, avec la maquette (`Downloads.rar`, écrans 17 et 18) comme référence. Statut initial : **À exécuter** (l'interface n'existe pas encore à la date de rédaction).
+- **Cas d'interface manuels (`UI-xx-yy`)** : à dérouler sur l'application React, écran par écran, avec la maquette (`docs/maquettes/ecran_17_statistiques.png` et `docs/maquettes/ecran_18_comptes_roles.png`) comme référence. Statut initial : **À exécuter** (l'interface n'existe pas encore à la date de rédaction).
 
 Jeu de données de référence : `fixtures/seed_test_data.json` (6 comptes, 3 inscriptions en attente, 14 mémoires dont 10 publiés). Mot de passe de tous les comptes de test : `Test#2026pwd`.
 
 ## 1. Cas d'interface manuels
 
 ### Tâche 17 — Statistiques (Plus)
+
+![Maquette Tâche 17 — Statistiques](maquettes/ecran_17_statistiques.png)
 
 | ID | Écran | Cas | Étapes | Résultat attendu | Priorité | Statut |
 |---|---|---|---|---|---|---|
@@ -28,6 +30,8 @@ Jeu de données de référence : `fixtures/seed_test_data.json` (6 comptes, 3 in
 | UI-17-13 | Statistiques | Conformité à la charte graphique | Comparer avec la maquette 17 et la charte (police Manrope). | Police, couleurs, espacements et libellés conformes à la maquette. | Basse | À exécuter |
 
 ### Tâche 18 — Comptes et rôles
+
+![Maquette Tâche 18 — Comptes et rôles](maquettes/ecran_18_comptes_roles.png)
 
 | ID | Écran | Cas | Étapes | Résultat attendu | Priorité | Statut |
 |---|---|---|---|---|---|---|

@@ -29,6 +29,7 @@ import torch
 from commun.config import Configuration, charger_configuration
 from commun.contrats import COLONNES_CATALOGUE, SEPARATEUR_PERSONNES, VERSION_CONTRAT
 from commun.corpus import FICHIER_REGISTRE, RegistreIdentifiants, doc_id_depuis_nom
+from commun.delai import DelaiDepasse
 from commun.fichiers_json import ecrire_json
 from commun.hachage import sha256_fichier
 from commun.images import est_image, image_en_pdf, lister_entrees
@@ -205,7 +206,9 @@ def detecter_type(chemin_pdf: Path) -> str:
 def traiter_document(
     doc_id: str, chemin_pdf: Path, modeles: ModelesCharges, config: Configuration, travail: Path, file: Path | None
 ) -> dict[str, Any]:
-    """Traite un PDF ; ``file`` vaut None quand aucun cas ne doit partir en vérification (test scellé)."""
+    """Traite un PDF ; ``file`` vaut None quand aucun cas ne doit partir en vérification (test scellé).
+
+    Les motifs de vérification sont toujours rendus dans ``motifs`` ; ``file`` ne décide que de leur écriture sur disque."""
     debut = temps_cpu()
     etapes: dict[str, float] = {}
     dpi = config.section("corpus")["dpi_rendu"]
@@ -246,6 +249,8 @@ def traiter_document(
     # Chaque modalité est lue à part : l'échec de l'une laisse l'autre décider (wrapper commun, J2 DJONTU).
     try:
         texte = texte_document(document, Path("/"), variante)
+    except DelaiDepasse:
+        raise
     except Exception as erreur:  # lecture du texte en échec : la décision passe à l'image seule
         journal.warning("%s : texte illisible (%s), image seule", doc_id, erreur)
         texte = ""
@@ -264,11 +269,12 @@ def traiter_document(
     classification = decider(score_image, score_texte, modeles.decision())
     label, fusion, seuil = classification["label_predit"], classification["score_fusion"], classification["seuil"]
     prediction: dict[str, Any] = {"doc_id": doc_id, "classification": classification}
-    if file is not None and classification["modalites"] == ["image"]:
+    motifs: list[dict[str, Any]] = []
+    if classification["modalites"] == ["image"]:
         # Branche image seule peu fiable sur le corpus actuel (docs/1_2_classification/fusion_calibree.md).
-        ajouter_a_la_file(file, doc_id, 1, "texte illisible : décision sur l'image seule", label, fusion)
-    elif file is not None and abs(fusion - seuil) < MARGE_INCERTITUDE:
-        ajouter_a_la_file(file, doc_id, 1, "classification proche du seuil", label, fusion)
+        motifs.append(_motif("classification", "image_seule", "texte illisible : décision sur l'image seule", label, fusion))
+    elif abs(fusion - seuil) < MARGE_INCERTITUDE:
+        motifs.append(_motif("classification", "proche_du_seuil", "classification proche du seuil", label, fusion))
     etapes["classification"] = temps_cpu() - repere
     extraction = None
     if label == "memoire":
@@ -282,11 +288,15 @@ def traiter_document(
         extraction = extraire_document(document, Path("/"), boites, modeles.moteur, extraction_p, rotations)
         seuil_confiance = config.section("boucle")["seuil_confiance_verification"]
         for champ, contenu in extraction["champs"].items():
-            if file is not None and contenu["confiance"] is not None and contenu["confiance"] < seuil_confiance:
-                ajouter_a_la_file(file, doc_id, 1, f"confiance faible sur {champ}", contenu["valeur"], contenu["confiance"])
-            elif file is not None and champ in CHAMPS_COUVERTURE and not contenu["valeur"]:
-                ajouter_a_la_file(file, doc_id, 1, f"{champ} non trouvé", contenu["valeur"], contenu["confiance"])
+            valeur, confiance = contenu["valeur"], contenu["confiance"]
+            if confiance is not None and confiance < seuil_confiance:
+                motifs.append(_motif(champ, "confiance_faible", f"confiance faible sur {champ}", valeur, confiance))
+            elif champ in CHAMPS_COUVERTURE and not valeur:
+                motifs.append(_motif(champ, "non_trouve", f"{champ} non trouvé", valeur, confiance))
         etapes["extraction"] = temps_cpu() - repere
+    if file is not None:
+        for m in motifs:
+            ajouter_a_la_file(file, doc_id, 1, m["message"], m["valeur"], m["confiance"])
     duree = temps_cpu() - debut
     return {
         "prediction": prediction,
@@ -295,7 +305,14 @@ def traiter_document(
         "etapes_cpu_s": etapes,
         "nb_pages": nb_pages,
         "type_pdf": type_pdf,
+        "motifs": motifs,
+        # Page sur laquelle les zones sont exprimées, une fois remise à l'endroit.
+        "couverture": {"largeur": pages[0].width, "hauteur": pages[0].height, "rotation": rotations[0]} if pages else None,
     }
+
+
+def _motif(champ: str, code: str, message: str, valeur: Any, confiance: float | None) -> dict[str, Any]:
+    return {"champ": champ, "code": code, "message": message, "valeur": valeur, "confiance": confiance}
 
 
 def borner_zones(boites: list[dict[str, Any]], largeur: int, hauteur: int) -> list[dict[str, Any]]:

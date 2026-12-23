@@ -18,6 +18,8 @@ from typing import Any, Protocol
 import numpy as np
 import pytesseract
 
+from commun.delai import lecture_bornee
+
 
 @contextmanager
 def fils_tesseract_limites() -> Iterator[None]:
@@ -76,9 +78,9 @@ class MoteurTesseract:
         self.psm = psm
 
     def reconnaitre(self, image: np.ndarray) -> ResultatOCR:
-        with fils_tesseract_limites():
+        with fils_tesseract_limites(), lecture_bornee() as delai:
             donnees: dict[str, list[Any]] = pytesseract.image_to_data(
-                image, lang=self.langue, config=f"--oem 1 --psm {self.psm}", output_type=pytesseract.Output.DICT
+                image, lang=self.langue, config=f"--oem 1 --psm {self.psm}", output_type=pytesseract.Output.DICT, timeout=delai
             )
         par_ligne: dict[tuple[int, int, int], list[int]] = {}
         for i, mot in enumerate(donnees["text"]):

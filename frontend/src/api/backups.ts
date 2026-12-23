@@ -1,10 +1,10 @@
-import { api, ApiError, demoMode } from "./client";
+import { api, ApiError, isMissingRoute } from "./client";
 
 /**
  * Service de l'interface 21 « Sauvegardes et restauration » (administrateur seulement).
  *
- * Routes du dossier de conception (§10.2) : POST /api/admin/backups et POST /api/admin/restore.
- * Route PROPOSÉE en plus (nécessaire pour choisir la sauvegarde à restaurer) : GET /api/admin/backups.
+ * Routes du dossier de conception (§10.2) : POST /api/v1/admin/backups et POST /api/v1/admin/restore.
+ * Route PROPOSÉE en plus (nécessaire pour choisir la sauvegarde à restaurer) : GET /api/v1/admin/backups.
  * Aucune de ces routes n'existe encore côté backend : le service est donc DÉSACTIVÉ par défaut.
  * Il n'envoie aucune requête et renvoie l'erreur `not_implemented`, affichée telle quelle. Aucun faux succès.
  *
@@ -38,15 +38,14 @@ export type RestoreResult = { status: "en_cours" | "terminee"; message: string }
 export const RESTORE_CONFIRMATION_WORD = "RESTAURER";
 
 export const BACKUP_ENDPOINTS = {
-  list: "/admin/backups",
-  create: "/admin/backups",
-  restore: "/admin/restore",
+  list: "/v1/admin/backups",
+  create: "/v1/admin/backups",
+  restore: "/v1/admin/restore",
 } as const;
 
 export const NOT_IMPLEMENTED = "not_implemented";
 
 export function isBackupsServerReady(): boolean {
-  if (demoMode) return true;
   const raw = (import.meta.env.VITE_API_ACTIVE as string | undefined) ?? "";
   return BACKUPS_SERVER_READY || raw.split(",").map((s) => s.trim()).includes("backups");
 }
@@ -67,10 +66,7 @@ async function guarded<T>(call: () => Promise<T>): Promise<T> {
   try {
     return await call();
   } catch (err) {
-    // 404 générique (route absente) ou 405 : on n'affiche pas un message technique.
-    if (err instanceof ApiError && (err.status === 405 || (err.status === 404 && ["http_error", "server_error"].includes(err.code)))) {
-      throw notImplemented();
-    }
+    if (isMissingRoute(err)) throw notImplemented();
     throw err;
   }
 }

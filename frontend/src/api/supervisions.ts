@@ -3,10 +3,8 @@ import { callServerFeature } from "./serverFeatures";
 
 /**
  * Service de l'interface 12 « Mes encadrements ».
- * Route : GET /api/enseignants/me/encadrements (dossier de conception, À VALIDER, non implémentée).
- * Le serveur doit renvoyer uniquement les mémoires PUBLIÉS que l'enseignant connecté a encadrés
- * et auxquels il a accès (confidentialité / embargo contrôlés côté serveur).
- * Les noms de champs suivent ceux déjà utilisés dans docs/api-revue-modification.md (tâches 15-16).
+ * Route : GET /api/v1/enseignants/me/memoires-encadres (liste de MemoryItem, 50 par page).
+ * Le serveur applique les règles de visibilité du catalogue ; on ne garde que les mémoires publiés.
  */
 
 export type Filiere = { code: string; libelle?: string };
@@ -21,14 +19,38 @@ export type SupervisedThesis = {
   filiere: Filiere | null;
 };
 
-export type SupervisionsResponse = { items: SupervisedThesis[] };
+/** Élément renvoyé par le serveur (backend/schemas/search.py, MemoryItem). */
+type MemoryItem = {
+  id: string;
+  theme: string | null;
+  annee: number | null;
+  filiere: { code: string; libelle?: string } | null;
+  auteurs: string[];
+  status: string;
+};
 
-export const SUPERVISIONS_ENDPOINT = "/enseignants/me/encadrements";
+export const SUPERVISIONS_ENDPOINT = "/v1/enseignants/me/memoires-encadres";
+const PAR_PAGE = 100;
 
 export const supervisionsApi = {
   list: (): Promise<SupervisedThesis[]> =>
     callServerFeature("supervisions", async () => {
-      const res = await api<SupervisionsResponse>(SUPERVISIONS_ENDPOINT);
-      return Array.isArray(res?.items) ? res.items : [];
+      const tous: MemoryItem[] = [];
+      // Le serveur pagine : on lit toutes les pages (au plus 20, par sécurité).
+      for (let page = 0; page < 20; page += 1) {
+        const lot = await api<MemoryItem[]>(`${SUPERVISIONS_ENDPOINT}?limit=${PAR_PAGE}&offset=${page * PAR_PAGE}`);
+        if (!Array.isArray(lot)) break;
+        tous.push(...lot);
+        if (lot.length < PAR_PAGE) break;
+      }
+      return tous
+        .filter((m) => m.status === "publie")
+        .map((m) => ({
+          id: m.id,
+          theme: m.theme ?? "",
+          auteurs: Array.isArray(m.auteurs) ? m.auteurs : [],
+          annee: m.annee ?? null,
+          filiere: m.filiere ? { code: m.filiere.code, libelle: m.filiere.libelle } : null,
+        }));
     }),
 };

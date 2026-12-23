@@ -5,7 +5,7 @@ export type TypeAcces = 'normal' | 'confidentiel' | 'embargo'
 export type Filiere = { code: string; libelle: string; affichage: string }
 
 export type Fiche = {
-  id: number
+  id: number | string
   theme: string
   auteurs: string[]
   encadrants: string[]
@@ -14,7 +14,6 @@ export type Fiche = {
   status: StatutFiche
   acces: TypeAcces
   embargo_until: string | null
-  doublon_probable: boolean
   created_at: string
 }
 
@@ -38,7 +37,7 @@ export const memoiresApi = {
   lister: (requete: RequeteFiches) => {
     const p = new URLSearchParams()
     Object.entries(requete).forEach(([k, v]) => v !== undefined && v !== '' && p.set(k, String(v)))
-    return api<ListeFiches>(`/memoires?${p}`)
+    return api<ListeFiches>(`/v1/memoires?${p}`)
   },
-  references: () => api<References>('/references'),
+  references: () => api<References>('/v1/references'),
 }

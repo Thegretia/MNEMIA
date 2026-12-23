@@ -1,44 +1,56 @@
 import { screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
-import { studentUser } from "../../test/fixtures";
-import { memoirePublie } from "../../test/memoiresFixtures";
+import { describe, expect, it } from "vitest";
+import { session, studentUser } from "../../test/fixtures";
 import { renderApp } from "../../test/renderApp";
-import { fail, fakeServer, ok } from "../../test/server";
+import { fakeServer, ok, refuse } from "../../test/server";
 
-const ME = "GET /api/auth/me";
-const enableApi = () => vi.stubEnv("VITE_API_ACTIVE", "memoires");
+const ME = "GET /api/v1/auth/me";
+const ID = "3f1c2a9e-0000-4000-8000-000000000003";
 
-const normal = { ...memoirePublie, id: 3, acces: "normal" as const, embargo_until: null };
+/** Fiche telle que GET /api/v1/memoires/{id} la renvoie (MemoryItem). */
+const memoire = (extra: Record<string, unknown> = {}) => ({
+  id: ID, theme: "Thème de test publié", resume: "Résumé de test.", annee: 2026,
+  filiere: { code: "SDIA", libelle: "Science des données et IA", affichage: "SDIA" },
+  auteurs: ["Auteur Test Gamma"], encadrants: ["Encadrant Test"], status: "publie", acces: "normal",
+  embargo_until: null, created_at: "2026-12-01T10:00:00Z", pdf_url: `/api/v1/memoires/${ID}/pdf`, ...extra,
+});
+
+/** Réponse à la sonde `Range: bytes=0-0` : nom et taille du PDF. */
+const pdf = () => ({
+  status: 206,
+  headers: { "Content-Range": "bytes 0-0/2726297", "Content-Disposition": 'attachment; filename="memoire-test.pdf"' },
+});
 
 describe("Interface 8 · Fiche mémoire", () => {
-  it("backend absent : annonce l'indisponibilité sans appeler la fiche", async () => {
-    const { calls } = fakeServer({ [ME]: ok(studentUser) });
-    renderApp("/memoires/3");
+  it("route absente du serveur : annonce l'indisponibilité", async () => {
+    fakeServer({ [ME]: ok(session(studentUser)) });
+    renderApp(`/memoires/${ID}`);
     expect(await screen.findByText(/pas encore disponible côté serveur/)).toBeInTheDocument();
-    expect(calls.filter((c) => c.path !== "/api/auth/me")).toHaveLength(0);
   });
 
   it("affiche la fiche d'un mémoire librement accessible, avec le lien vers le PDF", async () => {
-    enableApi();
-    fakeServer({ [ME]: ok(studentUser), "GET /api/memoires/3": ok(normal) });
-    renderApp("/memoires/3");
+    fakeServer({ [ME]: ok(session(studentUser)), [`GET /api/v1/memoires/${ID}`]: ok(memoire()), [`GET /api/v1/memoires/${ID}/pdf`]: pdf });
+    renderApp(`/memoires/${ID}`);
     expect(await screen.findByRole("heading", { name: "Thème de test publié" })).toBeInTheDocument();
     expect(screen.getByText("Auteur Test Gamma")).toBeInTheDocument();
-    expect(screen.getByText("62 pages · 2,6 Mo")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Lire le PDF/ })).toHaveAttribute("href", "/memoires/3/lecture");
+    expect(await screen.findByText("memoire-test.pdf")).toBeInTheDocument();
+    expect(screen.getByText(/2,6 Mo/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Lire le PDF/ })).toHaveAttribute("href", `/memoires/${ID}/lecture`);
   });
 
   it("mémoire sous embargo : la lecture est refusée et la date de levée est indiquée", async () => {
-    enableApi();
-    fakeServer({ [ME]: ok(studentUser), "GET /api/memoires/3": ok(memoirePublie) });
-    renderApp("/memoires/3");
+    fakeServer({
+      [ME]: ok(session(studentUser)),
+      [`GET /api/v1/memoires/${ID}`]: ok(memoire({ acces: "embargo", embargo_until: "2027-06-30" })),
+      [`GET /api/v1/memoires/${ID}/pdf`]: refuse(403, "Ce PDF est sous embargo."),
+    });
+    renderApp(`/memoires/${ID}`);
     expect(await screen.findByText(/Lecture indisponible : ce mémoire est sous embargo/)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Lire le PDF/ })).not.toBeInTheDocument();
   });
 
   it("mémoire introuvable : affiche le message du serveur", async () => {
-    enableApi();
-    fakeServer({ [ME]: ok(studentUser), "GET /api/memoires/99": fail(404, "not_found", "Mémoire introuvable.") });
+    fakeServer({ [ME]: ok(session(studentUser)), "GET /api/v1/memoires/99": refuse(404, "Mémoire introuvable.") });
     renderApp("/memoires/99");
     expect(await screen.findByText("Mémoire introuvable.")).toBeInTheDocument();
   });

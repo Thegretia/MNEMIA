@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Bot, FileText, Mic, Paperclip, Send, Square, X } from "lucide-react";
 import { AppShell } from "../components/AppShell";
-import { demoMode } from "../api/client";
+import { demoMode } from "../api/demo";
 import styles from "./AssistantIA.module.css";
 
 type Message = { id: number; role: "assistant" | "user"; text: string; files?: File[] };

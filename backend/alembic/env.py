@@ -14,14 +14,22 @@ if config.config_file_name is not None:
 
 settings = get_settings()
 config.set_main_option(
-    "sqlalchemy.url", settings.sqlalchemy_database_url.replace("%", "%%")
+    "sqlalchemy.url", settings.sqlalchemy_migration_database_url.replace("%", "%%")
 )
 target_metadata = Base.metadata
+
+# Objets créés par la migration 0002 et volontairement absents de l'ORM (la colonne
+# générée n'existe pas sous SQLite). Sans ce filtre, `alembic check` proposerait de les supprimer.
+SEARCH_OBJECTS = {"search_vector", "ix_memories_search_vector"}
+
+
+def include_object(obj, name, type_, reflected, compare_to) -> bool:
+    return not (reflected and compare_to is None and name in SEARCH_OBJECTS)
 
 
 def run_migrations_offline() -> None:
     context.configure(
-        url=settings.sqlalchemy_database_url,
+        url=settings.sqlalchemy_migration_database_url,
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
@@ -42,6 +50,7 @@ def run_migrations_online() -> None:
             connection=connection,
             target_metadata=target_metadata,
             compare_type=True,
+            include_object=include_object,
             render_as_batch=connection.dialect.name == "sqlite",
         )
         with context.begin_transaction():

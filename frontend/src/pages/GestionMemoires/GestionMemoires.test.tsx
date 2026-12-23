@@ -1,20 +1,20 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { teacherUser } from "../../test/fixtures";
+import { session, teacherUser } from "../../test/fixtures";
 import { fiche, liste, staffUser } from "../../test/gestionFixtures";
 import { renderApp } from "../../test/renderApp";
 import { fail, fakeServer, ok } from "../../test/server";
 
-const TOUTES = "GET /api/memoires?page=1&page_size=20";
+const TOUTES = "GET /api/v1/memoires?page=1&page_size=20";
 const commun = {
-  "GET /api/auth/me": ok(staffUser),
-  "GET /api/references": ok({ filieres: [], annees: [2025] }),
+  "GET /api/v1/auth/me": ok(session(staffUser)),
+  "GET /api/v1/references": ok({ filieres: [], annees: [2025] }),
 };
 
 describe("Gestion des mémoires (tâche 14)", () => {
   it("est refusée à un enseignant", async () => {
-    fakeServer({ "GET /api/auth/me": ok(teacherUser) });
+    fakeServer({ "GET /api/v1/auth/me": ok(session(teacherUser)) });
     renderApp("/memoires");
     expect(await screen.findByText("ERREUR 403")).toBeInTheDocument();
   });
@@ -30,7 +30,7 @@ describe("Gestion des mémoires (tâche 14)", () => {
     fakeServer({
       ...commun,
       [TOUTES]: ok(liste([fiche(), fiche({ id: 13, theme: "Fiche publiée", status: "publie" })])),
-      "GET /api/memoires?statut=a_verifier&page=1&page_size=20": ok(liste([fiche({ theme: "Seule à vérifier" })])),
+      "GET /api/v1/memoires?statut=a_verifier&page=1&page_size=20": ok(liste([fiche({ theme: "Seule à vérifier" })])),
     });
     renderApp("/memoires");
     await screen.findByText("Fiche publiée");

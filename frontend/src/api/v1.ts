@@ -1,27 +1,14 @@
-import { api, ApiError } from "./client";
+import { api, ApiError, csrfToken } from "./client";
 import type { Role, User } from "./auth";
 
-// Le backend fondation utilise un cookie HttpOnly, sans jeton Bearer côté JS.
-export const cookieSession = import.meta.env.VITE_AUTH_V1 === "true";
+/** Le backend utilise toujours un cookie HttpOnly : l'ancien mode à jeton Bearer n'existe plus. */
+export const cookieSession: boolean = true;
 
 export async function v1<T>(path: string, method = "GET", json?: unknown): Promise<T> {
-  const headers = new Headers();
-  if (method !== "GET" && path !== "/auth/login") {
-    const csrf = document.cookie
-      .split("; ")
-      .find((part) => part.startsWith("mnemia_csrf="))
-      ?.slice("mnemia_csrf=".length);
-    if (!csrf) throw new ApiError(403, { code: "csrf", message: "Session à renouveler. Reconnectez-vous." });
-    headers.set("X-CSRF-Token", csrf);
+  if (method !== "GET" && path !== "/auth/login" && !csrfToken()) {
+    throw new ApiError(403, { code: "csrf", message: "Session à renouveler. Reconnectez-vous." });
   }
-  return api<T>("/v1" + path, {
-    method,
-    json,
-    headers,
-    auth: false,
-    credentials: "same-origin",
-    cache: "no-store",
-  });
+  return api<T>("/v1" + path, { method, json });
 }
 
 export type SessionUser = Pick<User, "full_name" | "roles">;
@@ -34,8 +21,11 @@ const roleMap = new Map<string, Role>([
   ["teacher", "enseignant"],
 ]);
 
+/** Codes de rôle du backend (`admin_staff`…) vers les rôles des écrans (`personnel`…). */
+export const rolesFromCodes = (codes: string[]): Role[] =>
+  [...new Set(codes.map((code) => roleMap.get(code)).filter((r): r is Role => !!r))];
+
 export async function sessionUser(credentials?: { email: string; password: string }): Promise<SessionUser> {
   const data = credentials ? await v1<Session>("/auth/login", "POST", credentials) : await v1<Session>("/auth/me");
-  const roles = [...new Set(data.roles.map((code) => roleMap.get(code)).filter((r): r is Role => !!r))];
-  return { full_name: data.full_name, roles };
+  return { full_name: data.full_name, roles: rolesFromCodes(data.roles) };
 }

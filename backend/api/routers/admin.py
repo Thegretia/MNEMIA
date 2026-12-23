@@ -20,3 +20,13 @@ def list_roles(
     session: Annotated[Session, Depends(get_db)],
 ) -> list[Role]:
     return list(session.scalars(select(Role).order_by(Role.code)).all())
+
+
+# Routes d’administration (comptes, rôles, listes de référence, statistiques, journal),
+# rangées dans le paquet ``administration`` et exposées par ce routeur, déjà enregistré.
+from backend.api.routers.administration import router as administration_router  # noqa: E402
+
+_roles_router = router
+router = APIRouter()
+router.include_router(_roles_router)
+router.include_router(administration_router)

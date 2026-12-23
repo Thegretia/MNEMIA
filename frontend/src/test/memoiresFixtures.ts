@@ -2,7 +2,7 @@
  * DONNÉES DE TEST UNIQUEMENT. Ce fichier n'est importé que par des fichiers *.test.tsx.
  * Mémoires fictifs : ils n'entrent jamais dans le build.
  */
-import type { Memoire, References, Revue } from "../api/memoires";
+import type { References } from "../api/memoires";
 
 export const references: References = {
   filieres: [
@@ -12,40 +12,40 @@ export const references: References = {
   annees: [2026, 2025],
 };
 
-const vide = { message: null, zone: null };
-
-export const revueDoublon: Revue = {
-  id: 1, status: "a_verifier", traitement: "termine", confiance: 0.78,
-  page_garde: { url: "data:image/png;base64,AAAA" },
-  doublon: {
-    id: 6, theme: "Thème déjà publié", auteurs: ["Auteur Test Alpha"], encadrants: ["Encadrant Test Beta"],
-    annee: 2025, filiere: references.filieres[1], resume: "",
-  },
-  champs: {
-    theme: { valeur: "Thème de test détecté", etat: "detecte", message: null, zone: [0.1, 0.3, 0.8, 0.1] },
-    auteurs: { valeur: ["Auteur Test Alpha"], etat: "detecte", message: null, zone: [0.3, 0.5, 0.4, 0.05] },
-    encadrants: { valeur: ["Encadrant Test Btea"], etat: "incertain", message: "Lecture incertaine : vérifiez l'orthographe du nom.", zone: null },
-    annee: { valeur: 2026, etat: "detecte", ...vide },
-    filiere: { valeur: null, etat: "vide", ...vide },
-    resume: { valeur: "", etat: "vide", message: "Aucune section « Résumé » trouvée dans le PDF : le champ reste vide.", zone: null },
-  },
-  acces: "normal", embargo_until: null,
+/** Fiches au format de GET /api/v1/staff/memories/{id}. */
+export const ficheDoublon = {
+  id: "6", theme: "Thème déjà publié", abstract: null, year: 2025, program_code: "SDIA",
+  authors: ["Auteur Test Alpha"], supervisors: ["Encadrant Test Beta"], publication_status: "published", review_status: "approved",
+  access_level: "normal", embargo_until: null, reviewed_by_id: null, missing_fields: ["abstract"],
 };
 
-export const revueNonReconnue: Revue = {
-  ...revueDoublon, id: 2, traitement: "non_reconnu", confiance: null, doublon: null,
-  champs: {
-    theme: { valeur: "", etat: "vide", ...vide }, auteurs: { valeur: [], etat: "vide", ...vide },
-    encadrants: { valeur: [], etat: "vide", ...vide }, annee: { valeur: null, etat: "vide", ...vide },
-    filiere: { valeur: null, etat: "vide", ...vide }, resume: { valeur: "", etat: "vide", ...vide },
-  },
+export const ficheAVerifier = {
+  ...ficheDoublon, id: "1", theme: "Thème de test détecté", year: 2026, program_code: null, supervisors: ["Encadrant Test Btea"],
+  publication_status: "needs_review", review_status: "not_reviewed", missing_fields: ["program_code", "abstract"],
 };
 
-export const memoirePublie: Memoire = {
-  id: 3, theme: "Thème de test publié", auteurs: ["Auteur Test Gamma"], encadrants: ["Encadrant Test Delta"],
-  annee: 2025, filiere: references.filieres[0], resume: "Résumé de test.", status: "publie",
-  acces: "embargo", embargo_until: "2999-06-30",
-  pdf: { nom: "memoire_test.pdf", pages: 62, taille_octets: 2_700_000 },
+export const ficheVide = {
+  ...ficheAVerifier, id: "2", theme: null, year: null, authors: [], supervisors: [],
+  missing_fields: ["theme", "authors", "supervisors", "year", "program_code", "abstract"],
 };
 
-export const memoireArchive: Memoire = { ...memoirePublie, id: 4, status: "archive", acces: "normal", embargo_until: null };
+export const fichePubliee = {
+  ...ficheDoublon, id: "3", theme: "Thème de test publié", abstract: "Résumé de test.", program_code: "GL",
+  access_level: "embargoed", embargo_until: "2999-06-30", missing_fields: [],
+};
+
+export const ficheArchivee = { ...fichePubliee, id: "4", publication_status: "archived", access_level: "normal", embargo_until: null };
+
+/** La même fiche, telle que la route publique GET /api/v1/memoires/{id} la renvoie (MemoryItem). */
+type FicheTest = {
+  id: string; theme: string | null; abstract: string | null; year: number | null; program_code: string | null;
+  authors: string[]; supervisors: string[]; publication_status: string; access_level: string; embargo_until: string | null;
+};
+export const catalogue = (f: FicheTest) => ({
+  id: f.id, theme: f.theme, resume: f.abstract, annee: f.year,
+  filiere: f.program_code ? { code: f.program_code, libelle: f.program_code, affichage: f.program_code } : null,
+  auteurs: f.authors, encadrants: f.supervisors,
+  status: ({ needs_review: "a_verifier", published: "publie", unpublished: "depublie", archived: "archive" } as Record<string, string>)[f.publication_status],
+  acces: ({ normal: "normal", confidential: "confidentiel", embargoed: "embargo" } as Record<string, string>)[f.access_level],
+  embargo_until: f.embargo_until, created_at: "2026-12-15T10:00:00Z", pdf_url: null,
+});

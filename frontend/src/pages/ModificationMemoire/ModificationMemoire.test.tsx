@@ -1,37 +1,36 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { adminUser, staffUser } from "../../test/backupsFixtures";
-import { teacherUser } from "../../test/fixtures";
-import { memoireArchive, memoirePublie, references } from "../../test/memoiresFixtures";
+import { session, teacherUser } from "../../test/fixtures";
+import { catalogue, ficheArchivee, fichePubliee, references } from "../../test/memoiresFixtures";
 import { renderApp } from "../../test/renderApp";
-import { fail, fakeServer, ok } from "../../test/server";
+import { fakeServer, ok, refuse } from "../../test/server";
 
-const ME = "GET /api/auth/me";
-const REFS = "GET /api/references";
-const enableApi = () => vi.stubEnv("VITE_API_ACTIVE", "memoires");
+const ME = "GET /api/v1/auth/me";
+const REFS = "GET /api/v1/references";
+const F = "/api/v1/staff/memories";
+/** Lecture de la fiche : route publique, ouverte au personnel quel que soit le statut. */
+const M = "/api/v1/memoires";
 
 describe("Interface 16 · Modification d'un mémoire", () => {
   it("refuse l'accès à un enseignant (page 403)", async () => {
-    enableApi();
-    const { calls } = fakeServer({ [ME]: ok(teacherUser) });
+    const { calls } = fakeServer({ [ME]: ok(session(teacherUser)) });
     renderApp("/memoires/3/modification");
     expect(await screen.findByText("ERREUR 403")).toBeInTheDocument();
-    expect(calls.some((c) => c.path.startsWith("/api/memoires"))).toBe(false);
+    expect(calls.some((c) => c.path.startsWith(F))).toBe(false);
   });
 
-  it("backend absent : annonce « non disponible côté serveur » et n'envoie aucune requête", async () => {
-    const { calls } = fakeServer({ [ME]: ok(staffUser) });
+  it("backend absent : annonce « non disponible côté serveur »", async () => {
+    fakeServer({ [ME]: ok(session(staffUser)) });
     renderApp("/memoires/3/modification");
     expect(await screen.findByText(/pas encore disponible côté serveur/)).toBeInTheDocument();
-    expect(calls.filter((c) => c.path !== "/api/auth/me")).toHaveLength(0);
   });
 
   it("modifie la fiche : Enregistrer reste inactif tant que rien ne change, puis envoie la fiche", async () => {
-    enableApi();
     const { calls } = fakeServer({
-      [ME]: ok(staffUser), [REFS]: ok(references), "GET /api/memoires/3": ok(memoirePublie),
-      "PATCH /api/memoires/3": ok({ ...memoirePublie, theme: "Nouveau thème de test" }),
+      [ME]: ok(session(staffUser)), [REFS]: ok(references), [`GET ${M}/3`]: ok(catalogue(fichePubliee)),
+      [`PATCH ${F}/3`]: ok({ ...fichePubliee, theme: "Nouveau thème de test" }),
     });
     renderApp("/memoires/3/modification");
     const theme = await screen.findByLabelText("Thème");
@@ -42,26 +41,26 @@ describe("Interface 16 · Modification d'un mémoire", () => {
     await userEvent.type(theme, "Nouveau thème de test");
     await userEvent.click(enregistrer);
     expect(await screen.findByText("Modifications enregistrées.")).toBeInTheDocument();
-    expect(calls.find((c) => c.method === "PATCH")?.body).toMatchObject({ theme: "Nouveau thème de test", filiere: "GL", annee: 2025 });
+    expect(calls.find((c) => c.method === "PATCH")?.body).toMatchObject({ theme: "Nouveau thème de test", program_code: "GL", year: 2025 });
   });
 
   it("embargo : une date passée est refusée avant tout envoi", async () => {
-    enableApi();
-    const { calls } = fakeServer({ [ME]: ok(staffUser), [REFS]: ok(references), "GET /api/memoires/3": ok(memoirePublie) });
+    const { calls } = fakeServer({ [ME]: ok(session(staffUser)), [REFS]: ok(references), [`GET ${M}/3`]: ok(catalogue(fichePubliee)) });
     renderApp("/memoires/3/modification");
     const date = await screen.findByLabelText("Jusqu'au");
     await userEvent.clear(date);
     await userEvent.type(date, "2000-01-01");
     await userEvent.click(screen.getByRole("button", { name: "Appliquer" }));
     expect(await screen.findByText("La date de fin d'embargo doit être dans le futur.")).toBeInTheDocument();
-    expect(calls.some((c) => c.path.endsWith("/acces"))).toBe(false);
+    expect(calls.some((c) => c.path.endsWith("/access"))).toBe(false);
   });
 
   it("archiver après confirmation", async () => {
-    enableApi();
+    let archivee = false;
     const { calls } = fakeServer({
-      [ME]: ok(staffUser), [REFS]: ok(references), "GET /api/memoires/3": ok(memoirePublie),
-      "POST /api/memoires/3/archiver": ok({ ...memoirePublie, status: "archive" }),
+      [ME]: ok(session(staffUser)), [REFS]: ok(references),
+      [`GET ${M}/3`]: () => ({ status: 200, body: catalogue(archivee ? { ...fichePubliee, publication_status: "archived" } : fichePubliee) }),
+      [`POST ${F}/3/archive`]: () => { archivee = true; return { status: 200, body: {} }; },
     });
     renderApp("/memoires/3/modification");
     await userEvent.click(await screen.findByRole("button", { name: /Archiver/ }));
@@ -69,42 +68,39 @@ describe("Interface 16 · Modification d'un mémoire", () => {
     expect(within(dialogue).getByText("Archiver ce mémoire ?")).toBeInTheDocument();
     await userEvent.click(within(dialogue).getByRole("button", { name: "Archiver" }));
     expect(await screen.findByText("Mémoire archivé.")).toBeInTheDocument();
-    expect(calls.some((c) => c.method === "POST" && c.path === "/api/memoires/3/archiver")).toBe(true);
+    expect(calls.some((c) => c.method === "POST" && c.path === `${F}/3/archive`)).toBe(true);
     expect(screen.getByLabelText("Thème")).toBeDisabled();
   });
 
   it("mémoire archivé : Restaurer n'est proposé qu'à l'administrateur", async () => {
-    enableApi();
-    fakeServer({ [ME]: ok(staffUser), [REFS]: ok(references), "GET /api/memoires/4": ok(memoireArchive) });
+    fakeServer({ [ME]: ok(session(staffUser)), [REFS]: ok(references), [`GET ${M}/4`]: ok(catalogue(ficheArchivee)) });
     const vue = renderApp("/memoires/4/modification");
     expect(await screen.findByText(/Seul l'administrateur peut le restaurer/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Restaurer/ })).not.toBeInTheDocument();
     vue.unmount();
 
-    fakeServer({ [ME]: ok(adminUser), [REFS]: ok(references), "GET /api/memoires/4": ok(memoireArchive) });
+    fakeServer({ [ME]: ok(session(adminUser)), [REFS]: ok(references), [`GET ${M}/4`]: ok(catalogue(ficheArchivee)) });
     renderApp("/memoires/4/modification");
     expect(await screen.findByRole("button", { name: /Restaurer/ })).toBeInTheDocument();
   });
 
   it("remplacer le PDF : refuse un autre format sans requête", async () => {
-    enableApi();
-    const { calls } = fakeServer({ [ME]: ok(staffUser), [REFS]: ok(references), "GET /api/memoires/3": ok(memoirePublie) });
+    const { calls } = fakeServer({ [ME]: ok(session(staffUser)), [REFS]: ok(references), [`GET ${M}/3`]: ok(catalogue(fichePubliee)) });
     renderApp("/memoires/3/modification");
-    await screen.findByText("memoire_test.pdf");
+    await screen.findByText(/Aucun PDF disponible/);
     await userEvent.upload(screen.getByTestId("modif-pdf"), new File(["x"], "notes.docx"), { applyAccept: false });
     expect(await screen.findByText("Le fichier doit être un PDF.")).toBeInTheDocument();
-    expect(calls.some((c) => c.path.endsWith("/pdf"))).toBe(false);
+    expect(calls.some((c) => c.method !== "GET")).toBe(false);
   });
 
   it("transition refusée par le serveur : message affiché", async () => {
-    enableApi();
     fakeServer({
-      [ME]: ok(staffUser), [REFS]: ok(references), "GET /api/memoires/3": ok(memoirePublie),
-      "POST /api/memoires/3/depublier": fail(409, "transition_invalide", "Cette action n'est plus possible. Rechargez la page."),
+      [ME]: ok(session(staffUser)), [REFS]: ok(references), [`GET ${M}/3`]: ok(catalogue(fichePubliee)),
+      [`POST ${F}/3/unpublish`]: refuse(409, "Seule une fiche publiée peut être dépubliée."),
     });
     renderApp("/memoires/3/modification");
     await userEvent.click(await screen.findByRole("button", { name: /Dépublier/ }));
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Dépublier" }));
-    expect(await screen.findByText("Cette action n'est plus possible. Rechargez la page.")).toBeInTheDocument();
+    expect(await screen.findByText("Seule une fiche publiée peut être dépubliée.")).toBeInTheDocument();
   });
 });

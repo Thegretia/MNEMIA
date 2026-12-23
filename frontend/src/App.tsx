@@ -40,6 +40,9 @@ export default function App() {
       <Route path="/mot-de-passe-oublie" element={<VersOubli />} />
       <Route path="/forgot-password" element={<EcranOubli />} />
       <Route path="/reset-password" element={<EcranReinitialisation />} />
+      {/* Adresses des liens envoyés par e-mail par le backend (backend/core/config.py) */}
+      <Route path="/confirmer-email" element={<ConfirmEmail />} />
+      <Route path="/reinitialiser-mot-de-passe" element={<EcranReinitialisation />} />
 
       {/* Autres tâches : emplacements réservés */}
       <Route path="/catalogue" element={<RequireAuth><Catalogue /></RequireAuth>} />

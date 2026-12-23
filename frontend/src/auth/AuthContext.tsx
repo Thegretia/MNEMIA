@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { type SessionUser, cookieSession, sessionUser, v1 } from "../api/v1";
+import { type SessionUser, sessionUser, v1 } from "../api/v1";
 import { useToast } from "../components/Toast";
 import { ApiError } from "../api/client";
-import { authApi, type Role } from "../api/auth";
-import { setUnauthorizedHandler, tokenStore } from "../api/client";
+import type { Role } from "../api/auth";
+import { setUnauthorizedHandler } from "../api/client";
 
 type Ctx = {
   user: SessionUser | null;
@@ -17,18 +17,16 @@ const AuthCtx = createContext<Ctx | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(null);
-  const [loading, setLoading] = useState<boolean>(cookieSession || !!tokenStore.get());
+  const [loading, setLoading] = useState(true);
 
   const toast = useToast();
-  const clear = useCallback(() => { if (!cookieSession) tokenStore.clear(); setUser(null); }, []);
+  const clear = useCallback(() => setUser(null), []);
   const logout = useCallback(async () => {
-    if (cookieSession) {
-      try { await v1("/auth/logout", "POST"); }
-      catch (error) {
-        if (!(error instanceof ApiError && error.status === 401)) {
-          toast("Déconnexion impossible. Réessayez.", "error");
-          return false;
-        }
+    try { await v1("/auth/logout", "POST"); }
+    catch (error) {
+      if (!(error instanceof ApiError && error.status === 401)) {
+        toast("Déconnexion impossible. Réessayez.", "error");
+        return false;
       }
     }
     clear();
@@ -41,10 +39,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [clear]);
 
   useEffect(() => {
-    if (!cookieSession && !tokenStore.get()) return;
     let active = true;
 
-    (cookieSession ? sessionUser() : authApi.me())
+    sessionUser()
       .then(data => { if (active) setUser(data); })
       .catch(() => { if (active) clear(); })
       .finally(() => { if (active) setLoading(false); });
@@ -52,15 +49,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [clear]);
 
   const login = useCallback(async (email: string, password: string) => {
-    if (cookieSession) {
-      const current = await sessionUser({ email, password });
-      setUser(current);
-      return current;
-    }
-    const res = await authApi.login(email, password);
-    tokenStore.set(res.access_token);
-    setUser(res.user);
-    return res.user;
+    const current = await sessionUser({ email, password });
+    setUser(current);
+    return current;
   }, []);
 
   const value = useMemo<Ctx>(() => ({

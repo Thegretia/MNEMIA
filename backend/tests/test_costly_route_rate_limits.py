@@ -100,7 +100,7 @@ def test_cf_connecting_ip_is_refused_from_an_untrusted_peer():
         rate_limit_client_ip_header="cf-connecting-ip",
         trusted_proxy_cidrs="10.0.0.0/8, fd00::/8",
     )
-    request = lambda host: SimpleNamespace(client=SimpleNamespace(host=host))  # noqa: E731
+    request = lambda host: SimpleNamespace(client=SimpleNamespace(host=host))
     rate_limit._require_trusted_proxy(request("10.1.2.3"), settings)
     with pytest.raises(HTTPException) as refused:
         rate_limit._require_trusted_proxy(request("203.0.113.9"), settings)

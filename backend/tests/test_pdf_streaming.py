@@ -1,6 +1,5 @@
 """MED-9 : GET /memoires/{id}/pdf diffuse par blocs et gère un fichier vide."""
 
-from pathlib import Path
 
 import pytest
 

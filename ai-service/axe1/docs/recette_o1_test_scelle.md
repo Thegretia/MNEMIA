@@ -1,11 +1,11 @@
-# Recette finale O1 — Consolidation de la fusion sur test scellé
+# Recette finale O1 : Consolidation de la fusion sur test scellé
 
-Module de recette pour la journée **Recette finale, test scellé et livraison**. Il vérifie l'intégrité SHA-256 de `fusion_seuil_config.json`, applique la fusion et la calibration figées sur les scores finaux MobileNetV3 et GRU alignés par `doc_id`, puis mesure le rappel final **O1** (cible `>= 0,85`) et produit la matrice de confusion[cite: 4].
+Module de recette pour la journée **Recette finale, test scellé et livraison**. Il vérifie l'intégrité SHA-256 de `fusion_seuil_config.json`, applique la fusion et la calibration figées sur les scores finaux MobileNetV3 et GRU alignés par `doc_id`, puis mesure le rappel final **O1** (cible `>= 0,85`) et produit la matrice de confusion.
 
 ## Rôle et périmètre
-- **Responsable :** EVENGUE Philomene[cite: 4]
-- **Prérequis :** autorisation explicite d'ouverture du test scellé (`autorisation_ouverture_test=True` et `autorise_par` renseigné), configuration verrouillée (`locked=True`), scores finaux CNN/GRU et vérité terrain du test[cite: 4].
-- **Règle anti-fuite :** aucun ré-ajustement de poids, de calibration ou de seuil n'est effectué sur le test scellé[cite: 4].
+- **Responsable :** EVENGUE Philomene
+- **Prérequis :** autorisation explicite d'ouverture du test scellé (`autorisation_ouverture_test=True` et `autorise_par` renseigné), configuration verrouillée (`locked=True`), scores finaux CNN/GRU et vérité terrain du test.
+- **Règle anti-fuite :** aucun ré-ajustement de poids, de calibration ou de seuil n'est effectué sur le test scellé.
 
 ## Entrées attendues
 

@@ -1,0 +1,20 @@
+{
+  "nature": "répétition sur des documents de développement : vérifie la procédure, ne mesure pas la version",
+  "version": "v1.0.0",
+  "date": "2026-12-22T14:12:17+01:00",
+  "verdict": "REUSSIE",
+  "controles": {
+    "document illisible consigné sans arrêt": true,
+    "catalogue non vide": true,
+    "sorties conservées": true,
+    "seconde ouverture refusée": true
+  },
+  "documents": 83,
+  "fiches_catalogue": 38,
+  "metriques_calculees": [
+    "O1_classification",
+    "O2_detection",
+    "O3_extraction",
+    "O5_temps"
+  ]
+}

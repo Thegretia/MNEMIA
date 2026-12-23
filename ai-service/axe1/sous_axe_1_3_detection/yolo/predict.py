@@ -137,7 +137,7 @@ def main(argv=None) -> int:
         except EntreeInvalide as e:
             erreurs.append({"doc_id": doc_id, "fichier": str(chemin), "erreur": str(e)})
             continue
-        except Exception as e:  # noqa: BLE001 — un document ne doit pas arrêter le lot
+        except Exception as e:  # noqa: BLE001 : un document ne doit pas arrêter le lot
             erreurs.append({"doc_id": doc_id, "fichier": str(chemin),
                             "erreur": f"erreur inattendue : {type(e).__name__}: {e}"})
             continue

@@ -35,8 +35,8 @@ détection (1.3) et OCR (1.4), tout en gardant pour chaque scan un lien vérifia
 1. `sous_axe_1_1_corpus/generateurs/scans_synthetiques/generer_pdf_demo.py` : PDF numériques synthétiques `SYN_M_0001.pdf`… (noms fictifs, mention
    « DOCUMENT SYNTHÉTIQUE » en pied de page) + `annotations_sources.json` (4 zones, boîtes `[x,y,w,h]` à 200 dpi).
    À remplacer par les PDF du générateur officiel 1.1 dès qu'ils existent : le script de scan accepte tout dossier `<doc_id>.pdf`.
-2. `sous_axe_1_1_corpus/generateurs/scans_synthetiques/simuler_scans.py` : pour chaque page, rendu 200 dpi → teinte papier → rotation ±1,5° et décalage ±15 px
-   → flou gaussien (0,3–1,0) → bruit (σ 3–8) → ombre de reliure éventuelle → JPEG (qualité 60–85) → PDF image.
+2. `sous_axe_1_1_corpus/generateurs/scans_synthetiques/simuler_scans.py` : pour chaque page, rendu 200 dpi, teinte papier, rotation ±1,5° et décalage ±15 px
+   puis flou gaussien (0,3 à 1,0), bruit (σ 3 à 8), ombre de reliure éventuelle, JPEG (qualité 60 à 85), PDF image.
    Paramètres tirés par `random.Random(f"{seed}:{doc_id}")` : **lot reproductible** à l'identique.
 3. `sous_axe_1_1_corpus/generateurs/scans_synthetiques/verifier_scans.py` : contrôle du rattachement, rapport `rapport_verification.json`, code retour 0/1.
 
@@ -94,7 +94,7 @@ Résultat : **60/60 scans rattachés, conforme = True** ; niveaux de dégradatio
 
 Dégradations v2 (tirées par doc_id, reproductibles) : niveau léger/moyen/fort qui module toutes les plages ; encre délavée ;
 teinte papier ; rotation et décalage ; flou ; éclairage non uniforme ; pliure ; ombre de reliure ; perforations ; bruit et
-poussière ; JPEG 35–85. Seules rotation et décalage déplacent le contenu : labels YOLO, `fields` et `annotations_scans.json`
+poussière ; JPEG 35 à 85. Seules rotation et décalage déplacent le contenu : labels YOLO, `fields` et `annotations_scans.json`
 sont recalculés exactement.
 
 Contrôle qualité du lot v2 (`controler_lot.py`) : 0 erreur bloquante, mais

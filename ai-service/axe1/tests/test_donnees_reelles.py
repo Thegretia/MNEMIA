@@ -178,3 +178,10 @@ def test_ouverture_du_lot_scelle_reel(tmp_path: Path, monkeypatch: pytest.Monkey
     ecrire_json(prive / "ouverture_scelle_reel.json", {})
     with pytest.raises(OuvertureRefusee, match="déjà"):
         verifier_ouverture(prive, "Responsable")
+
+
+def test_apostrophes_et_point_final_confondus() -> None:
+    from donnees_reelles.evaluation import forme_comparable
+
+    assert forme_comparable("theme", "CAS D’UN OUTIL.") == forme_comparable("theme", "CAS D'UN OUTIL")
+    assert forme_comparable("theme", "CAS D'UN OUTIL") != forme_comparable("theme", "CAS DUN OUTIL")

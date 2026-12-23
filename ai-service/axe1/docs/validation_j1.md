@@ -42,10 +42,10 @@ Sur l'ordinateur du responsable d'axe (8 processeurs), `construire_corpus`, `ana
 | Documents, groupes de doublons | 572, 560 | 572, 560 |
 | Test scellé, par strate (autre/mémoire × numérique/scan) | 82 (26, 18, 22, 16) | identique |
 | Développement, par strate | 490 (153, 111, 134, 92) | identique |
-| Cinq plis de validation croisée, découpage temporel (331 / 159) | — | identiques |
+| Cinq plis de validation croisée, découpage temporel (331 / 159) | sans objet | identiques |
 | Taille de l'archive scellée | 220 200 960 octets | 220 200 960 octets |
 | SHA-256 de l'archive | `055aa314…62e9` | `7c6db393…6a5c` |
-| `analyse_doublons.json` | — | identique (un `0.0` devenu `-0.0`) |
+| `analyse_doublons.json` | sans objet | identique (un `0.0` devenu `-0.0`) |
 
 Tout est identique, sauf l'empreinte. Cause trouvée : Pillow écrit l'heure de génération dans chaque PDF scanné. Les dates sont figées depuis le 18/12 (`scan.py`, test `test_pdf_scan_identique_a_chaque_generation`). L'empreinte publiée reste celle de l'archive scellée d'origine, gardée hors du dépôt ; elle se vérifie sur cette archive, pas par régénération. Les fichiers de résultats publiés n'ont pas été remplacés.
 

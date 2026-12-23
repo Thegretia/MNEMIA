@@ -1,4 +1,4 @@
-# Annotation 1.3 — détection des champs de pages de garde
+# Annotation 1.3 : détection des champs de pages de garde
 
 Le dossier `ai-service/axe1/sous_axe_1_3_detection/format_yolo/` contient les classes YOLO, un vérificateur d'export et un exemple entièrement synthétique ; le protocole d'annotation est dans `docs/1_3_detection/`. Il est rattaché au composant `ai-service/axe1/sous_axe_1_3_detection` de l'axe 1.
 

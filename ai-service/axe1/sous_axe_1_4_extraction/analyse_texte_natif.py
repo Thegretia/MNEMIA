@@ -41,9 +41,7 @@ import pymupdf  # PyMuPDF
 
 pymupdf.TOOLS.mupdf_display_errors(False)  # les avertissements sont enregistrés par fichier
 
-# ----------------------------------------------------------------------------
 # Paramètres (modifiables)
-# ----------------------------------------------------------------------------
 MIN_CHARS = 50           # une page avec moins de caractères n'a "pas de texte"
 IMG_COVER = 0.80         # image couvrant >= 80 % de la page = page "image pleine"
 LISIBLE_MIN = 0.60       # part de caractères "normaux" sous laquelle le texte est illisible
@@ -57,9 +55,9 @@ IGNORER_DOSSIERS = {"__macosx", ".git"}
 RE_PROD_SCAN = re.compile(
     r"camscanner|scan|ocr|abbyy|tesseract|paper\s*capture|xerox|ricoh|konica|epson|fujitsu", re.I)
 
-RE_RESUME = re.compile(r"^\s*(r[ée]sum[ée])\s*[:\-–]?\s*$|^\s*(r[ée]sum[ée])\s*[:\-–]\s*\S", re.I | re.M)
-RE_ABSTRACT = re.compile(r"^\s*(abstract|summary)\s*[:\-–]?\s*$|^\s*(abstract)\s*[:\-–]\s*\S", re.I | re.M)
-RE_MOTS_CLES = re.compile(r"^\s*(mots[\s\-]*cl[ée]s|keywords?|key\s*words)\s*[:\-–]", re.I | re.M)
+RE_RESUME = re.compile(r"^\s*(r[ée]sum[ée])\s*[:\-\u2013]?\s*$|^\s*(r[ée]sum[ée])\s*[:\-\u2013]\s*\S", re.I | re.M)
+RE_ABSTRACT = re.compile(r"^\s*(abstract|summary)\s*[:\-\u2013]?\s*$|^\s*(abstract)\s*[:\-\u2013]\s*\S", re.I | re.M)
+RE_MOTS_CLES = re.compile(r"^\s*(mots[\s\-]*cl[ée]s|keywords?|key\s*words)\s*[:\-\u2013]", re.I | re.M)
 RE_SOMMAIRE = re.compile(
     r"^\s*(sommaire|table\s+des\s+mati[èe]res|table\s+of\s+contents)\s*$", re.I | re.M)
 
@@ -80,13 +78,11 @@ RE_STOP_TITRE = re.compile(
 TITRES_INTERDITS = re.compile(
     r"^(sommaire|table des mati|remerciement|d[ée]dicace|a ma |[àa] mon |r[ée]sum[ée]|abstract|avant[- ]propos|"
     r"liste des|introduction)", re.I)
-RE_ANNEE_ACAD = re.compile(r"\b(20\d{2}\s*[-–/]\s*20\d{2})\b")
+RE_ANNEE_ACAD = re.compile(r"\b(20\d{2}\s*[-\u2013/]\s*20\d{2})\b")
 RE_ANNEE = re.compile(r"\b(199\d|20[0-3]\d)\b")
 
 
-# ----------------------------------------------------------------------------
 # Utilitaires
-# ----------------------------------------------------------------------------
 def lp(p):
     """Chemin 'long' pour Windows (> 260 caractères)."""
     s = str(Path(p).absolute())
@@ -136,7 +132,7 @@ def titre_apres_etiquette(texte, maxlen=200):
     lignes = ("\n" + texte)[m.end():].split("\n")
     out = []
     for ligne in lignes[:4]:
-        ligne = ligne.strip(" \t:-–")
+        ligne = ligne.strip(" \t:-\u2013")
         if not ligne:
             if out:
                 break
@@ -165,7 +161,7 @@ def cherche_nom(texte, regex, maxlen=100):
     """Premier nom plausible qui suit une étiquette (auteur, encadrant...)."""
     for m in regex.finditer(texte):
         for ligne in texte[m.end():].split("\n")[:3]:
-            ligne = ligne.strip(" \t:-–")
+            ligne = ligne.strip(" \t:-\u2013")
             if len(ligne) >= 3:
                 if nom_plausible(ligne):
                     return ligne[:maxlen]
@@ -173,9 +169,7 @@ def cherche_nom(texte, regex, maxlen=100):
     return ""
 
 
-# ----------------------------------------------------------------------------
 # 1. ZIP
-# ----------------------------------------------------------------------------
 def nom_zip(info):
     nom = info.filename
     if not info.flag_bits & 0x800:
@@ -221,9 +215,7 @@ def extraire_tous_les_zip(racine, erreurs):
                 print(f"[ZIP] ERREUR : {z.name} -> {e}")
 
 
-# ----------------------------------------------------------------------------
 # 2. Analyse d'une page
-# ----------------------------------------------------------------------------
 def couverture_images(page):
     aire = page.rect.width * page.rect.height
     infos = page.get_image_info()
@@ -241,7 +233,7 @@ def lisibilite(texte):
     if not t:
         return 1.0
     mauvais = sum(1 for c in t if c == "\ufffd" or "\ue000" <= c <= "\uf8ff" or ord(c) < 32)
-    bons = sum(1 for c in t if c.isalnum() or c in ".,;:!?'’\"()-–—%/&@°«»…[]+=*")
+    bons = sum(1 for c in t if c.isalnum() or c in ".,;:!?'’\"()-\u2013\u2014%/&@°«»…[]+=*")
     return max(0.0, min(1 - mauvais / len(t), bons / len(t)))
 
 
@@ -287,9 +279,7 @@ def analyser_page(page, producteur_scan):
     return "peu_de_texte", n_car, texte, n_img
 
 
-# ----------------------------------------------------------------------------
 # 3. Décision au niveau du document
-# ----------------------------------------------------------------------------
 def decider(cnt, n_pages, nb_polices=0):
     """Retourne (categorie, raison, confiance 0-1)."""
     n_eff = n_pages - cnt["vide"] - cnt["erreur"]
@@ -334,9 +324,7 @@ def niveau_confiance(c):
     return "haute" if c >= 0.95 else "moyenne" if c >= 0.80 else "faible"
 
 
-# ----------------------------------------------------------------------------
 # 4. Analyse complète d'un PDF
-# ----------------------------------------------------------------------------
 COLONNES_ANALYSE = [
     "categorie", "raison_non_identifie", "confiance", "niveau_confiance",
     "pages", "pages_natives", "pages_scan_image", "pages_scan_ocr", "pages_image_partielle", "pages_illisibles",
@@ -523,9 +511,7 @@ def vignette(chemin, sortie):
         pass
 
 
-# ----------------------------------------------------------------------------
 # 5. Programme principal
-# ----------------------------------------------------------------------------
 def main():
     global MIN_CHARS
     ap = argparse.ArgumentParser(description="Typologie texte natif v2")

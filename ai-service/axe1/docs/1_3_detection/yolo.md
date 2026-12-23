@@ -30,9 +30,9 @@ Contrôle du 18/12 (`resultats/1_3_detection/yolo_depuis_corpus.json`) : `contra
 |---|---|
 | **Lun. 14** | Lire §6.6, §7.5, §8 ; installer l'environnement ; chaîne testée sur pages factices (`make_toy_dataset.py`) ; guide d'annotation relu avec 1.1 |
 | **Mar. 15** | Participer à l'annotation et à la prise de vue ; premier entraînement sur les pages **synthétiques** de 1.1 |
-| **Mer. 16** | ≥ 100 pages annotées le soir → conversion YOLO, entraînement (tâche T11 démarre l'après-midi) ; étiquette v0.1 |
-| **Jeu. 17, 12 h** | **Porte G3** : mAP@0,5 val. Si < 0,20 → repli. Poids candidats publiés, seuils par classe réglés |
-| **Ven. 18** | Annotations complètes → réentraînement final ; poids publiés (v0.5) ; branchement dans `memoires_modele.detecter()` |
+| **Mer. 16** | ≥ 100 pages annotées le soir, puis conversion YOLO, entraînement (tâche T11 démarre l'après-midi) ; étiquette v0.1 |
+| **Jeu. 17, 12 h** | **Porte G3** : mAP@0,5 val. Si < 0,20 : repli. Poids candidats publiés, seuils par classe réglés |
+| **Ven. 18** | Annotations complètes, puis réentraînement final ; poids publiés (v0.5) ; branchement dans `memoires_modele.detecter()` |
 | **Sam. 19** | Évaluation unique sur le jeu scellé par 3.4 ; audit des erreurs |
 | **Dim. 20, 20 h** | Fiche modèle, poids finaux, `weights.lock.json`, v1.0 |
 

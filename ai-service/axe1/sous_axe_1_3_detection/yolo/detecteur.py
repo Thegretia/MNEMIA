@@ -201,7 +201,7 @@ class Detecteur:
             try:
                 from ultralytics import YOLO
                 modele = YOLO(str(poids))
-            except Exception as e:  # noqa: BLE001 — fichier corrompu, mauvaise version…
+            except Exception as e:  # noqa: BLE001 : fichier corrompu, mauvaise version…
                 raise ModeleInvalide(f"poids illisibles ({poids}) : {e}") from e
         noms = getattr(modele, "names", None)
         if noms is not None:

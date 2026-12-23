@@ -1,6 +1,6 @@
 # Procédure de création des splits et de scellement du test
 
-**Projet :** MNEMIA — Axe 1, sous-axe 1.1  
+**Projet :** MNEMIA : Axe 1, sous-axe 1.1  
 **Responsable :** DASSI Riostelle  
 **Date de référence :** 16 décembre 2026
 
@@ -62,7 +62,7 @@ identifiants, les chemins, les fichiers manquants, les copies exactes et les rec
 |---|---|
 | `entrainement.txt` | Identifiants des documents d'entraînement |
 | `validation.txt` | Identifiants des documents de validation |
-| `test.txt` | Identifiants du test — accès restreint |
+| `test.txt` | Identifiants du test, accès restreint |
 | `splits.json` | Graine, proportions, effectifs et listes |
 | `test_scelle.tar` | Archive tar déterministe du test : `manifest/documents.json` et fichiers (même format que `decoupage.py`) |
 | `test_scelle.sha256` | Empreinte de l'archive, format `sha256sum` |
@@ -90,7 +90,7 @@ identifiants, les chemins, les fichiers manquants, les copies exactes et les rec
 
 ## 9. Référence au plan collectif
 
-Le plan MNEMIA, pages 1–2, demande un corpus synthétique, un manifeste, des annotations, des splits, un test scellé et SHA-256 ; il attribue ce livrable à DASSI Riostelle. Les pages 3–6 maintiennent le test fermé pendant l'entraînement et le réglage. La page 7 réserve son ouverture à la recette finale du 20 décembre, avec validation du responsable technique.
+Le plan MNEMIA, pages 1 à 2, demande un corpus synthétique, un manifeste, des annotations, des splits, un test scellé et SHA-256 ; il attribue ce livrable à DASSI Riostelle. Les pages 3 à 6 maintiennent le test fermé pendant l'entraînement et le réglage. La page 7 réserve son ouverture à la recette finale du 20 décembre, avec validation du responsable technique.
 
 ## 10. Place dans la chaîne et état au 18 décembre 2026
 

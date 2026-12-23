@@ -6,7 +6,8 @@ Les modèles sont ceux de la version active du registre (ou ``--version``). Sans
 registre, par exemple depuis un clone neuf, la chaîne charge la version publiée
 dans ``modeles_publies/`` (``--source publiee``, ou ``auto`` par défaut).
 v1.0.0 est la version de la recette ; v1.1.0 (``--version v1.1.0``) ajoute les règles des vraies couvertures
-et, si ses poids privés sont dans ``modeles/``, YOLOv8n (docs/pipeline_vrais_memoires.md).
+et, si ses poids privés sont dans ``modeles/``, YOLOv8n (docs/pipeline_vrais_memoires.md). v1.2.0 les corrige d'après
+de vrais documents : c'est la candidate à utiliser sur de vrais mémoires (docs/evaluation_vrais_memoires.md).
 L'ajout d'un document ne modifie aucun poids : les cas à faible confiance
 partent dans la file de vérification humaine.
 """
@@ -16,7 +17,7 @@ from __future__ import annotations
 import argparse
 import csv
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -35,14 +36,19 @@ from commun.orientation import remettre_a_l_endroit
 from integration_recette.boucle_controlee.promotion import ajouter_a_la_file
 from integration_recette.boucle_controlee.registre import lire, version_active
 from integration_recette.version_publiee import RACINE_PUBLIEE, lire_manifeste, versions_disponibles
-from sous_axe_1_1_corpus.scan import compter_pages, rendre_pages
+from sous_axe_1_1_corpus.scan import compter_pages, facteur_a4, rendre_pages
 from sous_axe_1_2_classification.donnees import image_couverture, texte_document
 from sous_axe_1_2_classification.inference_classification import ParametresDecision, decider, texte_exploitable, traiter_lot
 from sous_axe_1_2_classification.modeles import Modele
 from sous_axe_1_2_classification.persistance import charger
 from sous_axe_1_3_detection.detecteurs import DetecteurYOLO, HeuristiqueMiseEnPage, ZonesFixes, meilleure_par_classe
 from sous_axe_1_3_detection.donnees_detection import Couverture
-from sous_axe_1_3_detection.regles_couverture_reelle import DetecteurCombine, HeuristiqueLibelles
+from sous_axe_1_3_detection.regles_couverture_reelle import (
+    DetecteurCombine,
+    DetecteurCouvertures,
+    HeuristiqueCouvertures,
+    HeuristiqueLibelles,
+)
 from sous_axe_1_4_extraction.export_catalogue import Rapport, verifier_catalogue
 from sous_axe_1_4_extraction.extraire import ParametresExtraction, extraire_document, temps_cpu
 from sous_axe_1_4_extraction.ocr import MoteurOCR, creer_moteur
@@ -138,10 +144,14 @@ def charger_version(config: Configuration, version: str | None = None, source: s
         if sha256_fichier(poids) != d["sha256"]:
             raise RuntimeError("poids YOLOv8n : empreinte différente du registre")
         detecteur = DetecteurYOLO(poids, config.section("detection")["taille_image_yolo"])
-    elif d["methode"] == "combinee":
+    elif d["methode"] in ("combinee", "couvertures"):
         yolo = charger_yolo_prive(d.get("yolo"), config.chemin("modeles"))
         confiance = d["yolo"]["confiance_min"] if d.get("yolo") else 0.25
-        detecteur = DetecteurCombine(HeuristiqueLibelles(config.section("corpus")["dpi_rendu"]), yolo, confiance)
+        dpi = config.section("corpus")["dpi_rendu"]
+        if d["methode"] == "couvertures":
+            detecteur = DetecteurCouvertures(HeuristiqueCouvertures(dpi), yolo, confiance)
+        else:
+            detecteur = DetecteurCombine(HeuristiqueLibelles(dpi), yolo, confiance)
     elif d["methode"] == "zones_fixes":
         detecteur = ZonesFixes()
         detecteur.medianes = {k: np.array(v) for k, v in d["medianes"].items()}
@@ -188,12 +198,20 @@ def traiter_document(
     etapes: dict[str, float] = {}
     dpi = config.section("corpus")["dpi_rendu"]
     type_pdf = detecter_type(chemin_pdf)
+    extraction_p = modeles.extraction
+    if extraction_p.regles == "couvertures" and type_pdf == "scan":
+        # Photo déposée avec une page bien plus grande que l'A4 : ramenée à l'A4, sinon l'OCR est lent et illisible (D23).
+        facteur = facteur_a4(chemin_pdf)
+        dpi = max(1, round(dpi * facteur))
+        extraction_p = replace(extraction_p, dpi_rendu=dpi, dpi_ocr=max(1, round(extraction_p.dpi_ocr * facteur)))
     pages = rendre_pages(chemin_pdf, dpi, PAGES_LUES)
     rotations = [0] * len(pages)
     orientation = modeles.orientation or {}
     if type_pdf == "scan" and orientation.get("active", False):
         # Pages photographiées ou tournées : remises à l'endroit avant classification, détection et OCR (règle 10).
-        corrigees = [remettre_a_l_endroit(page, float(orientation["confiance_min"])) for page in pages]
+        corrigees = [
+            remettre_a_l_endroit(page, float(orientation["confiance_min"]), bool(orientation.get("verifier", False))) for page in pages
+        ]
         pages, rotations = [p for p, _ in corrigees], [r for _, r in corrigees]
     nb_pages = compter_pages(chemin_pdf)
     chemins_pages = []
@@ -248,7 +266,7 @@ def traiter_document(
         prediction["detection"] = {"page": 1, "methode": modeles.detecteur.nom, "boites": boites}
         etapes["detection"] = temps_cpu() - repere
         repere = temps_cpu()
-        extraction = extraire_document(document, Path("/"), boites, modeles.moteur, modeles.extraction, rotations)
+        extraction = extraire_document(document, Path("/"), boites, modeles.moteur, extraction_p, rotations)
         seuil_confiance = config.section("boucle")["seuil_confiance_verification"]
         for champ, contenu in extraction["champs"].items():
             if file is not None and contenu["confiance"] is not None and contenu["confiance"] < seuil_confiance:

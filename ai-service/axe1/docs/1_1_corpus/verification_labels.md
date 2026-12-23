@@ -1,4 +1,4 @@
-# README — `verifier_labels.py`
+# README : `verifier_labels.py`
 
 Audit automatisé du **corpus synthétique v1** (`manifest/documents.json`, `annotations.json`, `splits/`, `transcriptions/`) avant entraînement des modèles et scellement du jeu de test.
 
@@ -46,7 +46,7 @@ rapport = verify_corpus_labels(
 | Code | Niveau | Signification |
 | :--- | :--- | :--- |
 | `INVALID_SOURCE_KIND` / `ANNOTATION_SOURCE_KIND_MISMATCH` | Erreur | `source_kind` différent de `"synthetic"`. |
-| `DUPLICATE_*` / `UNMATCHED_ANNOTATION_ID` / `MISSING_ANNOTATION_FOR_DOC` | Erreur | Doublon d'identifiant ou désalignement manifeste ↔ annotations. |
+| `DUPLICATE_*` / `UNMATCHED_ANNOTATION_ID` / `MISSING_ANNOTATION_FOR_DOC` | Erreur | Doublon d'identifiant ou désalignement entre manifeste et annotations. |
 | `INVALID_DOC_CLASS` / `MISSING_CLASSES` | Erreur | Classe hors `{memoire, autre}` ou classe absente du corpus. |
 | `INVALID_ZONE_LABEL` / `INVALID_BBOX` / `MISSING_MEMOIRE_ZONES` | Erreur | Label inconnu, `bbox` non normalisée/nulle ou zone manquante sur un mémoire. |
 | `DATA_LEAKAGE_ACROSS_SPLITS` / `GROUP_LEAKAGE_ACROSS_SPLITS` | Erreur | Chevauchement d'identifiants ou de groupes sources entre splits. |

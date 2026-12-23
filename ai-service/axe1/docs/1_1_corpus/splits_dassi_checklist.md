@@ -1,4 +1,4 @@
-# Checklist — validation des splits MNEMIA
+# Checklist : validation des splits MNEMIA
 
 ## Structure du corpus
 - [ ] `documents.json` (contrat de l'axe 1) est complet.

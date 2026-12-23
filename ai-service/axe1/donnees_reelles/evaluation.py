@@ -10,7 +10,8 @@ manifeste est celle publiée lors de l'inventaire. Seuls des agrégats sont
 Deux exactitudes sont publiées. ``exactitude_globale`` compare des valeurs
 ramenées à la même convention des deux côtés : dernière année (« 2023-2024 »
 et « 2024 »), personnes sans titre ni grade et sans tenir compte de l'ordre
-(les encadrants sont souvent sur deux colonnes), thème sans son libellé.
+(les encadrants sont souvent sur deux colonnes), thème sans son libellé, apostrophes
+et point final confondus (D23).
 ``exactitude_stricte`` garde l'égalité caractère à caractère d'avant v1.1.0 :
 elle donnait toujours faux une année annotée « 2023-2024 ».
 """
@@ -34,6 +35,7 @@ from donnees_reelles.inventaire import SORTIE_PUBLIQUE, empreinte_lot
 from sous_axe_1_4_extraction.normalisation_reelle import normaliser_annee, normaliser_personnes, normaliser_theme
 
 CHAMPS_LISTES = {"auteurs", "encadrants"}
+SIGNES_EQUIVALENTS = str.maketrans({"\u2019": "'", "\u2018": "'", "\u00b4": "'", "`": "'", "\u201c": '"', "\u201d": '"'})
 REPONSES_OUI = {"oui", "o", "1", "vrai"}
 REPONSES_NON = {"non", "n", "0", "faux"}
 journal = configurer_journal("evaluation_reelle")
@@ -55,11 +57,16 @@ def forme_comparable(champ: str, valeur: str | list[str]) -> str | list[str]:
         personnes = valeur if isinstance(valeur, list) else [valeur]
         # À défaut de nom reconnu (« Dr K. »), la valeur d'origine est gardée : elle ne doit pas disparaître.
         propres = [normaliser_personnes(p) or [p] for p in personnes if p.strip()]
-        return sorted(nom for noms in propres for nom in noms)
+        return sorted(_signes(nom) for noms in propres for nom in noms)
     texte = " ".join(valeur) if isinstance(valeur, list) else valeur
     if champ == "annee":
         return normaliser_annee(texte) or texte
-    return normaliser_theme(texte) if champ == "theme" else texte
+    return _signes(normaliser_theme(texte)) if champ == "theme" else texte
+
+
+def _signes(texte: str) -> str:
+    """Apostrophes et guillemets ramenés à une seule forme : l'OCR ne distingue pas « ’ » de « ' » de façon fiable."""
+    return texte.translate(SIGNES_EQUIVALENTS).strip().rstrip(".")
 
 
 def _texte(valeur: str | list[str]) -> str:

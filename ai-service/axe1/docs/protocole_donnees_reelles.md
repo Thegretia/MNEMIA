@@ -8,6 +8,8 @@ Vérifier que la version figée v0.5.0, conçue et réglée sur le corpus synth�
 
 Mise à jour du 21 décembre 2026 : la version évaluée est v1.0.0 (D18), comparée à v1.1.0, candidate pour les vraies couvertures (D19 et D20). La comparaison se fait sur la partie développement, avec la convention de D21. Les documents qui ont servi à entraîner ou à valider YOLOv8n V1 sont exclus du lot scellé réel.
 
+Mise à jour du 22 décembre 2026 (D23) : première mesure sur 60 mémoires de développement, transcrits par un assistant IA avant toute prédiction. v1.2.0 devient la candidate.
+
 ## 2 Confidentialité
 
 1. Les vrais mémoires portent des noms d'étudiants et d'encadrants. Ni PDF, ni nom de fichier, ni texte extrait n'entre dans le dépôt.

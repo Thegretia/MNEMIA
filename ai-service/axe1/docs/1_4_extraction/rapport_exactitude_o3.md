@@ -1,11 +1,11 @@
-# Rapport d'exactitude O3 — OCR, extraction structurée et catalogue
+# Rapport d'exactitude O3 : OCR, extraction structurée et catalogue
 
-Module d'évaluation pour la chaîne **OCR, extraction structurée et catalogue**. Il compare les champs extraits (`extraction.json` ou équivalent) à la vérité terrain par `doc_id`, calcule le taux de champs exactement corrects (global et par champ) et catégorise les erreurs pour produire le **Rapport d'exactitude O3**[cite: 3].
+Module d'évaluation pour la chaîne **OCR, extraction structurée et catalogue**. Il compare les champs extraits (`extraction.json` ou équivalent) à la vérité terrain par `doc_id`, calcule le taux de champs exactement corrects (global et par champ) et catégorise les erreurs pour produire le **Rapport d'exactitude O3**.
 
 ## Rôle et périmètre
-- **Responsable :** EVENGUE Philomene[cite: 3]
-- **Entrées attendues :** deux fichiers JSON (extractions et vérité terrain) indexables par `doc_id` ou `document_id`, exposant les champs `theme`, `auteurs`, `encadrants`, `annee` et, si présent, `resume`[cite: 3].
-- **Règles de fidélité :** les champs absents sont laissés vides sans invention ; la cible d'exactitude est fixée à `>= 55 %`[cite: 3].
+- **Responsable :** EVENGUE Philomene
+- **Entrées attendues :** deux fichiers JSON (extractions et vérité terrain) indexables par `doc_id` ou `document_id`, exposant les champs `theme`, `auteurs`, `encadrants`, `annee` et, si présent, `resume`.
+- **Règles de fidélité :** les champs absents sont laissés vides sans invention ; la cible d'exactitude est fixée à `>= 55 %`.
 
 ## Fichiers générés
 - `rapport_exactitude_o3.json` : synthèse structurée (taux global, statuts des documents, exactitude par champ, effectifs par catégorie d'erreur).

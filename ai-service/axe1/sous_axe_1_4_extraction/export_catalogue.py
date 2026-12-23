@@ -265,9 +265,9 @@ def verifier_appariement(nom, data, documents, rap, ids_attendus=None, motif=Non
         if regex:
             hors = [o for o in orphelines if not regex.match(o)]
             if hors:
-                msg += f" — dont {len(hors)} hors motif {motif}"
+                msg += f", dont {len(hors)} hors motif {motif}"
         if aides:
-            msg += f" — correspondances trouvées pour {len(aides)} : {_echantillon(aides, 3)}"
+            msg += f", correspondances trouvées pour {len(aides)} : {_echantillon(aides, 3)}"
         rap.erreur(msg)
 
     # cohérences document par document

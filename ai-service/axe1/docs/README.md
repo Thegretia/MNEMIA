@@ -12,6 +12,8 @@ Les rapports datés et les historiques décrivent l'état à une date donnée et
 | [recensement_taches.md](recensement_taches.md) | Toutes les tâches du pipeline avec auteurs, état et preuve ; tâches restantes au nom de TANKEU SEMA Aurélien. |
 | [journal_decisions.md](journal_decisions.md) | Historique daté des décisions techniques de l'axe 1 : options comparées, critères, résultats chiffrés avec incertitude, choix retenu et alternative écartée. |
 | [plan_evaluation_scellee.md](plan_evaluation_scellee.md) | Plan de l'évaluation scellée : conditions d'ouverture de l'archive de test, calendrier, mesures, critères de réussite et procédure d'exécution. |
+| [ouverture_test_scelle.md](ouverture_test_scelle.md) | Procédure d'ouverture du test scellé (LINAMOU), état des conditions, répétition générale. |
+| [evaluation_vrais_memoires.md](evaluation_vrais_memoires.md) | Première mesure des versions sur 60 vrais mémoires, méthode, corrections de v1.2.0, limites (D23). |
 | [recette_o1_test_scelle.md](recette_o1_test_scelle.md) | Recette O1 de la fusion figée (EVENGUE, J5) : garde-fous, sorties privées et résumé publié sans identifiant, après l'unique ouverture du test. |
 | [protocole_donnees_reelles.md](protocole_donnees_reelles.md) | Protocole daté pour tester la version figée sur les vrais mémoires du département : confidentialité, inventaire, annotation, mesures et règles de décision. |
 | [fiche_donnees.md](fiche_donnees.md) | Fiche du corpus synthétique v1 : nature, composition, processus de génération, dégradations simulées et limites d'usage des 572 documents générés. |

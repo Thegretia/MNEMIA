@@ -1,4 +1,4 @@
-"""Rapport d'exactitude O3 : OCR, extraction structurée et catalogue — tâche J4 d'EVENGUE Philomène.
+"""Rapport d'exactitude O3 : OCR, extraction structurée et catalogue, tâche J4 d'EVENGUE Philomène.
 
 Compare les champs extraits à la vérité terrain par ``doc_id``, calcule le taux de champs exactement corrects
 (global et par champ) et range chaque erreur dans une catégorie (manquant, surplus, format ou casse, troncature
@@ -342,9 +342,7 @@ def compute_o3_accuracy_report(
 
     # Rapport texte lisible
     lines = [
-        "=" * 74,
-        "RAPPORT D'EXACTITUDE O3 — OCR, EXTRACTION STRUCTURÉE ET CATALOGUE",
-        "=" * 74,
+        "RAPPORT D'EXACTITUDE O3 : OCR, EXTRACTION STRUCTURÉE ET CATALOGUE",
         f"Documents évalués       : {len(all_doc_ids)} (manquants={len(missing_in_pred)}, orphelins={len(extra_in_pred)})",
         f"Champs évalués          : {total_fields_evaluated}",
         f"Champs exactement OK    : {total_exact_matches}",
@@ -365,7 +363,6 @@ def compute_o3_accuracy_report(
         for cat, count in error_counts.most_common():
             lines.append(f"  * {cat:<26} : {count}")
 
-    lines.append("=" * 74)
     txt_content = "\n".join(lines)
     (out_dir / "rapport_exactitude_o3.txt").write_text(txt_content, encoding="utf-8")
     print(txt_content)

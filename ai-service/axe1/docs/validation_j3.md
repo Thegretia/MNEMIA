@@ -10,7 +10,7 @@
 | 4 | TSAGUE TIP Nydhelle | Labels de classes, correspondance sémantique des zones | Couvert par d'autres | `tests/test_regles_boites.py` (concordance des fichiers de classes), correspondance zones/champs de DONTSAGUE |
 | 5 | DASSI Riostelle | Absence de fuite entre splits de détection, configuration figée | Assignée (téléphone) | Tâche 2 de sa liste du 18/12 ; contrôle anti-fuite général déjà VALIDE |
 | 6 | KONO TCHOUMBA Jordan | Revue croisée d'annotations, arbitrage | Partiel | Double annotation de LOT01 à terminer |
-| 7 | NOUMEDEM MEGNIKENG Nerge | Prétraitement image pour YOLOv8n | À faire | — |
+| 7 | NOUMEDEM MEGNIKENG Nerge | Prétraitement image pour YOLOv8n | À faire | aucune |
 | 8 | KPOUMIE Amza | Listes de fichiers et YAML du dataset | Anticipé (DJONTU, KONO) | `data.yaml` et listes existants, à valider par KPOUMIE |
 | 9 | EVENGUE Philomène | Métriques par classe, seuils de confiance | Anticipé (LINAMOU) | AP50 par classe dans `comparaison_detecteurs.json` |
 | 10 | NGETCHOU Ivana | Environnement YOLO reproductible | **Fait** | `yolo/entrainement_reproductible.py`, `environnement_yolo.md`, 5 tests ; commits sous l'identité Git de LINAMOU |
@@ -18,9 +18,9 @@
 | 12 | TCHATCHOUANG Aelle | Entraînement YOLOv8n, export du meilleur checkpoint | Anticipé (LINAMOU, DJONTU) | 3 graines, mAP@0,5 0,999 ; poids hors dépôt |
 | 13 | DILANGUE Franck | QA des boîtes, mAP@0,5 global et par classe | Anticipé, validé | O2 atteint en validation |
 | 14 | DJONTU MOAFO Géraud-René | Post-traitement des boîtes et repli | Anticipé, validé | `detecteur.py`, repli par régression de zones |
-| 15 | FOUODJI TAKO Prudencia | Crops des zones sur les champs natifs | À faire | — |
+| 15 | FOUODJI TAKO Prudencia | Crops des zones sur les champs natifs | À faire | aucune |
 | 16 | LINAMOU Guy Aristide | Lisibilité des crops | Anticipé, validé | `lisibilite_crops.json` |
-| 17 | MATOUKAM CHOMSEM Mary | Galerie des faux positifs et négatifs par zone | À faire | — |
+| 17 | MATOUKAM CHOMSEM Mary | Galerie des faux positifs et négatifs par zone | À faire | aucune |
 | 18 | DONTSAGUE AYMLE Miguel | Correspondance classes de zones / champs | **Fait** | PR #52 fusionnée, 12 tests |
 | 19 | BEBEY DOUALA Loic | predictions.json de détection | À faire | `verifier_predictions.py` ne couvre que la classification |
 

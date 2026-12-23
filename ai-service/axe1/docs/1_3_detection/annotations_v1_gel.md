@@ -13,10 +13,10 @@ Règle d'annotation : guide v1.1 (une boîte au plus par classe et par page).
 
 | Classe | Boîtes | Pages sans la zone | Part des pages | Largeur moy. | Hauteur moy. |
 |---|---|---|---|---|---|
-| theme | 181 | 1 | 100% | 0.737 | 0.094 |
-| auteurs | 182 | 0 | 100% | 0.39 | 0.046 |
-| encadrants | 180 | 2 | 99% | 0.677 | 0.08 |
-| annee | 178 | 4 | 98% | 0.328 | 0.034 |
+| theme | 181 | 1 | 100% | 0,737 | 0,094 |
+| auteurs | 182 | 0 | 100% | 0,39 | 0,046 |
+| encadrants | 180 | 2 | 99% | 0,677 | 0,08 |
+| annee | 178 | 4 | 98% | 0,328 | 0,034 |
 
 ## Pages par nombre de zones annotées
 

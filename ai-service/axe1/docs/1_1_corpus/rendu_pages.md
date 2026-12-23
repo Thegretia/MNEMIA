@@ -31,7 +31,7 @@ python sous_axe_1_1_corpus/generateurs/rendu_pages.py --src <dossier_des_PDF> --
 - `--manifest` : `documents.json` ou CSV à colonne `doc_id` (optionnel, active le contrôle de rattachement)
 - `--ref` : couvertures sources `<doc_id>.png` pour tester l'orientation (optionnel ; pour un scan simulé,
   la couverture de sa source, identifiant - 500000)
-- `--dpi` : résolution de rendu, 150 par défaut (A4 → 1240 × 1754 px)
+- `--dpi` : résolution de rendu, 150 par défaut (A4 rendu en 1240 × 1754 px)
 
 ## Sortie : `pages_index.csv`
 | Colonne | Contenu |
@@ -52,7 +52,7 @@ python -m pytest tests/test_rendu_pages.py
 4 tests : page normale, page paysage, `document_id` absent du manifeste, fichier illisible isolé.
 
 ## Résultat mesuré (lot60b de Djontu)
-60 PDF → 60 images, toutes 1240 × 1754 px en portrait, **0 alerte**, manifeste régénéré avec
+60 PDF rendus en 60 images, toutes 1240 × 1754 px en portrait, **0 alerte**, manifeste régénéré avec
 `inventaire.py` et vérifié sans erreur (60 lignes).
 
 ## Règles de données

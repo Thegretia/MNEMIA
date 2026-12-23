@@ -1,0 +1,251 @@
+{
+  "nature": "première mesure sur de vrais mémoires, partie développement ; ne remplace ni le test scellé synthétique, ni le lot scellé réel",
+  "date": "22 décembre 2026",
+  "corpus": {
+    "source": "extraits des trois premières pages, dossier 06_pages_de_garde du Drive",
+    "extraits_disponibles": 185,
+    "tires_au_sort": 64,
+    "graine_du_tirage": 20261216,
+    "natifs": 32,
+    "scans": 32,
+    "second_scan_du_meme_memoire_retire": 3,
+    "nature_incertaine_non_evaluee": 1,
+    "memoires_evalues": 60,
+    "sans_couverture_dans_le_fichier": 12,
+    "documents_jamais_ouverts": 121
+  },
+  "annotation": {
+    "faite_par": "Claude (assistant IA) à la demande de TANKEU SEMA Aurélien, avant toute prédiction ; relecture humaine à faire",
+    "corrections_apres_coup": 1
+  },
+  "rappel_memoire": {
+    "valeur": 1.0,
+    "n": 60,
+    "note": "aucun autre type de document dans l'échantillon : la précision n'est pas mesurée"
+  },
+  "n_memoires": 60,
+  "champs": [
+    "theme",
+    "auteurs",
+    "encadrants",
+    "annee"
+  ],
+  "versions": {
+    "v1.0.0": {
+      "reglage": {
+        "documents": 31,
+        "champs_exacts": 0.4516,
+        "ic95_bootstrap_documents": [
+          0.3871,
+          0.5242
+        ],
+        "par_champ": {
+          "theme": 0.0323,
+          "auteurs": 0.5806,
+          "encadrants": 0.2258,
+          "annee": 0.9677
+        },
+        "documents_avec_couverture": 24,
+        "champs_exacts_avec_couverture": 0.3646
+      },
+      "controle": {
+        "documents": 29,
+        "champs_exacts": 0.3879,
+        "ic95_bootstrap_documents": [
+          0.3017,
+          0.4741
+        ],
+        "par_champ": {
+          "theme": 0.0,
+          "auteurs": 0.4828,
+          "encadrants": 0.1724,
+          "annee": 0.8966
+        },
+        "documents_avec_couverture": 24,
+        "champs_exacts_avec_couverture": 0.3125
+      },
+      "temps_cpu_s_par_page_lue": {
+        "moyenne": 2.08,
+        "maximum": 14.451
+      }
+    },
+    "v1.1.0": {
+      "reglage": {
+        "documents": 31,
+        "champs_exacts": 0.6694,
+        "ic95_bootstrap_documents": [
+          0.5968,
+          0.7339
+        ],
+        "par_champ": {
+          "theme": 0.5161,
+          "auteurs": 0.7742,
+          "encadrants": 0.4194,
+          "annee": 0.9677
+        },
+        "documents_avec_couverture": 24,
+        "champs_exacts_avec_couverture": 0.6875
+      },
+      "controle": {
+        "documents": 29,
+        "champs_exacts": 0.6207,
+        "ic95_bootstrap_documents": [
+          0.5343,
+          0.6983
+        ],
+        "par_champ": {
+          "theme": 0.4828,
+          "auteurs": 0.6897,
+          "encadrants": 0.4483,
+          "annee": 0.8621
+        },
+        "documents_avec_couverture": 24,
+        "champs_exacts_avec_couverture": 0.6042
+      },
+      "temps_cpu_s_par_page_lue": {
+        "moyenne": 2.133,
+        "maximum": 14.224
+      }
+    },
+    "v1.2.0 avant correctif d'orientation": {
+      "reglage": {
+        "documents": 31,
+        "champs_exacts": 0.9194,
+        "ic95_bootstrap_documents": [
+          0.8548,
+          0.9758
+        ],
+        "par_champ": {
+          "theme": 0.8387,
+          "auteurs": 0.9355,
+          "encadrants": 0.9032,
+          "annee": 1.0
+        },
+        "documents_avec_couverture": 24,
+        "champs_exacts_avec_couverture": 0.8958
+      },
+      "controle": {
+        "documents": 29,
+        "champs_exacts": 0.7931,
+        "ic95_bootstrap_documents": [
+          0.6894,
+          0.8879
+        ],
+        "par_champ": {
+          "theme": 0.7241,
+          "auteurs": 0.7931,
+          "encadrants": 0.7586,
+          "annee": 0.8966
+        },
+        "documents_avec_couverture": 24,
+        "champs_exacts_avec_couverture": 0.75
+      },
+      "temps_cpu_s_par_page_lue": {
+        "moyenne": 1.57,
+        "maximum": 4.091
+      }
+    },
+    "v1.2.0 sans YOLO": {
+      "reglage": {
+        "documents": 31,
+        "champs_exacts": 0.879,
+        "ic95_bootstrap_documents": [
+          0.8065,
+          0.9435
+        ],
+        "par_champ": {
+          "theme": 0.7419,
+          "auteurs": 0.9032,
+          "encadrants": 0.871,
+          "annee": 1.0
+        },
+        "documents_avec_couverture": 24,
+        "champs_exacts_avec_couverture": 0.8438
+      },
+      "controle": {
+        "documents": 29,
+        "champs_exacts": 0.8276,
+        "ic95_bootstrap_documents": [
+          0.75,
+          0.8966
+        ],
+        "par_champ": {
+          "theme": 0.7586,
+          "auteurs": 0.8621,
+          "encadrants": 0.7931,
+          "annee": 0.8966
+        },
+        "documents_avec_couverture": 24,
+        "champs_exacts_avec_couverture": 0.7917
+      },
+      "temps_cpu_s_par_page_lue": {
+        "moyenne": 1.546,
+        "maximum": 4.151
+      }
+    },
+    "v1.2.0": {
+      "reglage": {
+        "documents": 31,
+        "champs_exacts": 0.9194,
+        "ic95_bootstrap_documents": [
+          0.8548,
+          0.9758
+        ],
+        "par_champ": {
+          "theme": 0.8387,
+          "auteurs": 0.9355,
+          "encadrants": 0.9032,
+          "annee": 1.0
+        },
+        "documents_avec_couverture": 24,
+        "champs_exacts_avec_couverture": 0.8958
+      },
+      "controle": {
+        "documents": 29,
+        "champs_exacts": 0.8534,
+        "ic95_bootstrap_documents": [
+          0.7845,
+          0.9138
+        ],
+        "par_champ": {
+          "theme": 0.7931,
+          "auteurs": 0.8621,
+          "encadrants": 0.7931,
+          "annee": 0.9655
+        },
+        "documents_avec_couverture": 24,
+        "champs_exacts_avec_couverture": 0.8229
+      },
+      "temps_cpu_s_par_page_lue": {
+        "moyenne": 1.824,
+        "maximum": 4.446
+      }
+    }
+  },
+  "mcnemar_controle": {
+    "v1.1.0 contre v1.0.0": {
+      "champs_gagnes": 30,
+      "champs_perdus": 3,
+      "p": 1.4011748135089874e-06
+    },
+    "v1.2.0 avant correctif d'orientation contre v1.1.0": {
+      "champs_gagnes": 20,
+      "champs_perdus": 0,
+      "p": 1.9073486328125e-06
+    },
+    "v1.2.0 sans YOLO contre v1.2.0 avant correctif d'orientation": {
+      "champs_gagnes": 7,
+      "champs_perdus": 3,
+      "p": 0.34375
+    },
+    "v1.2.0 contre v1.2.0 sans YOLO": {
+      "champs_gagnes": 3,
+      "champs_perdus": 0,
+      "p": 0.25
+    }
+  },
+  "notes": [
+    "la moitié « controle » n'est indépendante que pour v1.0.0, v1.1.0 et « v1.2.0 avant correctif d'orientation »",
+    "v1.1.0 et v1.2.0 utilisent YOLOv8n V1, entraîné sur de vraies pages dont la liste est inconnue (R1) : un recouvrement est possible"
+  ]
+}

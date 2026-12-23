@@ -25,7 +25,7 @@ import pdfplumber
 from rapidfuzz.distance import Indel
 
 from commun.config import RACINE_AXE1, Configuration, charger_configuration
-from commun.corpus import RegistreIdentifiants
+from commun.corpus import FICHIER_REGISTRE, RegistreIdentifiants
 from commun.fichiers_json import ecrire_json
 from commun.hachage import sha256_fichier, sha256_texte
 from commun.journalisation import configurer_journal
@@ -63,7 +63,6 @@ class Fiche:
     erreur: str = ""
 
 
-FICHIER_REGISTRE = "registre_identifiants.json"
 FICHIER_LIENS = "liens_memoire.csv"
 
 

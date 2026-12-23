@@ -20,7 +20,7 @@ import pdfplumber
 
 from commun.orientation import tourner
 from commun.pretraitement_image import VARIANTES
-from sous_axe_1_1_corpus.scan import rendre_pages
+from sous_axe_1_1_corpus.scan import rendre_page, rendre_pages
 from sous_axe_1_3_detection.format_yolo.regles_boites import nom_canonique
 from sous_axe_1_4_extraction import normalisation_couverture, normalisation_reelle
 from sous_axe_1_4_extraction.normalisation import (
@@ -31,6 +31,7 @@ from sous_axe_1_4_extraction.normalisation import (
 )
 from sous_axe_1_4_extraction.ocr import LigneOCR, MoteurOCR
 from sous_axe_1_4_extraction.qualite_crops import couper_en_colonnes, qualite, texte_sombre
+from sous_axe_1_4_extraction.resume_reel import chercher_resume, titre_en_tete
 
 try:
     import resource
@@ -39,6 +40,9 @@ except ImportError:  # Windows : seul le temps CPU du processus Python est mesur
 
 CHAMP_PAR_ZONE = {"THEME": "theme", "AUTEURS": "auteurs", "ENCADRANTS": "encadrants", "ANNEE": "annee"}
 BANDE_TITRE = 0.15
+# Vrais mémoires : un en-tête ou un logo peut précéder le titre du résumé.
+BANDE_TITRE_REELLE = 0.3
+CARACTERES_PAGE_NATIVE = 200
 # « figees » : règles de v0.5.0 et v1.0.0 ; « reelles » : vraies couvertures (v1.1.0, normalisation_reelle) ;
 # « couvertures » : lecture par colonnes de v1.2.0 (normalisation_couverture).
 REGLES = ("figees", "reelles", "couvertures")
@@ -56,6 +60,8 @@ class ParametresExtraction:
     # Borne de calcul, pas un réglage : le corpus synthétique compte au plus 5 pages.
     pages_max_resume: int = 10
     regles: str = "figees"
+    # Vrai pour v1.2.0 : résumé cherché avec les règles des vrais mémoires (resume_reel, D25).
+    resume_etendu: bool = False
 
 
 def temps_cpu() -> float:
@@ -170,6 +176,61 @@ def texte_par_colonnes(zone: Any, separateur: str = "\n") -> str:
     return separateur.join("\n".join(" ".join(m["text"] for m in s) for s in c) for c in colonnes)
 
 
+def _champ_resume(pages: list[list[str]], confiances: list[float]) -> dict[str, Any] | None:
+    trouve = chercher_resume(pages)
+    if trouve is None:
+        return None
+    rang, corps = trouve
+    return {"valeur": normaliser_resume(corps), "brut": "\n".join(corps), "confiance": confiances[rang]}
+
+
+def resume_scan(
+    chemin_pdf: Path, moteur: MoteurOCR, p: ParametresExtraction, pretraiter: Callable[[np.ndarray], np.ndarray], rotations: list[int]
+) -> dict[str, Any] | None:
+    """Résumé d'un scan (v1.2.0). Le haut de chaque page est lu d'abord ; seules la page titrée et la suivante sont lues
+    en entier. Une page intérieure qui porte du texte natif est lue sans OCR. Arrêt au premier résumé français trouvé."""
+    with pdfplumber.open(chemin_pdf) as pdf:
+        natives = [(page.extract_text() or "").splitlines() for page in pdf.pages[: p.pages_max_resume]]
+    pages: list[list[str]] = [[] for _ in natives]
+    confiances = [1.0] * len(natives)
+
+    def lire(i: int) -> None:
+        if pages[i]:
+            return
+        if sum(map(len, natives[i])) >= CARACTERES_PAGE_NATIVE:
+            pages[i] = natives[i]
+            return
+        resultat = moteur.reconnaitre(pretraiter(rendre(i)))
+        pages[i], confiances[i] = [ligne.texte for ligne in resultat.lignes], resultat.confiance_moyenne
+
+    def rendre(i: int) -> np.ndarray:
+        image = rendre_page(chemin_pdf, p.dpi_ocr, i)
+        return np.asarray(tourner(image, rotations[i]) if i < len(rotations) and rotations[i] else image)
+
+    def titre_de(i: int) -> str | None:
+        if sum(map(len, natives[i])) >= CARACTERES_PAGE_NATIVE:
+            haut = natives[i]
+        else:
+            page = rendre(i)
+            haut = [x.texte for x in moteur.reconnaitre(pretraiter(page[: int(BANDE_TITRE_REELLE * page.shape[0])])).lignes]
+        trouve = titre_en_tete([x for x in haut if x.strip()])
+        return trouve[1] if trouve else None
+
+    secours: dict[str, Any] | None = None
+    for i in range(1, len(natives)):
+        titre = titre_de(i)
+        if titre is None:
+            continue
+        lire(i)
+        if i + 1 < len(natives):
+            lire(i + 1)
+        champ = _champ_resume(pages, confiances)
+        if champ and titre == "resume":
+            return champ
+        secours = secours or champ
+    return secours
+
+
 def extraire_natif(chemin_pdf: Path, zones: list[dict[str, Any]], p: ParametresExtraction) -> dict[str, dict[str, Any]]:
     champs = _champs_vides()
     echelle = 72 / p.dpi_rendu
@@ -192,6 +253,10 @@ def extraire_natif(chemin_pdf: Path, zones: list[dict[str, Any]], p: ParametresE
             else:
                 brut = zone_lue.extract_text() or ""
             champs[champ] = {"valeur": _valeur(champ, brut, p.regles), "brut": brut, "confiance": 1.0}
+        if p.resume_etendu:
+            pages = [(page.extract_text() or "").splitlines() for page in pdf.pages[: p.pages_max_resume]]
+            champs["resume"] = _champ_resume(pages, [1.0] * len(pages)) or champs["resume"]
+            return champs
         for page in pdf.pages[1 : p.pages_max_resume]:
             lignes = (page.extract_text() or "").splitlines()
             corps = paragraphe_resume(lignes)
@@ -230,7 +295,7 @@ def extraire_ocr(
     rotations = rotations or []
     pages = [
         np.asarray(tourner(image, rotations[i]) if i < len(rotations) and rotations[i] else image)
-        for i, image in enumerate(rendre_pages(chemin_pdf, p.dpi_ocr, p.pages_max_resume))
+        for i, image in enumerate(rendre_pages(chemin_pdf, p.dpi_ocr, 1 if p.resume_etendu else p.pages_max_resume))
     ]
     couverture = pages[0]
     hauteur, largeur = couverture.shape
@@ -256,6 +321,9 @@ def extraire_ocr(
             resultat = moteur.reconnaitre(pretraiter(texte_sombre(crop) if p.regles == "reelles" else crop))
             brut, confiance = resultat.texte, resultat.confiance_moyenne
         champs[champ] = {"valeur": _valeur(champ, brut, p.regles), "brut": brut, "confiance": confiance}
+    if p.resume_etendu:
+        champs["resume"] = resume_scan(chemin_pdf, moteur, p, pretraiter, rotations) or champs["resume"]
+        return champs
     for page in pages[1:]:
         bande = page[: int(BANDE_TITRE * page.shape[0])]
         if not any(_est_titre_resume(ligne.texte) for ligne in moteur.reconnaitre(pretraiter(bande)).lignes):

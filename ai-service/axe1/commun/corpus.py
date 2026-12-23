@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -37,6 +38,13 @@ from commun.config import Configuration, charger_configuration
 from commun.contrats import CLASSES_ZONES
 from commun.fichiers_json import lire_json
 
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None  # type: ignore[assignment]
+
+# Registre privé des documents réels, à la racine des données.
+FICHIER_REGISTRE = "registre_identifiants.json"
 MOTIF_DOC_ID = re.compile(r"^MNM-[0-9]{6}$")
 _MOTIF_DANS_NOM = re.compile(r"(MNM-[0-9]{6})")
 PLAGE_CORPUS = (1, 199_999)
@@ -145,6 +153,26 @@ class RegistreIdentifiants:
             self.par_sha[sha256] = doc_id_de_numero(suivant)
         return self.par_sha[sha256]
 
+    @classmethod
+    def reserver(cls, chemin: Path, empreintes: Iterable[str]) -> RegistreIdentifiants:
+        """Attribue et écrit aussitôt les identifiants de ``empreintes``, sous verrou.
+
+        Pour un service qui traite plusieurs envois à la fois : le registre est relu une fois le verrou obtenu, puis
+        remplacé d'un seul geste. Sous Windows, sans ``fcntl``, un seul traitement à la fois est supposé."""
+        chemin.parent.mkdir(parents=True, exist_ok=True)
+        with chemin.with_suffix(".verrou").open("w") as verrou:
+            if fcntl is not None:
+                fcntl.flock(verrou, fcntl.LOCK_EX)
+            registre = cls(chemin)
+            connus = len(registre.par_sha)
+            for sha in empreintes:
+                registre.identifiant(sha)
+            if len(registre.par_sha) != connus:
+                provisoire = chemin.with_suffix(".provisoire")
+                cls._ecrire(provisoire, registre.par_sha)
+                provisoire.replace(chemin)
+        return registre
+
     def sha_de(self, doc_id: str) -> str | None:
         return next((sha for sha, i in self.par_sha.items() if i == doc_id), None)
 
@@ -152,11 +180,15 @@ class RegistreIdentifiants:
         if self.chemin is None:
             raise ValueError("registre en mémoire : aucun fichier où l'enregistrer")
         self.chemin.parent.mkdir(parents=True, exist_ok=True)
+        self._ecrire(self.chemin, self.par_sha)
+
+    @staticmethod
+    def _ecrire(chemin: Path, par_sha: dict[str, str]) -> None:
         contenu = {
             "plage": [doc_id_de_numero(PLAGE_REEL[0]), doc_id_de_numero(PLAGE_REEL[1])],
-            "identifiants": dict(sorted(self.par_sha.items(), key=lambda kv: kv[1])),
+            "identifiants": dict(sorted(par_sha.items(), key=lambda kv: kv[1])),
         }
-        self.chemin.write_text(json.dumps(contenu, indent=1) + "\n", encoding="utf-8")
+        chemin.write_text(json.dumps(contenu, indent=1) + "\n", encoding="utf-8")
 
 
 def boite_xywh(boite: dict[str, Any]) -> list[float]:

@@ -4,6 +4,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, model_validator
 
 from backend.domain.enums import AccessLevel, PublicationStatus
+from backend.services.search.visibility import local_today
 
 
 class AccessUpdate(BaseModel):
@@ -15,7 +16,7 @@ class AccessUpdate(BaseModel):
         if self.access_level == AccessLevel.EMBARGOED:
             if self.embargo_until is None:
                 raise ValueError("Une date de fin d'embargo est requise.")
-            if self.embargo_until <= date.today():
+            if self.embargo_until <= local_today():
                 raise ValueError("La date de fin d'embargo doit être dans le futur.")
         elif self.embargo_until is not None:
             raise ValueError("embargo_until n'est valable que pour un embargo.")

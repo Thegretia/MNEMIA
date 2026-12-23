@@ -56,7 +56,7 @@ from backend.services.search.service import (
     supervised_memories,
 )
 from backend.services.search.visibility import local_today
-from backend.storage.private import private_file_size, read_private_file_range
+from backend.storage.private import iter_private_file_range, private_file_size
 
 router = APIRouter(tags=["Catalogue"])
 StaffUser = Annotated[
@@ -414,12 +414,6 @@ def read_memory_pdf(
 
     start, end = selected_range if selected_range else (0, total - 1)
     content_length = end - start + 1 if total else 0
-    try:
-        content = read_private_file_range(
-            settings.storage_root, document.storage_key, start, end, settings
-        )
-    except (OSError, RuntimeError) as error:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="PDF introuvable.") from error
 
     headers = {
         "Accept-Ranges": "bytes",
@@ -431,10 +425,14 @@ def read_memory_pdf(
     }
     if selected_range:
         headers["Content-Range"] = f"bytes {start}-{end}/{total}"
-    return Response(
-        content=content,
+    response_status = status.HTTP_206_PARTIAL_CONTENT if selected_range else status.HTTP_200_OK
+    if total == 0:
+        # Fichier vide : rien à lire (l'intervalle 0..-1 n'existe pas), on répond 200 avec un corps vide.
+        return Response(content=b"", media_type="application/pdf", status_code=response_status, headers=headers)
+    return StreamingResponse(
+        iter_private_file_range(settings.storage_root, document.storage_key, start, end, settings),
         media_type="application/pdf",
-        status_code=status.HTTP_206_PARTIAL_CONTENT if selected_range else status.HTTP_200_OK,
+        status_code=response_status,
         headers=headers,
     )
 

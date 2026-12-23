@@ -30,9 +30,12 @@ def get_current_user(
     request: Request,
     session: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
-    token: Annotated[str | None, Security(cookie_scheme(get_settings()))],
+    documented_token: Annotated[str | None, Security(cookie_scheme(get_settings()))],
     csrf_header: Annotated[str | None, Header(alias="X-CSRF-Token")] = None,
 ) -> User:
+    # Le schéma ci-dessus ne sert qu'à la documentation OpenAPI (nom évalué à l'import) ;
+    # le jeton est relu avec le nom de cookie des réglages effectifs de la requête (LOW-4).
+    token = request.cookies.get(settings.auth_cookie_name) or documented_token
     if not token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

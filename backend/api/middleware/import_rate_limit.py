@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from functools import partial
 from typing import Any
 
+import anyio.to_thread
 from fastapi import HTTPException, Request
 from starlette.responses import JSONResponse
 
@@ -27,12 +29,17 @@ class ImportIpRateLimitMiddleware:
             )
             if is_import:
                 try:
-                    enforce_rate_limit(
-                        Request(scope, receive=receive),
-                        self.settings,
-                        action="import",
-                        ip_limit=self.settings.import_rate_limit_per_ip,
-                        window_seconds=self.settings.import_rate_window_seconds,
+                    # Redis est synchrone : on le sort de la boucle d'événements pour ne bloquer
+                    # aucune autre requête pendant l'aller-retour réseau (MED-8).
+                    await anyio.to_thread.run_sync(
+                        partial(
+                            enforce_rate_limit,
+                            Request(scope, receive=receive),
+                            self.settings,
+                            action="import",
+                            ip_limit=self.settings.import_rate_limit_per_ip,
+                            window_seconds=self.settings.import_rate_window_seconds,
+                        )
                     )
                 except HTTPException as exc:
                     response = JSONResponse(

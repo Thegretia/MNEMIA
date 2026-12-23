@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
@@ -10,7 +10,7 @@ import re
 import unicodedata
 from uuid import UUID, uuid4
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import case, delete, func, select
 from sqlalchemy.orm import Session
 
 from backend.core.config import Settings
@@ -589,6 +589,10 @@ def ensure_page_references(answer: str, source_pages: dict[str, int]) -> str:
     return f"{answer}\n\nPassages consultés : {references}"
 
 
+# À horodatage égal (PostgreSQL fige now() dans la transaction), la question précède toujours sa réponse.
+_MESSAGE_ROLE_ORDER = case((ChatMessage.role == ChatMessageRole.ASSISTANT, 1), else_=0)
+
+
 def ask_memory(
     session: Session,
     user: User,
@@ -631,7 +635,7 @@ def ask_memory(
         history = session.scalars(
             select(ChatMessage)
             .where(ChatMessage.session_id == chat_session.id)
-            .order_by(ChatMessage.created_at.desc())
+            .order_by(ChatMessage.created_at.desc(), _MESSAGE_ROLE_ORDER.desc())
             .limit(settings.chat_history_messages)
         ).all()
         history.reverse()
@@ -686,15 +690,18 @@ def ask_memory(
         model = settings.active_chat_model
         answer = "Je ne trouve pas d’information suffisamment pertinente dans ce mémoire pour répondre."
 
+    asked_at = datetime.now(UTC)
     user_message = ChatMessage(
         session_id=chat_session.id,
         role=ChatMessageRole.USER,
         content=question,
+        created_at=asked_at,
     )
     assistant_message = ChatMessage(
         session_id=chat_session.id,
         role=ChatMessageRole.ASSISTANT,
         content=answer,
+        created_at=asked_at + timedelta(microseconds=1),
         source_pages=sorted({source.page_number for source in sources}),
         retrieval_metadata={
             "provider": settings.chat_provider,
@@ -731,7 +738,7 @@ def read_session(
     messages = session.scalars(
         select(ChatMessage)
         .where(ChatMessage.session_id == chat_session.id)
-        .order_by(ChatMessage.created_at)
+        .order_by(ChatMessage.created_at, _MESSAGE_ROLE_ORDER)
     ).all()
     return chat_session, messages
 

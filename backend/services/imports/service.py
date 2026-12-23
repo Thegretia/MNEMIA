@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass
+import os
 from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
@@ -124,7 +125,8 @@ def stage_pdf_upload(
         if destination is not None:
             destination.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         if not errors and remaining_batch_bytes > 0:
-            temp_file = temporary.open("xb")
+            # 0o600 dès la création : le PDF reçu n'est lisible que par le processus.
+            temp_file = os.fdopen(os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb")
         while True:
             chunk = stream.read(1024 * 1024)
             if not chunk:

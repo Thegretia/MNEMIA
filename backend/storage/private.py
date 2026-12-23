@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from collections.abc import Iterator
 from pathlib import Path, PurePosixPath
 from uuid import uuid4
 
@@ -26,8 +27,10 @@ class StorageError(OSError):
 
 
 def _safe_key(storage_key: str) -> str:
+    if not storage_key or "\\" in storage_key or "\x00" in storage_key:
+        raise ValueError("Clé de stockage invalide.")
     key = PurePosixPath(storage_key)
-    if key.is_absolute() or any(part in {"", ".", ".."} for part in key.parts):
+    if not key.parts or key.is_absolute() or any(part in {"", ".", ".."} for part in key.parts):
         raise ValueError("Clé de stockage invalide.")
     return key.as_posix()
 
@@ -203,6 +206,49 @@ def read_private_file_range(
     body = response["Body"]
     try:
         return body.read()
+    finally:
+        body.close()
+
+
+STREAM_CHUNK_BYTES = 1024 * 1024
+
+
+def iter_private_file_range(
+    root: Path,
+    storage_key: str,
+    start: int,
+    end: int,
+    settings: Settings | None = None,
+    *,
+    chunk_size: int = STREAM_CHUNK_BYTES,
+) -> Iterator[bytes]:
+    """Lit l'intervalle [start, end] par blocs : jamais plus d'un bloc en mémoire (PDF jusqu'à 50 Mio)."""
+    settings = settings or get_settings()
+    if start < 0 or end < start:
+        raise ValueError("Intervalle d’octets invalide.")
+    key = _safe_key(storage_key)
+    if settings.storage_backend == "filesystem":
+        path = _safe_path(root, key)
+        remaining = end - start + 1
+        with path.open("rb") as body:
+            body.seek(start)
+            while remaining > 0:
+                block = body.read(min(chunk_size, remaining))
+                if not block:
+                    break
+                remaining -= len(block)
+                yield block
+        return
+    try:
+        response = _client(settings).get_object(
+            Bucket=settings.s3_bucket, Key=key, Range=f"bytes={start}-{end}"
+        )
+    except Exception as error:
+        _raise_if_missing_object(error)
+        raise
+    body = response["Body"]
+    try:
+        yield from body.iter_chunks(chunk_size)
     finally:
         body.close()
 

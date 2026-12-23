@@ -1,6 +1,8 @@
 from io import BytesIO
 from pathlib import Path
 
+import pytest
+
 from backend.core.config import Settings
 from backend.storage import private
 from botocore.exceptions import ClientError
@@ -84,3 +86,11 @@ def test_s3_delete_errors_are_oserrors_so_cleanups_catch_them(monkeypatch, tmp_p
         assert isinstance(error.__cause__, ClientError)
     else:
         raise AssertionError("delete_private_file aurait dû lever StorageError")
+
+
+@pytest.mark.parametrize("key", ["", ".", "..", "a/../b", "/abs", "a\\b", "a\x00b"])
+def test_unsafe_storage_keys_are_rejected(key):
+    """LOW-6 : clé vide, point, parent, antislash et octet nul sont refusés."""
+    with pytest.raises(ValueError):
+        private._safe_key(key)
+    assert private._safe_key("2026/memoire.pdf") == "2026/memoire.pdf"

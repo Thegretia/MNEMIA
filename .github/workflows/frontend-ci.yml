@@ -43,3 +43,7 @@ jobs:
         run: npm test
       - name: Lint
         run: npm run lint
+      # Bloquant seulement pour les failles hautes ou critiques : les 4 failles « moyennes » actuelles
+      # (minimatch, via vite-plugin-pwa) touchent l'outil de build, pas le code livré.
+      - name: Audit des dépendances
+        run: npm audit --audit-level=high

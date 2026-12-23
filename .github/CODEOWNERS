@@ -1,3 +1,16 @@
+# Propriétaire par défaut : l'équipe d'intégration (axes 2 et 3, CI, déploiement, documentation).
+# Ces règles sont placées avant celles de l'axe 1 : la dernière règle qui correspond l'emporte.
+# logins à affiner par les responsables d'axe (remplacer @Thegretia par les relecteurs de chaque dossier)
+*                       @Thegretia
+/backend/               @Thegretia
+/frontend/              @Thegretia
+/tests/                 @Thegretia
+/docs/                  @Thegretia
+/.github/               @Thegretia
+/render.yaml            @Thegretia
+/docker-compose.yml     @Thegretia
+/scripts/               @Thegretia
+
 # Axe 1 : données et IA (ai-service/)
 # La dernière règle qui correspond l'emporte : la règle du test scellé reste en dernier.
 /ai-service/                                        @aurelien-sema

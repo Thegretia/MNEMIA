@@ -1,4 +1,5 @@
-# Intégration continue du backend : tests pytest (SQLite) sur Python 3.12, comme l'image Docker.
+# Intégration continue du backend : lint bloquant, tests pytest sur PostgreSQL + pgvector (Python 3.12, comme
+# l'image Docker), build de l'image et audit des dépendances.
 name: backend-ci
 
 on:
@@ -6,12 +7,16 @@ on:
     paths:
       - "backend/**"
       - "scripts/**"
+      - "docker-compose.yml"
+      - "render.yaml"
       - ".github/workflows/backend-ci.yml"
   push:
     branches: [main]
     paths:
       - "backend/**"
       - "scripts/**"
+      - "docker-compose.yml"
+      - "render.yaml"
       - ".github/workflows/backend-ci.yml"
 
 permissions:
@@ -23,9 +28,26 @@ concurrency:
 
 jobs:
   tests:
-    name: pytest (Python 3.12)
+    name: ruff et pytest (Python 3.12, PostgreSQL + pgvector)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    services:
+      # Même image que docker-compose.yml. Le nom de la base finit par _test : les fixtures refusent toute autre base.
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: mnemia
+          POSTGRES_PASSWORD: mnemia-ci
+          POSTGRES_DB: mnemia_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mnemia -d mnemia_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://mnemia:mnemia-ci@127.0.0.1:5432/mnemia_test
     steps:
       - uses: actions/checkout@v4
 
@@ -41,16 +63,52 @@ jobs:
           sudo apt-get install -y tesseract-ocr tesseract-ocr-fra
 
       - name: Dépendances
-        run: python -m pip install -r backend/requirements-dev.txt
+        run: python -m pip install -r backend/requirements-dev.txt ruff==0.17.7
+
+      # Bloquant : le backend est propre sous ruff (voir la configuration par défaut).
+      - name: ruff
+        run: ruff check backend
 
       # Pas d'APP_ENV ici : la limite de débit se coupe quand APP_ENV=test, et ses propres tests échoueraient.
       # Les fixtures de backend/tests/conftest.py fixent déjà app_env="test" là où il le faut.
-      - name: Tests
-        run: python -m pytest backend/tests -q
+      # Avec TEST_DATABASE_URL, les tests PostgreSQL ne sont plus ignorés : on exige qu'aucun ne le soit.
+      - name: Tests (PostgreSQL inclus)
+        run: python -m pytest backend/tests -q -rs | tee pytest.log
 
-      # Signalé sans bloquer : 121 remarques existantes (surtout l'ordre des imports).
-      - name: ruff (informatif)
-        continue-on-error: true
+      - name: Aucun test PostgreSQL ignoré
         run: |
-          python -m pip install ruff==0.17.7
-          ruff check backend
+          if grep -q "TEST_DATABASE_URL non défini" pytest.log; then
+            echo "Des tests PostgreSQL ont été ignorés : le service PostgreSQL n'est pas utilisé."
+            exit 1
+          fi
+
+  image:
+    name: build de l'image Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  audit-dependances:
+    name: pip-audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # GHSA-rr9w-vmjp-9cg9 (Pillow 13.0.0, ImageMath) : aucun correctif publié et MNEMIA n'utilise pas ImageMath.
+      # À retirer de cette liste dès qu'une version corrigée de Pillow existe.
+      - name: pip-audit
+        run: |
+          python -m pip install pip-audit
+          pip-audit -r backend/requirements.txt --no-deps --disable-pip --ignore-vuln GHSA-rr9w-vmjp-9cg9

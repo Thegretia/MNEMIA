@@ -51,8 +51,19 @@ if [[ ! "$table_count" =~ ^[0-9]+$ ]] || (( table_count == 0 )); then
     exit 1
 fi
 
-tar -tzf "$backup_dir/documents.tar.gz" >/dev/null
-tar -xzf "$backup_dir/documents.tar.gz" -C "$temporary_dir"
+# Avant toute extraction : l'archive ne doit contenir que documents/..., sans chemin absolu, sans « .. »,
+# et sans lien (symbolique ou physique) qui pourrait pointer hors du dossier.
+archive_listing="$(tar -tvzf "$backup_dir/documents.tar.gz")"
+archive_names="$(tar -tzf "$backup_dir/documents.tar.gz")"
+if grep -Eq '(^/|(^|/)\.\.(/|$))' <<<"$archive_names" || grep -Evq '^documents(/|$)' <<<"$archive_names"; then
+    echo "L’archive contient un chemin hors de documents/ : extraction refusée." >&2
+    exit 1
+fi
+if grep -Eq '^[lh]' <<<"$archive_listing"; then
+    echo "L’archive contient un lien : extraction refusée." >&2
+    exit 1
+fi
+tar -xzf "$backup_dir/documents.tar.gz" --no-same-owner --no-same-permissions -C "$temporary_dir"
 if [[ ! -d "$temporary_dir/documents" ]]; then
     echo "L’archive ne contient pas le dossier documents/." >&2
     exit 1

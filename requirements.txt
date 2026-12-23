@@ -14,7 +14,7 @@
 -r backend/requirements-dev.txt
 
 # Services IA (axe 1) : préparation des pages, MobileNetV3, GRU, YOLOv8n
-opencv-python==5.1.0.95
+opencv-python-headless==5.1.0.95  # même paquet que ai-service/axe1/requirements.txt
 pdf2image==1.17.1
 torch==2.14.1
 torchvision==0.29.2

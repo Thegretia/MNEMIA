@@ -17,6 +17,7 @@ Consultation du 16 décembre 2026 : fichier LICENSE du dépôt source (raw.gith
 | reportlab | 5.1.3 | 5.1.3 (1er décembre 2026) | BSD | PyPI | génération des PDF synthétiques |
 | opencv-python-headless | 5.1.0.95 | 5.1.0.95 (17 novembre 2026) | Apache-2.0 | PyPI | prétraitement d'image |
 | PyMuPDF | 2.2 | non relevée | AGPL-3.0 ou licence commerciale | PyPI | outils de corpus et tests, hors pipeline |
+| pypdf | 7.4.2 (la même que le backend) | non relevée | BSD-3-Clause | PyPI | lecture de la couche texte native |
 | rapidfuzz | 3.14.7 | 3.14.7 (1er décembre 2026) | MIT | PyPI | distances d'édition (CER, WER) |
 | scipy | 1.18.1 | 1.18.1 (21 août 2026) | BSD | PyPI | tests statistiques |
 | numpy | 2.5.5 | 2.5.5 (15 novembre 2026) | BSD-3-Clause et licences tierces | PyPI | calcul |

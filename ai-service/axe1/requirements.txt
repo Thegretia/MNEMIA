@@ -11,8 +11,8 @@ pdfplumber==0.11.11
 # module ocr_archivage, contrôle des scans) : seuls les paquets absents sont ajoutés.
 # PyMuPDF est sous AGPL-3.0 : outils de corpus et tests seulement, jamais importé par le pipeline livré (docs/licences.md).
 pymupdf==2.2
-# pypdf aligné le 18/12 sur la racine du dépôt (7.4.0) : suite de tests de l'axe verte avec cette version.
-pypdf==7.4.0
+# pypdf aligné sur backend/requirements.txt (7.4.2) : une seule version dans tout le dépôt.
+pypdf==7.4.2
 # pdf2image : version du requirements.txt racine ; nécessite poppler-utils (apt).
 pdf2image==1.17.1
 reportlab==5.1.3

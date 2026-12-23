@@ -78,7 +78,12 @@ def test_entete_hors_bornes_refuse_avant_scrypt(tmp_path: Path, archive: Path, m
     brut = chiffre.read_bytes()
     entete, debut = cs.lire_entete(chiffre)
     appels: list[int] = []
-    monkeypatch.setattr(cs, "_cle", lambda *a, **k: appels.append(1) or b"\0" * 32)
+
+    def fausse_cle(*_args, **_kwargs) -> bytes:
+        appels.append(1)
+        return b"\0" * 32
+
+    monkeypatch.setattr(cs, "_cle", fausse_cle)
 
     def reecrit(modif) -> Path:
         e = json.loads(json.dumps(entete))

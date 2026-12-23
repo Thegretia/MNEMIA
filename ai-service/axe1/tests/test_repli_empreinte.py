@@ -12,6 +12,7 @@ CHEMIN = Path(__file__).resolve().parents[1] / "sous_axe_1_3_detection" / "repli
 @pytest.fixture(scope="module")
 def repli():
     spec = importlib.util.spec_from_file_location("regression_zones_test", CHEMIN)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

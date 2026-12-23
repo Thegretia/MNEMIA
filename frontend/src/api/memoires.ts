@@ -112,10 +112,10 @@ export type MemoiresService = {
   modifierFiche: (id: string, fiche: Fiche) => Promise<Memoire>;
   remplacerPdf: (id: string, pdf: File) => Promise<Memoire>;
   modifierAcces: (id: string, acces: AccesMemoire) => Promise<Memoire>;
-  changerStatut: (id: string, action: ActionStatut) => Promise<Memoire>;
+  changerStatut: (id: string, action: ActionStatut, confirmerDoublon?: boolean) => Promise<Memoire>;
   rechercherParPage: (page: File) => Promise<ResultatRecherchePage>;
   /** PDF complet pour le lecteur (interface 9). */
-  telechargerPdf: (id: string) => Promise<Blob>;
+  telechargerPdf: (id: string, signal?: AbortSignal) => Promise<Blob>;
 };
 
 export const NOT_IMPLEMENTED = "not_implemented";
@@ -341,9 +341,9 @@ export const memoiresApi: MemoiresService = {
   modifierFiche: (id, fiche) => guarded(async () => { await modifier(id, fiche); return lireMemoire(id); }),
   remplacerPdf: (id, pdf) => guarded(async () => { await envoyerPdf(id, pdf); return lireMemoire(id); }),
   modifierAcces: (id, acces) => guarded(async () => { await changerAcces(id, acces); return lireMemoire(id); }),
-  changerStatut: (id, action) =>
+  changerStatut: (id, action, confirmerDoublon = false) =>
     guarded(async () => {
-      if (action === "republier") await approuverEtPublier(id, false);
+      if (action === "republier") await approuverEtPublier(id, confirmerDoublon);
       else await api(MEMOIRES_ENDPOINTS.statut(id, action), { method: "POST" });
       return lireMemoire(id);
     }),
@@ -361,13 +361,14 @@ export const memoiresApi: MemoiresService = {
       const [memoire = null, ...travaux_proches] = await Promise.all(reponse.resultats.map((r) => lireMemoireProche(r.id)));
       return { memoire, travaux_proches };
     }),
-  telechargerPdf: (id) =>
+  telechargerPdf: (id, signal) =>
     guarded(async () => {
       // Route du catalogue : elle vérifie les droits du compte connecté (cookie de session) et l'embargo.
       let res: Response;
       try {
-        res = await fetch(`/api${MEMOIRES_ENDPOINTS.lecturePdf(id)}`, { credentials: "same-origin", cache: "no-store" });
-      } catch {
+        res = await fetch(`/api${MEMOIRES_ENDPOINTS.lecturePdf(id)}`, { credentials: "same-origin", cache: "no-store", signal });
+      } catch (err) {
+        if (signal?.aborted) throw err; // navigation ou changement de mémoire : ce n'est pas une panne réseau
         throw new ApiError(0, { code: "network", message: "Connexion perdue. Vérifiez votre connexion internet puis réessayez." });
       }
       if (!res.ok) {

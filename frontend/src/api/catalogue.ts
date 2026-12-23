@@ -48,13 +48,13 @@ const versNotice = (m: Item): Notice => ({
 });
 
 export const catalogueApi = {
-  rechercher: async ({ q, annee, filiere }: Criteres): Promise<ResultatCatalogue> => {
+  rechercher: async ({ q, annee, filiere }: Criteres, signal?: AbortSignal): Promise<ResultatCatalogue> => {
     const params = new URLSearchParams();
     if (q) params.set("q", q);
     if (annee) params.set("annee", annee);
     if (filiere) params.set("filiere", filiere);
     params.set("page_size", String(PAR_PAGE));
-    const res = await api<{ items?: Item[]; total?: number }>(`/v1/memoires?${params}`);
+    const res = await api<{ items?: Item[]; total?: number }>(`/v1/memoires?${params}`, { signal });
     const items = (res?.items ?? []).map(versNotice);
     return { items, total: res?.total ?? items.length };
   },

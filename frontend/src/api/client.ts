@@ -74,7 +74,8 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
     res = await fetch(`/api${path}`, {
       credentials: "same-origin", cache: "no-store", ...rest, headers: h, body: json !== undefined ? JSON.stringify(json) : rest.body,
     });
-  } catch {
+  } catch (err) {
+    if (rest.signal?.aborted) throw err; // requête annulée par l'appelant (navigation, nouvelle frappe) : pas une panne réseau
     throw new ApiError(0, { code: "network", message: "Connexion perdue. Vérifiez votre connexion internet puis réessayez." });
   }
   if (res.status === 204) return undefined as T;

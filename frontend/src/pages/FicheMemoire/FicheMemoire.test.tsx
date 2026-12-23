@@ -29,6 +29,17 @@ describe("Interface 8 · Fiche mémoire", () => {
     expect(await screen.findByText(/pas encore disponible côté serveur/)).toBeInTheDocument();
   });
 
+  it("le lien de retour ramène au catalogue, ou à la recherche par page si l'on en vient", async () => {
+    fakeServer({ [ME]: ok(session(studentUser)), [`GET /api/v1/memoires/${ID}`]: ok(memoire()), [`GET /api/v1/memoires/${ID}/pdf`]: pdf });
+    const vue = renderApp(`/memoires/${ID}`);
+    expect(await screen.findByRole("link", { name: /Retour aux résultats/ })).toHaveAttribute("href", "/catalogue");
+    vue.unmount();
+
+    fakeServer({ [ME]: ok(session(studentUser)), [`GET /api/v1/memoires/${ID}`]: ok(memoire()), [`GET /api/v1/memoires/${ID}/pdf`]: pdf });
+    renderApp({ pathname: `/memoires/${ID}`, state: { retour: "/catalogue?mode=page" } });
+    expect(await screen.findByRole("link", { name: /Retour aux résultats/ })).toHaveAttribute("href", "/catalogue?mode=page");
+  });
+
   it("affiche la fiche d'un mémoire librement accessible, avec le lien vers le PDF", async () => {
     fakeServer({ [ME]: ok(session(studentUser)), [`GET /api/v1/memoires/${ID}`]: ok(memoire()), [`GET /api/v1/memoires/${ID}/pdf`]: pdf });
     renderApp(`/memoires/${ID}`);

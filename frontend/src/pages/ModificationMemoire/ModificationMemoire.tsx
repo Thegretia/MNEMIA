@@ -66,6 +66,7 @@ export default function ModificationMemoire() {
   const estAdmin = !!user?.roles.includes("admin");
 
   const [chargement, setChargement] = useState<Chargement>({ etat: "chargement" });
+  const [doublonAConfirmer, setDoublonAConfirmer] = useState(false);
   const [memoire, setMemoire] = useState<Memoire | null>(null);
   const [filieres, setFilieres] = useState<Filiere[]>([]);
 
@@ -193,19 +194,26 @@ export default function ModificationMemoire() {
     }
   }
 
-  async function changerStatut() {
-    if (!actionStatut) return;
-    const action = actionStatut;
+  async function changerStatut(action: ActionStatut | null = actionStatut, confirmerDoublon = false) {
+    if (!action) return;
     setEnCours("statut");
     setRetourStatut(null);
     try {
-      const d = await memoiresApi.changerStatut(id, action);
+      const d = await memoiresApi.changerStatut(id, action, confirmerDoublon);
       setMemoire((a) => (a ? { ...a, status: d.status } : d));
       setRetourStatut({ kind: "ok", text: ACTIONS_STATUT[action].succes });
-    } catch (er) {
-      setRetourStatut(retourErreur(er, "L'action n'a pas pu être effectuée."));
-    } finally {
+      setDoublonAConfirmer(false);
       setActionStatut(null);
+    } catch (er) {
+      if (action === "republier" && er instanceof ApiError && er.code === "doublon_probable") {
+        // Un mémoire proche existe : on demande une confirmation explicite avant de republier.
+        setDoublonAConfirmer(true);
+        setActionStatut(null);
+        return;
+      }
+      setRetourStatut(retourErreur(er, "L'action n'a pas pu être effectuée."));
+      setActionStatut(null);
+    } finally {
       setEnCours(null);
     }
   }
@@ -414,9 +422,24 @@ export default function ModificationMemoire() {
           <div className={s.actions}>
             <button type="button" className={`${s.btn} ${s.btnContour}`} onClick={() => setActionStatut(null)} disabled={occupe}>Annuler</button>
             <button type="button" className={`${s.btn} ${action?.danger ? s.btnDangerPlein : s.btnPrincipal}`}
-              onClick={() => void changerStatut()} disabled={occupe}>
+              onClick={() => void changerStatut(actionStatut)} disabled={occupe}>
               {enCours === "statut" && <Loader2 size={18} className={s.tourne} aria-hidden />}
               {action?.bouton}
+            </button>
+          </div>
+        </Dialogue>
+
+        <Dialogue ouvert={doublonAConfirmer} onFermer={() => setDoublonAConfirmer(false)} titre="Republier malgré le doublon probable ?">
+          <p className={s.dialogueTexte}>
+            Un mémoire proche de celui-ci existe déjà dans le catalogue. Republier ce mémoire créerait un doublon visible des lecteurs.
+            Vérifiez les deux fiches avant de confirmer.
+          </p>
+          <div className={s.actions}>
+            <button type="button" className={`${s.btn} ${s.btnContour}`} onClick={() => setDoublonAConfirmer(false)} disabled={occupe}>Annuler</button>
+            <button type="button" className={`${s.btn} ${s.btnPrincipal}`}
+              onClick={() => void changerStatut("republier", true)} disabled={occupe}>
+              {enCours === "statut" && <Loader2 size={18} className={s.tourne} aria-hidden />}
+              Republier quand même
             </button>
           </div>
         </Dialogue>

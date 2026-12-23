@@ -35,10 +35,12 @@ export default function Catalogue() {
   useEffect(() => {
     if (mode !== "texte") return undefined;
     let actif = true;
-    catalogueApi.rechercher({ q: critere, annee, filiere })
+    const controleur = new AbortController();
+    catalogueApi.rechercher({ q: critere, annee, filiere }, controleur.signal)
       .then((r) => actif && setEtat({ cle, items: r.items, total: r.total, erreur: null }))
       .catch((err) => actif && setEtat({ cle, items: [], total: 0, erreur: messageCatalogue(err) }));
-    return () => { actif = false; };
+    // Une frappe plus récente annule la requête précédente au lieu de la laisser finir pour rien.
+    return () => { actif = false; controleur.abort(); };
   }, [mode, critere, annee, filiere, cle]);
 
   const filtresActifs = Boolean(requete || annee || filiere);
@@ -106,12 +108,12 @@ export default function Catalogue() {
             {notices.map((m) => (
               <article className={styles.carte} key={m.id}>
                 <div className={styles.carteEntete}><span>{m.filiere}</span><time dateTime={String(m.annee ?? "")}>{m.annee ?? "Année inconnue"}</time></div>
-                <h3><Link to={`/memoires/${m.id}`}>{m.theme}</Link></h3>
+                <h3><Link to={`/memoires/${m.id}`} state={{ retour: "/catalogue" }}>{m.theme}</Link></h3>
                 <p className={styles.personnes}><strong>Auteur{m.auteurs.length > 1 ? "s" : ""}</strong> · {m.auteurs.join(", ") || "Non renseigné"}<br /><strong>Encadrement</strong> · {m.encadrants.join(", ") || "Non renseigné"}</p>
                 <p className={styles.resume}>{m.resume}</p>
                 <div className={styles.piedCarte}>
                   {m.motsCles.length > 0 ? <ul className={styles.motsCles} aria-label="Mots-clés">{m.motsCles.map((x) => <li key={x}>{x}</li>)}</ul> : <span />}
-                  <Link to={`/memoires/${m.id}`} className={styles.ouvrir}>Consulter la fiche <span aria-hidden="true">→</span></Link>
+                  <Link to={`/memoires/${m.id}`} state={{ retour: "/catalogue" }} className={styles.ouvrir}>Consulter la fiche <span aria-hidden="true">→</span></Link>
                 </div>
               </article>
             ))}

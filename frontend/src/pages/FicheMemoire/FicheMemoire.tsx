@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { ApiError } from "../../api/client";
 import { isNotImplemented, memoiresApi, type Memoire } from "../../api/memoires";
 import { AppShell } from "../../components/AppShell";
@@ -68,10 +68,14 @@ export default function FicheMemoire() {
     };
   }, [id]);
 
+  // La page d'origine (catalogue ou recherche par page) passe dans l'état de navigation ; à défaut, le catalogue.
+  const { state } = useLocation() as { state: { retour?: unknown } | null };
+  const retour = typeof state?.retour === "string" && state.retour.startsWith("/catalogue") ? state.retour : "/catalogue";
+
   return (
     <AppShell title="Fiche mémoire">
       <div className={r.page}>
-        <Link to="/catalogue?mode=page" className={r.retour}>
+        <Link to={retour} className={r.retour}>
           <IconBack size={16} aria-hidden="true" /> Retour aux résultats
         </Link>
 

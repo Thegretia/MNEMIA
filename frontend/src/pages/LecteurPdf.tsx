@@ -21,8 +21,9 @@ export default function LecteurPdf() {
   useEffect(() => {
     let active = true;
     let objectUrl: string | null = null;
+    const controleur = new AbortController();
     setState({ status: "loading" });
-    memoiresApi.telechargerPdf(id)
+    memoiresApi.telechargerPdf(id, controleur.signal)
       .then((blob) => {
         if (!active) return;
         objectUrl = URL.createObjectURL(blob);
@@ -38,6 +39,7 @@ export default function LecteurPdf() {
       });
     return () => {
       active = false;
+      controleur.abort(); // la requête en cours est annulée si on quitte la page ou change de mémoire
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [id, attempt]);

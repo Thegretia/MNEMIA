@@ -2,6 +2,7 @@ from fastapi import FastAPI                             # pour créer l'applicat
 from fastapi.middleware.cors import CORSMiddleware      # pour autoriser le frontend
 
 from backend.api.middleware.import_rate_limit import ImportIpRateLimitMiddleware
+from backend.api.middleware.security_headers import SecurityHeadersMiddleware
 from backend.api.routers import (       # toutes les routes
     admin,
     auth,
@@ -36,6 +37,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:    # construit l'ap
         openapi_url="/openapi.json" if show_docs else None,
     )
     application.add_middleware(ImportIpRateLimitMiddleware, settings=settings)
+    application.add_middleware(SecurityHeadersMiddleware, settings=settings)
     application.add_middleware(         # règles pour le frontend
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,

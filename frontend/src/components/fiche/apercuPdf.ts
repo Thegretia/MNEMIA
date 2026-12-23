@@ -1,6 +1,8 @@
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
 /** Rendu de la première page d'un PDF en image (page de garde lors d'une saisie manuelle). pdfjs est chargé à la demande. */
+// pdfjs-dist 6 n'a plus de chemin `eval` / `new Function` (vérifié dans build/*.mjs) : l'ancienne option
+// `isEvalSupported: false` n'existe plus, et le type DocumentInitParameters la refuse.
 export async function premierePageEnImage(fichier: File, largeur = 900): Promise<string> {
   const pdfjs = await import("pdfjs-dist");
   pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;

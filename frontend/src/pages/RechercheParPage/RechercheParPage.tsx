@@ -161,7 +161,7 @@ export default function RechercheParPage({ embedded = false }: { embedded?: bool
                   </p>
                   <p className={r.meta}>Encadrant : {listeOuVide(etat.memoire.encadrants)}</p>
                   <div className={r.actions}>
-                    <Link to={`/memoires/${etat.memoire.id}`} className={`${r.bouton} ${r.boutonPrincipal}`}>
+                    <Link to={`/memoires/${etat.memoire.id}`} state={{ retour: "/catalogue?mode=page" }} className={`${r.bouton} ${r.boutonPrincipal}`}>
                       Ouvrir la fiche
                     </Link>
                     <Link to={`/memoires/${etat.memoire.id}/lecture`} className={r.bouton}>
@@ -180,7 +180,7 @@ export default function RechercheParPage({ embedded = false }: { embedded?: bool
                           <p className={r.meta}>
                             {listeOuVide(proche.auteurs)} · {proche.annee ?? "Année inconnue"}
                           </p>
-                          <Link to={`/memoires/${proche.id}`} className={r.lienProche}>Ouvrir la fiche</Link>
+                          <Link to={`/memoires/${proche.id}`} state={{ retour: "/catalogue?mode=page" }} className={r.lienProche}>Ouvrir la fiche</Link>
                         </li>
                       ))}
                     </ul>

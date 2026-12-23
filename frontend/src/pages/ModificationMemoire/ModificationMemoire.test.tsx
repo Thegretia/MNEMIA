@@ -81,6 +81,34 @@ describe("Interface 16 · Modification d'un mémoire", () => {
     expect(screen.getByLabelText("Thème")).toBeDisabled();
   });
 
+  it("republier : un doublon probable demande une confirmation explicite avant de republier", async () => {
+    const depubliee = { ...fichePubliee, publication_status: "unpublished", access_level: "normal", embargo_until: null };
+    let confirme = false;
+    const { calls } = fakeServer({
+      [ME]: ok(session(staffUser)), [REFS]: ok(references),
+      [`GET ${M}/3`]: () => ({ status: 200, body: catalogue(confirme ? { ...depubliee, publication_status: "published" } : depubliee) }),
+      [`POST ${F}/3/review`]: ok({}),
+      [`POST ${F}/3/publish`]: (body) => {
+        const demande = (body ?? {}) as { confirm_duplicate?: boolean };
+        if (demande.confirm_duplicate) { confirme = true; return { status: 200, body: {} }; }
+        return { status: 409, body: { detail: { message: "Doublon probable.", duplicates: [{ id: "6" }] } } };
+      },
+    });
+    renderApp("/memoires/3/modification");
+    await userEvent.click(await screen.findByRole("button", { name: /Republier/ }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Republier" }));
+
+    const confirmation = await screen.findByRole("dialog");
+    expect(within(confirmation).getByText("Republier malgré le doublon probable ?")).toBeInTheDocument();
+    expect(calls.filter((c) => c.path === `${F}/3/publish`)).toHaveLength(1);
+
+    await userEvent.click(within(confirmation).getByRole("button", { name: "Republier quand même" }));
+    expect(await screen.findByText(/Mémoire republié|republié/i)).toBeInTheDocument();
+    const publications = calls.filter((c) => c.path === `${F}/3/publish`);
+    expect(publications).toHaveLength(2);
+    expect(publications[1].body).toEqual({ confirm_duplicate: true });
+  });
+
   it("mémoire archivé : Restaurer n'est proposé qu'à l'administrateur", async () => {
     fakeServer({ [ME]: ok(session(staffUser)), [REFS]: ok(references), [`GET ${M}/4`]: ok(catalogue(ficheArchivee)) });
     const vue = renderApp("/memoires/4/modification");

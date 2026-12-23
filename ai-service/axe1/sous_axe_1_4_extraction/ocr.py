@@ -7,10 +7,9 @@ mêmes entrées.
 
 from __future__ import annotations
 
+import copy
+import hashlib
 import itertools
-import os
-from collections.abc import Iterator
-from contextlib import contextmanager
 from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Any, Protocol
@@ -18,24 +17,10 @@ from typing import Any, Protocol
 import numpy as np
 import pytesseract
 
+from commun.tesseract import DELAI_SECONDES, fils_limites
 
-@contextmanager
-def fils_tesseract_limites() -> Iterator[None]:
-    """Tesseract lance ses propres fils ; on les limite à un pour paralléliser par processus.
-
-    La variable n'est posée que le temps de l'appel au sous-processus Tesseract. Posée à
-    l'import (avant le 18/12), elle s'imposait aussi à l'OpenMP de PyTorch quand torch était
-    importé après ce module : l'entraînement de MobileNetV3 se bloquait alors indéfiniment
-    (constaté en lançant la suite de tests dans l'ordre alphabétique).
-    """
-    if "OMP_THREAD_LIMIT" in os.environ:
-        yield
-        return
-    os.environ["OMP_THREAD_LIMIT"] = "1"
-    try:
-        yield
-    finally:
-        os.environ.pop("OMP_THREAD_LIMIT", None)
+# Conservé sous son ancien nom : le code est maintenant dans commun/tesseract.py (verrou et compteur, MED-18).
+fils_tesseract_limites = fils_limites
 
 
 @dataclass
@@ -71,14 +56,29 @@ class MoteurTesseract:
 
     nom = "tesseract"
 
+    #: Résultats gardés pour ne pas relire la même image à chaque passe du pipeline (page 1 lue 4 fois ou plus).
+    TAILLE_CACHE = 8
+
     def __init__(self, langue: str = "fra", psm: int = 6) -> None:
         self.langue = langue
         self.psm = psm
+        self._cache: dict[str, ResultatOCR] = {}
 
     def reconnaitre(self, image: np.ndarray) -> ResultatOCR:
-        with fils_tesseract_limites():
+        empreinte = hashlib.sha256(np.ascontiguousarray(image).tobytes()).hexdigest() + f":{image.shape}:{image.dtype}"
+        if empreinte in self._cache:
+            return copy.deepcopy(self._cache[empreinte])  # copie : l'appelant peut modifier le résultat
+        resultat = self._lire(image)
+        if len(self._cache) >= self.TAILLE_CACHE:
+            self._cache.pop(next(iter(self._cache)))
+        self._cache[empreinte] = copy.deepcopy(resultat)
+        return resultat
+
+    def _lire(self, image: np.ndarray) -> ResultatOCR:
+        with fils_limites():
             donnees: dict[str, list[Any]] = pytesseract.image_to_data(
-                image, lang=self.langue, config=f"--oem 1 --psm {self.psm}", output_type=pytesseract.Output.DICT
+                image, lang=self.langue, config=f"--oem 1 --psm {self.psm}", output_type=pytesseract.Output.DICT,
+                timeout=DELAI_SECONDES,
             )
         par_ligne: dict[tuple[int, int, int], list[int]] = {}
         for i, mot in enumerate(donnees["text"]):

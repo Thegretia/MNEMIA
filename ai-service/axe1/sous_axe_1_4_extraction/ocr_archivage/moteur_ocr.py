@@ -7,6 +7,8 @@ from dataclasses import dataclass
 import numpy as np
 import pytesseract
 
+from commun.tesseract import DELAI_SECONDES, fils_limites
+
 from .configuration import Configuration
 
 
@@ -34,12 +36,14 @@ def version_moteur() -> str:
 
 def _lire(image: np.ndarray, langues: str, mode_segmentation: int) -> ResultatOcr:
     debut = time.perf_counter()
-    donnees = pytesseract.image_to_data(
-        image,
-        lang=langues,
-        config=f"--psm {mode_segmentation}",
-        output_type=pytesseract.Output.DICT,
-    )
+    with fils_limites():
+        donnees = pytesseract.image_to_data(
+            image,
+            lang=langues,
+            config=f"--psm {mode_segmentation}",
+            output_type=pytesseract.Output.DICT,
+            timeout=DELAI_SECONDES,
+        )
     duree = time.perf_counter() - debut
 
     mots: list[Mot] = []

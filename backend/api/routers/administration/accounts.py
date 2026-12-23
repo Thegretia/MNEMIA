@@ -197,14 +197,21 @@ def deactivate_user(
     "/users/{user_id}/reactivate",
     response_model=AdminUserRead,
     summary="Réactiver un compte désactivé",
+    description=(
+        "Un compte dont l’adresse n’a jamais été confirmée n’est réactivé qu’avec `force=true`."
+    ),
     responses={**AUTH_ERRORS, **NOT_FOUND, **CONFLICT},
 )
 def reactivate_user(
-    user_id: UUID, actor: AdminUser, session: DbSession, payload: OptionalReason = None
+    user_id: UUID,
+    actor: AdminUser,
+    session: DbSession,
+    payload: OptionalReason = None,
+    force: Annotated[bool, Query(description="Réactiver sans confirmation d’adresse.")] = False,
 ) -> AdminUserRead:
     target = _target(session, user_id)
     user = call_service(
-        accounts.reactivate_account, session, actor, target, reason=_reason(payload)
+        accounts.reactivate_account, session, actor, target, force=force, reason=_reason(payload)
     )
     return serialize_admin_user(user)
 

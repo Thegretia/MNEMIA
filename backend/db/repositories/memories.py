@@ -33,14 +33,21 @@ def _clean(value: Any) -> Any:
     return (value.strip() or None) if isinstance(value, str) else value
 
 
-def get_memory(session: Session, memory_id: UUID) -> Memory | None:
-    """Fiche avec sa filière et ses participants, relue en base, ou ``None``."""
-    return session.scalar(
+def get_memory(session: Session, memory_id: UUID, *, lock: bool = False) -> Memory | None:
+    """Fiche avec sa filière et ses participants, relue en base, ou ``None``.
+
+    ``lock=True`` pose un verrou de ligne (FOR UPDATE, limité à la fiche) jusqu'au prochain commit :
+    à utiliser avant de modifier la fiche, pour que deux requêtes simultanées s'enchaînent.
+    """
+    query = (
         select(Memory)
         .where(Memory.id == memory_id)
         .options(*_loading_options())
         .execution_options(populate_existing=True)
     )
+    if lock:
+        query = query.with_for_update(of=Memory)
+    return session.scalar(query)
 
 
 def list_memories(

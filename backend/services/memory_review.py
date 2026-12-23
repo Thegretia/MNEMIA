@@ -16,8 +16,8 @@ from backend.schemas.memory_review import (
 )
 
 
-def load_memory(session: Session, memory_id: UUID) -> Memory:
-    memory = catalog.get_memory(session, memory_id)
+def load_memory(session: Session, memory_id: UUID, *, lock: bool = False) -> Memory:
+    memory = catalog.get_memory(session, memory_id, lock=lock)
     if memory is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Fiche introuvable.")
     return memory
@@ -103,7 +103,7 @@ def create_memory(session: Session, user: User, payload: MemoryCreate) -> Memory
 def update_memory(
     session: Session, user: User, memory_id: UUID, payload: MemoryUpdate
 ) -> MemoryReviewRead:
-    memory = load_memory(session, memory_id)
+    memory = load_memory(session, memory_id, lock=True)
     _ensure_editable(memory)
     changes = payload.model_dump(exclude_unset=True)
     if not changes:
@@ -134,7 +134,7 @@ def update_memory(
 def review_memory(
     session: Session, user: User, memory_id: UUID, decision: ReviewDecision
 ) -> MemoryReviewRead:
-    memory = load_memory(session, memory_id)
+    memory = load_memory(session, memory_id, lock=True)
     _ensure_editable(memory)
     if decision.status == ReviewStatus.APPROVED and memory.theme is None:
         raise HTTPException(

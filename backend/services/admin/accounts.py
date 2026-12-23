@@ -21,6 +21,7 @@ from backend.domain.password_policy import ensure_strong_password
 from backend.schemas.admin.accounts import StaffAccountCreate
 from backend.services.admin.account_queries import get_user_or_404
 from backend.services.admin.common import AdminError, audit_and_commit
+from backend.services.accounts import normalize_matricule
 from backend.services.admin.guards import (
     ensure_can_grant,
     ensure_can_manage_target,
@@ -78,9 +79,8 @@ def create_staff_account(session: Session, actor: User, payload: StaffAccountCre
 
     if session.scalar(select(User.id).where(func.lower(User.email) == email)) is not None:
         raise AdminError(409, "Un compte utilise déjà cette adresse électronique.")
-    if payload.matricule and session.scalar(
-        select(User.id).where(User.matricule == payload.matricule)
-    ):
+    matricule = normalize_matricule(payload.matricule)
+    if matricule and session.scalar(select(User.id).where(User.matricule == matricule)):
         raise AdminError(409, "Ce matricule est déjà utilisé.")
 
     roles = [get_role(session, code) for code in payload.roles]
@@ -88,7 +88,7 @@ def create_staff_account(session: Session, actor: User, payload: StaffAccountCre
         full_name=payload.full_name,
         email=email,
         password_hash=hash_password(password),
-        matricule=payload.matricule,
+        matricule=matricule,
         grade=payload.grade,
         account_status=AccountStatus.ACTIVE,
         email_verified_at=datetime.now(UTC),
@@ -204,11 +204,17 @@ def deactivate_account(
 
 
 def reactivate_account(
-    session: Session, actor: User, target: User, *, reason: str | None = None
+    session: Session, actor: User, target: User, *, force: bool = False, reason: str | None = None
 ) -> User:
     ensure_can_manage_target(actor, target)
     if target.account_status != AccountStatus.DISABLED:
         raise AdminError(409, "Seul un compte désactivé peut être réactivé.")
+    if target.email_verified_at is None and not force:
+        raise AdminError(
+            409,
+            "L’adresse électronique n’a jamais été confirmée. "
+            "Réactive avec force=true si tu en es sûr.",
+        )
     target.account_status = AccountStatus.ACTIVE
     clear_login_lock(target)
     audit_user_action(

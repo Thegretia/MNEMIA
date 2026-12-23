@@ -9,4 +9,5 @@ def normalize_person_name(full_name: str) -> str:
     C'est la normalisation de la recherche (``docs/contrat-donnees.md``) : écrite autrement,
     la personne serait introuvable.
     """
-    return normalize_text(full_name)
+    # Même plafond que la colonne people.normalized_name (180) : jamais d'erreur SQL sur un nom très long.
+    return normalize_text(full_name)[:180].strip()

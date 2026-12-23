@@ -7,28 +7,32 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from backend.domain.enums import AccessLevel, PublicationStatus, ReviewStatus
 
 PersonName = Annotated[str, Field(min_length=1, max_length=180)]
+# Plafonds de saisie : un thème tient sur une ligne, un résumé sur quelques pages, une fiche a peu d'auteurs.
+Theme = Annotated[str, Field(min_length=1, max_length=500)]
+Abstract = Annotated[str, Field(max_length=10_000)]
+PersonList = Annotated[list[PersonName], Field(max_length=20)]
 
 
 class MemoryCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    theme: str = Field(min_length=1)
-    abstract: str | None = None
+    theme: Theme
+    abstract: Abstract | None = None
     year: int | None = Field(default=None, ge=1900, le=2100)
-    program_code: str | None = None
-    authors: list[PersonName] = Field(default_factory=list)
-    supervisors: list[PersonName] = Field(default_factory=list)
+    program_code: str | None = Field(default=None, max_length=40)
+    authors: PersonList = Field(default_factory=list)
+    supervisors: PersonList = Field(default_factory=list)
 
 
 class MemoryUpdate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    theme: str | None = Field(default=None, min_length=1)
-    abstract: str | None = None
+    theme: Theme | None = None
+    abstract: Abstract | None = None
     year: int | None = Field(default=None, ge=1900, le=2100)
-    program_code: str | None = None
-    authors: list[PersonName] | None = None
-    supervisors: list[PersonName] | None = None
+    program_code: str | None = Field(default=None, max_length=40)
+    authors: PersonList | None = None
+    supervisors: PersonList | None = None
 
 
 class ReviewDecision(BaseModel):

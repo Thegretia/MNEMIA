@@ -3,7 +3,7 @@ import unicodedata              # pour enlever les accents
 from datetime import date       # pour la date du jour
 
 from sqlalchemy import select           # pour interroger la base
-from sqlalchemy.orm import Session      # la connexion à la base
+from sqlalchemy.orm import Session, load_only  # la connexion à la base, et le choix des colonnes lues
 
 from backend.db.models.catalog import Memory        # la table des mémoires
 from backend.db.models.identity import User
@@ -30,6 +30,10 @@ def chercher(
         Memory.review_status == ReviewStatus.APPROVED,              # et approuvés
     )
     resultats = []
+    # Seules les colonnes utiles sont lues, par paquets : le résumé et les autres champs ne servent pas ici.
+    requete = requete.options(load_only(
+        Memory.id, Memory.theme, Memory.year, Memory.publication_status, Memory.access_level, Memory.embargo_until,
+    )).execution_options(yield_per=500)
     for memoire in session.scalars(requete):            # je les parcours
         mots_theme = mots(memoire.theme or "")          # les mots du thème
         if not check_access(user, memoire, today).allowed or not mots_theme:

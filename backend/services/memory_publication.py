@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from backend.db.models.audit import AuditLog
-from backend.db.models.catalog import Memory
+from backend.db.models.catalog import Memory, MemoryParticipant
 from backend.db.models.identity import User
 from backend.domain.enums import ParticipantType, PublicationStatus, ReviewStatus
 from backend.schemas.memory_publication import DuplicateCandidate, MemoryStatusRead
@@ -42,39 +42,43 @@ def _author_ids(memory: Memory) -> set[UUID]:
 
 
 def find_duplicates(session: Session, memory: Memory) -> list[DuplicateCandidate]:
+    """Fiches proches : même thème, ou même année avec au moins un auteur en commun.
+
+    Les auteurs communs se cherchent en SQL (index sur ``person_id``). Pour le thème, seules quatre colonnes
+    sont lues, sans participants : la comparaison sans accents ni casse reste faite ici.
+    """
     # Deux thèmes manquants ne font pas un doublon.
     theme_key = normalize_text(memory.theme or "")
     authors = _author_ids(memory)
-    others = session.scalars(
-        select(Memory)
-        .where(
-            Memory.id != memory.id,
-            Memory.publication_status != PublicationStatus.ARCHIVED,
-        )
-        .options(selectinload(Memory.participants))
-    ).all()
-    found: list[DuplicateCandidate] = []
-    for other in others:
-        if theme_key and normalize_text(other.theme or "") == theme_key:
-            reason = "Même thème"
-        elif (
-            memory.year is not None
-            and other.year == memory.year
-            and authors & _author_ids(other)
-        ):
-            reason = "Même année et au moins un auteur en commun"
-        else:
-            continue
-        found.append(
-            DuplicateCandidate(
-                id=other.id,
-                theme=other.theme,
-                year=other.year,
-                publication_status=other.publication_status,
-                reason=reason,
+    not_archived = Memory.publication_status != PublicationStatus.ARCHIVED
+    columns = (Memory.id, Memory.theme, Memory.year, Memory.publication_status)
+
+    reasons: dict[UUID, tuple[tuple, str]] = {}
+    if memory.year is not None and authors:
+        shared = session.execute(
+            select(*columns)
+            .join(MemoryParticipant, MemoryParticipant.memory_id == Memory.id)
+            .where(
+                Memory.id != memory.id,
+                not_archived,
+                Memory.year == memory.year,
+                MemoryParticipant.participant_type == ParticipantType.AUTHOR,
+                MemoryParticipant.person_id.in_(authors),
             )
+            .distinct()
+        ).all()
+        for row in shared:
+            reasons[row.id] = (row, "Même année et au moins un auteur en commun")
+    if theme_key:
+        for row in session.execute(select(*columns).where(Memory.id != memory.id, not_archived)):
+            if normalize_text(row.theme or "") == theme_key:
+                reasons[row.id] = (row, "Même thème")  # le thème prime, comme avant
+    return [
+        DuplicateCandidate(
+            id=row.id, theme=row.theme, year=row.year, publication_status=row.publication_status, reason=reason
         )
-    return found
+        for row, reason in reasons.values()
+    ]
 
 
 def _log(session: Session, user: User, action: str, memory: Memory, details: dict) -> None:

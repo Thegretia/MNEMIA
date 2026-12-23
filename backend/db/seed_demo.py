@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import secrets
 import string
-import unicodedata
 from datetime import UTC, datetime
 from urllib.parse import urlsplit
 
@@ -20,6 +19,7 @@ from backend.db.models.reference import AcademicYear, Teacher
 from backend.db.seed import ensure_roles
 from backend.db.session import get_session_factory
 from backend.domain.enums import AccountStatus
+from backend.domain.names import normalize_person_name
 
 
 
@@ -79,8 +79,7 @@ TEACHER_GRADES = (
 
 
 def _normalized_name(value: str) -> str:
-    decomposed = unicodedata.normalize("NFKD", value.casefold())
-    return " ".join("".join(char for char in decomposed if not unicodedata.combining(char)).split())
+    return normalize_person_name(value)
 
 
 def _upsert_user(

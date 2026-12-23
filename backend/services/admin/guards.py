@@ -52,6 +52,14 @@ def ensure_can_grant(actor: User, role_code: str) -> None:
 
 
 def _active_super_admin_count(session: Session) -> int:
+    # Deux retraits simultanés ne doivent pas laisser zéro super administrateur : on verrouille les
+    # affectations actives avant de les compter (FOR UPDATE, sans effet sous SQLite).
+    session.execute(
+        select(UserRole.user_id)
+        .join(Role, Role.id == UserRole.role_id)
+        .where(Role.code == "super_admin", UserRole.is_active.is_(True))
+        .with_for_update(of=UserRole)
+    ).all()
     return (
         session.scalar(
             select(func.count(func.distinct(UserRole.user_id)))

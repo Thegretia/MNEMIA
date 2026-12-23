@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
+from typing import Any
 import re
 import unicodedata
 from uuid import UUID, uuid4
@@ -107,6 +108,11 @@ def _extract_pdf_pages(content: bytes) -> list[PageText]:
         raise PdfTextExtractionError("Le fichier ne peut pas être lu comme un PDF valide.") from exc
 
 
+def _lock_memory(session: Session, memory_id: UUID) -> None:
+    """Verrou de ligne sur la fiche (FOR UPDATE) : relâché au prochain commit ou rollback. Sans effet sous SQLite."""
+    session.execute(select(Memory.id).where(Memory.id == memory_id).with_for_update()).first()
+
+
 def _document_index_result(
     session: Session,
     *,
@@ -148,6 +154,8 @@ def index_pdf(
 ) -> IndexResult:
     """Privately store a PDF, extract digital text, and index it when possible."""
     digest = sha256(content).hexdigest()
+    # Deux envois simultanés du même PDF ne doivent créer qu'un seul document : on sérialise par fiche.
+    _lock_memory(session, memory.id)
     existing = session.scalar(
         select(DocumentSource).where(
             DocumentSource.memory_id == memory.id,
@@ -299,6 +307,9 @@ def index_page_texts(
         raise RuntimeError("Le nombre de vecteurs reçus ne correspond pas aux passages.")
 
     try:
+        # Le calcul des vecteurs (long) est fini : on sérialise seulement le remplacement des passages,
+        # pour que deux indexations simultanées d'une même fiche ne s'entremêlent pas.
+        _lock_memory(session, memory.id)
         # A newly indexed PDF replaces the active version for this memory. Old PDF records
         # remain archived for traceability, but their passages no longer enter retrieval.
         old_documents = session.scalars(
@@ -316,25 +327,33 @@ def index_page_texts(
             )
 
         session.execute(delete(IndexedPassage).where(IndexedPassage.document_id == document.id))
+        # Insertions groupées : les identifiants sont connus d'avance, donc aucun flush par passage (N+1).
+        passages: list[IndexedPassage] = []
+        embeddings: list[PassageEmbedding] = []
         for chunk, vector in zip(chunks, vectors, strict=True):
-            passage = IndexedPassage(
-                memory_id=memory.id,
-                document_id=document.id,
-                page_number=chunk.page_number,
-                chunk_number=chunk.chunk_number,
-                content=chunk.content,
-                content_hash=chunk.content_hash,
+            passage_id = uuid4()
+            passages.append(
+                IndexedPassage(
+                    id=passage_id,
+                    memory_id=memory.id,
+                    document_id=document.id,
+                    page_number=chunk.page_number,
+                    chunk_number=chunk.chunk_number,
+                    content=chunk.content,
+                    content_hash=chunk.content_hash,
+                )
             )
-            session.add(passage)
-            session.flush()
-            session.add(
+            embeddings.append(
                 PassageEmbedding(
-                    passage_id=passage.id,
+                    passage_id=passage_id,
                     model_name=settings.active_index_profile,
                     dimensions=len(vector),
                     vector=vector,
                 )
             )
+        session.add_all(passages)
+        session.flush()
+        session.add_all(embeddings)
 
         document.status = DocumentStatus.READY
         versions = dict(model_versions or {})
@@ -715,6 +734,13 @@ def ask_memory(
     )
     if new_chat_session:
         session.add(chat_session)
+    else:
+        # Deux questions simultanées dans la même conversation s'enregistrent l'une après l'autre.
+        locked = session.scalar(
+            select(ChatSession.id).where(ChatSession.id == chat_session.id).with_for_update()
+        )
+        if locked is None:
+            raise ChatNotFound
     session.add_all([user_message, assistant_message])
     chat_session.updated_at = datetime.now(UTC)
     session.commit()
@@ -764,6 +790,7 @@ def rate_answer(
             ChatSession.user_id == user.id,
             ChatSession.memory_id == memory_id,
         )
+        .with_for_update(of=ChatMessage)
     )
     if message is None:
         raise ChatNotFound

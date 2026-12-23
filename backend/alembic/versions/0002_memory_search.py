@@ -1,7 +1,10 @@
 """Full-text search column and index on memories (PostgreSQL only).
 
 Revision ID: 0002_memory_search
-Revises: 0001_initial
+Revises: 0002_reference_lists
+
+Note : deux révisions portent le préfixe « 0002 » (0002_reference_lists puis 0002_memory_search). Les identifiants
+de révision sont déjà enregistrés dans les bases : ils ne doivent plus être renommés.
 """
 
 from collections.abc import Sequence

@@ -41,6 +41,43 @@ def test_cycle_promotion_puis_retour_arriere(tmp_path: Path) -> None:
     assert lire(registre)["versions"]["v2"]["statut"] == "retire"
 
 
+def test_double_retour_arriere_ne_reapplique_pas_le_premier(tmp_path: Path) -> None:
+    registre = tmp_path / "registre.json"
+    ouverte = {"autorisee": True, "motif": "test"}
+    for version in ("v1", "v2", "v3"):
+        enregistrer_candidat(registre, version, {}, {})
+        promouvoir(registre, version, "Responsable", ouverte)
+    assert retour_arriere(registre, "Responsable", "première") == "v2"
+    assert retour_arriere(registre, "Responsable", "seconde") == "v1"  # remonte encore d'un cran
+    assert version_active(registre)["version"] == "v1"
+    assert [lire(registre)["versions"][v]["statut"] for v in ("v1", "v2", "v3")] == ["actif", "retire", "retire"]
+    with pytest.raises(RuntimeError):
+        retour_arriere(registre, "Responsable", "troisième")
+    assert version_active(registre)["version"] == "v1"  # le refus ne touche à rien
+
+
+def test_le_registre_est_ecrit_de_facon_atomique_et_sous_verrou(tmp_path: Path) -> None:
+    import threading
+
+    registre = tmp_path / "registre.json"
+    erreurs: list[BaseException] = []
+
+    def inscrire(numero: int) -> None:
+        try:
+            enregistrer_candidat(registre, f"v{numero}", {}, {})
+        except BaseException as erreur:
+            erreurs.append(erreur)
+
+    fils = [threading.Thread(target=inscrire, args=(n,)) for n in range(12)]
+    for fil in fils:
+        fil.start()
+    for fil in fils:
+        fil.join()
+    assert not erreurs
+    assert sorted(lire(registre)["versions"]) == sorted(f"v{n}" for n in range(12))  # aucune inscription perdue
+    assert not list(tmp_path.glob(".*.tmp"))
+
+
 def test_file_et_corrections(tmp_path: Path) -> None:
     file = tmp_path / "file.jsonl"
     ajouter_a_la_file(file, "MNM-000001", 1, "confiance OCR basse", "texte", 0.4)

@@ -40,10 +40,8 @@ def inscrire_publiee(chemin: Path, version: str, dossier_modeles: Path, racine: 
 
 
 def promouvoir_initiale(chemin: Path, version: str, valide_par: str) -> None:
-    if lire(chemin)["actif"] is not None:
-        raise PermissionError("une version est déjà active : utiliser la porte de promotion")
     porte = {"autorisee": True, "motif": "première version, aucune version active à battre"}
-    promouvoir(chemin, version, valide_par, porte)
+    promouvoir(chemin, version, valide_par, porte, sans_version_active=True)
 
 
 def main() -> None:

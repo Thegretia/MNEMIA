@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -13,7 +14,14 @@ def ecrire_json(chemin: Path, donnees: Any, schema: str | None = None) -> None:
     if schema is not None:
         valider(donnees, schema)
     chemin.parent.mkdir(parents=True, exist_ok=True)
-    chemin.write_text(json.dumps(donnees, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # Écriture atomique : un fichier temporaire dans le même dossier, puis remplacement. Une coupure en cours
+    # d'écriture laisse l'ancien fichier intact au lieu d'un JSON tronqué.
+    temporaire = chemin.with_name(f".{chemin.name}.{os.getpid()}.tmp")
+    try:
+        temporaire.write_text(json.dumps(donnees, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        os.replace(temporaire, chemin)
+    finally:
+        temporaire.unlink(missing_ok=True)
 
 
 def lire_json(chemin: Path, schema: str | None = None) -> Any:

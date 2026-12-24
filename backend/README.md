@@ -166,7 +166,7 @@ Cette cohabitation est un compromis de démonstration : Render ne propose pas de
 2. Lors de la création du Blueprint, renseigne les variables marquées `sync: false` :
    - `DATABASE_URL` : URL pooled de Neon; `MIGRATION_DATABASE_URL` : URL directe de la même base.
    - `S3_BUCKET`, `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`; le Blueprint fixe déjà `AWS_REGION=eu-central-1`.
-- `AXE1_SERVICE_URL` et `AXE1_SERVICE_TOKEN` : URL HTTPS et secret partagé avec le deuxième service Axe 1 décrit ci-dessous. Le Blueprint échoue volontairement au démarrage si l’URL ou le jeton manque en production.
+   - `AXE1_SERVICE_URL` et `AXE1_SERVICE_TOKEN` : URL HTTPS et secret partagé avec le deuxième service Axe 1 décrit ci-dessous. Le Blueprint échoue volontairement au démarrage si l’URL ou le jeton manque en production.
    - `FRONTEND_BASE_URL` : URL HTTPS finale du frontend Vercel, sans chemin; `CORS_ORIGINS` : cette origine seule, par exemple `https://mon-frontend.vercel.app`.
    - `MAIL_FROM` : nom et adresse d’expéditeur vérifiée dans Brevo; `BREVO_API_KEY` : clé API REST Brevo.
    - `SEED_SUPERADMIN_EMAIL` et un `SEED_SUPERADMIN_PASSWORD` unique d’au moins 16 caractères. Le seeder de démonstration refuse la production.

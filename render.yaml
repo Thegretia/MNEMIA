@@ -51,6 +51,14 @@ services:
         value: eu-central-1
       - key: STORAGE_ROOT
         value: /tmp/mnemia-documents
+      - key: AXE1_SERVICE_URL
+        sync: false
+      - key: AXE1_SERVICE_TOKEN
+        sync: false
+      - key: AXE1_MODEL_VERSION
+        value: v1.2.0
+      - key: AXE1_SERVICE_TIMEOUT_SECONDS
+        value: "600"
       - key: JWT_SECRET_KEY
         generateValue: true
       - key: JWT_ACCESS_MINUTES

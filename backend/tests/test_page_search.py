@@ -161,6 +161,35 @@ def test_cover_search_obeys_same_day_embargo_and_confidential_access(session, mo
     assert str(confidential.id) not in ids
 
 
+def test_cover_search_matches_stored_author_and_returns_private_pdf_route(session):
+    from backend.services.recherche_page import chercher
+
+    student = make_user(session, ("student",))
+    staff = make_user(session, ("admin_staff",))
+    memory = make_memory(
+        session,
+        "Automatisation industrielle",
+        authors=("Aline Nguemo",),
+        supervisors=("Paul Mbarga",),
+        year=2025,
+        uploader=staff,
+        pdf=True,
+    )
+
+    result = chercher(
+        {"texte": "UNIVERSITE Automatisation industrielle Aline Nguemo", "annee": 2025},
+        session,
+        student,
+        TODAY,
+    )
+
+    assert len(result) == 1
+    assert result[0]["id"] == str(memory.id)
+    assert "auteur" in result[0]["champs_correspondants"]
+    assert result[0]["pdf_filename"] == "fictif.pdf"
+    assert result[0]["pdf_url"] == f"/api/v1/memoires/{memory.id}/pdf"
+
+
 def test_embargo_date_is_consistent_between_access_check_and_sql_filter(session):
     user = make_user(session, ("student",))
     embargo_today = make_memory(

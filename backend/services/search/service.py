@@ -33,7 +33,6 @@ from backend.services.search.query import (
     SearchCriteria,
     build_conditions,
     count_statement,
-    has_pdf_expression,
     page_statement,
     search_statement,
 )
@@ -47,6 +46,7 @@ class SearchHit:
     memory: Memory
     score: float
     has_pdf: bool
+    pdf_filename: str | None
 
 
 @dataclass(frozen=True)
@@ -154,8 +154,13 @@ def search_memories(
         .options(*_load_options())
     ).all()
     hits = tuple(
-        SearchHit(memory=memory, score=float(score or 0.0), has_pdf=bool(has_pdf))
-        for memory, score, has_pdf in rows
+        SearchHit(
+            memory=memory,
+            score=float(score or 0.0),
+            has_pdf=bool(has_pdf),
+            pdf_filename=pdf_filename,
+        )
+        for memory, score, has_pdf, pdf_filename in rows
     )
     return SearchPage(
         hits=hits,
@@ -176,8 +181,13 @@ def get_visible_memory(
     ).one_or_none()
     if row is None:
         return None
-    memory, score, has_pdf = row
-    return SearchHit(memory=memory, score=float(score or 0.0), has_pdf=bool(has_pdf))
+    memory, score, has_pdf, pdf_filename = row
+    return SearchHit(
+        memory=memory,
+        score=float(score or 0.0),
+        has_pdf=bool(has_pdf),
+        pdf_filename=pdf_filename,
+    )
 
 
 def supervised_memories(
@@ -207,8 +217,13 @@ def supervised_memories(
         .offset(offset)
     ).all()
     return tuple(
-        SearchHit(memory=memory, score=float(score or 0.0), has_pdf=bool(has_pdf))
-        for memory, score, has_pdf in rows
+        SearchHit(
+            memory=memory,
+            score=float(score or 0.0),
+            has_pdf=bool(has_pdf),
+            pdf_filename=pdf_filename,
+        )
+        for memory, score, has_pdf, pdf_filename in rows
     )
 
 
@@ -228,8 +243,13 @@ def iter_search_hits(
         .execution_options(yield_per=batch_size)
     )
     try:
-        for memory, score, has_pdf in result:
-            yield SearchHit(memory=memory, score=float(score or 0.0), has_pdf=bool(has_pdf))
+        for memory, score, has_pdf, pdf_filename in result:
+            yield SearchHit(
+                memory=memory,
+                score=float(score or 0.0),
+                has_pdf=bool(has_pdf),
+                pdf_filename=pdf_filename,
+            )
     finally:
         result.close()
 

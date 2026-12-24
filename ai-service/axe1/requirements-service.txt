@@ -1,0 +1,15 @@
+# Minimal runtime for the published per-document inference pipeline.
+fastapi==0.168.1
+uvicorn==0.57.0
+python-multipart==0.0.34
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.10.0
+joblib==1.6.0
+pdfplumber==0.11.11
+pypdfium2==5.15.2
+opencv-python-headless==5.1.0.95
+PyYAML==6.0.5
+jsonschema==4.26.0
+pytesseract==0.3.13
+pillow==13.0.0

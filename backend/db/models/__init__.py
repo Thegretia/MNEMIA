@@ -9,12 +9,19 @@ from backend.db.models.catalog import (
     Program,
 )
 from backend.db.models.identity import Role, User, UserRole
-from backend.db.models.ingestion import DocumentSource, ExtractionResult, ImportBatch, ProcessingJob
+from backend.db.models.ingestion import (
+    Axis1DocumentIdentifier,
+    DocumentSource,
+    ExtractionResult,
+    ImportBatch,
+    ProcessingJob,
+)
 from backend.db.models.reference import AcademicYear, Teacher
 
 __all__ = [
     "AcademicYear",
     "AuditLog",
+    "Axis1DocumentIdentifier",
     "ChatMessage",
     "ChatSession",
     "DocumentSource",

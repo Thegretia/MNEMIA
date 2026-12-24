@@ -63,6 +63,10 @@ services:
       MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-52428800}
       MAX_IMPORT_FILES_PER_BATCH: ${MAX_IMPORT_FILES_PER_BATCH:-20}
       MAX_IMPORT_BATCH_BYTES: ${MAX_IMPORT_BATCH_BYTES:-209715200}
+      AXE1_MODEL_VERSION: ${AXE1_MODEL_VERSION:-v1.2.0}
+      AXE1_SERVICE_URL: ${AXE1_SERVICE_URL:-}
+      AXE1_SERVICE_TOKEN: ${AXE1_SERVICE_TOKEN:-}
+      AXE1_SERVICE_TIMEOUT_SECONDS: ${AXE1_SERVICE_TIMEOUT_SECONDS:-600}
       RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
       AUTH_RATE_LIMIT_PER_IP: ${AUTH_RATE_LIMIT_PER_IP:-30}
       AUTH_RATE_LIMIT_PER_EMAIL: ${AUTH_RATE_LIMIT_PER_EMAIL:-10}
@@ -160,12 +164,12 @@ services:
     restart: unless-stopped
 
   worker:
-    image: mnemia-backend:local
+    image: mnemia-axis1-worker:local
     build:
-      context: ./backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: backend/Worker.Dockerfile
     command:
-      ["celery", "-A", "backend.worker:celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+      ["celery", "-A", "backend.worker:celery_app", "worker", "--loglevel=INFO", "--concurrency=1", "--prefetch-multiplier=1"]
     environment:
       APP_NAME: MNEMIA API
       APP_ENV: ${APP_ENV:-development}
@@ -187,6 +191,10 @@ services:
       MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-52428800}
       MAX_IMPORT_FILES_PER_BATCH: ${MAX_IMPORT_FILES_PER_BATCH:-20}
       MAX_IMPORT_BATCH_BYTES: ${MAX_IMPORT_BATCH_BYTES:-209715200}
+      AXE1_MODEL_VERSION: ${AXE1_MODEL_VERSION:-v1.2.0}
+      AXE1_SERVICE_URL: ${AXE1_SERVICE_URL:-}
+      AXE1_SERVICE_TOKEN: ${AXE1_SERVICE_TOKEN:-}
+      AXE1_SERVICE_TIMEOUT_SECONDS: ${AXE1_SERVICE_TIMEOUT_SECONDS:-600}
       MAIL_BACKEND: ${MAIL_BACKEND:-console}
       MAIL_FROM: ${MAIL_FROM:-MNEMIA <no-reply@mnemia.local>}
       BREVO_API_KEY: ${BREVO_API_KEY:-}

@@ -31,6 +31,9 @@ class MemoryItem(BaseModel):
     acces: str = Field(description="normal, confidentiel ou embargo")
     embargo_until: date | None
     created_at: datetime
+    pdf_filename: str | None = Field(
+        description="Nom du PDF original; null si aucun document privé n’est associé."
+    )
     pdf_url: str | None = Field(
         description="Lien vers le PDF privé accessible; null si aucun PDF n'est stocké."
     )
@@ -91,6 +94,7 @@ def memory_item(hit: SearchHit) -> MemoryItem:
         acces=API_BY_ACCESS[memory.access_level],
         embargo_until=memory.embargo_until,
         created_at=memory.created_at,
+        pdf_filename=hit.pdf_filename,
         pdf_url=f"/api/v1/memoires/{memory.id}/pdf" if hit.has_pdf else None,
     )
 

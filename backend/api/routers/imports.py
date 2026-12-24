@@ -1,4 +1,4 @@
-"""Staff routes for asynchronous single and batch PDF imports."""
+"""Staff routes for asynchronous PDF/JPG/PNG memory imports."""
 
 from __future__ import annotations
 
@@ -15,8 +15,14 @@ from backend.api.dependencies import require_roles
 from backend.core.config import Settings, get_settings
 from backend.db.models.identity import User
 from backend.db.session import get_db
-from backend.schemas.imports import ImportBatchRead, import_batch_read
+from backend.schemas.imports import (
+    CatalogueApplyItemRead,
+    CatalogueApplyRead,
+    ImportBatchRead,
+    import_batch_read,
+)
 from backend.services.imports import service
+from backend.services.imports import catalogue as catalogue_service
 from backend.services.imports.service import StagedPdf
 from backend.services.imports.tasks import validate_import_pdf
 from backend.services.rate_limit import enforce_rate_limit
@@ -47,7 +53,7 @@ def _http_error(error: Exception) -> HTTPException:
     if isinstance(error, service.ImportRetryDenied):
         return HTTPException(
             status.HTTP_409_CONFLICT,
-            detail="Ce fichier n’est pas relançable. Un PDF rejeté doit être envoyé de nouveau.",
+            detail="Ce fichier n’est pas relançable. Un fichier rejeté doit être corrigé puis envoyé de nouveau.",
         )
     return HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Import impossible.")
 
@@ -56,7 +62,10 @@ def _stage_files(
     uploads: list[UploadFile], settings: Settings, batch_id: UUID
 ) -> list[StagedPdf]:
     if not uploads:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Ajoute au moins un PDF.")
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Ajoute au moins un fichier PDF, JPG ou PNG.",
+        )
     if len(uploads) > settings.max_import_files_per_batch:
         raise HTTPException(
             413,
@@ -76,7 +85,12 @@ def _stage_files(
                 remaining_batch_bytes=remaining,
             )
             staged.append(item)
-            remaining = max(0, remaining - item.size_bytes)
+            received_size = (
+                item.source_size_bytes
+                if item.source_size_bytes is not None
+                else item.size_bytes
+            )
+            remaining = max(0, remaining - received_size)
     except Exception:
         service.discard_staged_uploads(settings, staged)
         raise
@@ -110,6 +124,12 @@ def _submit(
     response: Response,
 ) -> ImportBatchRead:
     batch_id = uuid4()
+    # Authentication has already queried PostgreSQL through this request's
+    # session. Finish that read transaction before staging files: with S3
+    # storage, staging performs network I/O and can exceed Neon’s idle-in-
+    # transaction timeout. The user object is only read again after staging.
+    if session.in_transaction():
+        session.rollback()
     staged = _stage_files(uploads, settings, batch_id)
     try:
         persisted_id, _replayed = service.create_import_batch(
@@ -135,10 +155,13 @@ def _submit(
     "/single",
     response_model=ImportBatchRead,
     status_code=status.HTTP_202_ACCEPTED,
-    summary="Importer un PDF",
+    summary="Importer un mémoire PDF, JPG ou PNG",
     description=(
-        "Stocke le PDF en privé puis le confie au worker. Le worker vérifie sa lisibilité et "
-        "crée une fiche vide à vérifier; OCR et extraction de métadonnées restent en attente de l’axe 1."
+        "Accepte un PDF, JPG ou PNG de 50 Mio maximum. Les images sont contrôlées puis converties "
+        "en PDF d’une page; le PDF normalisé est stocké en privé et transmis au worker Celery. "
+        "Celui-ci vérifie sa lisibilité, appelle le pipeline Axe 1 avec un identifiant MNM stable, "
+        "enregistre les champs extraits et laisse la fiche à vérifier. Un document classé comme autre "
+        "est signalé sans créer de fiche mémoire."
     ),
     responses={
         409: {"description": "Clé d’idempotence réutilisée pour un autre contenu."},
@@ -147,7 +170,7 @@ def _submit(
     },
 )
 def import_single_pdf(
-    file: Annotated[UploadFile, File(description="PDF de 50 Mio maximum.")],
+    file: Annotated[UploadFile, File(description="PDF, JPG ou PNG de 50 Mio maximum.")],
     request: Request,
     user: StaffUser,
     session: DbSession,
@@ -178,10 +201,12 @@ def import_single_pdf(
     "/batch",
     response_model=ImportBatchRead,
     status_code=status.HTTP_202_ACCEPTED,
-    summary="Importer plusieurs PDF dans un lot",
+    summary="Importer plusieurs mémoires PDF, JPG ou PNG dans un lot",
     description=(
-        "Chaque fichier reçoit son propre DocumentSource et son job. Une fiche vide à vérifier "
-        "est créée si le PDF est lisible. Une erreur sur un fichier n’annule pas les autres. "
+        "Accepte des PDF, JPG et PNG de 50 Mio maximum chacun. Chaque image est contrôlée puis "
+        "convertie en PDF d’une page. Chaque fichier reçoit son propre DocumentSource, son identifiant "
+        "Axe 1 stable et son job. Le worker analyse les fichiers indépendamment, enregistre les champs "
+        "proposés et laisse chaque fiche reconnue à vérifier. Une erreur sur un fichier n’annule pas les autres. "
         "Réutilise la même clé Idempotency-Key uniquement pour rejouer le même lot."
     ),
     responses={
@@ -192,7 +217,7 @@ def import_single_pdf(
 )
 def import_pdf_batch(
     files: Annotated[
-        list[UploadFile], File(description="PDF; chaque fichier fait au plus 50 Mio.")
+        list[UploadFile], File(description="PDF, JPG ou PNG; chaque fichier fait au plus 50 Mio.")
     ],
     request: Request,
     user: StaffUser,
@@ -238,8 +263,8 @@ def read_import_batch(batch_id: UUID, user: StaffUser, session: DbSession) -> Im
     response_model=ImportBatchRead,
     summary="Relancer un fichier en échec technique",
     description=(
-        "Relance les échecs temporaires de worker ou de Redis. Un PDF illisible, trop gros ou invalide "
-        "doit être corrigé puis envoyé de nouveau."
+        "Relance les échecs temporaires de worker ou de Redis. Un PDF ou une image illisible, trop gros "
+        "ou invalide doit être corrigé puis envoyé de nouveau."
     ),
     responses={
         409: {"description": "Le job n’est pas relançable."},
@@ -288,9 +313,9 @@ def _safe_cell(value: object) -> str:
 @router.get(
     "/{batch_id}/catalogue.csv",
     response_class=Response,
-    summary="Générer catalogue.csv pour un lot",
+    summary="Générer catalogue.csv pour un lot d’import",
     description=(
-        "Exporte les fiches créées par les PDF lisibles, avec leurs métadonnées disponibles "
+        "Exporte les fiches créées par les documents lisibles, avec leurs métadonnées disponibles "
         "au moment de la requête."
     ),
 )
@@ -355,4 +380,56 @@ def export_batch_catalogue(batch_id: UUID, user: StaffUser, session: DbSession) 
             "Cache-Control": "private, no-store",
             "X-Content-Type-Options": "nosniff",
         },
+    )
+
+
+@router.post(
+    "/{batch_id}/catalogue",
+    response_model=CatalogueApplyRead,
+    summary="Appliquer le CSV de métadonnées reçu à un lot de documents importés",
+    description=(
+        "Reçoit le CSV de métadonnées avec doc_id et filename, puis applique les champs aux fiches "
+        "des documents réussis du lot. Le nom source JPG/PNG et le nom PDF normalisé sont reconnus. "
+        "Une colonne SHA-256 facultative résout les noms répétés; sans hash, "
+        "les noms présents plusieurs fois sont signalés comme ambigus et ne sont pas appliqués. "
+        "Les fiches restent à vérifier. "
+        "Cette opération exige une session du personnel et X-CSRF-Token."
+    ),
+    responses={
+        400: {"description": "CSV invalide ou UTF-8 incorrect."},
+        403: {"description": "Rôle insuffisant ou jeton CSRF manquant/invalide."},
+        404: {"description": "Lot introuvable ou appartenant à un autre compte."},
+        413: {"description": "CSV supérieur à 10 Mio."},
+        422: {"description": "En-tête ou valeurs du catalogue non conformes."},
+    },
+)
+def apply_batch_catalogue(
+    batch_id: UUID,
+    file: Annotated[
+        UploadFile,
+        File(description="CSV reçu avec doc_id, filename et les champs du catalogue; sha256 facultatif; maximum 10 Mio."),
+    ],
+    user: StaffUser,
+    session: DbSession,
+) -> CatalogueApplyRead:
+    _read_owned_batch(session, user, batch_id)
+    content = file.file.read(catalogue_service.MAX_CATALOGUE_BYTES + 1)
+    try:
+        result = catalogue_service.apply_catalogue_csv(session, user, batch_id, content)
+    except catalogue_service.CatalogueFileError as error:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(error),
+        ) from error
+    return CatalogueApplyRead(
+        batch_id=result.batch_id,
+        total_rows=result.total_rows,
+        applied=result.applied,
+        already_applied=result.already_applied,
+        not_in_batch=result.not_in_batch,
+        ambiguous_filename=result.ambiguous_filename,
+        import_not_succeeded=result.import_not_succeeded,
+        memory_not_pending=result.memory_not_pending,
+        conflicts=result.conflicts,
+        items=[CatalogueApplyItemRead(**item.__dict__) for item in result.items],
     )

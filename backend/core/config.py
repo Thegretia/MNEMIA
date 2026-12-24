@@ -132,6 +132,10 @@ class Settings(BaseSettings):
     max_upload_bytes: int = 50 * 1024 * 1024
     max_import_files_per_batch: int = 20
     max_import_batch_bytes: int = 200 * 1024 * 1024
+    axe1_model_version: str = "v1.2.0"
+    axe1_service_url: str | None = None
+    axe1_service_token: SecretStr | None = None
+    axe1_service_timeout_seconds: int = 600
     rate_limit_enabled: bool = True
     auth_rate_limit_per_ip: int = 30
     auth_rate_limit_per_email: int = 10
@@ -171,6 +175,29 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production_security(self) -> "Settings":
+        if self.axe1_service_url:
+            axe1_url = urlsplit(self.axe1_service_url.strip())
+            try:
+                axe1_url.port
+            except ValueError as exc:
+                raise ValueError("AXE1_SERVICE_URL contient un port invalide.") from exc
+            if (
+                axe1_url.scheme not in {"http", "https"}
+                or not axe1_url.hostname
+                or axe1_url.username is not None
+                or axe1_url.password is not None
+                or axe1_url.query
+                or axe1_url.fragment
+            ):
+                raise ValueError("AXE1_SERVICE_URL doit être une URL HTTP(S) sans identifiants ni paramètres.")
+            if not self.axe1_service_token or len(self.axe1_service_token.get_secret_value().strip()) < 32:
+                raise ValueError("AXE1_SERVICE_TOKEN doit être un secret d’au moins 32 caractères avec AXE1_SERVICE_URL.")
+            if self.app_env == "production" and axe1_url.scheme != "https":
+                raise ValueError("AXE1_SERVICE_URL doit utiliser HTTPS en production.")
+        elif self.axe1_service_token:
+            raise ValueError("AXE1_SERVICE_TOKEN est inutile sans AXE1_SERVICE_URL.")
+        if not 30 <= self.axe1_service_timeout_seconds <= 1800:
+            raise ValueError("AXE1_SERVICE_TIMEOUT_SECONDS doit être compris entre 30 et 1800.")
         if self.storage_backend == "s3":
             if not self.s3_bucket or not self.s3_bucket.strip():
                 raise ValueError("S3_BUCKET est obligatoire avec STORAGE_BACKEND=s3.")
@@ -183,6 +210,10 @@ class Settings(BaseSettings):
             if not self.s3_secret_access_key or not self.s3_secret_access_key.get_secret_value().strip():
                 raise ValueError("AWS_SECRET_ACCESS_KEY doit contenir la clé secrète S3 Neon.")
         if self.app_env == "production":
+            if not self.axe1_service_url:
+                raise ValueError(
+                    "En production, AXE1_SERVICE_URL doit désigner le service distant qui exécute le pipeline Axe 1."
+                )
             secret = self.jwt_secret_key.get_secret_value()
             folded_secret = secret.strip().casefold()
             unsafe_markers = (

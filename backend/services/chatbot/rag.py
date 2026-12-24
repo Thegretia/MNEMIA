@@ -19,6 +19,7 @@ from backend.db.models.catalog import IndexedPassage, Memory, PassageEmbedding
 from backend.db.models.identity import User
 from backend.db.models.ingestion import DocumentSource, ProcessingJob
 from backend.domain.enums import (
+    AccessLevel,
     ChatMessageRole,
     DocumentKind,
     DocumentStatus,
@@ -51,6 +52,26 @@ class ChatNotIndexed(Exception):
 
 class ChatQuestionTooLong(Exception):
     """The question exceeds the embedding model's safe input length."""
+
+
+class ChatExternalProviderForbidden(Exception):
+    """Un mémoire confidentiel ou sous embargo ne quitte pas l’établissement."""
+
+
+# Seuls ces fournisseurs tournent dans l’infrastructure de l’établissement.
+SELF_HOSTED_CHAT_PROVIDERS = {"ollama"}
+
+
+def ensure_provider_allowed(memory: Memory, settings: Settings, today=None) -> None:
+    """Refuse d’envoyer les passages d’un mémoire protégé à un fournisseur IA externe."""
+    if settings.chat_provider in SELF_HOSTED_CHAT_PROVIDERS:
+        return
+    if memory.access_level == AccessLevel.CONFIDENTIAL:
+        raise ChatExternalProviderForbidden
+    if memory.access_level == AccessLevel.EMBARGOED:
+        today = today or local_today()
+        if memory.embargo_until is None or memory.embargo_until >= today:
+            raise ChatExternalProviderForbidden
 
 
 def accessible_memory(session: Session, user: User, memory_id: UUID) -> Memory:
@@ -567,6 +588,7 @@ def ask_memory(
     chat_session_id: UUID | None,
     settings: Settings,
 ) -> tuple[ChatSession, ChatMessage, list[ChatSource], str]:
+    ensure_provider_allowed(memory, settings)
     has_index = session.scalar(
         select(IndexedPassage.id)
         .join(PassageEmbedding, PassageEmbedding.passage_id == IndexedPassage.id)

@@ -1,6 +1,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { session, studentUser } from "../../test/fixtures";
+import { staffUser } from "../../test/gestionFixtures";
 import { renderApp } from "../../test/renderApp";
 import { fakeServer, ok, refuse } from "../../test/server";
 
@@ -47,6 +48,46 @@ describe("Interface 8 · Fiche mémoire", () => {
     renderApp(`/memoires/${ID}`);
     expect(await screen.findByText(/Lecture indisponible : ce mémoire est sous embargo/)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Lire le PDF/ })).not.toBeInTheDocument();
+  });
+
+  it("personnel : lit un mémoire confidentiel quand le serveur l'autorise", async () => {
+    fakeServer({
+      [ME]: ok(session(staffUser)),
+      [`GET /api/v1/memoires/${ID}`]: ok(memoire({ acces: "confidentiel" })),
+      [`GET /api/v1/memoires/${ID}/pdf`]: pdf,
+    });
+    renderApp(`/memoires/${ID}`);
+    expect(await screen.findByRole("link", { name: /Lire le PDF/ })).toBeInTheDocument();
+  });
+
+  it("embargo expiré : la lecture redevient possible", async () => {
+    fakeServer({
+      [ME]: ok(session(studentUser)),
+      [`GET /api/v1/memoires/${ID}`]: ok(memoire({ acces: "embargo", embargo_until: "2024-01-31" })),
+      [`GET /api/v1/memoires/${ID}/pdf`]: pdf,
+    });
+    renderApp(`/memoires/${ID}`);
+    expect(await screen.findByRole("link", { name: /Lire le PDF/ })).toBeInTheDocument();
+  });
+
+  it("mémoire sans PDF : le dit, sans afficher « 0 pages »", async () => {
+    fakeServer({ [ME]: ok(session(studentUser)), [`GET /api/v1/memoires/${ID}`]: ok(memoire({ pdf_url: null })) });
+    renderApp(`/memoires/${ID}`);
+    expect(await screen.findByText(/Lecture indisponible : aucun PDF n'est disponible/)).toBeInTheDocument();
+    expect(screen.queryByText(/0 pages/)).not.toBeInTheDocument();
+  });
+
+  it("étudiant : pas de cloche, elle ne concerne que les fiches à vérifier", async () => {
+    fakeServer({ [ME]: ok(session(studentUser)), [`GET /api/v1/memoires/${ID}`]: ok(memoire()), [`GET /api/v1/memoires/${ID}/pdf`]: pdf });
+    renderApp(`/memoires/${ID}`);
+    await screen.findByRole("heading", { name: "Thème de test publié" });
+    expect(screen.queryByRole("button", { name: "Aucune notification" })).not.toBeInTheDocument();
+  });
+
+  it("lecteur : une session expirée ramène à la connexion", async () => {
+    fakeServer({ [ME]: ok(session(studentUser)), [`GET /api/v1/memoires/${ID}/pdf`]: refuse(401, "Session invalide ou expirée.") });
+    renderApp(`/memoires/${ID}/lecture`);
+    expect(await screen.findByRole("heading", { name: "Connexion" })).toBeInTheDocument();
   });
 
   it("mémoire introuvable : affiche le message du serveur", async () => {

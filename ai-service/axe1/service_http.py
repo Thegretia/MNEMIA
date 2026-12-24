@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import hmac
+import json
 import logging
 import math
 import os
 import re
-import sys
 import tempfile
 import threading
 from pathlib import Path
@@ -17,16 +17,11 @@ from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadF
 from fastapi.responses import JSONResponse
 
 logger = logging.getLogger("mnemia.axe1.service")
-ROOT = Path(__file__).resolve().parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
 
 MODEL_VERSION = os.getenv("AXE1_MODEL_VERSION", "v1.2.0").strip()
 SERVICE_TOKEN = os.getenv("AXE1_SERVICE_TOKEN", "").strip()
 MAX_UPLOAD_BYTES = int(os.getenv("AXE1_MAX_UPLOAD_BYTES", str(50 * 1024 * 1024)))
 _INFERENCE_LOCK = threading.Lock()
-_MODEL_LOAD_LOCK = threading.Lock()
-_RUNTIMES: dict[str, tuple[Any, Any, Any]] = {}
 _DOC_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 _MODEL_VERSION = re.compile(r"^v[0-9]+\.[0-9]+\.[0-9]+$")
 
@@ -61,26 +56,21 @@ async def limit_inference_request_size(request: Request, call_next):
     return await call_next(request)
 
 
-def _load_runtime(version: str) -> tuple[Any, Any, Any]:
-    with _MODEL_LOAD_LOCK:
-        if version in _RUNTIMES:
-            return _RUNTIMES[version]
-        try:
-            from commun.config import charger_configuration
-            from integration_recette import pipeline
-
-            import torch
-
-            torch.set_num_threads(1)
-            configuration = charger_configuration()
-            models = pipeline.charger_version(configuration, version, source="publiee")
-        except Exception as error:
-            raise InferenceUnavailable(
-                f"Chargement des modèles Axe 1 {version} impossible ({type(error).__name__})."
-            ) from error
-        runtime = (pipeline, configuration, models)
-        _RUNTIMES[version] = runtime
-        return runtime
+def _load_runtime(version: str):
+    try:
+        from mnemia_axe1 import TechnicalError, get_service
+    except Exception as error:
+        raise InferenceUnavailable(
+            f"Chargement des modèles Axe 1 {version} impossible ({type(error).__name__})."
+        ) from error
+    try:
+        return get_service(version)
+    except TechnicalError as error:
+        raise InferenceUnavailable("Chargement Axe 1 indisponible.") from error
+    except (OSError, KeyError, RuntimeError, ValueError) as error:
+        raise InferenceUnavailable(
+            f"Chargement des modèles Axe 1 {version} impossible ({type(error).__name__})."
+        ) from error
 
 
 def _json_safe(value: Any) -> Any:
@@ -120,17 +110,18 @@ def readiness() -> dict[str, str]:
     if not _MODEL_VERSION.fullmatch(MODEL_VERSION):
         raise HTTPException(status_code=503, detail="AXE1_MODEL_VERSION invalide.")
     try:
-        _load_runtime(MODEL_VERSION)
+        service = _load_runtime(MODEL_VERSION)
     except InferenceUnavailable as error:
         logger.error("Axe 1 readiness failed: %s", error)
         raise HTTPException(status_code=503, detail="Modèle Axe 1 indisponible.") from error
-    return {"status": "ready", "model_version": MODEL_VERSION}
+    return {"status": "ready", "model_version": service.info().get("pipeline", MODEL_VERSION)}
 
 
 @app.post("/v1/analyze", include_in_schema=False)
 def analyze_document(
     doc_id: str = Form(...),
     model_version: str = Form(...),
+    programs_json: str = Form("[]"),
     file: UploadFile = File(...),
     authorization: str | None = Header(default=None),
 ) -> JSONResponse:
@@ -141,6 +132,21 @@ def analyze_document(
         raise HTTPException(status_code=422, detail="model_version invalide.")
     if model_version != MODEL_VERSION:
         raise HTTPException(status_code=409, detail="Version Axe 1 différente de celle du service.")
+    try:
+        programs = json.loads(programs_json)
+    except (TypeError, ValueError) as error:
+        raise HTTPException(status_code=422, detail="Liste de filières invalide.") from error
+    if (
+        not isinstance(programs, list)
+        or len(programs) > 500
+        or any(
+            not isinstance(program, dict)
+            or not isinstance(program.get("code"), str)
+            or not isinstance(program.get("name"), str)
+            for program in programs
+        )
+    ):
+        raise HTTPException(status_code=422, detail="Liste de filières invalide.")
     if file.content_type not in {"application/pdf", "application/octet-stream", None}:
         raise HTTPException(status_code=415, detail="Le service Axe 1 accepte uniquement un PDF.")
     if file.size is not None and file.size > MAX_UPLOAD_BYTES:
@@ -169,14 +175,12 @@ def analyze_document(
                 raise HTTPException(status_code=415, detail="Le fichier reçu n’a pas une signature PDF valide.")
 
             try:
-                pipeline, configuration, models = _load_runtime(model_version)
-                result = pipeline.traiter_document(
-                    doc_id,
+                service = _load_runtime(model_version)
+                result = service.process(
                     pdf_path,
-                    models,
-                    configuration,
-                    Path(directory),
-                    file=None,
+                    filename=file.filename or "document.pdf",
+                    identifier=doc_id,
+                    programs=programs,
                 )
             except Exception as error:
                 logger.exception("Échec inférence Axe 1 pour %s (%s).", doc_id, type(error).__name__)

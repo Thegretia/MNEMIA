@@ -1,3 +1,37 @@
+# Paquet installable du service (docs/integration_backend.md) : pip install ./ai-service/axe1
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mnemia-axe1"
+version = "1.2.0"
+description = "Pipeline de lecture des mémoires de MNEMIA (axe 1)"
+requires-python = ">=3.12"
+dynamic = ["dependencies"]
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements-service.txt"] }
+
+# Le paquet ne contient que ce que le service exécute : ni corpus, ni notebooks, ni résultats, ni tests.
+[tool.setuptools.packages.find]
+include = [
+    "mnemia_axe1*",
+    "commun*",
+    "integration_recette*",
+    "sous_axe_1_1_corpus*",
+    "sous_axe_1_2_classification*",
+    "sous_axe_1_3_detection*",
+    "sous_axe_1_4_extraction*",
+    "configs*",
+    "modeles_publies*",
+]
+
+[tool.setuptools.package-data]
+configs = ["*.yaml"]
+sous_axe_1_3_detection = ["format_yolo/config/*.yaml"]
+modeles_publies = ["v1.0.0/**/*", "v1.2.0/**/*"]
+
 [tool.ruff]
 line-length = 140
 target-version = "py312"

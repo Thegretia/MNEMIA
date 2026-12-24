@@ -133,9 +133,13 @@ def alembic_config() -> Config:
 
 
 def run_alembic(url: str, action, *args) -> None:
-    """Run an Alembic command against ``url`` without leaking DATABASE_URL to other tests."""
+    """Run Alembic on the supplied disposable database, never on a developer's .env target."""
+    parsed_url = make_url(url)
+    if parsed_url.get_backend_name() == "postgresql" and not (parsed_url.database or "").endswith("_test"):
+        raise RuntimeError("Refus d'exécuter une migration de test PostgreSQL hors d'une base *_test.")
     mp = pytest.MonkeyPatch()
     mp.setenv("DATABASE_URL", url)
+    mp.setenv("MIGRATION_DATABASE_URL", url)
     get_settings.cache_clear()
     try:
         action(alembic_config(), *args)

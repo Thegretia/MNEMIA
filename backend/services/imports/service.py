@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 
 from backend.core.config import Settings
 from backend.db.models.audit import AuditLog, Notification
-from backend.db.models.catalog import Memory
+from backend.db.models.catalog import Memory, Program
 from backend.db.models.identity import User
 from backend.db.models.ingestion import (
     Axis1DocumentIdentifier,
@@ -400,6 +400,7 @@ def _sync_batch_status(session: Session, batch_id: UUID | None) -> None:
     processed = succeeded + failed + counts[JobStatus.CANCELLED]
     batch.processed_files = min(processed, batch.total_files)
     batch.succeeded_files = succeeded
+    batch.failed_files = failed
     starts = [started for _, started in job_rows if started is not None]
     batch.started_at = min(starts) if starts else None
 
@@ -765,89 +766,90 @@ def _finish_job(
         else:
             if axis1_result is None or axis1_doc_id is None or model_version is None:
                 raise RuntimeError("Le résultat d’analyse Axe 1 manque pour terminer l’import.")
-            prediction = axis1_result.get("prediction") or {}
-            classification = prediction.get("classification") or {}
-            label = classification.get("label_predit")
-            if label not in {"memoire", "autre"}:
-                raise RuntimeError("La classification Axe 1 ne respecte pas le contrat attendu.")
+            status = axis1_result.get("status")
+            if status not in {"succeeded", "not_recognized", "failed"}:
+                raise RuntimeError("Le statut Axe 1 ne respecte pas le contrat de résultat.")
             extraction = axis1_result.get("extraction")
-            if label == "memoire" and not isinstance(extraction, dict):
-                raise RuntimeError("Le pipeline Axe 1 n’a pas renvoyé le bloc d’extraction attendu.")
             if not isinstance(extraction, dict):
-                extraction = {}
-            fields = extraction.get("champs") or {}
-            theme = _axis1_text(fields.get("theme", {}).get("valeur"))
-            authors = _axis1_people(fields.get("auteurs", {}).get("valeur"))
-            supervisors = _axis1_people(fields.get("encadrants", {}).get("valeur"))
-            year = _axis1_year(fields.get("annee", {}).get("valeur"))
-            abstract = _axis1_text(fields.get("resume", {}).get("valeur"))
-            scores = {
-                key: classification.get(key)
-                for key in (
-                    "score_cnn",
-                    "score_texte",
-                    "score_fusion",
-                    "seuil",
-                    "label_predit",
-                    "modalites",
-                )
-            }
-            zones = (prediction.get("detection") or {}).get("boites") or []
-            source = extraction.get("source")
-            normalized = {
-                "theme": theme,
-                "authors": authors,
-                "supervisors": supervisors,
-                "year": year,
-                "abstract": abstract,
-            }
-            missing_fields = [
-                name
-                for name, value in normalized.items()
-                if value is None or value == []
-            ]
-            warnings = (
-                [f"champ_non_extrait:{name}" for name in missing_fields]
-                if label == "memoire"
-                else []
-            )
+                raise RuntimeError("Le bloc d’extraction Axe 1 est absent ou invalide.")
+            scores = extraction.get("classification_scores") or {}
+            zones = extraction.get("zones") or []
+            fields_raw = extraction.get("fields_raw") or {}
+            normalized = extraction.get("fields_normalized") or {}
+            if not all(isinstance(value, dict) for value in (scores, fields_raw, normalized)) or not isinstance(zones, list):
+                raise RuntimeError("Les champs d’extraction Axe 1 ne respectent pas leurs types.")
             raw = {
-                "axis1_doc_id": axis1_doc_id,
+                "fields": fields_raw,
+                "document": axis1_result.get("document"),
+                "review_reasons": axis1_result.get("review_reasons", []),
+                "confidence": axis1_result.get("confidence"),
+                "timings": axis1_result.get("timings", {}),
                 "source_file": {
                     "filename": document.source_filename or document.original_filename,
                     "media_type": document.source_media_type or document.media_type,
                     "size_bytes": document.source_size_bytes or document.size_bytes,
                     "sha256": document.source_sha256 or document.sha256,
                 },
-                "source_extraction": source,
-                "fields": fields,
-                "pdf_type": axis1_result.get("type_pdf"),
+                "axis1_doc_id": axis1_doc_id,
+                "contract_version": axis1_result.get("contract_version"),
                 "page_count": page_count,
-                "axis1_version": model_version,
-                "contract_version": "1.0",
-                "warnings": warnings,
             }
             job.model_versions = {
-                "pipeline": "axe1",
-                "axis1": model_version,
-                "axis1_contract": "1.0",
+                **(axis1_result.get("model_versions") or {}),
                 "axis1_doc_id": axis1_doc_id,
-                "source_media_type": document.source_media_type or document.media_type,
+                "axis1_contract": axis1_result.get("contract_version"),
                 "pdf_pages": page_count,
-                "pdf_type": axis1_result.get("type_pdf"),
-                "extraction_source": source,
-                "warnings": warnings,
+                "source_media_type": document.source_media_type or document.media_type,
             }
-            document.status = DocumentStatus.READY
-            if label == "memoire":
+            session.add(
+                ExtractionResult(
+                    job_id=job.id,
+                    document_id=document.id,
+                    classification_scores=scores,
+                    zones=zones,
+                    fields_raw=raw,
+                    fields_normalized=normalized,
+                )
+            )
+
+            if status == "failed":
+                document.status = DocumentStatus.REJECTED
+                job.status = JobStatus.FAILED
+                job.error_code = _axis1_text(axis1_result.get("error_code")) or "axis1_document_error"
+                job.error_message = _axis1_text(axis1_result.get("error_message")) or "Axe 1 n’a pas pu lire ce document."
+            elif status == "not_recognized":
+                document.status = DocumentStatus.REJECTED
+                job.status = JobStatus.NOT_RECOGNIZED
+                job.error_code = _axis1_text(axis1_result.get("error_code")) or "not_a_memory"
+                job.error_message = _axis1_text(axis1_result.get("error_message")) or "Le document n’a pas été reconnu comme un mémoire."
+            else:
+                memory_fields = axis1_result.get("memory")
+                if not isinstance(memory_fields, dict):
+                    raise RuntimeError("Axe 1 a classé le document comme mémoire sans proposer de fiche.")
+                theme = _axis1_text(memory_fields.get("theme"))
+                abstract = _axis1_text(memory_fields.get("abstract"))
+                year = _axis1_year(memory_fields.get("year"))
+                authors = _axis1_people(memory_fields.get("authors"))
+                supervisors = _axis1_people(memory_fields.get("supervisors"))
+                program_code = _axis1_text(memory_fields.get("program_code"))
+                program = None
+                if program_code:
+                    program = session.scalar(
+                        select(Program).where(
+                            Program.is_active.is_(True),
+                            Program.code.ilike(program_code.strip()),
+                        )
+                    )
+                document.status = DocumentStatus.READY
                 if document.memory_id is None:
                     memory: Memory = create_memory(
                         session,
                         theme=theme,
                         abstract=abstract,
                         year=year,
-                        authors=[ParticipantInput(name, source_text=name) for name in authors],
-                        supervisors=[ParticipantInput(name, source_text=name) for name in supervisors],
+                        program=program,
+                        authors=authors,
+                        supervisors=supervisors,
                     )
                     document.memory_id = memory.id
                 else:
@@ -855,20 +857,10 @@ def _finish_job(
                     update_memory(
                         session,
                         memory,
-                        {"theme": theme, "abstract": abstract, "year": year},
-                        authors=[ParticipantInput(name, source_text=name) for name in authors],
-                        supervisors=[ParticipantInput(name, source_text=name) for name in supervisors],
+                        {"theme": theme, "abstract": abstract, "year": year, "program": program},
+                        authors=authors,
+                        supervisors=supervisors,
                     )
-                session.add(
-                    ExtractionResult(
-                        job_id=job.id,
-                        document_id=document.id,
-                        classification_scores=scores,
-                        zones=zones,
-                        fields_raw=raw,
-                        fields_normalized=normalized,
-                    )
-                )
                 session.add(
                     AuditLog(
                         actor_id=job.requested_by_id,
@@ -881,28 +873,14 @@ def _finish_job(
                             "batch_id": str(job.batch_id),
                             "pdf_pages": page_count,
                             "axis1_doc_id": axis1_doc_id,
-                            "axis1_version": model_version,
-                            "extraction_source": source,
+                            "axis1_version": job.model_versions.get("pipeline"),
+                            "program_code": program_code if program else None,
                         },
                     )
                 )
                 job.status = JobStatus.SUCCEEDED
-            else:
-                session.add(
-                    ExtractionResult(
-                        job_id=job.id,
-                        document_id=document.id,
-                        classification_scores=scores,
-                        zones=zones,
-                        fields_raw=raw,
-                        fields_normalized=normalized,
-                    )
-                )
-                job.status = JobStatus.NOT_RECOGNIZED
-                job.error_code = "not_a_memory"
-                job.error_message = "Le classificateur Axe 1 n’a pas reconnu ce document comme un mémoire."
             job.progress = 100
-            if label == "memoire":
+            if status == "succeeded":
                 job.error_code = None
                 job.error_message = None
         job.finished_at = datetime.now(UTC)
@@ -916,14 +894,23 @@ def _axis1_text(value: object) -> str | None:
     return cleaned or None
 
 
-def _axis1_people(value: object) -> list[str]:
-    if isinstance(value, str):
-        values = value.split(";")
-    elif isinstance(value, list):
-        values = value
-    else:
-        values = []
-    return list(dict.fromkeys(" ".join(item.split()) for item in values if isinstance(item, str) and item.strip()))
+def _axis1_people(value: object) -> list[ParticipantInput]:
+    if not isinstance(value, list):
+        return []
+    people: list[ParticipantInput] = []
+    seen: set[str] = set()
+    for item in value:
+        if isinstance(item, dict):
+            full_name = _axis1_text(item.get("full_name"))
+            source_text = _axis1_text(item.get("source_text"))
+        else:
+            full_name = _axis1_text(item)
+            source_text = None
+        key = full_name.casefold() if full_name else ""
+        if full_name and key not in seen:
+            people.append(ParticipantInput(full_name, source_text=source_text))
+            seen.add(key)
+    return people
 
 
 def _axis1_year(value: object) -> int | None:
@@ -931,7 +918,7 @@ def _axis1_year(value: object) -> int | None:
         year = int(value) if isinstance(value, (str, int)) else None
     except ValueError:
         return None
-    return year if year is not None and 1950 <= year <= 2100 else None
+    return year if year is not None and 1900 <= year <= 2100 else None
 
 
 def process_import_job(job_id: UUID, settings: Settings) -> None:
@@ -949,6 +936,15 @@ def process_import_job(job_id: UUID, settings: Settings) -> None:
 
     from tempfile import NamedTemporaryFile
 
+    factory = get_session_factory()
+    with factory() as session:
+        programs = [
+            {"code": program.code, "name": program.name}
+            for program in session.scalars(
+                select(Program).where(Program.is_active.is_(True)).order_by(Program.code)
+            )
+        ]
+
     with NamedTemporaryFile(prefix=f"{axis1_doc_id}_", suffix=".pdf") as temporary:
         temporary.write(content)
         temporary.flush()
@@ -956,6 +952,7 @@ def process_import_job(job_id: UUID, settings: Settings) -> None:
             Path(temporary.name),
             doc_id=axis1_doc_id,
             model_version=settings.axe1_model_version,
+            programs=programs,
             settings=settings,
         )
     _finish_job(

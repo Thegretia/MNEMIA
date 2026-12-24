@@ -63,7 +63,7 @@ def _stage_files(
 ) -> list[StagedPdf]:
     if not uploads:
         raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Ajoute au moins un fichier PDF, JPG ou PNG.",
         )
     if len(uploads) > settings.max_import_files_per_batch:
@@ -418,7 +418,7 @@ def apply_batch_catalogue(
         result = catalogue_service.apply_catalogue_csv(session, user, batch_id, content)
     except catalogue_service.CatalogueFileError as error:
         raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(error),
         ) from error
     return CatalogueApplyRead(

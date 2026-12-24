@@ -16,12 +16,27 @@ type Chargement =
 
 const listeOuVide = (noms: string[]) => (noms.length ? noms.join(", ") : "Non renseigné");
 
+/**
+ * Le serveur décide : la fiche n'a de PDF lisible que si la vérification des droits (GET …/pdf) a réussi.
+ * Le personnel lit ainsi les mémoires confidentiels, et un embargo expiré ne bloque plus la lecture.
+ */
+const pdfLisible = (memoire: Memoire) => memoire.pdf.taille_octets > 0;
+
+function embargoEnCours(memoire: Memoire): boolean {
+  if (memoire.acces !== "embargo") return false;
+  if (!memoire.embargo_until) return true;
+  return memoire.embargo_until >= new Date().toISOString().slice(0, 10);
+}
+
 function raisonRestriction(memoire: Memoire): string {
   if (memoire.acces === "confidentiel") {
     return "ce mémoire est confidentiel. Sa lecture est réservée aux personnes autorisées.";
   }
-  const jusquau = memoire.embargo_until ? ` jusqu'au ${formaterDate(memoire.embargo_until)}` : "";
-  return `ce mémoire est sous embargo${jusquau}.`;
+  if (embargoEnCours(memoire)) {
+    const jusquau = memoire.embargo_until ? ` jusqu'au ${formaterDate(memoire.embargo_until)}` : "";
+    return `ce mémoire est sous embargo${jusquau}.`;
+  }
+  return "aucun PDF n'est disponible pour ce mémoire.";
 }
 
 /** Interface 8 « Fiche mémoire » : métadonnées, résumé et accès au PDF. */
@@ -73,7 +88,7 @@ export default function FicheMemoire() {
 }
 
 function FicheDetaillee({ memoire }: { memoire: Memoire }) {
-  const lisible = memoire.acces === "normal";
+  const lisible = pdfLisible(memoire);
 
   return (
     <>
@@ -106,9 +121,11 @@ function FicheDetaillee({ memoire }: { memoire: Memoire }) {
         <aside className={r.carte} aria-labelledby="document-memoire">
           <h3 id="document-memoire" className={r.titreCarte}>Document PDF</h3>
           <p className={r.nomFichier}>{memoire.pdf.nom}</p>
-          <p className={r.meta}>
-            {memoire.pdf.pages} pages · {formaterTaille(memoire.pdf.taille_octets)}
-          </p>
+          {lisible && (
+            <p className={r.meta}>
+              {memoire.pdf.pages > 0 && `${memoire.pdf.pages} pages · `}{formaterTaille(memoire.pdf.taille_octets)}
+            </p>
+          )}
 
           {lisible ? (
             <Link to={`/memoires/${memoire.id}/lecture`} className={`${r.bouton} ${r.boutonPrincipal}`}>

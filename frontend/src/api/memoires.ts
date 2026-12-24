@@ -1,4 +1,4 @@
-import { api, ApiError, isMissingRoute, renameFields } from "./client";
+import { api, ApiError, isMissingRoute, renameFields, signalerSessionExpiree } from "./client";
 
 /**
  * Service des interfaces 15 « Revue de fiche » et 16 « Modification d'un mémoire »
@@ -107,7 +107,7 @@ export type MemoiresService = {
   enregistrerBrouillon: (id: string, fiche: FicheRevue) => Promise<Revue>;
   publier: (id: string, fiche: FicheRevue, confirmerDoublon: boolean) => Promise<Memoire>;
   refuser: (id: string, motif: string) => Promise<void>;
-  creerManuellement: (fiche: FicheRevue, pdf: File, publier: boolean) => Promise<Memoire>;
+  creerManuellement: (fiche: FicheRevue, pdf: File, publier: boolean, confirmerDoublon?: boolean) => Promise<Memoire>;
   lireMemoire: (id: string) => Promise<Memoire>;
   modifierFiche: (id: string, fiche: Fiche) => Promise<Memoire>;
   remplacerPdf: (id: string, pdf: File) => Promise<Memoire>;
@@ -321,12 +321,20 @@ export const memoiresApi: MemoiresService = {
       return { ...versMemoire(f), status: "publie" };
     }),
   refuser: (id, motif) => guarded(async () => { await decider(id, "rejected", motif || null); }),
-  creerManuellement: (fiche, pdf, publier) =>
+  creerManuellement: (fiche, pdf, publier, confirmerDoublon = false) =>
     guarded(async () => {
       const cree = await api<FicheServeur>(MEMOIRES_ENDPOINTS.creer, { method: "POST", json: corpsFiche(fiche) });
       await envoyerPdf(cree.id, pdf);
       if (fiche.acces !== "normal") await changerAcces(cree.id, fiche);
-      if (publier) await approuverEtPublier(cree.id, false);
+      if (publier) {
+        try {
+          await approuverEtPublier(cree.id, confirmerDoublon);
+        } catch (err) {
+          // La fiche existe déjà : on donne son identifiant pour que l'écran s'y rende au lieu d'en recréer une.
+          if (err instanceof ApiError && err.code === "doublon_probable") throw new ApiError(err.status, { ...err.detail, fiche_id: cree.id });
+          throw err;
+        }
+      }
       return { ...versMemoire(cree), status: publier ? "publie" : "a_verifier" };
     }),
   lireMemoire: (id) => guarded(() => lireMemoire(id)),
@@ -363,6 +371,7 @@ export const memoiresApi: MemoiresService = {
         throw new ApiError(0, { code: "network", message: "Connexion perdue. Vérifiez votre connexion internet puis réessayez." });
       }
       if (!res.ok) {
+        if (res.status === 401) signalerSessionExpiree();
         // Corps JSON du backend ou vide : le message reste compréhensible dans les deux cas.
         const detail = await res.json().then((b: { detail?: unknown }) => b.detail).catch(() => null);
         const message = typeof detail === "string" && detail !== "Not Found" ? detail

@@ -138,6 +138,7 @@ python predict.py ... --thresholds configs/seuils_detecteur.json --auto-rotate  
 
 ```bash
 python fallback/regression_zones.py train --annotations <A> --split-train <splits>/train.json --images-dir <pages> --out weights/repli.pkl
+# train écrit aussi weights/repli.pkl.sha256 ; predict refuse un modèle sans cette empreinte ou modifié.
 python fallback/regression_zones.py predict --model weights/repli.pkl --images-dir <pages> --split <splits>/val.json --out predictions/repli_val.json
 python eval_map.py --annotations <A> --predictions predictions/repli_val.json --split <splits>/val.json
 ```

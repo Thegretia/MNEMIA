@@ -39,6 +39,8 @@ TITRE_OCR = re.compile(
     re.IGNORECASE,
 )
 SIGNES_PARASITES = re.compile(r"[|=*_~\\<>^•■□]+")
+# « Encadreur école : Dr EXEMPLE » : libellé suivi d'un qualificatif quelconque, puis du nom sur la même ligne (D26).
+LIBELLE_QUALIFIE = re.compile(r"^\W*(co-?)?enc ?adr[^\W\d_]*(\s+[^\W\d_]+){1,3}\s*:\s*(?=\S)", re.IGNORECASE)
 DEBUT_STAGE = re.compile(r"\s(\S{1,3}[eé]?ctu\S{0,3}|\w{6,9})\s+du\s+\d{1,2}\s*(er)?\s*[^\W\d_]+.*$", re.IGNORECASE)
 LIBELLE_THEME_SEUL = re.compile(r"^(TH[EÈÉÊ]ME|SUJET)\s+(?=[A-ZÀ-Ý0-9«\"])")
 
@@ -108,7 +110,10 @@ def _personnes_colonne(lignes: list[str], encadrants: bool) -> list[str]:
     # « tete » : première ligne de la colonne ou ligne qui suit un libellé ; « nom » : la ligne précédente ouvre une personne.
     etat = "tete"
     for ligne in lignes:
-        ligne = LIBELLE_PERSONNE.sub("", espaces(SIGNES_PARASITES.sub(" ", ligne)), count=1)
+        ligne = espaces(SIGNES_PARASITES.sub(" ", ligne))
+        if encadrants and LIBELLE_QUALIFIE.match(ligne):
+            ligne, etat = LIBELLE_QUALIFIE.sub("", ligne, count=1), "tete"
+        ligne = LIBELLE_PERSONNE.sub("", ligne, count=1)
         if encadrants and RESTE_LIBELLE.search(ligne) and not _nom(ligne)[1]:
             etat = "tete"
             continue

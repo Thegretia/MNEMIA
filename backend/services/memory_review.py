@@ -58,7 +58,7 @@ def _resolve_program(session: Session, code: str | None) -> Program | None:
     program = catalog.get_program_by_code(session, code)
     if program is None:
         raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Filière inconnue."
+            status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Filière inconnue."
         )
     return program
 
@@ -108,12 +108,12 @@ def update_memory(
     changes = payload.model_dump(exclude_unset=True)
     if not changes:
         raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Aucune modification."
+            status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Aucune modification."
         )
     for required in ("theme", "authors", "supervisors"):
         if required in changes and changes[required] is None:
             raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
                 detail=f"Le champ {required} ne peut pas être nul.",
             )
     fields = {key: changes[key] for key in ("theme", "abstract", "year") if key in changes}
@@ -138,14 +138,14 @@ def review_memory(
     _ensure_editable(memory)
     if decision.status == ReviewStatus.APPROVED and memory.theme is None:
         raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Le thème est requis pour approuver la fiche.",
         )
     if decision.status == ReviewStatus.APPROVED and not any(
         x.participant_type == ParticipantType.AUTHOR for x in memory.participants
     ):
         raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Au moins un auteur est requis pour approuver la fiche.",
         )
     memory.review_status = decision.status

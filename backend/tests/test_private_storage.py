@@ -66,3 +66,21 @@ def test_s3_private_storage_supports_range_and_rollback(monkeypatch, tmp_path: P
         tmp_path, staged, "memories/m-1/source.pdf", settings
     )
     assert private.read_private_file(tmp_path, "memories/m-1/source.pdf", settings) == b"abcdefgh"
+
+
+def test_s3_delete_errors_are_oserrors_so_cleanups_catch_them(monkeypatch, tmp_path: Path):
+    class FailingS3(FakeS3):
+        def delete_object(self, *, Bucket, Key):
+            raise ClientError(
+                {"Error": {"Code": "503"}, "ResponseMetadata": {"HTTPStatusCode": 503}},
+                "DeleteObject",
+            )
+
+    monkeypatch.setattr(private, "_client", lambda _settings: FailingS3())
+    try:
+        private.delete_private_file(tmp_path, "memories/m-1/source.pdf", s3_settings())
+    except OSError as error:
+        assert isinstance(error, private.StorageError)
+        assert isinstance(error.__cause__, ClientError)
+    else:
+        raise AssertionError("delete_private_file aurait dû lever StorageError")

@@ -13,30 +13,21 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    op.add_column(
-        "document_sources", sa.Column("source_filename", sa.String(length=255), nullable=True)
-    )
-    op.add_column(
-        "document_sources", sa.Column("source_media_type", sa.String(length=120), nullable=True)
-    )
-    op.add_column(
-        "document_sources", sa.Column("source_size_bytes", sa.BigInteger(), nullable=True)
-    )
-    op.add_column(
-        "document_sources", sa.Column("source_sha256", sa.String(length=64), nullable=True)
-    )
-    op.create_check_constraint(
-        "ck_document_sources_source_file_size_limit",
-        "document_sources",
-        "source_size_bytes IS NULL OR (source_size_bytes >= 0 AND source_size_bytes <= 52428800)",
-    )
+    with op.batch_alter_table("document_sources") as batch:
+        batch.add_column(sa.Column("source_filename", sa.String(length=255), nullable=True))
+        batch.add_column(sa.Column("source_media_type", sa.String(length=120), nullable=True))
+        batch.add_column(sa.Column("source_size_bytes", sa.BigInteger(), nullable=True))
+        batch.add_column(sa.Column("source_sha256", sa.String(length=64), nullable=True))
+        batch.create_check_constraint(
+            "ck_document_sources_source_file_size_limit",
+            "source_size_bytes IS NULL OR (source_size_bytes >= 0 AND source_size_bytes <= 52428800)",
+        )
 
 
 def downgrade() -> None:
-    op.drop_constraint(
-        "ck_document_sources_source_file_size_limit", "document_sources", type_="check"
-    )
-    op.drop_column("document_sources", "source_sha256")
-    op.drop_column("document_sources", "source_size_bytes")
-    op.drop_column("document_sources", "source_media_type")
-    op.drop_column("document_sources", "source_filename")
+    with op.batch_alter_table("document_sources") as batch:
+        batch.drop_constraint("ck_document_sources_source_file_size_limit", type_="check")
+        batch.drop_column("source_sha256")
+        batch.drop_column("source_size_bytes")
+        batch.drop_column("source_media_type")
+        batch.drop_column("source_filename")

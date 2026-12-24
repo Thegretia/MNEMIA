@@ -1,16 +1,18 @@
-# Pipeline complet et version v1.1.0 pour les vrais mémoires
+# Pipeline complet pour les vrais mémoires
 
 > Mise à jour du 22 décembre 2026 : v1.2.0 corrige v1.1.0 d'après de vrais documents et la dépasse nettement (0,793 contre 0,621 de champs exacts sur la moitié de contrôle). Utiliser `--version v1.2.0` pour les vrais mémoires. Voir [evaluation_vrais_memoires.md](evaluation_vrais_memoires.md).
+
+> Mise à jour du 23 décembre 2026 (D25, D26) : v1.2.0 est la version principale. `python -m integration_recette.pipeline --entree memoire.pdf --sortie <sorties>` suffit pour un fichier au nom quelconque, et v1.0.0 reprend un document que v1.2.0 n'a pas pu traiter. `--registre` n'est plus nécessaire : le registre `registre_identifiants.json` de `MNEMIA_AXE1_DONNEES` est utilisé.
 
 Une commande transforme un dossier de PDF ou de photos de couverture en fiches de catalogue.
 
 ```bash
 cd ai-service/axe1
 export MNEMIA_AXE1_DONNEES=/chemin/prive/mnemia_axe1
-python -m integration_recette.pipeline --entree <dossier> --sortie <sorties> --version v1.1.0 --registre <prive>/registre_identifiants.json
+python -m integration_recette.pipeline --entree <dossier> --sortie <sorties>
 ```
 
-`--registre` numérote les vrais documents (`MNM-400001` et suivants) ; il est inutile si les fichiers se nomment déjà `MNM-XXXXXX.pdf`. Sans `--version`, la chaîne utilise v1.0.0, la version de la recette.
+Les vrais documents sont numérotés `MNM-400001` et suivants ; un fichier déjà nommé `MNM-XXXXXX.pdf` garde son numéro. `--version` impose une version, sans secours.
 
 ## Étapes
 
@@ -22,7 +24,7 @@ python -m integration_recette.pipeline --entree <dossier> --sortie <sorties> --v
 | 4. Détection | page 1 | quatre zones : règles sur les libellés, arbitrées par YOLOv8n | `sous_axe_1_3_detection/regles_couverture_reelle.py` |
 | 5. Contrôle des crops | zones | crop vide : pas d'OCR, champ vide et confiance 0 ; texte clair sur fond sombre inversé | `sous_axe_1_4_extraction/qualite_crops.py` |
 | 6. Extraction | zones | texte natif lu colonne par colonne, ou Tesseract ; titres, fonctions et matricules retirés | `extraire.py`, `normalisation_reelle.py` |
-| 7. Catalogue | champs | `predictions.json`, `extraction.json`, `catalogue.csv`, relu et contrôlé avant la fin | `export_catalogue.py` |
+| 7. Catalogue | champs | `predictions.json`, `extraction.json`, `catalogue.csv`, relu et contrôlé avant la fin ; `filename` rappelle le fichier déposé (D24), à ne pas publier car un nom de fichier contient souvent celui de l'auteur | `export_catalogue.py` |
 | 8. Vérification humaine | champs vides ou peu sûrs | file de vérification ; aucun poids n'est modifié | `boucle_controlee/` |
 
 ## Ce que v1.1.0 change par rapport à v1.0.0

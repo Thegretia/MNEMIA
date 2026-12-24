@@ -3,7 +3,12 @@
 # (à défaut : <racine du dépôt>/data/axe1, dossier exclu de Git).
 
 projet:
-  version: "1.0.0"
+  # Version utilisée quand aucune n'est demandée (D26).
+  version: "1.2.0"
+  # Reprend un document que la version principale n'a pas pu traiter ; jamais utilisée si une version est demandée.
+  version_secours: "1.0.0"
+  # Version de la recette et du rapport : celle de l'autorisation d'ouverture du test scellé (D22).
+  version_recette: "1.0.0"
   graine_globale: 20261216
   fuseau: "Africa/Douala"
 

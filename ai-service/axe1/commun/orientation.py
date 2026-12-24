@@ -19,6 +19,8 @@ from dataclasses import dataclass
 import pytesseract
 from PIL import Image
 
+from commun.delai import lecture_bornee
+
 ANGLES_VALIDES = (0, 90, 180, 270)
 _RE_ROTATION = re.compile(r"Rotate:\s*(\d+)")
 _RE_CONFIANCE = re.compile(r"Orientation confidence:\s*([0-9.]+)")
@@ -47,7 +49,8 @@ def lire_sortie_osd(sortie: str) -> Orientation:
 def estimer_orientation(image: Image.Image) -> Orientation | None:
     """Orientation estimée, ou None quand Tesseract ne trouve pas assez de texte pour conclure."""
     try:
-        sortie = pytesseract.image_to_osd(image.convert("L"), config="--psm 0 -c min_characters_to_try=10")
+        with lecture_bornee() as delai:
+            sortie = pytesseract.image_to_osd(image.convert("L"), config="--psm 0 -c min_characters_to_try=10", timeout=delai)
     except pytesseract.TesseractError:
         return None
     return lire_sortie_osd(sortie)
@@ -62,7 +65,8 @@ def tourner(image: Image.Image, rotation: int) -> Image.Image:
 
 def lisibilite(image: Image.Image) -> float:
     """Somme des confiances de Tesseract sur les mots d'au moins trois lettres : élevée quand la page est à l'endroit."""
-    donnees = pytesseract.image_to_data(image.convert("L"), lang="fra", output_type=pytesseract.Output.DICT)
+    with lecture_bornee() as delai:
+        donnees = pytesseract.image_to_data(image.convert("L"), lang="fra", output_type=pytesseract.Output.DICT, timeout=delai)
     mots = zip(donnees["text"], donnees["conf"], strict=True)
     return sum(float(confiance) for mot, confiance in mots if len(re.findall(r"[^\W\d_]", str(mot))) >= 3 and float(confiance) > 0)
 

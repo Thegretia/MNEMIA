@@ -128,37 +128,37 @@ Budget : 1 h prévu, 1 h 03 min mesuré (63 min de temps réel, dont l'essentie
 
 ## D10 Détecteur de zones
 
-Contexte : objectif O2, mAP@0,5 d'au moins 0,40 sur les quatre zones de couverture.
+Contexte : objectif O2, mAP@0,5 d'au moins 0,40 sur les quatre zones de couverture.
 
-Options : zones fixes, heuristique sur la mise en page, YOLOv8n (graines 11, 22 et 33, 20 époques à 320 pixels).
+Options : zones fixes, heuristique sur la mise en page, YOLOv8n (graines 11, 22 et 33, 20 époques à 320 pixels).
 
-Critère : règle écrite avant les résultats dans regles_decision.md. YOLOv8n n'est retenu que si l'intervalle bootstrap à 95 % de sa différence avec la meilleure méthode simple exclut zéro.
+Critère : règle écrite avant les résultats dans regles_decision.md. YOLOv8n n'est retenu que si l'intervalle bootstrap à 95 % de sa différence avec la meilleure méthode simple exclut zéro.
 
-Résultat : sur 45 couvertures de validation, zones fixes 0,132, heuristique 0,974 (IC 0,926 à 1,0), YOLOv8n 0,998 à 1,0 selon la graine. Différence YOLOv8n moins heuristique d'environ 0,025, borne basse de l'IC entre -0,0011 et 0,0 : zéro n'est pas exclu.
+Résultat : sur 45 couvertures de validation, zones fixes 0,132, heuristique 0,974 (IC 0,926 à 1,0), YOLOv8n 0,998 à 1,0 selon la graine. Différence YOLOv8n moins heuristique d'environ 0,025, borne basse de l'IC entre -0,0011 et 0,0 : zéro n'est pas exclu.
 
-Choix : heuristique, 0,136 s par page sans GPU, aucune dépendance sous AGPL-3.0.
+Choix : heuristique, 0,136 s par page sans GPU, aucune dépendance sous AGPL-3.0.
 
-Alternative écartée : YOLOv8n, gain non significatif, licence AGPL-3.0 et entraînement d'environ 4 150 s par graine. Il reste le candidat si l'heuristique échoue sur des gabarits réels.
+Alternative écartée : YOLOv8n, gain non significatif, licence AGPL-3.0 et entraînement d'environ 4 150 s par graine. Il reste le candidat si l'heuristique échoue sur des gabarits réels.
 
 ## D11 Validation de bout en bout
 
-Contexte : O3 n'avait été mesuré qu'avec les boîtes vraies (D7).
+Contexte : O3 n'avait été mesuré qu'avec les boîtes vraies (D7).
 
-Mesure : heuristique, Tesseract, prétraitement « fond », marge 0,005, sur 45 mémoires et 225 champs du pli de validation.
+Mesure : heuristique, Tesseract, prétraitement « fond », marge 0,005, sur 45 mémoires et 225 champs du pli de validation.
 
-Résultat : 0,951 de champs exacts, IC bootstrap par document 0,916 à 0,982 ; 0,985 sur les PDF numériques et 0,900 sur les scans ; 0,17 s CPU par page en moyenne. Les recadrages prédits restent lisibles à 89 % au moins (année sur scans, n = 18).
+Résultat : 0,951 de champs exacts, IC bootstrap par document 0,916 à 0,982 ; 0,985 sur les PDF numériques et 0,900 sur les scans ; 0,17 s CPU par page en moyenne. Les recadrages prédits restent lisibles à 89 % au moins (année sur scans, n = 18).
 
-Choix : la chaîne est gelée telle quelle pour la version v0.5.0. Aucun réglage supplémentaire n'est fait à partir de ces chiffres.
+Choix : la chaîne est gelée telle quelle pour la version v0.5.0. Aucun réglage supplémentaire n'est fait à partir de ces chiffres.
 
 ## D12 Pages lues sur les vrais mémoires
 
-Contexte : la chaîne rendait toutes les pages d'un PDF, alors qu'elle ne lit que la couverture et le résumé. Les vrais mémoires dépassent souvent cent pages.
+Contexte : la chaîne rendait toutes les pages d'un PDF, alors qu'elle ne lit que la couverture et le résumé. Les vrais mémoires dépassent souvent cent pages.
 
-Choix : rendu limité aux deux premières pages pour la classification et la détection, et recherche du résumé bornée aux dix premières pages (`pages_max_resume`). C'est une borne de calcul, pas un réglage.
+Choix : rendu limité aux deux premières pages pour la classification et la détection, et recherche du résumé bornée aux dix premières pages (`pages_max_resume`). C'est une borne de calcul, pas un réglage.
 
-Vérification : sur le corpus synthétique (au plus 5 pages), l'extraction de bout en bout donne la même exactitude avant et après le changement, 0,951 sur 225 champs, avec des résultats identiques champ par champ.
+Vérification : sur le corpus synthétique (au plus 5 pages), l'extraction de bout en bout donne la même exactitude avant et après le changement, 0,951 sur 225 champs, avec des résultats identiques champ par champ.
 
-Risque : un résumé placé après la dixième page n'est pas trouvé. La part de résumés trouvés sera relevée sur la partie développement des vrais mémoires.
+Risque : un résumé placé après la dixième page n'est pas trouvé. La part de résumés trouvés sera relevée sur la partie développement des vrais mémoires.
 
 ## D13 Rescellement du test synthétique
 
@@ -168,7 +168,7 @@ Mesures : deux régénérations du corpus avec la graine globale 20261216 ont d
 
 Choix : resceller avec l'empreinte de l'archive régénérée sur Colab, par décision du responsable d'axe prise en revue de la pull request qui publie ce changement. L'archive est conservée hors du dépôt, avec accès limité, et n'est plus régénérée : la sortie dépend des versions des bibliothèques de rendu. La recette se fait sur cette archive. Le commit qui publie l'empreinte précède toute évaluation sur le test.
 
-Limites : l'identité octet pour octet des 82 documents avec ceux de l'archive d'origine n'est pas démontrée. La nouvelle empreinte n'existait pas au moment des entraînements ; la garantie que le test n'a servi à aucun réglage repose sur la disjonction des identifiants, sur les effectifs identiques et sur l'historique du dépôt, pas sur une preuve cryptographique antérieure. Deux régénérations sur deux machines ayant déjà donné deux empreintes, la reproductibilité de l'archive d'une machine à l'autre n'est pas acquise. L'archive de Colab contient les dates de sa propre génération (Pillow écrit CreationDate et ModDate avec l'heure courante) : son empreinte ne se reproduira pas, et seul le fichier conservé fait foi.
+Limites : l'identité octet pour octet des 82 documents avec ceux de l'archive d'origine n'est pas démontrée. La nouvelle empreinte n'existait pas au moment des entraînements ; la garantie que le test n'a servi à aucun réglage repose sur la disjonction des identifiants, sur les effectifs identiques et sur l'historique du dépôt, pas sur une preuve cryptographique antérieure. Deux régénérations sur deux machines ayant déjà donné deux empreintes, la reproductibilité de l'archive d'une machine à l'autre n'est pas acquise. L'archive de Colab contient les dates de sa propre génération (Pillow écrit CreationDate et ModDate avec l'heure courante) : son empreinte ne se reproduira pas, et seul le fichier conservé fait foi.
 
 Alternative écartée : attendre la découverte de l'archive d'origine, qui bloquait la recette du 20 décembre.
 
@@ -176,35 +176,35 @@ Validation : D13 validée le 19 décembre 2026 par LINAMOU Guy Aristide, respon
 
 ## D14 Signature des quasi-copies sur les vrais mémoires
 
-Contexte : premier passage de l'inventaire sur un sous-ensemble des vrais mémoires (133 PDF de 10 Mo au plus, 19 décembre 2026), avant toute annotation et sans regarder les prédictions. La signature de D1 est le texte de la page 1. Sur ce sous-ensemble, 24 PDF commencent par une page de dédicace de quelques mots (signature de 23 à 26 caractères). Leurs distances deux à deux sont proches du seuil de 0,0482 et le regroupement transitif a réuni 13 mémoires distincts en 2 groupes, dont 12 auraient été retirés comme quasi-copies. Le troisième groupe (2 scans dont la page de garde est identique à l'OCR, distance 0) est une vraie copie.
+Contexte : premier passage de l'inventaire sur un sous-ensemble des vrais mémoires (133 PDF de 10 Mo au plus, 19 décembre 2026), avant toute annotation et sans regarder les prédictions. La signature de D1 est le texte de la page 1. Sur ce sous-ensemble, 24 PDF commencent par une page de dédicace de quelques mots (signature de 23 à 26 caractères). Leurs distances deux à deux sont proches du seuil de 0,0482 et le regroupement transitif a réuni 13 mémoires distincts en 2 groupes, dont 12 auraient été retirés comme quasi-copies. Le troisième groupe (2 scans dont la page de garde est identique à l'OCR, distance 0) est une vraie copie.
 
-Mesure de contrôle sur le corpus synthétique régénéré avec la graine globale : longueur de la signature de la page 1, minimum 204 caractères sur les 335 PDF numériques, 197 sur un échantillon de 60 scans ; aucune signature sous 100 caractères.
+Mesure de contrôle sur le corpus synthétique régénéré avec la graine globale : longueur de la signature de la page 1, minimum 204 caractères sur les 335 PDF numériques, 197 sur un échantillon de 60 scans ; aucune signature sous 100 caractères.
 
-Options : (a) garder D1 tel quel ; (b) exclure du regroupement approché les signatures de moins de 100 caractères ; (c) en plus de (b), prendre la signature sur la première page assez longue parmi les trois premières.
+Options : (a) garder D1 tel quel ; (b) exclure du regroupement approché les signatures de moins de 100 caractères ; (c) en plus de (b), prendre la signature sur la première page assez longue parmi les trois premières.
 
-Critère : ne fusionner que des documents dont la couverture est réellement la même, sans laisser de doublon non détecté de part et d'autre du partage, et sans changer le résultat de D1 sur le synthétique.
+Critère : ne fusionner que des documents dont la couverture est réellement la même, sans laisser de doublon non détecté de part et d'autre du partage, et sans changer le résultat de D1 sur le synthétique.
 
-Résultat sur le sous-ensemble : (a) 3 groupes, 12 documents retirés ; (b) 1 groupe, 1 document retiré, 24 documents sans signature exploitable ; (c) 1 groupe, 1 document retiré, 1 document sans signature exploitable. Sur le synthétique, (b) et (c) donnent les mêmes signatures que D1, toutes les pages 1 dépassant 100 caractères.
+Résultat sur le sous-ensemble : (a) 3 groupes, 12 documents retirés ; (b) 1 groupe, 1 document retiré, 24 documents sans signature exploitable ; (c) 1 groupe, 1 document retiré, 1 document sans signature exploitable. Sur le synthétique, (b) et (c) donnent les mêmes signatures que D1, toutes les pages 1 dépassant 100 caractères.
 
-Choix : (c), paramètres `longueur_min_signature: 100` (environ la moitié du minimum synthétique) et `pages_max_signature: 3`. Alternative écartée : (b), qui laisse 24 documents hors de la détection des quasi-copies et donc un risque de fuite entre développement et lot scellé.
+Choix : (c), paramètres `longueur_min_signature: 100` (environ la moitié du minimum synthétique) et `pages_max_signature: 3`. Alternative écartée : (b), qui laisse 24 documents hors de la détection des quasi-copies et donc un risque de fuite entre développement et lot scellé.
 
-Limites : la longueur minimale n'est pas réglée, elle est fixée par rapport au minimum synthétique. Le partage et l'empreinte du lot scellé réel ne sont pas publiés tant que l'inventaire ne porte pas sur le corpus complet (extraits des premières pages préparés sur Colab pour les PDF de plus de 10 Mo).
+Limites : la longueur minimale n'est pas réglée, elle est fixée par rapport au minimum synthétique. Le partage et l'empreinte du lot scellé réel ne sont pas publiés tant que l'inventaire ne porte pas sur le corpus complet (extraits des premières pages préparés sur Colab pour les PDF de plus de 10 Mo).
 
 ## D15 Mémoires déposés en plusieurs fichiers
 
-Contexte : annotation indépendante des 132 documents retenus après D14 (19 décembre 2026), faite sur les couvertures sans regarder les prédictions. 30 des 162 PDF natifs de l'index comptent 1 à 3 pages : ce sont des couvertures seules. À côté, des PDF longs commencent à la dédicace, sans couverture. L'annotateur a relié 18 mémoires présents en plusieurs fichiers (37 documents) : couverture seule et corps (15 cas), deux scans partiels, un même mémoire en natif et en scan photographié, un scan tourné de 90 degrés et sa version droite. La détection des quasi-copies ne relie aucun de ces cas : les signatures de couverture diffèrent ou manquent.
+Contexte : annotation indépendante des 132 documents retenus après D14 (19 décembre 2026), faite sur les couvertures sans regarder les prédictions. 30 des 162 PDF natifs de l'index comptent 1 à 3 pages : ce sont des couvertures seules. À côté, des PDF longs commencent à la dédicace, sans couverture. L'annotateur a relié 18 mémoires présents en plusieurs fichiers (37 documents) : couverture seule et corps (15 cas), deux scans partiels, un même mémoire en natif et en scan photographié, un scan tourné de 90 degrés et sa version droite. La détection des quasi-copies ne relie aucun de ces cas : les signatures de couverture diffèrent ou manquent.
 
-Mesure : sur le partage provisoire issu de D14 (graine 20261216, 40 % scellé), 11 des 18 mémoires ont des fichiers des deux côtés, développement et lot scellé.
+Mesure : sur le partage provisoire issu de D14 (graine 20261216, 40 % scellé), 11 des 18 mémoires ont des fichiers des deux côtés, développement et lot scellé.
 
-Options : (a) garder le partage par groupe de copies ; (b) retirer les fichiers sans couverture ; (c) relier les fichiers d'un même mémoire par une table privée tenue par les annotateurs et tirer le partage par mémoire.
+Options : (a) garder le partage par groupe de copies ; (b) retirer les fichiers sans couverture ; (c) relier les fichiers d'un même mémoire par une table privée tenue par les annotateurs et tirer le partage par mémoire.
 
-Critère : aucune page d'un même mémoire des deux côtés du partage, sans retirer de document utile à la classification.
+Critère : aucune page d'un même mémoire des deux côtés du partage, sans retirer de document utile à la classification.
 
-Résultat : (a) 11 mémoires coupés ; (b) supprime la fuite pour les corps sans couverture mais pas pour les paires natif et scan ou scan tourné, et retire 32 documents ; (c) 0 mémoire coupé sur le même sous-ensemble (81 documents en développement, 51 dans le lot scellé, partage provisoire non publié), tous les documents restent.
+Résultat : (a) 11 mémoires coupés ; (b) supprime la fuite pour les corps sans couverture mais pas pour les paires natif et scan ou scan tourné, et retire 32 documents ; (c) 0 mémoire coupé sur le même sous-ensemble (81 documents en développement, 51 dans le lot scellé, partage provisoire non publié), tous les documents restent.
 
-Choix : (c). Le fichier privé `liens_memoire.csv` (colonnes `memoire`, `doc_id`, identifiants MNM seuls) est lu par l'inventaire, qui ajoute la colonne `memoire` au manifeste privé et publie le nombre de mémoires en plusieurs fichiers. Les quasi-copies restent retirées comme avant. Alternative écartée : (b), qui laisse des fuites et appauvrit le corpus.
+Choix : (c). Le fichier privé `liens_memoire.csv` (colonnes `memoire`, `doc_id`, identifiants MNM seuls) est lu par l'inventaire, qui ajoute la colonne `memoire` au manifeste privé et publie le nombre de mémoires en plusieurs fichiers. Les quasi-copies restent retirées comme avant. Alternative écartée : (b), qui laisse des fuites et appauvrit le corpus.
 
-Limites : les liens viennent d'une lecture humaine des couvertures et du texte liminaire ; un lien manqué reste une fuite possible. Les 188 images de `04_images` et les PDF de plus de 10 Mo ne sont pas encore reliés. La table sera relue par un second annotateur avant l'ouverture du lot scellé réel.
+Limites : les liens viennent d'une lecture humaine des couvertures et du texte liminaire ; un lien manqué reste une fuite possible. Les 188 images de `04_images` et les PDF de plus de 10 Mo ne sont pas encore reliés. La table sera relue par un second annotateur avant l'ouverture du lot scellé réel.
 
 ## D16 MobileNetV3 en transfert ImageNet
 
@@ -258,67 +258,141 @@ Limite : l'avantage du transfert n'est pas significatif sur 15 mesures d'un cor
 
 ## D19 Règles de couverture pour les vrais mémoires (v1.1.0)
 
-Contexte, 21 décembre 2026 : sur la première vraie couverture examinée, v1.0.0 extrait un champ juste sur quatre. Le thème y est annoncé par un libellé, les encadrants sont sur deux colonnes avec leur fonction, et l'OCR coupe l'année académique après la première année.
+Contexte, 21 décembre 2026 : sur la première vraie couverture examinée, v1.0.0 extrait un champ juste sur quatre. Le thème y est annoncé par un libellé, les encadrants sont sur deux colonnes avec leur fonction, et l'OCR coupe l'année académique après la première année.
 
-Options : (a) modifier l'heuristique de v1.0.0 ; (b) écrire une seconde heuristique et une seconde normalisation, choisies par le manifeste de la version.
+Options : (a) modifier l'heuristique de v1.0.0 ; (b) écrire une seconde heuristique et une seconde normalisation, choisies par le manifeste de la version.
 
-Critère : ne pas toucher à la version évaluée par le test scellé, et ne pas dégrader le corpus synthétique (comparaison appariée sur les 226 mémoires du développement).
+Critère : ne pas toucher à la version évaluée par le test scellé, et ne pas dégrader le corpus synthétique (comparaison appariée sur les 226 mémoires du développement).
 
-Résultat : champs exacts 0,968 pour v1.0.0 et 0,970 pour les nouvelles règles seules (4 gagnés, 2 perdus, p = 0,69).
+Résultat : champs exacts 0,968 pour v1.0.0 et 0,970 pour les nouvelles règles seules (4 gagnés, 2 perdus, p = 0,69).
 
-Choix : (b). `extraction.regles` vaut `figees` pour v0.5.0 et v1.0.0, `reelles` pour v1.1.0.
+Choix : (b). `extraction.regles` vaut `figees` pour v0.5.0 et v1.0.0, `reelles` pour v1.1.0.
 
-Limite : les règles sont écrites d'après une page réelle et les motifs relevés dans le dépôt par l'équipe. Leur effet sur l'ensemble des vrais mémoires reste à mesurer.
+Limite : les règles sont écrites d'après une page réelle et les motifs relevés dans le dépôt par l'équipe. Leur effet sur l'ensemble des vrais mémoires reste à mesurer.
 
 ## D20 YOLOv8n en arbitre des règles, poids privés
 
-Contexte : le YOLOv8n de TCHAKOENG, appris sur des couvertures vraies et fictives, atteint une mAP@0,5 de 0,969 sur ses 27 pages de validation, mais 0,371 sur les couvertures synthétiques de la chaîne. Celui de TCHATCHOUANG, appris sur du synthétique, tombe à 0,074 sur 32 vraies pages. Aucun des deux ne peut remplacer les règles seul.
+Contexte : le YOLOv8n de TCHAKOENG, appris sur des couvertures vraies et fictives, atteint une mAP@0,5 de 0,969 sur ses 27 pages de validation, mais 0,371 sur les couvertures synthétiques de la chaîne. Celui de TCHATCHOUANG, appris sur du synthétique, tombe à 0,074 sur 32 vraies pages. Aucun des deux ne peut remplacer les règles seul.
 
-Options : (a) YOLO seul ; (b) règles seules ; (c) règles prouvées par le texte d'abord, YOLO pour combler et contredire.
+Options : (a) YOLO seul ; (b) règles seules ; (c) règles prouvées par le texte d'abord, YOLO pour combler et contredire.
 
-Résultat sur les 226 mémoires synthétiques : (c) 0,976 contre 0,970 pour (b) et 0,968 pour v1.0.0 (9 gagnés, 2 perdus, p = 0,065). Sur 45 couvertures, (a) donne 0,35 de mAP@0,5.
+Résultat sur les 226 mémoires synthétiques : (c) 0,976 contre 0,970 pour (b) et 0,968 pour v1.0.0 (9 gagnés, 2 perdus, p = 0,065). Sur 45 couvertures, (a) donne 0,35 de mAP@0,5.
 
-Première version de la règle, corrigée le jour même : YOLO contredisait une année lisible dans le texte et un thème bien placé avec une confiance de 0,26 (8 champs perdus). Depuis, une année lue n'est jamais contredite et une contradiction exige une confiance de 0,5.
+Première version de la règle, corrigée le jour même : YOLO contredisait une année lisible dans le texte et un thème bien placé avec une confiance de 0,26 (8 champs perdus). Depuis, une année lue n'est jamais contredite et une contradiction exige une confiance de 0,5.
 
-Choix : (c), dans une version candidate. Les poids ont appris de vraies pages : ils restent dans le dossier privé, seule leur empreinte est publiée. Sans eux, la version fonctionne avec les règles seules.
+Choix : (c), dans une version candidate. Les poids ont appris de vraies pages : ils restent dans le dossier privé, seule leur empreinte est publiée. Sans eux, la version fonctionne avec les règles seules.
 
 ## D21 Convention de comparaison des vrais mémoires, référence de recette sur v1.0.0
 
-Contexte : l'évaluation réelle comparait les champs caractère par caractère. Une année annotée « 2023-2024 » était toujours fausse face à « 2024 », et deux encadrants lus dans un autre ordre aussi. La référence de recette visait encore v0.5.0, alors que D18 retient v1.0.0.
+Contexte : l'évaluation réelle comparait les champs caractère par caractère. Une année annotée « 2023-2024 » était toujours fausse face à « 2024 », et deux encadrants lus dans un autre ordre aussi. La référence de recette visait encore v0.5.0, alors que D18 retient v1.0.0.
 
-Choix : vérité et prédiction passent par la même mise en forme (dernière année, personnes sans titre ni ordre, thème sans libellé) ; l'ancienne mesure reste publiée sous le nom `exactitude_stricte`. La référence de recette est régénérée pour v1.0.0, avec les empreintes de son manifeste. La commande `gerer_registre inscrire-publiee` inscrit une version publiée comme candidate depuis un clone neuf ; la promotion reste nominative.
+Choix : vérité et prédiction passent par la même mise en forme (dernière année, personnes sans titre ni ordre, thème sans libellé) ; l'ancienne mesure reste publiée sous le nom `exactitude_stricte`. La référence de recette est régénérée pour v1.0.0, avec les empreintes de son manifeste. La commande `gerer_registre inscrire-publiee` inscrit une version publiée comme candidate depuis un clone neuf ; la promotion reste nominative.
 
-État : le contrôle du 21 décembre rend NON PRET pour deux raisons qui demandent une personne : l'archive rescellée (D13) n'est pas dans l'environnement de contrôle, et v1.0.0 n'est pas promue.
+État : le contrôle du 21 décembre rend NON PRET pour deux raisons qui demandent une personne : l'archive rescellée (D13) n'est pas dans l'environnement de contrôle, et v1.0.0 n'est pas promue.
 
 ## D22 Autorisation d'ouverture du test scellé et corrections faites avant l'ouverture
 
-Contexte, 22 décembre 2026 : LINAMOU Guy Aristide, responsable de l'axe 1, a remis une autorisation signée. Elle valide v1.0.0 et autorise une seule ouverture de l'archive d'empreinte `766953742b59c4b78a8e9a5399743b142ead41ea8fec15768d7139129dcfa47f`, fournie chiffrée. Le document signé reste hors du dépôt ; SHA-256 du PDF : `919535e63c419ec1f875a4f9fc0bfe240292f4a99f6808e1c2c624b44dabda59`.
+Contexte, 22 décembre 2026 : LINAMOU Guy Aristide, responsable de l'axe 1, a remis une autorisation signée. Elle valide v1.0.0 et autorise une seule ouverture de l'archive d'empreinte `766953742b59c4b78a8e9a5399743b142ead41ea8fec15768d7139129dcfa47f`, fournie chiffrée. Le document signé reste hors du dépôt ; SHA-256 du PDF : `919535e63c419ec1f875a4f9fc0bfe240292f4a99f6808e1c2c624b44dabda59`.
 
-Relecture de `evaluer_test_scelle.py` avant l'ouverture, sans accès à l'archive. Deux défauts auraient gâché l'unique ouverture :
+Relecture de `evaluer_test_scelle.py` avant l'ouverture, sans accès à l'archive. Deux défauts auraient gâché l'unique ouverture :
 
-1. `catalogue.csv` du test, livrable demandé, était écrit dans un dossier temporaire puis supprimé ;
+1. `catalogue.csv` du test, livrable demandé, était écrit dans un dossier temporaire puis supprimé ;
 2. un seul PDF illisible faisait échouer le calcul des métriques avant la sauvegarde des sorties.
 
-Choix : sorties sauvegardées avant les métriques, catalogue publié, document illisible compté comme non reconnu, intervalles de O2 et de O3 calculés comme le prévoit `plan_evaluation_scellee.md`. Les définitions de O1, O2, O3 et O5, les seuils et les modèles ne changent pas.
+Choix : sorties sauvegardées avant les métriques, catalogue publié, document illisible compté comme non reconnu, intervalles de O2 et de O3 calculés comme le prévoit `plan_evaluation_scellee.md`. Les définitions de O1, O2, O3 et O5, les seuils et les modèles ne changent pas.
 
-Preuve : `repetition_generale.py` rejoue toute la procédure sur 38 mémoires et 44 autres documents du développement, les effectifs du test, plus un PDF tronqué. Les quatre contrôles sont réussis (`resultats/recette/repetition_generale.json`). Aucun score n'est publié pour cette répétition : elle porte sur des documents déjà vus.
+Preuve : `repetition_generale.py` rejoue toute la procédure sur 38 mémoires et 44 autres documents du développement, les effectifs du test, plus un PDF tronqué. Les quatre contrôles sont réussis (`resultats/recette/repetition_generale.json`). Aucun score n'est publié pour cette répétition : elle porte sur des documents déjà vus.
 
-Reste à recevoir : l'archive chiffrée et son mot de passe, par un autre canal que le dépôt et la messagerie du projet.
+Reste à recevoir : l'archive chiffrée et son mot de passe, par un autre canal que le dépôt et la messagerie du projet.
 
 ## D23 Première mesure sur de vrais mémoires et version v1.2.0 candidate
 
-Contexte, 22 décembre 2026 : accès aux deux dossiers du Drive. Jusque-là, aucune version complète n'avait été mesurée sur de vrais mémoires.
+Contexte, 22 décembre 2026 : accès aux deux dossiers du Drive. Jusque-là, aucune version complète n'avait été mesurée sur de vrais mémoires.
 
-Options : (a) garder v1.1.0 candidate ; (b) écrire v1.2.0 d'après les erreurs vues sur de vrais documents, avec une moitié de contrôle.
+Options : (a) garder v1.1.0 candidate ; (b) écrire v1.2.0 d'après les erreurs vues sur de vrais documents, avec une moitié de contrôle.
 
-Critère : gain significatif sur la moitié de contrôle (McNemar exact, 5 %), sans dégrader le corpus synthétique.
+Critère : gain significatif sur la moitié de contrôle (McNemar exact, 5 %), sans dégrader le corpus synthétique.
 
-Résultat, moitié de contrôle de 29 mémoires, code figé avant la mesure : v1.0.0 0,388, v1.1.0 0,621, v1.2.0 0,793 (0,689 à 0,888). Contre v1.1.0 : 20 champs gagnés, aucun perdu, p < 0,001. Sur 226 mémoires synthétiques : 0,977 contre 0,968 pour v1.0.0 (9 champs gagnés, 1 perdu) et 0,976 pour v1.1.0, donc aucune régression.
+Résultat, moitié de contrôle de 29 mémoires, code figé avant la mesure : v1.0.0 0,388, v1.1.0 0,621, v1.2.0 0,793 (0,689 à 0,888). Contre v1.1.0 : 20 champs gagnés, aucun perdu, p < 0,001. Sur 226 mémoires synthétiques : 0,977 contre 0,968 pour v1.0.0 (9 champs gagnés, 1 perdu) et 0,976 pour v1.1.0, donc aucune régression.
 
-Choix : (b), v1.2.0 publiée comme **candidate**. v1.0.0 reste la version par défaut et celle du test scellé : la changer maintenant invaliderait la recette autorisée en D22. La promotion demande la relecture humaine des transcriptions et une validation nominative.
+Choix : (b), v1.2.0 publiée comme **candidate**. v1.0.0 reste la version par défaut et celle du test scellé : la changer maintenant invaliderait la recette autorisée en D22. La promotion demande la relecture humaine des transcriptions et une validation nominative.
 
-Correctif ajouté après la mesure : vérification de la rotation proposée par l'OSD. Il porte le contrôle à 0,853, valeur non indépendante.
+Correctif ajouté après la mesure : vérification de la rotation proposée par l'OSD. Il porte le contrôle à 0,853, valeur non indépendante.
 
-Traitement des données : 64 extraits lus dans un espace de travail privé, à la demande de TANKEU SEMA Aurélien. La confirmation écrite attendue en R12 ne vise que Colab ; elle doit aussi couvrir ce traitement. Aucun nom, page ou identifiant n'est publié.
+Traitement des données : 64 extraits lus dans un espace de travail privé, à la demande de TANKEU SEMA Aurélien. La confirmation écrite attendue en R12 ne vise que Colab ; elle doit aussi couvrir ce traitement. Aucun nom, page ou identifiant n'est publié.
 
-Détail : [evaluation_vrais_memoires.md](evaluation_vrais_memoires.md).
+Détail : [evaluation_vrais_memoires.md](evaluation_vrais_memoires.md).
+
+## D24 Colonne `filename` dans catalogue.csv
+
+Contexte, 23 décembre 2026 : une ligne du catalogue ne permettait pas de retrouver le fichier déposé. Un vrai mémoire reçoit un `doc_id` du registre privé, sans rapport avec son nom.
+
+Options : (a) ajouter la colonne en fin de ligne ; (b) l'ajouter juste après `doc_id`.
+
+Choix : (b), demandé par TANKEU SEMA Aurélien. Le backend exporte déjà `filename` à cette place dans son propre `catalogue.csv`. La valeur est le nom du fichier déposé, extension comprise, sans le dossier ; une photo garde son nom d'image. `VERSION_CONTRAT` reste 1.0, car aucune colonne n'est retirée. Un lecteur qui se fie à la position des colonnes doit passer aux noms.
+
+Preuve : 14 PDF synthétiques passés dans v1.0.0 avant et après le changement. Prédictions et extractions sont identiques hors temps de calcul, le catalogue aussi hors nouvelle colonne. Le test scellé reste donc évaluable sur v1.0.0 ; son catalogue aura la colonne.
+
+Limite : le catalogue ne liste que les documents reconnus comme mémoires. Un fichier classé « autre » figure dans `predictions.json`, un fichier illisible dans `erreurs.json`. Un nom de fichier réel peut contenir le nom de l'auteur : le catalogue des vrais mémoires reste privé.
+
+## D25 Un fichier envoyé à v1.2.0 donne une ligne complète du catalogue
+
+Contexte, 23 décembre 2026 : envoyé seul sous son nom d'origine, un mémoire était rejeté par toutes les versions (`IdentifiantHorsContrat`) et `catalogue.csv` sortait vide. Le résumé n'était cherché que dans les dix premières pages, sous un titre seul sur sa ligne.
+
+Choix, pour v1.2.0 seulement, toujours candidate :
+
+1. un fichier sans `MNM-XXXXXX` dans son nom reçoit un identifiant du registre privé, réservé sous verrou pour que deux envois simultanés n'aient pas le même ; un même contenu garde le sien ;
+2. le résumé est cherché dans les 25 premières pages, y compris dans un scan ; en-têtes et pieds de page retirés, suite sur la page suivante ajoutée, abstract repris à défaut de résumé français (`resume_reel.py`).
+
+Correctif commun à toutes les versions : une zone qui dépasse le bord de la page y est ramenée. Sur un vrai scan, une zone de v1.0.0 à -0,2 pixel faisait refuser `predictions.json` et perdre tout le lot. Une zone déjà dans la page n'est pas modifiée.
+
+Mesure sur 22 vrais mémoires complets, tirés en deux moitiés avant d'écrire les règles. Résumés trouvés en réglage : 11 sur 11, contre 8. En contrôle, code figé : 11 trouvés sur 11 contre 9, dont 10 corrects ; le onzième était l'abstract d'un fichier sans couverture, dont le résumé est en page 1. Ce cas est corrigé après la mesure.
+
+| 17 mémoires avec couverture, 67 champs présents | v1.0.0 | v1.2.0 |
+|---|---|---|
+| exacts | 25 | 46 |
+| faux | 33 | 14 |
+| vides | 9 | 7 |
+| valeurs inventées sur les 5 fichiers sans couverture | 7 | 0 |
+| résumés trouvés, sur 22 | 17 | 22 |
+| CPU par document | 1,3 s | 3,0 s |
+
+La référence de ce tableau a été établie en partie à partir de sorties de v1.2.0 relues par un assistant IA : il favorise v1.2.0. La mesure indépendante reste celle de D23 (0,388 contre 0,793).
+
+Non-régression : 47 extraits de vrais mémoires, quatre champs identiques avant et après ; 226 mémoires synthétiques, 0,968 pour v1.0.0 et 0,977 pour v1.2.0, 212 et 213 résumés exacts, aucun perdu.
+
+Limites : un champ lu dans le texte natif a toujours une confiance de 1, même faux. La file de vérification ne suffit donc pas : toute fiche doit rester « à vérifier » (RG02). La précision de la classification sur de vrais documents « autre » n'est pas mesurée.
+
+## D26 v1.2.0 version principale, v1.0.0 en secours
+
+Contexte, 23 décembre 2026 : le backend a besoin d'une version à appeler. D23 gardait v1.0.0 par défaut en attendant la relecture des transcriptions et la recette scellée.
+
+Options : (a) garder v1.0.0 ; (b) v1.2.0 seule ; (c) v1.2.0 en principal et v1.0.0 en secours.
+
+Choix : (c), décidé par TANKEU SEMA Aurélien ; l'approbation de la pull request par un autre membre vaut validation. Sur les vrais mémoires, v1.2.0 est exacte deux fois plus souvent (0,793 contre 0,388 en contrôle, D23) et laisse vide un champ qu'elle ne trouve pas, là où v1.0.0 prend une dédicace pour un thème. Sur le synthétique, elle ne perd rien (0,977 contre 0,968).
+
+1. `configs/axe1.yaml` sépare trois rôles : `version` (1.2.0), `version_secours` (1.0.0) et `version_recette` (1.0.0, rapport et test scellé).
+2. Le secours ne sert qu'en cas d'erreur de v1.2.0 et seulement si aucune version n'est demandée. Le document est cité dans `predictions.json` et envoyé en vérification. Un champ vide n'est jamais rempli par v1.0.0.
+3. Un libellé en gras suivi du nom (« Encadreur école : Dr X ») rognait le nom. La zone part maintenant du libellé. Effet sur 69 vrais documents : un champ gagné, aucun perdu ; 226 synthétiques inchangés.
+
+Ce qui ne change pas : v1.0.0, l'évaluation scellée et l'autorisation D22, qui nomment leur version. Si un registre privé déclare une version active, elle l'emporte sur la configuration : le dossier de données du service ne doit pas contenir un registre où v1.0.0 est active.
+
+Réserves : les 60 transcriptions de D23 ne sont pas relues par une personne (R4) ; v1.2.0 n'a pas de résultat sur le test scellé ; YOLOv8n reste facultatif, ses poids sont privés et sous AGPL-3.0.
+
+## D27 Service en mémoire pour le backend
+
+Contexte, 24 décembre 2026 : le backend crée une fiche vide à chaque import et attend l'axe 1 (`pending_axis_1`). Le pipeline écrivait cinq fichiers, rechargeait ses modèles à chaque appel, imposait ses identifiants et tenait un registre et une file nominative sur disque.
+
+Options : (a) laisser le backend relire `extraction.json` et `catalogue.csv` ; (b) un service HTTP séparé ; (c) un paquet Python appelé par le worker Celery.
+
+Choix : (c), demandé par TANKEU SEMA Aurélien. Le worker, la file et les reprises existent déjà ; un service HTTP ajouterait un hébergement, un secret partagé et ses propres pannes. En cas d'écart entre le cahier des charges et le code de l'axe 2, le code fait foi : le résultat porte les noms de `JobStatus`, d'`ExtractionResult` et de `create_memory`.
+
+1. Le paquet `mnemia_axe1` appelle le même cœur que la ligne de commande (`traiter_document`), qui rend maintenant ses motifs de vérification au lieu de seulement les écrire.
+2. La confiance affichée est une régression logistique sur le champ, le support, la lecture, la présence d'un libellé et les anomalies de la valeur. Mesure sur 34 vrais mémoires, 133 champs, un document laissé de côté à la fois : 39 % des erreurs signalées contre 11 % avec la confiance de lecture, 1,7 % de champs exacts signalés à tort contre 0,9 %.
+3. Les photos suivent les paragraphes 4.4 et 4.5 du cahier, avec deux écarts. Le seuil de reflet proposé refusait 6 scans réels lisibles sur 15 : il ne donne plus qu'un avertissement. Une page claire n'est plus un défaut.
+
+Preuve de non-régression : 129 documents, dont 69 vrais, passés dans v1.2.0 et v1.0.0 avant et après. Prédictions, extractions, catalogues et files de vérification sont identiques hors temps de calcul.
+
+Le backend n'est pas modifié ici : un patch testé lui est proposé ([integration_backend.md](integration_backend.md)).
+
+Réserves : l'effectif de calibration est faible et sa vérité n'est pas relue par une personne ; le redressement des photos n'a pas d'effet démontré (75 champs exacts sur 80 contre 72, photos simulées) ; les images Docker n'ont pas été construites. Porter les deux modèles vers ONNX, déjà présent dans le backend, supprimerait PyTorch et environ la moitié de la mémoire : à étudier si l'hébergement l'exige.

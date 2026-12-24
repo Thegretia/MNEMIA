@@ -22,6 +22,8 @@ from backend.core.config import Settings, get_settings  # la configuration
 
 def create_app(settings: Settings | None = None) -> FastAPI:    # construit l'application
     settings = settings or get_settings()
+    # En production, la documentation interactive révélerait toute la surface de l'API.
+    show_docs = settings.app_env != "production"
     application = FastAPI(
         title=settings.app_name,
         description=(
@@ -29,9 +31,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:    # construit l'ap
             "La documentation interactive permet de tester la connexion et les rôles."
         ),
         version="0.1.0",
-        docs_url="/docs",
-        redoc_url="/redoc",
-        openapi_url="/openapi.json",
+        docs_url="/docs" if show_docs else None,
+        redoc_url="/redoc" if show_docs else None,
+        openapi_url="/openapi.json" if show_docs else None,
     )
     application.add_middleware(ImportIpRateLimitMiddleware, settings=settings)
     application.add_middleware(         # règles pour le frontend
@@ -74,7 +76,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:    # construit l'ap
 
     @application.get("/", include_in_schema=False)
     def root() -> dict[str, str]:
-        return {"application": settings.app_name, "docs": "/docs", "health": "/health/ready"}
+        root_info = {"application": settings.app_name, "health": "/health/ready"}
+        if show_docs:
+            root_info["docs"] = "/docs"
+        return root_info
 
     return application
 

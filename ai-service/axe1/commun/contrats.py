@@ -13,6 +13,8 @@ from typing import Any
 
 import jsonschema
 
+from commun.contrat_service import SCHEMA_RESULTAT
+
 VERSION_CONTRAT = "1.0"
 CLASSES_ZONES = ["THEME", "AUTEURS", "ENCADRANTS", "ANNEE"]
 LABELS = ["memoire", "autre"]
@@ -36,6 +38,7 @@ def label_predit(score: float, seuil: float) -> str:
 
 COLONNES_CATALOGUE = [
     "doc_id",
+    "filename",
     "theme",
     "auteurs",
     "encadrants",
@@ -285,6 +288,9 @@ SCHEMAS: dict[str, dict[str, Any]] = {
 }
 
 
+SCHEMAS["resultat_service"] = SCHEMA_RESULTAT
+
+
 class ErreurContrat(ValueError):
     """Levée quand un fichier ne respecte pas le contrat de données."""
 
@@ -311,7 +317,7 @@ def exporter_schemas(dossier: Path) -> list[Path]:
         "guillemets": "RFC 4180",
         "colonnes": COLONNES_CATALOGUE,
         "separateur_personnes": SEPARATEUR_PERSONNES,
-        "regle": "une ligne par doc_id ; champ inconnu laissé vide",
+        "regle": "une ligne par doc_id ; filename = nom du fichier traité, extension comprise, sans le dossier ; champ inconnu laissé vide",
     }
     chemin = dossier / "catalogue.contrat.json"
     chemin.write_text(json.dumps(csv_contrat, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

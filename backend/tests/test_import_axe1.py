@@ -38,30 +38,36 @@ def _valid_pdf() -> bytes:
 
 def _pipeline_result() -> dict:
     return {
-        "prediction": {
-            "classification": {
-                "label_predit": "memoire",
-                "score_cnn": 0.91,
-                "score_texte": 0.95,
-                "score_fusion": 0.94,
-                "seuil": 0.50,
-                "modalites": ["image", "texte"],
-            },
-            "detection": {
-                "boites": [{"classe": "THEME", "x0": 1, "y0": 2, "x1": 3, "y1": 4}]
-            },
+        "contract_version": "1.0",
+        "status": "succeeded",
+        "error_code": None,
+        "error_message": None,
+        "model_versions": {"pipeline": "v1.2.0", "fallback_used": False, "detection": "yolo", "ocr": "tesseract"},
+        "memory": {
+            "theme": "Étude des réseaux",
+            "abstract": "Résumé de démonstration.",
+            "year": 2025,
+            "authors": [{"full_name": "Awa Ngono", "source_text": "Awa Ngono"}],
+            "supervisors": [{"full_name": "Paul Mbarga", "source_text": "Paul Mbarga"}],
+            "program_code": None,
         },
         "extraction": {
-            "source": "natif",
-            "champs": {
-                "theme": {"valeur": "Étude des réseaux", "brut": "ETUDE DES RESEAUX", "confiance": 0.9},
-                "auteurs": {"valeur": ["Awa Ngono"], "brut": "Awa Ngono", "confiance": 0.8},
-                "encadrants": {"valeur": ["Paul Mbarga"], "brut": "Paul Mbarga", "confiance": 0.7},
-                "annee": {"valeur": "2025", "brut": "2025", "confiance": 0.95},
-                "resume": {"valeur": "Résumé de démonstration.", "brut": "Résumé de démonstration.", "confiance": 0.6},
+            "classification_scores": {
+                "label": "memory",
+                "score": 0.94,
+                "threshold": 0.50,
+                "image_score": 0.91,
+                "text_score": 0.95,
+                "modalities": ["image", "text"],
             },
+            "zones": [{"field": "theme", "page": 1, "zone": [0.1, 0.2, 0.3, 0.1], "origin": "model"}],
+            "fields_raw": {"theme": "ETUDE DES RESEAUX"},
+            "fields_normalized": {"theme": {"value": "Étude des réseaux", "confidence": 0.9, "state": "detecte"}, "authors": ["Awa Ngono"]},
         },
-        "type_pdf": "numerique",
+        "confidence": 0.85,
+        "review_reasons": [],
+        "document": {"support": "digital_pdf", "page_count": 1, "page_rotation": 0, "image_quality": None, "text_source": "native_text"},
+        "timings": {"total_seconds": 0.5, "cpu_seconds": {}},
     }
 
 
@@ -122,7 +128,7 @@ def test_import_worker_persists_axe1_fields_and_stable_identifier(
         )
         result = verify.scalar(select(ExtractionResult).where(ExtractionResult.job_id == job_id))
         assert saved_job.status == JobStatus.SUCCEEDED
-        assert saved_job.model_versions["axis1"] == "v1.2.0"
+        assert saved_job.model_versions["pipeline"] == "v1.2.0"
         assert saved_document.status == DocumentStatus.READY
         assert identifier is not None and identifier.doc_id == "MNM-400001"
         assert saved_job.model_versions["axis1_doc_id"] == identifier.doc_id
@@ -131,8 +137,9 @@ def test_import_worker_persists_axe1_fields_and_stable_identifier(
         assert memory.abstract == "Résumé de démonstration."
         assert memory.publication_status == PublicationStatus.NEEDS_REVIEW
         assert memory.review_status == ReviewStatus.NOT_REVIEWED
-        assert result.classification_scores["score_cnn"] == 0.91
-        assert result.zones[0]["classe"] == "THEME"
+        assert result.classification_scores["image_score"] == 0.91
+        assert result.zones[0]["field"] == "theme"
         assert result.fields_normalized["authors"] == ["Awa Ngono"]
         assert result.fields_raw["axis1_doc_id"] == identifier.doc_id
-        assert saved_job.model_versions["warnings"] == []
+        assert result.fields_raw["fields"]["theme"] == "ETUDE DES RESEAUX"
+        assert saved_job.model_versions["axis1_contract"] == "1.0"

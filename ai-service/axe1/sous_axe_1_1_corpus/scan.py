@@ -57,6 +57,15 @@ def rendre_pages(chemin_pdf: Path, dpi: int, nombre: int | None = None) -> list[
         document.close()
 
 
+def rendre_page(chemin_pdf: Path, dpi: int, rang: int) -> Image.Image:
+    """Rend une seule page (rang compté à partir de 0) en niveaux de gris."""
+    document = pdfium.PdfDocument(str(chemin_pdf))
+    try:
+        return document[rang].render(scale=dpi / 72).to_pil().convert("L")
+    finally:
+        document.close()
+
+
 # Grand côté d'une page A4, en points PDF.
 GRAND_COTE_A4_PT = 842.0
 

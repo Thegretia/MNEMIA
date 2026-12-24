@@ -240,11 +240,11 @@ def section_extraction(r: Rapport) -> None:
 
 
 def _version(config: Any) -> str:
-    return "v" + str(config.section("projet")["version"]).removeprefix("v")
+    return "v" + str(config.section("projet")["version_recette"]).removeprefix("v")
 
 
 def _mesure_o5(config: Any) -> dict[str, Any]:
-    """Mesure O5 de la version de la configuration si elle existe, sinon la mesure de référence."""
+    """Mesure O5 de la version de la recette si elle existe, sinon la mesure de référence."""
     propre = RESULTATS / "recette" / f"mesure_o5_validation_{_version(config)}.json"
     return lire_json(propre if propre.exists() else RESULTATS / "recette" / "mesure_o5_validation.json")
 

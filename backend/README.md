@@ -166,11 +166,11 @@ Cette cohabitation est un compromis de démonstration : Render ne propose pas de
 2. Lors de la création du Blueprint, renseigne les variables marquées `sync: false` :
    - `DATABASE_URL` : URL pooled de Neon; `MIGRATION_DATABASE_URL` : URL directe de la même base.
    - `S3_BUCKET`, `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`; le Blueprint fixe déjà `AWS_REGION=eu-central-1`.
-   - `AXE1_SERVICE_URL` et `AXE1_SERVICE_TOKEN` : URL HTTPS et secret partagé avec le deuxième service Axe 1 décrit ci-dessous. Le Blueprint échoue volontairement au démarrage si l’URL ou le jeton manque en production.
+- `AXE1_SERVICE_URL` et `AXE1_SERVICE_TOKEN` : URL HTTPS et secret partagé avec le deuxième service Axe 1 décrit ci-dessous. Le Blueprint échoue volontairement au démarrage si l’URL ou le jeton manque en production.
    - `FRONTEND_BASE_URL` : URL HTTPS finale du frontend Vercel, sans chemin; `CORS_ORIGINS` : cette origine seule, par exemple `https://mon-frontend.vercel.app`.
    - `MAIL_FROM` : nom et adresse d’expéditeur vérifiée dans Brevo; `BREVO_API_KEY` : clé API REST Brevo.
    - `SEED_SUPERADMIN_EMAIL` et un `SEED_SUPERADMIN_PASSWORD` unique d’au moins 16 caractères. Le seeder de démonstration refuse la production.
-   - `OPENROUTER_API_KEY` si tu actives le chatbot distant. Cette clé reste uniquement dans Render, jamais dans Vercel.
+   - `CLOUDFLARE_ACCOUNT_ID` et `CLOUDFLARE_API_TOKEN` pour le chatbot hébergé. Le jeton Workers AI reste uniquement dans Render, jamais dans Vercel.
 3. `JWT_SECRET_KEY` est générée par Render. Le cookie `AUTH_COOKIE_SECURE=true`, l’origine CORS HTTPS et les restrictions de production sont déjà définis dans le Blueprint.
 4. Brevo REST utilise HTTPS. Render bloque les ports SMTP 465/587 pour les services web gratuits; ne configure donc pas le backend en SMTP sur ce plan.
    Si la sécurité Brevo limite les adresses IP, ouvre dans Render `Connect > Outbound` et ajoute à la liste d’autorisation Brevo les plages sortantes Frankfurt du service. Render utilise des plages partagées et une requête depuis la machine locale ne valide pas l’accès depuis Render.
@@ -188,7 +188,7 @@ Le Blueprint Render ne charge pas PyTorch ni les modèles Axe 1. Pour que les im
 
 Pour préparer ce service dans Render, crée un deuxième **Web Service** depuis le même dépôt, laisse le **Root Directory** à la racine du dépôt, choisis Docker et indique `ai-service/axe1/Dockerfile` comme chemin du Dockerfile; configure `/health/ready` comme health-check. Le service doit avoir assez de mémoire pour PyTorch et l’OCR; le plan gratuit Render (512 Mio) est insuffisant, donc ce service distant nécessite un plan payant ou un autre hébergeur adéquat. Le health-check charge les modèles au démarrage et peut être lent pendant le premier démarrage. Crée un secret aléatoire d’au moins 32 caractères, configure-le dans `AXE1_SERVICE_TOKEN` sur ce service et dans la variable de même nom sur le service API. Mets `AXE1_MODEL_VERSION=v1.2.0` des deux côtés. Après création, copie l’URL HTTPS de ce service (sans `/v1/analyze`) dans `AXE1_SERVICE_URL` du service API. Le Blueprint principal demande maintenant ces deux variables avant le déploiement.
 
-Le contrat HTTP est interne au backend : `POST /v1/analyze` reçoit `doc_id`, `model_version` et un PDF multipart, puis retourne le résultat Axe 1 (`prediction`, `extraction`, pages et durées). Il n’est pas exposé dans le Swagger public de l’API MNEMIA. `GET /health/ready` sert à Render à vérifier la disponibilité réelle des modèles. Un PDF importé transite donc du stockage privé, vers le worker Render, puis vers le service Axe 1 configuré; les fichiers temporaires sont supprimés à la fin de chaque analyse. Choisis un hébergeur autorisé pour les mémoires de l’école et conserve l’URL en HTTPS.
+Le contrat HTTP est interne au backend : `POST /v1/analyze` reçoit `doc_id`, `model_version`, les filières actives et un PDF multipart. Il retourne le contrat Axe 1 version `1.0` : statut (`succeeded`, `not_recognized` ou `failed`), champs de mémoire proposés, scores de classification, zones, valeurs brutes et normalisées, provenance, versions des modèles et durées. Il n’est pas exposé dans le Swagger public de l’API MNEMIA. `GET /health/ready` sert à Render à vérifier la disponibilité réelle des modèles. Un PDF importé transite donc du stockage privé vers le worker Render, puis vers le service Axe 1 configuré; les fichiers temporaires sont supprimés à la fin de chaque analyse. Choisis un hébergeur autorisé pour les mémoires de l’école et conserve l’URL en HTTPS.
 
 En local, laisse `AXE1_SERVICE_URL` vide : le worker Docker garde son exécution directe du pipeline, ce qui évite un aller-retour HTTP pendant le développement. Tu peux construire le service autonome depuis la racine du dépôt avec `docker build -f ai-service/axe1/Dockerfile -t mnemia-axe1-service .`. Pour le lancer en local, passe le même `AXE1_SERVICE_TOKEN` que celui prévu côté backend et `AXE1_MODEL_VERSION=v1.2.0` au conteneur. Génère un jeton sans le mettre dans Git avec `python3 -c 'import secrets; print(secrets.token_urlsafe(48))'`.
 
@@ -549,9 +549,13 @@ python -m compileall -q backend
 
 Les tests utilisent un fichier SQLite temporaire pour tester rapidement le seeder, les relations, le login, l’héritage des rôles, le verrouillage après cinq échecs et la protection CSRF. PostgreSQL avec pgvector reste la base d’exécution réelle; les migrations doivent aussi être appliquées et vérifiées sur une base PostgreSQL de développement avant partage.
 
-## Chatbot documentaire (RAG) — OpenRouter ou Ollama + FastEmbed
+## Chatbot documentaire (RAG) — Cloudflare, OpenRouter ou Ollama + FastEmbed
 
-Le chatbot est intégré à FastAPI (`services/chatbot/` et `api/routers/chatbot.py`). OpenRouter sert à générer les réponses en ligne; Ollama peut générer localement. FastEmbed calcule localement les vecteurs par défaut. PostgreSQL/pgvector conserve les passages et vecteurs.
+Le chatbot est intégré à FastAPI (`services/chatbot/` et `api/routers/chatbot.py`). Render utilise Cloudflare Workers AI pour la génération en ligne; OpenRouter reste disponible et Ollama sert au développement local. FastEmbed calcule localement les vecteurs. PostgreSQL/pgvector conserve les passages et vecteurs.
+
+Le modèle configuré dans Render est `@cf/zai-org/glm-4.7-flash`, un modèle multilingue adapté aux échanges et disponible via l’API Workers AI. L’offre gratuite Cloudflare alloue 10 000 Neurons par jour à tout le compte. Ce plafond est partagé et les requêtes échouent lorsqu’il est dépassé; Cloudflare documente aussi des `429` quand la capacité est temporairement saturée. Le service est donc mieux adapté à un pilote hébergé qu’un modèle local dans le service API, mais ne garantit pas une réponse à chaque instant. Références : [modèle GLM-4.7-Flash](https://developers.cloudflare.com/workers-ai/models/glm-4.7-flash/), [tarifs et allocation gratuite](https://developers.cloudflare.com/workers-ai/platform/pricing/), [erreurs de capacité et de quota](https://developers.cloudflare.com/workers-ai/platform/errors/).
+
+### Variante OpenRouter
 
 Le modèle principal est `google/gemma-4-31b-it:free`. Les modèles de secours sont `z-ai/glm-5.3:free` puis `nvidia/nemotron-3-ultra-550b-a55b:free` : ils viennent de fournisseurs différents du modèle principal afin qu'une limitation de Google ne neutralise pas tous les essais de secours. Ils restent gratuits et la configuration refuse tout modèle de secours sans suffixe `:free`. Le niveau de raisonnement demandé est `low` et le routage exige des endpoints compatibles avec les paramètres envoyés. OpenRouter peut alors essayer un modèle de secours après une erreur du modèle principal, mais aucun fournisseur gratuit ne garantit une disponibilité continue; une réponse de secours peut aussi avoir un style différent. Les variantes gratuites sont soumises à une limite publiée de 20 requêtes/minute et 50/jour, et les tentatives échouées comptent dans le plafond journalier. Consulte la [fiche Gemma 4 31B](https://openrouter.ai/google/gemma-4-31b-it:free), la [fiche GLM 5.3 gratuit](https://openrouter.ai/z-ai/glm-5.3:free), la [fiche Nemotron 3 Ultra gratuit](https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b:free), les [modèles gratuits](https://openrouter.ai/collections/free-models) et les [limites OpenRouter](https://openrouter.ai/docs/api_reference/limits).
 
@@ -560,14 +564,14 @@ FastEmbed utilise `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`,
 ### Flux et confidentialité
 
 1. Le PDF reste dans le stockage privé MNEMIA. Pour un PDF numérique, `pypdf` extrait localement le texte page par page. Le backend découpe ce texte et FastEmbed calcule les vecteurs localement; PostgreSQL/pgvector conserve passages, pages et profil d’index.
-2. À chaque question, l’API vérifie les droits sur le mémoire, retrouve seulement ses passages et envoie à OpenRouter la question, l’historique récent et ces extraits — jamais le PDF brut. Les requêtes demandent d’écarter les fournisseurs qui déclarent collecter les entrées. Cela reste une restriction de routage, pas une garantie contre une erreur ou une compromission d’un fournisseur : OpenRouter a publié en novembre 2026 un avis sur des incidents chez des fournisseurs et a retiré des fournisseurs et des endpoints de sa liste ZDR. Les données quittent l’installation MNEMIA. N’utilise que des documents dont la transmission est autorisée, et jamais de mémoire confidentiel/sous embargo sans autorisation. Voir les [règles de routage des données OpenRouter](https://openrouter.ai/docs/guides/get-started/sovereign-ai) et son [avis sur les incidents de traitement](https://openrouter.ai/blog/announcements/data-processing-incidents-on-inference-providers/).
+2. À chaque question, l’API vérifie les droits sur le mémoire, retrouve seulement ses passages et envoie au fournisseur choisi la question, l’historique récent et ces extraits — jamais le PDF brut. Les passages quittent l’installation MNEMIA avec Cloudflare ou OpenRouter. Le backend interdit leur envoi depuis les mémoires confidentiels et sous embargo actif. N’utilise que des documents dont la transmission est autorisée. La mention « Zero data retention » du modèle Cloudflare est une propriété annoncée par le fournisseur, pas une garantie que les données restent dans l’établissement.
 3. Si aucun fournisseur gratuit ne satisfait cette règle, l’appel échoue plutôt que de relâcher la protection. Essaie un autre modèle gratuit ou utilise Ollama localement.
 4. Le modèle reçoit la consigne de répondre à partir des passages retrouvés et de citer les pages. Le backend retire les citations inconnues; s’il omet le format de citation, l’API conserve sa réponse et ajoute les pages des passages retrouvés. Cela réduit les réponses perdues à cause d’un format oublié sans garantir la vérité : vérifie chaque réponse dans le PDF.
 5. Un PDF scanné renvoie `ocr_required`. Le backend ne fait pas l’OCR : l’axe 1, ou un OCR de test, doit transmettre le texte reconnu page par page à `index-pages`.
 
 Changer le modèle d’embeddings ou le découpage crée un profil d’index distinct. Après un changement de ce type, réindexe le PDF; aucune migration Alembic n’est requise.
 
-### Lancer avec Docker et OpenRouter
+### Lancer avec Docker et OpenRouter (option)
 
 À la racine du dépôt, copie `.env.example` vers `.env` si nécessaire. Crée un compte OpenRouter et une clé sur [openrouter.ai/keys](https://openrouter.ai/keys). Dans `.env`, ajoute la clé sans guillemets :
 
@@ -602,7 +606,7 @@ source backend/.venv/bin/activate
 python -m pip install -r backend/requirements.txt
 ```
 
-Il faut PostgreSQL avec pgvector et Redis démarrés. Dans `.env`, configure `DATABASE_URL`, `CHAT_PROVIDER=openrouter`, `OPENROUTER_API_KEY` et `EMBEDDING_PROVIDER=fastembed`. Puis lance :
+Il faut PostgreSQL avec pgvector et Redis démarrés. Dans `.env`, configure `DATABASE_URL`, un fournisseur de chat et `EMBEDDING_PROVIDER=fastembed`. Pour OpenRouter, configure aussi `OPENROUTER_API_KEY`; pour Cloudflare, `CLOUDFLARE_ACCOUNT_ID` et `CLOUDFLARE_API_TOKEN`. Puis lance :
 
 ```bash
 alembic -c backend/alembic.ini upgrade head
@@ -624,13 +628,13 @@ Swagger est disponible à `http://127.0.0.1:8000/docs`. FastEmbed conserve ses p
    ```
 
    La réponse contient `answer` et `sources` avec les pages et extraits utilisés. Vérifie les citations dans le PDF, puis pose une question dont la réponse n’y figure pas pour vérifier que le chatbot sait s’abstenir.
-5. Répète sur les cinq mémoires. Pour évaluer les réponses, note la page de référence, les éléments attendus, les citations correctes, les oublis et les affirmations fausses. Le quota OpenRouter est partagé entre toutes les personnes qui utilisent cette clé.
+5. Répète sur les cinq mémoires. Pour évaluer les réponses, note la page de référence, les éléments attendus, les citations correctes, les oublis et les affirmations fausses. Le quota du fournisseur configuré est partagé avec les autres usages du même compte ou de la même clé.
 
 Le frontend transmettra l’identifiant du mémoire ouvert avec chaque question; `sources[].page_number` permet d’ouvrir la page citée dans le lecteur PDF.
 
 ### Déploiement en ligne
 
-Sur la plateforme qui héberge le backend, configure ses variables secrètes : `CHAT_PROVIDER=openrouter`, `OPENROUTER_API_KEY`, `OPENROUTER_CHAT_MODEL=google/gemma-4-31b-it:free`, `OPENROUTER_FALLBACK_MODELS=z-ai/glm-5.3:free,nvidia/nemotron-3-ultra-550b-a55b:free`, `OPENROUTER_REASONING_EFFORT=low`, `OPENROUTER_DENY_PROVIDER_DATA_COLLECTION=true` et `EMBEDDING_PROVIDER=fastembed`. Les modèles de secours diversifient les familles de modèles, mais l'offre gratuite reste limitée et ne fournit pas de garantie de service public. L’hébergement doit permettre les connexions HTTPS sortantes vers OpenRouter et fournir du stockage persistant pour les fichiers et le cache FastEmbed. La clé reste uniquement dans les variables du backend, jamais dans le dépôt ou le frontend.
+Le Blueprint Render choisit Cloudflare Workers AI. Configure `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` et laisse `CLOUDFLARE_CHAT_MODEL=@cf/zai-org/glm-4.7-flash`; les embeddings restent locaux via `EMBEDDING_PROVIDER=fastembed`. L’API n’a besoin ni d’Ollama ni de poids de modèle de chat. Pour utiliser OpenRouter à la place, change `CHAT_PROVIDER=openrouter` et configure `OPENROUTER_API_KEY` et les modèles `:free` de `.env.example`. Les deux options ont des limites gratuites et peuvent renvoyer `503`/`429`; elles ne garantissent pas une réponse continue. Les secrets restent dans les variables Render, jamais dans le dépôt ou le frontend.
 
 Ollama en production exige un serveur qui maintient le processus et les modèles disponibles, assez de RAM et de disque, et éventuellement un GPU. Un hébergement gratuit qui s’endort ou manque de mémoire n’est pas un hébergement fiable pour un modèle. Il faut un serveur dédié avec volume persistant, ou une machine Ollama séparée accessible par `OLLAMA_BASE_URL`.
 
@@ -639,7 +643,7 @@ Ollama en production exige un serveur qui maintient le processus et les modèles
 - `OPENROUTER_API_KEY n’est pas configurée` : vérifie le nom dans `.env`, puis reconstruis l’API avec `docker compose up --build -d api`.
 - HTTP 401/403 : clé invalide, révoquée ou accès non autorisé.
 - HTTP 402 : modèle ou compte exige un accès payant; vérifie que le nom du modèle finit par `:free`.
-- HTTP 503 avec détail de limitation : le modèle ou son fournisseur est temporairement limité; respecte `Retry-After`. Si `X-RateLimit-Remaining: 0`, le quota global OpenRouter est épuisé. Le backend transmet ces indicateurs au frontend.
+- HTTP 503 avec détail de limitation : le modèle ou son fournisseur est temporairement limité; respecte `Retry-After`. Pour OpenRouter, `X-RateLimit-Remaining: 0` signale le quota de la clé; pour Cloudflare, l’allocation gratuite quotidienne ou la capacité du modèle peut être atteinte. Le backend transmet les indicateurs disponibles au frontend.
 - Aucun fournisseur admissible : garde la restriction de données pour les mémoires sensibles, choisis un autre modèle gratuit ou passe à Ollama.
 - HTTP 503 : fournisseur ou modèle momentanément indisponible. Consulte `docker compose logs --tail=100 api` sans publier de clé ni de texte privé.
 - HTTP 409 « pas indexé avec le modèle configuré » : réexécute `index-pdf` après un changement d’embedding ou de découpage.
@@ -651,9 +655,11 @@ Pour que la génération et les embeddings restent locaux, configure `CHAT_PROVI
 
 ```bash
 docker compose --profile ollama up --build -d api ollama
-docker compose exec ollama ollama pull qwen3:4b
+docker compose exec ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
 docker compose exec ollama ollama pull bge-m3
 ```
+
+Le tag `qwen3:4b` installé dans l’environnement MNEMIA a renvoyé son raisonnement interne dans le texte de réponse, malgré `think=false`, et a souvent épuisé la limite de sortie avant de répondre. Ce comportement a été reproduit avec le prompt RAG réel. Le tag d’instruction ci-dessus est une alternative publiée par Ollama, mais doit être téléchargé et validé sur la machine avant de considérer le chatbot local comme prêt. La génération locale ne constitue pas une option Render gratuite : elle exige une machine Ollama séparée, des ressources suffisantes et une disponibilité réseau vers cette machine.
 
 Les modèles sont conservés dans le volume `ollama-models`. Prévois de l’espace disque et de la mémoire; le premier chargement peut être lent. Réindexe les mémoires après ce changement de modèle d’embedding. `OLLAMA_MAX_TOKENS` limite la taille de chaque réponse (256 par défaut pour garder un délai raisonnable sur une machine sans GPU). Si Ollama atteint cette limite, l’API conserve seulement les phrases complètes déjà générées; l’utilisateur peut ensuite demander la suite dans la même conversation.
 

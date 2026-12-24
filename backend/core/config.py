@@ -61,8 +61,8 @@ class Settings(BaseSettings):
     database_password: SecretStr = SecretStr("mnemia")
     redis_url: str = "redis://localhost:6379/0"
     celery_broker_url: str | None = None
-    # OpenRouter fournit le chat; FastEmbed calcule localement les vecteurs.
-    chat_provider: Literal["openrouter", "groq", "ollama", "mistral"] = "openrouter"
+    # Hosted providers are alternatives; Ollama remains local/self-hosted.
+    chat_provider: Literal["openrouter", "groq", "ollama", "mistral", "cloudflare"] = "openrouter"
     embedding_provider: Literal["fastembed", "ollama", "mistral"] = "fastembed"
     openrouter_api_key: SecretStr | None = None
     openrouter_api_base_url: str = "https://openrouter.ai/api/v1"
@@ -72,6 +72,11 @@ class Settings(BaseSettings):
     openrouter_timeout_seconds: int = 90
     openrouter_max_tokens: int = 3000
     openrouter_deny_provider_data_collection: bool = True
+    cloudflare_account_id: str | None = None
+    cloudflare_api_token: SecretStr | None = None
+    cloudflare_chat_model: str = "@cf/zai-org/glm-4.7-flash"
+    cloudflare_timeout_seconds: int = 90
+    cloudflare_max_tokens: int = 1200
     groq_api_key: SecretStr | None = None
     groq_api_base_url: str = "https://api.groq.com/openai/v1"
     groq_chat_model: str = "openai/gpt-oss-120b"
@@ -149,6 +154,11 @@ class Settings(BaseSettings):
     import_rate_limit_per_ip: int = 30
     import_rate_limit_per_user: int = 10
     import_rate_window_seconds: int = 3600
+    # Routes coûteuses ouvertes à tout compte connecté : quota IA partagé et OCR.
+    chat_rate_limit_per_user: int = 30
+    chat_rate_window_seconds: int = 3600
+    page_search_rate_limit_per_user: int = 20
+    page_search_rate_window_seconds: int = 3600
     rate_limit_client_ip_header: Literal["socket", "cf-connecting-ip"] = "socket"
     # Comptes : liens envoyés par e-mail (confirmation d’adresse, réinitialisation).
     frontend_base_url: str = "http://localhost:5173"
@@ -347,6 +357,21 @@ class Settings(BaseSettings):
             raise ValueError("OPENROUTER_TIMEOUT_SECONDS doit être supérieur à zéro.")
         if not 100 <= self.openrouter_max_tokens <= 4000:
             raise ValueError("OPENROUTER_MAX_TOKENS doit être compris entre 100 et 4 000.")
+        if self.chat_provider == "cloudflare":
+            account_id = (self.cloudflare_account_id or "").strip()
+            token = (
+                self.cloudflare_api_token.get_secret_value().strip()
+                if self.cloudflare_api_token
+                else ""
+            )
+            if not account_id or not token:
+                raise ValueError(
+                    "CLOUDFLARE_ACCOUNT_ID et CLOUDFLARE_API_TOKEN sont requis avec CHAT_PROVIDER=cloudflare."
+                )
+            if not 1 <= self.cloudflare_timeout_seconds <= 180:
+                raise ValueError("CLOUDFLARE_TIMEOUT_SECONDS doit être compris entre 1 et 180.")
+            if not 100 <= self.cloudflare_max_tokens <= 4000:
+                raise ValueError("CLOUDFLARE_MAX_TOKENS doit être compris entre 100 et 4 000.")
         if self.groq_timeout_seconds < 1:
             raise ValueError("GROQ_TIMEOUT_SECONDS doit être supérieur à zéro.")
         if not 100 <= self.groq_max_completion_tokens <= 4000:
@@ -394,6 +419,8 @@ class Settings(BaseSettings):
             return f"openrouter:{self.openrouter_chat_model}"
         if self.chat_provider == "groq":
             return f"groq:{self.groq_chat_model}"
+        if self.chat_provider == "cloudflare":
+            return f"cloudflare:{self.cloudflare_chat_model}"
         if self.chat_provider == "ollama":
             return f"ollama:{self.ollama_chat_model}"
         return f"mistral:{self.mistral_chat_model}"

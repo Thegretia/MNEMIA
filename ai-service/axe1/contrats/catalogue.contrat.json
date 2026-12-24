@@ -5,6 +5,7 @@
   "guillemets": "RFC 4180",
   "colonnes": [
     "doc_id",
+    "filename",
     "theme",
     "auteurs",
     "encadrants",
@@ -14,5 +15,5 @@
     "source_extraction"
   ],
   "separateur_personnes": " ; ",
-  "regle": "une ligne par doc_id ; champ inconnu laissé vide"
+  "regle": "une ligne par doc_id ; filename = nom du fichier traité, extension comprise, sans le dossier ; champ inconnu laissé vide"
 }

@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.api.dependencies import CurrentUser, require_roles
+from backend.api.rate_limits import per_user_rate_limit
 from backend.core.config import Settings, get_settings
 from backend.db.models.identity import User
 from backend.db.models.ingestion import DocumentSource
@@ -50,6 +51,14 @@ def _map_chat_error(error: Exception) -> HTTPException:
         return HTTPException(status_code=409, detail=str(error) or "Opération incompatible avec l’état du document.")
     if isinstance(error, rag.ChatNotIndexed):
         return HTTPException(status_code=409, detail="Ce mémoire n’est pas encore indexé avec le modèle d’embedding configuré.")
+    if isinstance(error, rag.ChatExternalProviderForbidden):
+        return HTTPException(
+            status_code=403,
+            detail=(
+                "L’assistant est désactivé pour ce mémoire confidentiel ou sous embargo : "
+                "son contenu ne doit pas être envoyé à un service IA externe."
+            ),
+        )
     if isinstance(error, rag.ChatQuestionTooLong):
         return HTTPException(
             status_code=422,
@@ -64,7 +73,7 @@ def _map_chat_error(error: Exception) -> HTTPException:
             return HTTPException(status_code=503, detail="Le compte du fournisseur IA ne permet pas cet appel. Vérifie son accès gratuit et ses limites de facturation.")
         if error.status_code == 429:
             if error.rate_limit_remaining == "0":
-                detail = "Le quota de requêtes OpenRouter est épuisé pour le moment; attends sa réinitialisation."
+                detail = "Le quota gratuit du fournisseur IA est épuisé pour le moment; attends sa réinitialisation."
             else:
                 detail = "Le modèle ou son fournisseur limite temporairement les requêtes; réessaie après le délai indiqué."
             headers = {}
@@ -198,9 +207,12 @@ def index_ocr_pages(
         "Pour continuer, renvoie le `session_id` exact de la réponse précédente. Les relances courtes comme "
         "« vas-y » réutilisent alors le sujet précédent pour retrouver les passages."
     ),
+    dependencies=[per_user_rate_limit("chat", "chat_rate_limit_per_user", "chat_rate_window_seconds")],
     responses={
         404: {"description": "Mémoire ou conversation introuvable."},
+        403: {"description": "Mémoire confidentiel ou sous embargo : fournisseur IA externe refusé."},
         409: {"description": "Mémoire pas encore indexé pour l’embedding configuré."},
+        429: {"description": "Trop de questions : réessaie plus tard."},
         422: {"description": "Question invalide ou trop longue pour l’embedding."},
         502: {"description": "Le fournisseur IA n’a pas fourni de réponse finale exploitable."},
         503: {"description": "Modèle indisponible, limitation temporaire ou accès IA refusé."},
@@ -233,6 +245,7 @@ def ask_question(
         )
     except (
         rag.ChatNotFound,
+        rag.ChatExternalProviderForbidden,
         rag.ChatNotIndexed,
         rag.ChatQuestionTooLong,
         ChatConfigurationError,

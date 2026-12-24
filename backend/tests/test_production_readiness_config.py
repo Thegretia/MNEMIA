@@ -12,6 +12,8 @@ def production_settings(**overrides: object) -> Settings:
         "auth_cookie_secure": True,
         "frontend_base_url": "https://mnemia.org",
         "cors_origins": "https://mnemia.org",
+        "axe1_service_url": "https://axe1.example.org",
+        "axe1_service_token": SecretStr("test-axe1-service-token-with-over-32-characters"),
         "rate_limit_client_ip_header": "cf-connecting-ip",
         "mail_backend": "brevo",
         "mail_from": "MNEMIA <no-reply@mnemia.org>",
@@ -61,3 +63,13 @@ def test_production_accepts_real_tls_smtp_configuration() -> None:
 def test_production_rejects_unsafe_or_incomplete_settings(override: dict[str, object]) -> None:
     with pytest.raises(ValidationError):
         production_settings(**override)
+
+
+def test_interactive_docs_are_disabled_in_production() -> None:
+    from backend.api.main import create_app
+
+    paths = {getattr(route, "path", None) for route in create_app(production_settings()).routes}
+    assert not paths & {"/docs", "/redoc", "/openapi.json"}
+
+    dev_paths = {getattr(route, "path", None) for route in create_app(Settings(_env_file=None)).routes}
+    assert {"/docs", "/redoc", "/openapi.json"} <= dev_paths

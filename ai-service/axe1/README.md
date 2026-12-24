@@ -1,10 +1,10 @@
-# Axe 1 de MNEMIA : données et IA
+# Axe 1 de MNEMIA : données et IA
 
 L'axe 1 transforme un PDF de mémoire en fiche de catalogue. Il classe le document (mémoire ou autre), repère les zones de la page de garde (THEME, AUTEURS, ENCADRANTS, ANNEE), puis lit ces zones par OCR.
 Tout le travail de développement repose sur un corpus synthétique. Aucun document réel ni aucune donnée nominative n'est versionné.
 Ce dossier contient le code, les tests, les résultats mesurés et la documentation de l'axe, sprint du 16 au 20 décembre 2026.
 
-Pour contribuer : [CONTRIBUTING.md](CONTRIBUTING.md). Historique des changements : [CHANGELOG.md](CHANGELOG.md). Index de la documentation : [docs/README.md](docs/README.md).
+Pour contribuer : [CONTRIBUTING.md](CONTRIBUTING.md). Historique des changements : [CHANGELOG.md](CHANGELOG.md). Index de la documentation : [docs/README.md](docs/README.md).
 
 ## 1 Arborescence
 
@@ -14,10 +14,12 @@ ai-service/axe1/
 ├── CHANGELOG.md                   journal des modifications
 ├── CONTRIBUTING.md                règles de contribution
 ├── pyproject.toml                 règles de qualité (ruff, mypy, pytest)
-├── requirements.txt               exécution CPU, versions figées
+├── requirements.txt               développement et corpus, versions figées
+├── requirements-service.txt       exécution du service seulement, versions figées
 ├── requirements-colab.txt         notebooks Colab (GPU), versions figées
 ├── configs/                       axe1.yaml (chaîne principale), ocr_archivage.yaml
 ├── contrats/                      schémas JSON des fichiers d'échange
+├── mnemia_axe1/                   service appelé par le backend (docs/integration_backend.md)
 ├── commun/                        configuration, graines, hachage, contrats, métriques
 ├── sous_axe_1_1_corpus/           corpus synthétique, doublons, découpage, scellement, lisibilité
 │   ├── generateurs/               couvertures synthétiques, rendu des pages et des pages de garde
@@ -46,7 +48,7 @@ ai-service/axe1/
 
 | Sous-axe du plan | Dossier | Contenu | Relecture |
 |---|---|---|---|
-| `1.1` Corpus, annotations, découpages, test scellé | `sous_axe_1_1_corpus/` | génération des PDF numériques et des scans simulés, vérité terrain, doublons, découpage groupé, scellement, lisibilité ; manifeste, contrôles, annotation | `aurelien-sema` et relecteurs du sous-axe dans `.github/CODEOWNERS` |
+| `1.1` Corpus, annotations, découpages, test scellé | `sous_axe_1_1_corpus/` | génération des PDF numériques et des scans simulés, vérité terrain, doublons, découpage groupé, scellement, lisibilité ; manifeste, contrôles, annotation | `aurelien-sema` et relecteurs du sous-axe dans `.github/CODEOWNERS` |
 | `1.2` Classification MobileNetV3 + GRU et fusion | `sous_axe_1_2_classification/` | quatre modèles, validation croisée répétée, courbe d'apprentissage, découpage temporel, fusion, seuil, entraînement final, branche image MobileNetV3 | `aurelien-sema` et relecteurs du sous-axe dans `.github/CODEOWNERS` |
 | `1.3` Détection des zones THEME, AUTEURS, ENCADRANTS, ANNEE | `sous_axe_1_3_detection/` | zones fixes, heuristique de mise en page, YOLOv8n, comparaison, lisibilité des recadrages, format YOLO | `aurelien-sema` |
 | `1.4` OCR et extraction | `sous_axe_1_4_extraction/` | Tesseract et EasyOCR, prétraitement, normalisation des champs, `extraction.json` et `catalogue.csv` | `aurelien-sema` et relecteurs du sous-axe dans `.github/CODEOWNERS` |
@@ -76,7 +78,7 @@ PyTorch CPU suffit. `poppler-utils` sert seulement à `controles/verifier_scans_
 
 ## 4 Données
 
-Les données sont écrites hors du dépôt, dans le dossier désigné par la variable `MNEMIA_AXE1_DONNEES`. Par défaut : `data/axe1` à la racine du dépôt, exclu de Git.
+Les données sont écrites hors du dépôt, dans le dossier désigné par la variable `MNEMIA_AXE1_DONNEES`. Par défaut : `data/axe1` à la racine du dépôt, exclu de Git.
 
 ```bash
 export MNEMIA_AXE1_DONNEES=/chemin/prive/mnemia_axe1
@@ -84,15 +86,25 @@ export MNEMIA_AXE1_DONNEES=/chemin/prive/mnemia_axe1
 
 Le registre des versions de modèles (`boucle_controlee`) vit aussi dans ce dossier.
 
-## 5 Commande unique : du dossier de PDF au catalogue
+## 5 Commande unique : du dossier de PDF au catalogue
 
 ```bash
 python -m integration_recette.pipeline --entree <dossier_pdf> --sortie <dossier_sorties>
 ```
 
-La commande lit tous les `*.pdf` du dossier et écrit dans `<dossier_sorties>` : `extraction.json`, `catalogue.csv`, `predictions.json` et `temps.json`. Elle utilise la version active du registre, ou celle passée par `--version`. Prérequis : une version a été figée puis promue (étapes « Entraînement final et gel » et « Promotion humaine » du tableau ci-dessous). Sans registre, la commande s'arrête sur « aucune version active dans le registre ».
+La commande lit tous les `*.pdf` du dossier et écrit dans `<dossier_sorties>` : `extraction.json`, `catalogue.csv`, `predictions.json` et `temps.json`. Dans `catalogue.csv`, une ligne par mémoire reconnu, la colonne `filename` donne le nom du fichier traité. La commande utilise la version active du registre, ou celle passée par `--version`. Aucun registre ni poids privé n'est nécessaire depuis un clone neuf.
 
-Pour de vrais mémoires, ajouter `--version v1.1.0 --registre <registre privé>` : règles des vraies couvertures, encadrants sur deux colonnes, photos JPG et PNG, YOLOv8n si ses poids privés sont présents. Étapes, mesures et limites : [docs/pipeline_vrais_memoires.md](docs/pipeline_vrais_memoires.md). Tâches faites et restantes : [docs/recensement_taches.md](docs/recensement_taches.md).
+Sans `--version` ni registre actif, la commande utilise v1.2.0, la version principale (D26) : règles des vraies couvertures, résumé, photos JPG et PNG, YOLOv8n si ses poids privés sont présents. Un document qu'elle ne peut pas traiter est repris par v1.0.0. `--entree` accepte aussi un seul fichier, sous n'importe quel nom. Étapes, mesures et limites : [docs/pipeline_vrais_memoires.md](docs/pipeline_vrais_memoires.md). Tâches faites et restantes : [docs/recensement_taches.md](docs/recensement_taches.md).
+
+### Depuis le backend
+
+```python
+from mnemia_axe1 import get_service
+
+result = get_service().process(content, filename="memoire.pdf", identifier=job.id)
+```
+
+Le résultat reste en mémoire, avec les noms et les statuts du backend. Installation, correspondance avec la base, déploiement et patch proposé à l'axe 2 : [docs/integration_backend.md](docs/integration_backend.md).
 
 ## 6 Reproduction, dans l'ordre
 
@@ -127,7 +139,7 @@ Ces scripts se lancent depuis `ai-service/axe1`, comme des fichiers sauf quand l
 | Vérifier les scans avant OCR | `python sous_axe_1_1_corpus/controles/verifier_scans_ocr.py --corpus <dossier> --manifest <documents.json>` | docstring du script |
 | Répartir les couvertures en lots d'annotation | `python sous_axe_1_1_corpus/annotation/lots.py manifest.csv registre_lots.csv` | `docs/1_1_corpus/annotation_passation.md` |
 | Comparer deux annotations (IoU) | `python sous_axe_1_1_corpus/annotation/controle.py <dossier_annotateur> <dossier_reference>` | `docs/1_1_corpus/annotation_decision_outil.md` |
-| Générer des documents « autre » provisoires | `python -m sous_axe_1_2_classification.autres_provisoires` (import par le paquet : pas de lancement comme fichier) | `docs/1_2_classification/branche_image_mobilenetv3.md` |
+| Générer des documents « autre » provisoires | `python -m sous_axe_1_2_classification.autres_provisoires` (import par le paquet : pas de lancement comme fichier) | `docs/1_2_classification/branche_image_mobilenetv3.md` |
 | Contrôler un export YOLO | `python sous_axe_1_3_detection/format_yolo/verifier_export.py <images> <labels>` | `docs/1_3_detection/annotation_boites.md` |
 | Vérifier le lot témoin YOLO | `python sous_axe_1_3_detection/format_yolo/verifier_lot_temoin.py` | `docs/1_3_detection/lot_temoin.md` |
 | Entraîner ou appliquer la branche image | `python sous_axe_1_2_classification/branche_image_mobilenetv3.py train ...` | `docs/1_2_classification/branche_image_mobilenetv3.md` |
@@ -145,14 +157,14 @@ python -m integration_recette.controle_style .
 
 La CI (`.github/workflows/axe1-ci.yml`) lance `ruff check .` et `python -m pytest -q` sur chaque pull request vers `axe1/integration` ou `main` qui touche `ai-service/axe1/`.
 
-Le code intégré lors de la restructuration garde son style d'origine. Il bénéficie d'exceptions ciblées, fichier par fichier, dans `pyproject.toml` (ruff et mypy). Ces exceptions sont à résorber par les auteurs ; aucune nouvelle ne doit être ajoutée. Les documents intégrés ne respectent pas encore tous `controle_style` : `python -m integration_recette.controle_style docs --corriger` ajoute les espaces insécables manquantes, le reste se corrige à la main.
+Le code intégré lors de la restructuration garde son style d'origine. Il bénéficie d'exceptions ciblées, fichier par fichier, dans `pyproject.toml` (ruff et mypy). Ces exceptions sont à résorber par les auteurs ; aucune nouvelle ne doit être ajoutée. Les documents intégrés ne respectent pas encore tous `controle_style` : `python -m integration_recette.controle_style docs --corriger` ajoute les espaces insécables manquantes, le reste se corrige à la main.
 
 ## 9 Règles de données et test scellé
 
 1. Aucune donnée réelle, aucun nom de personne, aucun secret dans Git. Les vrais mémoires restent dans `MNEMIA_AXE1_DONNEES` ou sur un Drive privé.
-2. Les règles de décision sont écrites dans `docs/regles_decision.md` avant les mesures ; leurs amendements sont datés et commités avant les mesures qu'ils concernent. L'historique Git en fait foi.
-3. Le test scellé n'a servi à aucune décision. Il s'ouvre une seule fois, à partir du 20 décembre 2026, avec une autorisation nominative (procédure : `docs/ouverture_test_scelle.md`). Ne jamais modifier `sous_axe_1_1_corpus/scelle/`.
-4. Les poids et les métriques sont produits par script. Aucun fichier de plus de 5 Mo dans Git : les poids lourds se publient en Release avec leur empreinte SHA-256. Les empreintes des poids de v0.5.0 sont dans `resultats/poids_v0.5.0.sha256`.
+2. Les règles de décision sont écrites dans `docs/regles_decision.md` avant les mesures ; leurs amendements sont datés et commités avant les mesures qu'ils concernent. L'historique Git en fait foi.
+3. Le test scellé n'a servi à aucune décision. Il s'ouvre une seule fois, à partir du 20 décembre 2026, avec une autorisation nominative (procédure : `docs/ouverture_test_scelle.md`). Ne jamais modifier `sous_axe_1_1_corpus/scelle/`.
+4. Les poids et les métriques sont produits par script. Aucun fichier de plus de 5 Mo dans Git : les poids lourds se publient en Release avec leur empreinte SHA-256. Les empreintes des poids de v0.5.0 sont dans `resultats/poids_v0.5.0.sha256`.
 5. Les résultats sur ce corpus synthétique ne garantissent rien sur des mémoires réels.
 6. YOLOv8n et ses poids sont sous AGPL-3.0 (voir `docs/licences.md`).
 7. Le recours à un assistant d'IA pour ce travail doit être déclaré selon la consigne de l'enseignante.

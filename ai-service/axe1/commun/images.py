@@ -27,7 +27,8 @@ def lister_entrees(entree: Path) -> list[Path]:
     return [entree]
 
 
-def image_en_pdf(source: Path, cible: Path) -> Path:
+def ouvrir_image(source: Path) -> Image.Image:
+    """Image en RVB, orientée selon son EXIF, transparence posée sur du blanc."""
     with Image.open(source) as ouverte:
         image = ImageOps.exif_transpose(ouverte)
         if image.mode in ("RGBA", "LA", "PA", "P"):
@@ -35,7 +36,11 @@ def image_en_pdf(source: Path, cible: Path) -> Path:
             fond = Image.new("RGB", image.size, "white")
             fond.paste(image, mask=image.getchannel("A"))
             image = fond
-        image = image.convert("RGB")
+        return image.convert("RGB")
+
+
+def image_en_pdf(source: Path | Image.Image, cible: Path) -> Path:
+    image = source if isinstance(source, Image.Image) else ouvrir_image(source)
     # Le grand côté de l'image suit celui de l'A4 : une page paysage garde des proportions lisibles.
     pouces = LARGEUR_A4_POUCES if image.width <= image.height else HAUTEUR_A4_POUCES
     image.save(cible, "PDF", resolution=image.width / pouces, quality=95)

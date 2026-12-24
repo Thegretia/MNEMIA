@@ -102,7 +102,7 @@ export default function GestionMemoires() {
   return (
     <>
       <p className="eyebrow">Gestion</p>
-      <h1 className="titre-page">Mémoires</h1>
+      <h2 className="titre-page">Mémoires</h2>
       <p className="chapo">Toutes les fiches du catalogue, quel que soit leur statut.</p>
 
       <div className="actions-page">

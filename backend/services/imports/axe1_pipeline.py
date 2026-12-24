@@ -1,12 +1,10 @@
-"""Small adapter around the callable per-document entry point of Axe 1."""
+"""Adapter between the backend import worker and the public Axe 1 service contract."""
 
 from __future__ import annotations
 
-import importlib
+import json
 import sys
-from functools import lru_cache
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from typing import Any
 
 import httpx
@@ -15,34 +13,31 @@ from backend.core.config import Settings, get_settings
 
 
 class Axe1Unavailable(RuntimeError):
-    """The Axe 1 source tree or its runtime dependencies are missing."""
+    """Axe 1 is not installed, not configured, or temporarily unavailable."""
 
 
 def _axe1_root() -> Path:
-    # In the worker image the two source trees are copied under /app. In local
-    # development this resolves to the repository's ai-service/axe1 directory.
+    # The worker image copies the package here; this is also the repository path locally.
     return Path(__file__).resolve().parents[3] / "ai-service" / "axe1"
 
 
-@lru_cache(maxsize=2)
-def _load_runtime(version: str) -> tuple[Any, Any, Any]:
-    root = _axe1_root()
-    if not root.is_dir():
-        raise Axe1Unavailable(f"Le code Axe 1 est absent du worker ({root}).")
-    root_text = str(root)
-    if root_text not in sys.path:
-        sys.path.insert(0, root_text)
-    try:
-        config_module = importlib.import_module("commun.config")
-        pipeline = importlib.import_module("integration_recette.pipeline")
-        importlib.import_module("torch").set_num_threads(1)
-        configuration = config_module.charger_configuration()
-        models = pipeline.charger_version(configuration, version, source="publiee")
-    except (ImportError, OSError, KeyError, RuntimeError, ValueError) as error:
-        raise Axe1Unavailable(
-            f"Impossible de charger les modèles Axe 1 {version}: {type(error).__name__}."
-        ) from error
-    return pipeline, configuration, models
+def _validate_result(result: Any, expected_version: str) -> dict[str, Any]:
+    if not isinstance(result, dict) or result.get("contract_version") != "1.0":
+        raise Axe1Unavailable("Axe 1 a renvoyé un contrat de résultat absent ou non pris en charge.")
+    if result.get("status") not in {"succeeded", "not_recognized", "failed"}:
+        raise Axe1Unavailable("Axe 1 a renvoyé un statut inconnu.")
+    if not isinstance(result.get("model_versions"), dict):
+        raise Axe1Unavailable("Axe 1 n’a pas indiqué les versions de modèles utilisées.")
+    if not isinstance(result.get("extraction"), dict):
+        raise Axe1Unavailable("Axe 1 n’a pas renvoyé le bloc d’extraction attendu.")
+    version = result["model_versions"].get("pipeline")
+    # The pipeline may switch to its documented fallback, so accept that version when
+    # the service identifies it explicitly as a fallback.
+    if version != expected_version and not result["model_versions"].get("fallback_used"):
+        raise Axe1Unavailable("La version de modèle renvoyée par Axe 1 ne correspond pas à la version demandée.")
+    if result["status"] == "succeeded" and not isinstance(result.get("memory"), dict):
+        raise Axe1Unavailable("Axe 1 a classé le document comme mémoire sans proposer de fiche.")
+    return result
 
 
 def _analyze_remote(
@@ -50,6 +45,7 @@ def _analyze_remote(
     *,
     doc_id: str,
     model_version: str,
+    programs: list[dict[str, str]],
     settings: Settings,
 ) -> dict[str, Any]:
     if not settings.axe1_service_url or not settings.axe1_service_token:
@@ -69,7 +65,11 @@ def _analyze_remote(
                     "Authorization": f"Bearer {settings.axe1_service_token.get_secret_value().strip()}",
                     "Accept": "application/json",
                 },
-                data={"doc_id": doc_id, "model_version": model_version},
+                data={
+                    "doc_id": doc_id,
+                    "model_version": model_version,
+                    "programs_json": json.dumps(programs, ensure_ascii=False),
+                },
                 files={"file": (path.name, pdf, "application/pdf")},
             )
     except httpx.TimeoutException as error:
@@ -91,9 +91,7 @@ def _analyze_remote(
         result = response.json()
     except ValueError as error:
         raise Axe1Unavailable("Le service Axe 1 distant a renvoyé une réponse JSON invalide.") from error
-    if not isinstance(result, dict) or not isinstance(result.get("prediction"), dict):
-        raise Axe1Unavailable("La réponse du service Axe 1 ne respecte pas le contrat de résultat attendu.")
-    return result
+    return _validate_result(result, model_version)
 
 
 def analyze_pdf(
@@ -101,29 +99,45 @@ def analyze_pdf(
     *,
     doc_id: str,
     model_version: str,
+    programs: list[dict[str, str]] | None = None,
     settings: Settings | None = None,
 ) -> dict[str, Any]:
-    """Run the same Axe 1 document processor used by ``integration_recette.pipeline``.
-
-    ``doc_id`` is allocated and persisted by the backend before this call, so Celery
-    retries always present the same MNM identifier to the pipeline.
-    """
+    """Process a PDF through ``mnemia_axe1.get_service()`` or its authenticated HTTP adapter."""
     settings = settings or get_settings()
+    available_programs = programs or []
     if settings.axe1_service_url:
         return _analyze_remote(
             path,
             doc_id=doc_id,
             model_version=model_version,
+            programs=available_programs,
             settings=settings,
         )
 
-    pipeline, configuration, models = _load_runtime(model_version)
-    with TemporaryDirectory(prefix="mnemia-axe1-") as working_directory:
-        return pipeline.traiter_document(
-            doc_id,
+    root = _axe1_root()
+    if not root.is_dir():
+        raise Axe1Unavailable(f"Le code Axe 1 est absent du worker ({root}).")
+    root_text = str(root)
+    if root_text not in sys.path:
+        sys.path.insert(0, root_text)
+    try:
+        import torch
+        from mnemia_axe1 import TechnicalError, get_service
+    except Exception as error:
+        raise Axe1Unavailable(
+            f"Impossible de charger le service Axe 1 ({type(error).__name__})."
+        ) from error
+    try:
+        torch.set_num_threads(1)
+        service = get_service(model_version)
+        result = service.process(
             path,
-            models,
-            configuration,
-            Path(working_directory),
-            file=None,
+            filename=path.name,
+            identifier=doc_id,
+            programs=available_programs,
         )
+    except TechnicalError as error:
+        raise Axe1Unavailable("Le service Axe 1 n’a pas pu traiter le document.") from error
+    except (OSError, KeyError, RuntimeError, ValueError) as error:
+        raise Axe1Unavailable(f"Impossible de charger ou d’exécuter Axe 1 ({type(error).__name__}).") from error
+    return _validate_result(result, model_version)

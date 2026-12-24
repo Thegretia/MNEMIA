@@ -1,7 +1,9 @@
+import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+
 /** Rendu de la première page d'un PDF en image (page de garde lors d'une saisie manuelle). pdfjs est chargé à la demande. */
 export async function premierePageEnImage(fichier: File, largeur = 900): Promise<string> {
   const pdfjs = await import("pdfjs-dist");
-  pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
+  pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
   const chargement = pdfjs.getDocument({ data: await fichier.arrayBuffer() });
   try {

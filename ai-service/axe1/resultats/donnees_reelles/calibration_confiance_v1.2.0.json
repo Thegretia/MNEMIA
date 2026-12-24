@@ -1,0 +1,35 @@
+{
+  "documents": 34,
+  "champs_remplis": 133,
+  "exacts": 115,
+  "validation": "un document laissé de côté à la fois",
+  "seuil_incertain": 0.8,
+  "confiance_de_lecture_seuil_0_7": {
+    "brier": 0.116,
+    "ece": 0.0806,
+    "auc": 0.6051,
+    "erreurs_signalees": 0.1111,
+    "exacts_signales_a_tort": 0.0087
+  },
+  "confiance_calibree": {
+    "brier": 0.0967,
+    "ece": 0.0841,
+    "auc": 0.6705,
+    "erreurs_signalees": 0.3889,
+    "exacts_signales_a_tort": 0.0174
+  },
+  "par_support": {
+    "native": {
+      "champs": 80,
+      "exactitude": 0.8875,
+      "confiance_de_lecture_moyenne": 1.0,
+      "confiance_calibree_moyenne": 0.887
+    },
+    "scan": {
+      "champs": 53,
+      "exactitude": 0.8302,
+      "confiance_de_lecture_moyenne": 0.8625,
+      "confiance_calibree_moyenne": 0.8381
+    }
+  }
+}

@@ -55,8 +55,9 @@ def test_chargement_sans_poids_prives_puis_empreinte_fausse(donnees: Path) -> No
 
 
 def test_v100_reste_la_version_de_la_recette(donnees: Path) -> None:
-    modeles = pipeline.charger_version(charger_configuration())
-    assert modeles.version == "v1.0.0" and type(modeles.detecteur) is HeuristiqueMiseEnPage
+    config = charger_configuration()
+    modeles = pipeline.charger_version(config, "v" + config.section("projet")["version_recette"])
+    assert modeles.version == "v1.0.0" and not modeles.numerotation_automatique and type(modeles.detecteur) is HeuristiqueMiseEnPage
     assert modeles.extraction.regles == "figees"
 
 

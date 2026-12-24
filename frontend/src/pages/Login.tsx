@@ -17,7 +17,10 @@ export default function Login() {
   const { login } = useAuth();
   const nav = useNavigate();
   const loc = useLocation();
-  const from = (loc.state as { from?: string } | null)?.from ?? "/catalogue";
+  const state = loc.state as { from?: string; message?: string } | null;
+  const from = state?.from ?? "/catalogue";
+  // Message laissé par l'écran précédent (ex. : « Mot de passe modifié. Vous pouvez vous connecter. »).
+  const notice = state?.message;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -36,7 +39,8 @@ export default function Login() {
     } catch (err) {
       if (!(err instanceof ApiError)) return setProblem({ kind: "other", message: "Une erreur est survenue." });
       const d = err.detail;
-      if (err.code === "invalid_credentials") setProblem({ kind: "invalid", remaining: Number(d.remaining_attempts ?? 0) });
+      // Le serveur répond 401 sans détail (identifiants faux, compte non activé ou inconnu) : même message dans tous les cas.
+      if (err.code === "invalid_credentials" || err.status === 401) setProblem({ kind: "invalid", remaining: Number(d.remaining_attempts ?? 0) });
       else if (err.code === "account_locked") nav("/compte-bloque", { replace: true, state: { minutes: Math.max(1, Math.ceil(Number(d.retry_after_seconds ?? 900) / 60)), max: d.max_attempts } });
       else if (err.code === "account_pending") nav("/compte-en-attente", { replace: true, state: { email: d.email, profile: d.profile } });
       else if (err.code === "email_not_confirmed") setProblem({ kind: "unconfirmed", email: String(d.email ?? email) });
@@ -56,12 +60,15 @@ export default function Login() {
         <p className="card__lead">Accédez au catalogue avec votre compte.</p>
 
         <form className="form" onSubmit={submit} noValidate>
+          {notice && !problem && (
+            <div className="alert alert--ok" role="status"><div>{notice}</div></div>
+          )}
           {problem && (
             <div className={`alert ${problem.kind === "unconfirmed" ? "alert--warn" : "alert--error"}`} role="alert">
               <IconAlert size={22} />
               <div>
                 {problem.kind === "invalid" && (
-                  <>Adresse ou mot de passe incorrect.{" "}
+                  <>Adresse ou mot de passe incorrect, ou compte pas encore activé.{" "}
                     {problem.remaining > 0 && <>Encore {problem.remaining} essai{problem.remaining > 1 ? "s" : ""} avant un blocage temporaire du compte.</>}</>
                 )}
                 {problem.kind === "unconfirmed" && (

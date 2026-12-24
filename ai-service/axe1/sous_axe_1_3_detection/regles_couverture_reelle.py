@@ -232,7 +232,12 @@ def zones_par_libelles(
     for classe, motif in (("AUTEURS", cles[0]), ("ENCADRANTS", cles[1])):
         valeurs: list[Ligne] = []
         for libelle in (x for x in lignes if _fin_libelle(x, motif)):
-            valeurs += valeurs_du_libelle(libelle, motif, lignes, largeur, cles)
+            trouvees = valeurs_du_libelle(libelle, motif, lignes, largeur, cles)
+            if motif is LIBELLE_ENCADRANTS_V2 and trouvees and ":" in libelle.texte.strip()[: _fin_libelle(libelle, motif)]:
+                # Libellé en gras : la place du nom, estimée au prorata, tombe trop à droite et coupe « Dr » ou « Madame ».
+                # La zone part du libellé, que la lecture retire (LIBELLE_QUALIFIE, D26).
+                trouvees = [Ligne(x.texte, [libelle.boite[0], *x.boite[1:]]) if x.boite[1] == libelle.boite[1] else x for x in trouvees]
+            valeurs += trouvees
             if classe == "AUTEURS" and valeurs:
                 break
         if valeurs:

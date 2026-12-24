@@ -150,4 +150,3 @@ Jeu de données de référence : `fixtures/seed_test_data.json` (6 comptes, 3 in
 | TC-18-72 | Traçabilité (lien tâche 20) | Intégration | Moyenne | Creation et validation journalisees | test_tache18_comptes_roles.py |
 | TC-18-73 | Traçabilité (lien tâche 20) | Intégration | Moyenne | Tentative refusee journalisee en echec | test_tache18_comptes_roles.py |
 | TC-18-74 | Traçabilité (lien tâche 20) | Intégration | Moyenne | Le journal n est pas accessible aux autres roles | test_tache18_comptes_roles.py |
-

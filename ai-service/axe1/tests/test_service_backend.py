@@ -302,4 +302,9 @@ def test_paquet_dependances_reduites() -> None:
     axe = (RACINE_AXE1 / "requirements.txt").read_text(encoding="utf-8").lower()
     assert projet["project"]["name"] == "mnemia-axe1"
     assert not {"easyocr", "ultralytics", "pymupdf", "pytest"} & set(service_)
-    assert all(f"{nom}=={version}" in axe for nom, version in service_.items())  # mêmes versions que l'axe
+    # The HTTP wrapper has service-only packages (FastAPI/Uvicorn/multipart).
+    # The shared inference runtime must match the training environment exactly.
+    service_only = {"fastapi", "uvicorn", "python-multipart"}
+    shared = service_.keys() - service_only
+    assert service_only <= service_.keys()
+    assert all(f"{nom}=={service_[nom]}" in axe for nom in shared)

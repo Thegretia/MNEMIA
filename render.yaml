@@ -51,6 +51,14 @@ services:
         value: eu-central-1
       - key: STORAGE_ROOT
         value: /tmp/mnemia-documents
+      - key: AXE1_SERVICE_URL
+        sync: false
+      - key: AXE1_SERVICE_TOKEN
+        sync: false
+      - key: AXE1_MODEL_VERSION
+        value: v1.2.0
+      - key: AXE1_SERVICE_TIMEOUT_SECONDS
+        value: "600"
       - key: JWT_SECRET_KEY
         generateValue: true
       - key: JWT_ACCESS_MINUTES
@@ -80,17 +88,17 @@ services:
       - key: SEED_SUPERADMIN_NAME
         value: MNEMIA Super Administrateur
       - key: CHAT_PROVIDER
-        value: openrouter
-      - key: OPENROUTER_API_KEY
+        value: cloudflare
+      - key: CLOUDFLARE_ACCOUNT_ID
         sync: false
-      - key: OPENROUTER_CHAT_MODEL
-        value: google/gemma-4-31b-it:free
-      - key: OPENROUTER_FALLBACK_MODELS
-        value: z-ai/glm-5.3:free,nvidia/nemotron-3-ultra-550b-a55b:free
-      - key: OPENROUTER_REASONING_EFFORT
-        value: low
-      - key: OPENROUTER_DENY_PROVIDER_DATA_COLLECTION
-        value: "true"
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false
+      - key: CLOUDFLARE_CHAT_MODEL
+        value: "@cf/zai-org/glm-4.7-flash"
+      - key: CLOUDFLARE_TIMEOUT_SECONDS
+        value: "90"
+      - key: CLOUDFLARE_MAX_TOKENS
+        value: "1200"
       - key: EMBEDDING_PROVIDER
         value: fastembed
       - key: FASTEMBED_MODEL

@@ -13,7 +13,7 @@ from backend.tests.search_factories import TEST_PASSWORD, make_memory, make_prog
 SEARCH = "/api/v1/memoires"
 ITEM_KEYS = {
     "id", "theme", "resume", "annee", "filiere", "auteurs", "encadrants",
-    "status", "acces", "embargo_until", "created_at", "pdf_url",
+    "status", "acces", "embargo_until", "created_at", "pdf_filename", "pdf_url",
 }
 
 
@@ -70,6 +70,7 @@ def test_exact_json_shape(pg_client, pg_session, student):
     assert item["auteurs"] == ["Marie Kamga", "Jean Biya"] and item["encadrants"] == ["Paul Ngassa"]
     assert (item["status"], item["acces"], item["embargo_until"]) == ("publie", "normal", None)
     assert item["pdf_url"] == f"/api/v1/memoires/{item['id']}/pdf"
+    assert item["pdf_filename"] == "fictif.pdf"
     assert item["created_at"].endswith("Z") or "+" in item["created_at"]
     assert "storage_key" not in json.dumps(body)
 
@@ -78,7 +79,8 @@ def test_missing_values_are_null_or_empty_and_pdf_url_null(pg_client, pg_session
     make_memory(pg_session, "Sujet nu")
     item = pg_client.get(SEARCH).json()["items"][0]
     assert item["resume"] is None and item["annee"] is None and item["filiere"] is None
-    assert item["auteurs"] == [] and item["encadrants"] == [] and item["pdf_url"] is None
+    assert item["auteurs"] == [] and item["encadrants"] == []
+    assert item["pdf_filename"] is None and item["pdf_url"] is None
 
 
 def test_no_result_is_a_normal_empty_answer_r8(pg_client, pg_session, student):

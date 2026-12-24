@@ -61,8 +61,8 @@ class Settings(BaseSettings):
     database_password: SecretStr = SecretStr("mnemia")
     redis_url: str = "redis://localhost:6379/0"
     celery_broker_url: str | None = None
-    # OpenRouter fournit le chat; FastEmbed calcule localement les vecteurs.
-    chat_provider: Literal["openrouter", "groq", "ollama", "mistral"] = "openrouter"
+    # Hosted providers are alternatives; Ollama remains local/self-hosted.
+    chat_provider: Literal["openrouter", "groq", "ollama", "mistral", "cloudflare"] = "openrouter"
     embedding_provider: Literal["fastembed", "ollama", "mistral"] = "fastembed"
     openrouter_api_key: SecretStr | None = None
     openrouter_api_base_url: str = "https://openrouter.ai/api/v1"
@@ -72,6 +72,11 @@ class Settings(BaseSettings):
     openrouter_timeout_seconds: int = 90
     openrouter_max_tokens: int = 3000
     openrouter_deny_provider_data_collection: bool = True
+    cloudflare_account_id: str | None = None
+    cloudflare_api_token: SecretStr | None = None
+    cloudflare_chat_model: str = "@cf/zai-org/glm-4.7-flash"
+    cloudflare_timeout_seconds: int = 90
+    cloudflare_max_tokens: int = 1200
     groq_api_key: SecretStr | None = None
     groq_api_base_url: str = "https://api.groq.com/openai/v1"
     groq_chat_model: str = "openai/gpt-oss-120b"
@@ -132,6 +137,10 @@ class Settings(BaseSettings):
     max_upload_bytes: int = 50 * 1024 * 1024
     max_import_files_per_batch: int = 20
     max_import_batch_bytes: int = 200 * 1024 * 1024
+    axe1_model_version: str = "v1.2.0"
+    axe1_service_url: str | None = None
+    axe1_service_token: SecretStr | None = None
+    axe1_service_timeout_seconds: int = 600
     rate_limit_enabled: bool = True
     auth_rate_limit_per_ip: int = 30
     auth_rate_limit_per_email: int = 10
@@ -176,6 +185,29 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production_security(self) -> "Settings":
+        if self.axe1_service_url:
+            axe1_url = urlsplit(self.axe1_service_url.strip())
+            try:
+                axe1_url.port
+            except ValueError as exc:
+                raise ValueError("AXE1_SERVICE_URL contient un port invalide.") from exc
+            if (
+                axe1_url.scheme not in {"http", "https"}
+                or not axe1_url.hostname
+                or axe1_url.username is not None
+                or axe1_url.password is not None
+                or axe1_url.query
+                or axe1_url.fragment
+            ):
+                raise ValueError("AXE1_SERVICE_URL doit être une URL HTTP(S) sans identifiants ni paramètres.")
+            if not self.axe1_service_token or len(self.axe1_service_token.get_secret_value().strip()) < 32:
+                raise ValueError("AXE1_SERVICE_TOKEN doit être un secret d’au moins 32 caractères avec AXE1_SERVICE_URL.")
+            if self.app_env == "production" and axe1_url.scheme != "https":
+                raise ValueError("AXE1_SERVICE_URL doit utiliser HTTPS en production.")
+        elif self.axe1_service_token:
+            raise ValueError("AXE1_SERVICE_TOKEN est inutile sans AXE1_SERVICE_URL.")
+        if not 30 <= self.axe1_service_timeout_seconds <= 1800:
+            raise ValueError("AXE1_SERVICE_TIMEOUT_SECONDS doit être compris entre 30 et 1800.")
         if self.storage_backend == "s3":
             if not self.s3_bucket or not self.s3_bucket.strip():
                 raise ValueError("S3_BUCKET est obligatoire avec STORAGE_BACKEND=s3.")
@@ -188,6 +220,10 @@ class Settings(BaseSettings):
             if not self.s3_secret_access_key or not self.s3_secret_access_key.get_secret_value().strip():
                 raise ValueError("AWS_SECRET_ACCESS_KEY doit contenir la clé secrète S3 Neon.")
         if self.app_env == "production":
+            if not self.axe1_service_url:
+                raise ValueError(
+                    "En production, AXE1_SERVICE_URL doit désigner le service distant qui exécute le pipeline Axe 1."
+                )
             secret = self.jwt_secret_key.get_secret_value()
             folded_secret = secret.strip().casefold()
             unsafe_markers = (
@@ -321,6 +357,21 @@ class Settings(BaseSettings):
             raise ValueError("OPENROUTER_TIMEOUT_SECONDS doit être supérieur à zéro.")
         if not 100 <= self.openrouter_max_tokens <= 4000:
             raise ValueError("OPENROUTER_MAX_TOKENS doit être compris entre 100 et 4 000.")
+        if self.chat_provider == "cloudflare":
+            account_id = (self.cloudflare_account_id or "").strip()
+            token = (
+                self.cloudflare_api_token.get_secret_value().strip()
+                if self.cloudflare_api_token
+                else ""
+            )
+            if not account_id or not token:
+                raise ValueError(
+                    "CLOUDFLARE_ACCOUNT_ID et CLOUDFLARE_API_TOKEN sont requis avec CHAT_PROVIDER=cloudflare."
+                )
+            if not 1 <= self.cloudflare_timeout_seconds <= 180:
+                raise ValueError("CLOUDFLARE_TIMEOUT_SECONDS doit être compris entre 1 et 180.")
+            if not 100 <= self.cloudflare_max_tokens <= 4000:
+                raise ValueError("CLOUDFLARE_MAX_TOKENS doit être compris entre 100 et 4 000.")
         if self.groq_timeout_seconds < 1:
             raise ValueError("GROQ_TIMEOUT_SECONDS doit être supérieur à zéro.")
         if not 100 <= self.groq_max_completion_tokens <= 4000:
@@ -368,6 +419,8 @@ class Settings(BaseSettings):
             return f"openrouter:{self.openrouter_chat_model}"
         if self.chat_provider == "groq":
             return f"groq:{self.groq_chat_model}"
+        if self.chat_provider == "cloudflare":
+            return f"cloudflare:{self.cloudflare_chat_model}"
         if self.chat_provider == "ollama":
             return f"ollama:{self.ollama_chat_model}"
         return f"mistral:{self.mistral_chat_model}"

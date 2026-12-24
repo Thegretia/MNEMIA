@@ -18,8 +18,9 @@ router = APIRouter(prefix="/recherche", tags=["Recherche par page"])    # groupe
     summary="Rechercher à partir d'une page de garde",
     description=(
         "Accepte un PNG, JPG ou PDF. Le fichier reste temporaire. "
-        "Les pages image et les PDF scannés sont lus par Tesseract (français/anglais); "
-        "les résultats sont filtrés selon les droits du compte connecté."
+        "Les pages image et les PDF scannés sont lus par Tesseract (français/anglais). "
+        "Le texte OCR est rapproché des thèmes, auteurs, encadrants et années déjà enregistrés; "
+        "les résultats sont filtrés selon les droits du compte connecté et incluent l’URL PDF privée."
     ),
     dependencies=[
         per_user_rate_limit("page_search", "page_search_rate_limit_per_user", "page_search_rate_window_seconds")

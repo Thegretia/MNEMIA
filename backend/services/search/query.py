@@ -174,6 +174,21 @@ def has_pdf_expression() -> ColumnElement[bool]:
     )
 
 
+def pdf_filename_expression() -> ColumnElement[str | None]:
+    return (
+        select(DocumentSource.original_filename)
+        .where(
+            DocumentSource.memory_id == Memory.id,
+            DocumentSource.kind == DocumentKind.MEMORY_PDF,
+            DocumentSource.status.in_([DocumentStatus.RECEIVED, DocumentStatus.READY]),
+        )
+        .order_by(DocumentSource.created_at.desc(), DocumentSource.id.desc())
+        .limit(1)
+        .correlate(Memory)
+        .scalar_subquery()
+    )
+
+
 def build_conditions(
     criteria: SearchCriteria, visibility: ColumnElement[bool]
 ) -> list[ColumnElement[bool]]:
@@ -209,7 +224,12 @@ def search_statement(
     """Complete ordered result set, shared by detail/list/export use cases."""
     score = score_expression(criteria.keywords).label("score")
     return (
-        select(Memory, score, has_pdf_expression().label("has_pdf"))
+        select(
+            Memory,
+            score,
+            has_pdf_expression().label("has_pdf"),
+            pdf_filename_expression().label("pdf_filename"),
+        )
         .where(and_(*conditions))
         .order_by(score.desc(), Memory.year.desc().nulls_last(), Memory.id)
     )

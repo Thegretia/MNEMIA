@@ -259,12 +259,16 @@ _instance: ServiceAxe1 | None = None
 _verrou_instance = threading.Lock()
 
 
-def get_service() -> ServiceAxe1:
-    """Service du processus, chargé au premier appel (à faire au démarrage du worker : ``worker_process_init``)."""
+def get_service(version: str | None = None) -> ServiceAxe1:
+    """Service du processus, chargé une fois, avec la version publiée demandée si elle est précisée."""
     global _instance
     with _verrou_instance:
         if _instance is None:
-            _instance = ServiceAxe1()
+            _instance = ServiceAxe1() if version is None else ServiceAxe1(version=version)
+        elif version is not None and _instance.modeles.version != version:
+            raise TechnicalError(
+                f"le processus a déjà chargé {_instance.modeles.version}, pas {version}"
+            )
     return _instance
 
 

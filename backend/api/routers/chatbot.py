@@ -73,7 +73,7 @@ def _map_chat_error(error: Exception) -> HTTPException:
             return HTTPException(status_code=503, detail="Le compte du fournisseur IA ne permet pas cet appel. Vérifie son accès gratuit et ses limites de facturation.")
         if error.status_code == 429:
             if error.rate_limit_remaining == "0":
-                detail = "Le quota de requêtes OpenRouter est épuisé pour le moment; attends sa réinitialisation."
+                detail = "Le quota gratuit du fournisseur IA est épuisé pour le moment; attends sa réinitialisation."
             else:
                 detail = "Le modèle ou son fournisseur limite temporairement les requêtes; réessaie après le délai indiqué."
             headers = {}

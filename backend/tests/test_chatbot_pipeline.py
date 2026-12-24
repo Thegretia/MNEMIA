@@ -134,7 +134,7 @@ def test_provider_rate_limit_error_distinguishes_model_limit_from_key_quota() ->
     assert model_limit.status_code == 503
     assert "modèle ou son fournisseur" in model_limit.detail
     assert model_limit.headers == {"Retry-After": "10", "X-RateLimit-Remaining": "39"}
-    assert "quota de requêtes OpenRouter" in key_quota.detail
+    assert "quota gratuit du fournisseur IA" in key_quota.detail
 
 
 def test_fastembed_default_model_is_installed_and_multilingual() -> None:

@@ -1,0 +1,60 @@
+{
+  "documents_total": 572,
+  "groupes_total": 560,
+  "test_scelle": {
+    "documents": 82,
+    "strates": {
+      "autre|numerique": 26,
+      "autre|scan": 18,
+      "memoire|numerique": 22,
+      "memoire|scan": 16
+    }
+  },
+  "developpement": {
+    "documents": 490,
+    "strates": {
+      "autre|numerique": 153,
+      "autre|scan": 111,
+      "memoire|numerique": 134,
+      "memoire|scan": 92
+    }
+  },
+  "plis": {
+    "0": {
+      "autre|numerique": 30,
+      "autre|scan": 23,
+      "memoire|numerique": 27,
+      "memoire|scan": 18
+    },
+    "1": {
+      "autre|numerique": 30,
+      "autre|scan": 22,
+      "memoire|numerique": 27,
+      "memoire|scan": 19
+    },
+    "2": {
+      "autre|numerique": 31,
+      "autre|scan": 22,
+      "memoire|numerique": 26,
+      "memoire|scan": 19
+    },
+    "3": {
+      "autre|numerique": 31,
+      "autre|scan": 22,
+      "memoire|numerique": 27,
+      "memoire|scan": 18
+    },
+    "4": {
+      "autre|numerique": 31,
+      "autre|scan": 22,
+      "memoire|numerique": 27,
+      "memoire|scan": 18
+    }
+  },
+  "temporel": {
+    "entrainement": 331,
+    "validation": 159
+  },
+  "sha256_archive_test": "766953742b59c4b78a8e9a5399743b142ead41ea8fec15768d7139129dcfa47f",
+  "taille_archive_octets": 220200960
+}

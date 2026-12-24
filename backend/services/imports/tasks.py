@@ -21,13 +21,13 @@ logger = logging.getLogger(__name__)
 @celery_app.task(
     bind=True,
     name="mnemia.imports.validate_pdf",
-    max_retries=3,
-    default_retry_delay=10,
+    max_retries=5,
+    default_retry_delay=15,
     acks_late=True,
     reject_on_worker_lost=True,
 )
 def validate_import_pdf(self, job_id: str) -> None:
-    """Validate one stored PDF and create an empty reviewable catalogue record."""
+    """Validate and analyze one normalized PDF from a PDF/JPG/PNG source upload."""
     parsed_id = UUID(job_id)
     try:
         process_import_job(parsed_id, get_settings())

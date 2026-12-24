@@ -1,0 +1,161 @@
+{
+  "n_validation": 45,
+  "methodes": {
+    "zones_fixes_5_plis": {
+      "n": 5,
+      "moyenne": 0.13876377203553053,
+      "ecart_type": 0.011395163707025896,
+      "ic_bas": 0.12461480750687833,
+      "ic_haut": 0.15291273656418272
+    },
+    "heuristique_5_plis": {
+      "n": 5,
+      "moyenne": 0.986,
+      "ecart_type": 0.010141357254448419,
+      "ic_bas": 0.9734078418042288,
+      "ic_haut": 0.9985921581957712
+    },
+    "zones_fixes": {
+      "map50": 0.1315791198634336,
+      "ic95_bootstrap": [
+        0.09358421818312626,
+        0.19135745241204138
+      ],
+      "ap50_par_classe": {
+        "THEME": 0.4914141414141414,
+        "AUTEURS": 0.025444925444925447,
+        "ENCADRANTS": 0.0026143790849673205,
+        "ANNEE": 0.006843033509700176
+      },
+      "temps_cpu_s_par_page": 7.102066666675455e-06
+    },
+    "heuristique": {
+      "map50": 0.9740740740740741,
+      "ic95_bootstrap": [
+        0.9260986312399356,
+        1.0
+      ],
+      "ap50_par_classe": {
+        "THEME": 0.9703703703703703,
+        "AUTEURS": 0.9703703703703703,
+        "ENCADRANTS": 1.0,
+        "ANNEE": 0.9555555555555556
+      },
+      "temps_cpu_s_par_page": 0.13618621424502417
+    },
+    "yolov8n_graine_11": {
+      "map50": 0.9997635933806146,
+      "ic95_bootstrap": [
+        0.9989583333333334,
+        1.0
+      ],
+      "ap50_par_classe": {
+        "THEME": 1.0,
+        "AUTEURS": 1.0,
+        "ENCADRANTS": 0.9990543735224586,
+        "ANNEE": 1.0
+      },
+      "temps_cpu_s_par_page": 0.043467167644444436
+    },
+    "yolov8n_graine_22": {
+      "map50": 0.9986781053768876,
+      "ic95_bootstrap": [
+        0.9961370456612879,
+        1.0
+      ],
+      "ap50_par_classe": {
+        "THEME": 1.0,
+        "AUTEURS": 0.9990543735224586,
+        "ENCADRANTS": 0.9956580479850919,
+        "ANNEE": 1.0
+      },
+      "temps_cpu_s_par_page": 0.05925137708888886
+    },
+    "yolov8n_graine_33": {
+      "map50": 0.9980819305749925,
+      "ic95_bootstrap": [
+        0.994999383218373,
+        1.0
+      ],
+      "ap50_par_classe": {
+        "THEME": 1.0,
+        "AUTEURS": 0.9995169082125603,
+        "ENCADRANTS": 0.9928108140874098,
+        "ANNEE": 1.0
+      },
+      "temps_cpu_s_par_page": 0.04083836302222229
+    },
+    "yolov8n_3_graines": {
+      "n": 3,
+      "moyenne": 0.9988412097774982,
+      "ecart_type": 0.0008526134716723103,
+      "ic_bas": 0.9967232004989707,
+      "ic_haut": 1.0009592190560257
+    }
+  },
+  "plis": {
+    "0": {
+      "n": 45,
+      "zones_fixes": 0.1315791198634336,
+      "heuristique": 0.9740740740740741
+    },
+    "1": {
+      "n": 46,
+      "zones_fixes": 0.13583931495573498,
+      "heuristique": 1.0
+    },
+    "2": {
+      "n": 45,
+      "zones_fixes": 0.15667093409460445,
+      "heuristique": 0.988641975308642
+    },
+    "3": {
+      "n": 45,
+      "zones_fixes": 0.12751096834430167,
+      "heuristique": 0.978395061728395
+    },
+    "4": {
+      "n": 45,
+      "zones_fixes": 0.142218522919578,
+      "heuristique": 0.9888888888888889
+    }
+  },
+  "comparaisons": {
+    "heuristique_moins_zones_fixes": {
+      "difference": 0.8424949542106405,
+      "ic_bas": 0.7623744127927284,
+      "ic_haut": 0.8908868639499299,
+      "repetitions": 2000
+    },
+    "yolov8n_graine_11_moins_heuristique": {
+      "difference": 0.02568951930654051,
+      "ic_bas": -0.00012077294685997053,
+      "ic_haut": 0.07383343608552284,
+      "repetitions": 2000
+    },
+    "yolov8n_graine_22_moins_heuristique": {
+      "difference": 0.024604031302813523,
+      "ic_bas": 0.0,
+      "ic_haut": 0.07257893303520238,
+      "repetitions": 2000
+    },
+    "yolov8n_graine_33_moins_heuristique": {
+      "difference": 0.024007856500918412,
+      "ic_bas": -0.0010869565217391797,
+      "ic_haut": 0.07224548685753554,
+      "repetitions": 2000
+    }
+  },
+  "n_entrainement": 181,
+  "entrainement_yolo_s": {
+    "yolov8n_graine_11": 4146.9,
+    "yolov8n_graine_22": 4191.5,
+    "yolov8n_graine_33": 4164.2
+  },
+  "decision": {
+    "retenu": "heuristique",
+    "yolo_graines_significatives": [],
+    "yolo_graine_mediane": "yolov8n_graine_22",
+    "atteint_objectif_o2": true
+  }
+}

@@ -1,0 +1,65 @@
+import { api } from "./client";
+
+/**
+ * Service de l'interface « Comptes et rôles » (administrateur).
+ * Route : GET /api/v1/admin/users (liste filtrable). Lecture seule : la validation, le refus
+ * et les changements de rôle ont aussi leurs routes (/admin/users/{id}/validate…), pas encore reliées à l'écran.
+ */
+
+export type Role = "Étudiant" | "Enseignant" | "Personnel" | "Administrateur";
+export type Status = "Actif" | "En attente" | "Désactivé";
+export type Account = { id: string; name: string; email: string; role: Role; status: Status; date: string };
+export type ListeComptes = { items: Account[]; total: number };
+export type FiltresComptes = { q: string; role: string; status: string };
+
+/** Nombre de comptes demandés au serveur (maximum accepté : 100). */
+export const PAR_PAGE = 100;
+
+type Utilisateur = {
+  id: string;
+  full_name: string;
+  email: string;
+  account_status: string;
+  roles: string[];
+  created_at: string | null;
+};
+
+const CODES_ROLE: Record<string, string> = { Étudiant: "student", Enseignant: "teacher", Personnel: "admin_staff", Administrateur: "administrator" };
+const CODES_STATUT: Record<string, string> = { Actif: "active", "En attente": "pending", Désactivé: "disabled" };
+
+// Un compte peut cumuler plusieurs rôles : l'écran affiche le plus élevé.
+const ORDRE: [string, Role][] = [
+  ["super_admin", "Administrateur"],
+  ["administrator", "Administrateur"],
+  ["admin_staff", "Personnel"],
+  ["teacher", "Enseignant"],
+  ["student", "Étudiant"],
+];
+const roleAffiche = (codes: string[]): Role => ORDRE.find(([code]) => codes.includes(code))?.[1] ?? "Étudiant";
+
+const statutAffiche = (s: string): Status => (s === "active" ? "Actif" : s === "pending" ? "En attente" : "Désactivé");
+
+const dateAffichee = (iso: string | null) => {
+  const d = iso ? new Date(iso) : null;
+  return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "—";
+};
+
+export const comptesApi = {
+  lister: async ({ q, role, status }: FiltresComptes): Promise<ListeComptes> => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (role && CODES_ROLE[role]) params.set("role", CODES_ROLE[role]);
+    if (status && CODES_STATUT[status]) params.set("status", CODES_STATUT[status]);
+    params.set("page_size", String(PAR_PAGE));
+    const res = await api<{ items?: Utilisateur[]; total?: number }>(`/v1/admin/users?${params}`);
+    const items = (res?.items ?? []).map((u) => ({
+      id: u.id,
+      name: u.full_name,
+      email: u.email,
+      role: roleAffiche(u.roles ?? []),
+      status: statutAffiche(u.account_status),
+      date: dateAffichee(u.created_at),
+    }));
+    return { items, total: res?.total ?? items.length };
+  },
+};

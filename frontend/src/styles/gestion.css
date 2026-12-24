@@ -1,0 +1,88 @@
+/* Composants communs aux écrans de gestion (import, liste des mémoires). */
+:root {
+  --couleur-muet: #5b6b67;
+  --couleur-accent-doux: #fbece3;
+  --couleur-accent-encre: #8a4a2b;
+  --couleur-sauge: #e3ede9;
+  --couleur-neutre: #eaeff1;
+  --couleur-danger: #a32a1e;
+  --couleur-danger-doux: #fbe9e6;
+}
+
+.eyebrow { font-size: 0.85rem; color: var(--couleur-muet); margin: 0; }
+.titre-page { font-size: clamp(30px, 2.6vw, 34px); line-height: 1.16; letter-spacing: -0.025em; margin: 2px 0 0; }
+.chapo { color: var(--couleur-muet); margin: 10px 0 0; max-width: 60ch; }
+.actions-page { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid transparent; border-radius: var(--rayon); font-weight: 700; text-decoration: none; cursor: pointer; }
+.btn--principal { background: var(--couleur-accent); color: var(--couleur-primaire); }
+.btn--principal:hover { background: #d98f68; }
+.btn--contour { background: var(--couleur-surface); border-color: var(--couleur-bordure); color: var(--couleur-primaire); }
+.btn--contour:hover { background: var(--couleur-fond); }
+.btn[disabled] { opacity: 0.6; cursor: not-allowed; }
+
+.alerte { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--rayon); line-height: 1.45; }
+.alerte svg { flex: none; margin-top: 2px; }
+.alerte--erreur { background: var(--couleur-danger-doux); color: var(--couleur-danger); }
+.alerte--ok { background: var(--couleur-sauge); color: var(--couleur-primaire); }
+.alerte ul { margin: 6px 0 0; padding-left: 18px; }
+.lien-bouton { background: none; border: 0; padding: 0; color: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+
+.pastille { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 12px; border: 1px solid transparent; border-radius: 14px; font-size: 0.8rem; font-weight: 500; white-space: nowrap; }
+.pastille--ok, .pastille--cours { background: var(--couleur-sauge); color: var(--couleur-primaire); }
+.pastille--attente, .pastille--inactif { background: var(--couleur-neutre); color: #46505e; }
+.pastille--inconnu { background: var(--couleur-accent-doux); color: var(--couleur-accent-encre); }
+.pastille--echec { background: var(--couleur-danger-doux); color: var(--couleur-danger); }
+.pastille--contour { background: var(--couleur-surface); border-color: var(--couleur-bordure); color: var(--couleur-muet); }
+.pastille--embargo { background: var(--couleur-surface); border-color: #e9b99f; color: var(--couleur-accent-encre); }
+.pastille--confidentiel { background: var(--couleur-surface); border-color: var(--couleur-primaire); color: var(--couleur-primaire); }
+
+.pastilles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.tourne { animation: tourne 0.9s linear infinite; }
+@keyframes tourne { to { transform: rotate(360deg); } }
+.squelette { height: 120px; border-radius: 12px; background: linear-gradient(90deg, #eef2f1 25%, #f7f9f8 50%, #eef2f1 75%); background-size: 200% 100%; animation: squelette 1.3s infinite; }
+@keyframes squelette { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .tourne, .squelette { animation: none; } }
+
+/* Import */
+.depot { margin-top: 16px; padding: 22px; background: var(--couleur-surface); border: 1.5px dashed var(--couleur-bordure); border-radius: 16px; }
+.depot--survol { border-color: var(--couleur-accent); background: var(--couleur-accent-doux); }
+.depot__icone { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--couleur-accent-doux); color: var(--couleur-accent-encre); }
+.depot h2 { margin: 18px 0 0; font-size: 1.05rem; }
+.depot p { margin: 6px 0 0; color: var(--couleur-muet); }
+.depot .btn { margin-top: 16px; }
+.lot { margin-top: 16px; padding: 18px; background: var(--couleur-surface); border: 1px solid var(--couleur-bordure-douce); border-radius: 16px; }
+.lot h2 { margin: 0; font-size: 1.1rem; }
+.lot__chapo { margin: 6px 0 0; color: var(--couleur-muet); font-size: 0.9rem; }
+.refuses { margin-top: 14px; }
+.fichiers { display: grid; gap: 12px; margin-top: 14px; }
+.fichier { padding: 14px 16px 16px; border: 1px solid var(--couleur-bordure-douce); border-radius: 12px; }
+.fichier__haut { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.fichier__nom { font-weight: 700; word-break: break-all; }
+.fichier__taille, .fichier__message { color: var(--couleur-muet); font-size: 0.9rem; margin: 2px 0 0; }
+.fichier__message { margin-top: 12px; }
+.fichier .btn { margin-top: 14px; min-height: 40px; }
+.barre { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.barre__piste { flex: 1; height: 6px; overflow: hidden; background: #e8eeec; border-radius: 3px; }
+.barre__remplie { height: 100%; background: var(--couleur-primaire); transition: width 0.4s; }
+.barre__pct { min-width: 38px; text-align: right; font-size: 0.8rem; font-weight: 700; color: var(--couleur-muet); }
+
+/* Liste des mémoires */
+.onglets { display: flex; flex-wrap: wrap; gap: 4px 26px; margin-top: 22px; border-bottom: 1px solid var(--couleur-bordure-douce); }
+.onglet { display: inline-flex; align-items: center; gap: 8px; margin-bottom: -1px; padding: 10px 0 12px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--couleur-muet); cursor: pointer; }
+.onglet[aria-selected='true'] { color: var(--couleur-primaire); font-weight: 800; border-bottom-color: var(--couleur-accent); }
+.onglet__n { padding: 1px 8px; border-radius: 10px; background: var(--couleur-neutre); font-size: 0.8rem; font-weight: 500; }
+.recherche { position: relative; margin-top: 16px; }
+.recherche svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--couleur-muet); pointer-events: none; }
+.champ { width: 100%; height: 44px; padding: 0 14px; background: var(--couleur-surface); border: 1px solid var(--couleur-bordure); border-radius: var(--rayon); color: var(--couleur-primaire); }
+.recherche .champ { padding-left: 44px; }
+.filtres { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 10px; }
+.liste { display: grid; gap: 14px; margin-top: 16px; }
+.memoire { padding: 18px 16px 16px; background: var(--couleur-surface); border: 1px solid var(--couleur-bordure-douce); border-radius: 16px; }
+.memoire h2 { margin: 0; font-size: 1.05rem; line-height: 1.3; }
+.memoire__meta { margin: 8px 0 0; color: var(--couleur-muet); font-size: 0.9rem; }
+.memoire .pastilles { margin-top: 12px; }
+.memoire .btn { margin-top: 14px; }
+.vide { padding: 34px 10px; text-align: center; color: var(--couleur-muet); background: var(--couleur-surface); border: 1px dashed var(--couleur-bordure); border-radius: 16px; }
+.vide h2 { margin: 0 0 6px; color: var(--couleur-primaire); font-size: 1.1rem; }
+.plus { margin-top: 16px; }

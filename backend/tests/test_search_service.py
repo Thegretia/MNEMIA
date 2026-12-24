@@ -276,6 +276,8 @@ def test_pdf_flag_requires_a_ready_memory_pdf(pg_session, student, staff):
     make_memory(pg_session, "Sans PDF", year=2024)
     hits = {hit.memory.theme: hit.has_pdf for hit in search(pg_session, student).hits}
     assert hits == {"Avec PDF": True, "Sans PDF": False}
+    filenames = {hit.memory.theme: hit.pdf_filename for hit in search(pg_session, student).hits}
+    assert filenames == {"Avec PDF": "fictif.pdf", "Sans PDF": None}
 
 
 def test_references_list_active_programs_and_visible_years_only(pg_session, student, staff):

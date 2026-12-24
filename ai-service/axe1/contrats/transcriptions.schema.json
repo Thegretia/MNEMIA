@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "transcriptions.json",
+  "description": "Textes de référence par document, reliés au doc_id ; corpus synthétique uniquement.",
+  "type": "object",
+  "required": [
+    "version_contrat",
+    "corpus",
+    "synthetique",
+    "generateur",
+    "transcriptions"
+  ],
+  "properties": {
+    "version_contrat": {
+      "const": "1.0"
+    },
+    "corpus": {
+      "type": "string"
+    },
+    "synthetique": {
+      "const": true
+    },
+    "generateur": {
+      "type": "object",
+      "required": [
+        "nom",
+        "graine"
+      ],
+      "properties": {
+        "nom": {
+          "type": "string"
+        },
+        "graine": {
+          "type": "integer"
+        }
+      }
+    },
+    "transcriptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "doc_id",
+          "label",
+          "source",
+          "langue",
+          "champs",
+          "pages",
+          "sha256_texte"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "pattern": "^MNM-[0-9]{6}$"
+          },
+          "label": {
+            "enum": [
+              "memoire",
+              "autre"
+            ]
+          },
+          "source": {
+            "enum": [
+              "synthetique",
+              "manuelle",
+              "ocr"
+            ]
+          },
+          "langue": {
+            "const": "fr"
+          },
+          "champs": {
+            "type": "object",
+            "required": [
+              "theme",
+              "auteurs",
+              "encadrants",
+              "annee",
+              "resume"
+            ],
+            "properties": {
+              "theme": {
+                "type": "string"
+              },
+              "auteurs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "encadrants": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "annee": {
+                "type": "string"
+              },
+              "resume": {
+                "type": "string"
+              }
+            }
+          },
+          "pages": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "page",
+                "texte"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "page": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "texte": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "sha256_texte": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  }
+}

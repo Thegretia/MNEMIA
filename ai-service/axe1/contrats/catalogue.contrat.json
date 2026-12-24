@@ -1,0 +1,19 @@
+{
+  "fichier": "catalogue.csv",
+  "encodage": "UTF-8",
+  "separateur": ",",
+  "guillemets": "RFC 4180",
+  "colonnes": [
+    "doc_id",
+    "filename",
+    "theme",
+    "auteurs",
+    "encadrants",
+    "annee",
+    "resume",
+    "type_pdf",
+    "source_extraction"
+  ],
+  "separateur_personnes": " ; ",
+  "regle": "une ligne par doc_id ; filename = nom du fichier traité, extension comprise, sans le dossier ; champ inconnu laissé vide"
+}

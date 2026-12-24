@@ -1,0 +1,82 @@
+{
+  "version": "v1.1.0",
+  "publie_le": "2026-12-21T23:19:01+01:00",
+  "publie_par": "TANKEU SEMA Aurélien (candidate, promotion à décider)",
+  "origine": "classification de v1.0.0, règles des vraies couvertures (D19), YOLOv8n de TCHAKOENG en arbitre (D20)",
+  "composants": {
+    "classification": {
+      "image": {
+        "nom": "mobilenetv3_imagenet",
+        "dossier": "v1.0.0/classification/mobilenetv3_imagenet",
+        "empreintes": {
+          "mobilenetv3_cnn.pt": "ef55b4d48d91684eed8d8e4eded81e842fa1ab542c2ba409294559e279b62f99",
+          "config.json": "f5b3723ad6d05f0e43e1ab09b21e81b5e35f3f78e775ef71ab7f0f07f0ecf784"
+        }
+      },
+      "texte": {
+        "nom": "gru",
+        "dossier": "v1.0.0/classification/gru",
+        "empreintes": {
+          "gru.pt": "b2211ee1cafeca2f97c7144c0100a4c2fb55e7345c5fd8c9586c75996223d4f4",
+          "gru_tokeniseur.json": "16895c1230da02d6fc54de3ab40286da8e26fc0151db6b713a83f08668e22d0a"
+        }
+      },
+      "poids_image": 0.0,
+      "seuil": 0.5019028333333334,
+      "seuil_image_seule": 0.18182533333333334,
+      "seuil_texte_seul": 0.5019028333333334
+    },
+    "detection": {
+      "methode": "combinee",
+      "yolo": {
+        "poids": "detection/yolov8n_v1/best.pt",
+        "sha256": "084aa6f90ed38b5c0186bfea56b505adea0bbabc0698b48343b771a2fec194bc",
+        "taille_image": 960,
+        "confiance_min": 0.25,
+        "diffusion": "dossier privé des modèles, jamais dans le dépôt"
+      }
+    },
+    "extraction": {
+      "moteur": "tesseract",
+      "marge": 0.005,
+      "pretraitement": "fond",
+      "orientation": {
+        "active": true,
+        "confiance_min": 0.5
+      },
+      "regles": "reelles"
+    }
+  },
+  "metriques": {
+    "fusion_hors_pli": {
+      "rappel": 1.0,
+      "precision": 1.0,
+      "f1": 1.0,
+      "exactitude": 1.0,
+      "vp": 226,
+      "fp": 0,
+      "fn": 0,
+      "vn": 264
+    },
+    "image_seule_hors_pli": {
+      "rappel": 0.9070796460176991,
+      "precision": 0.6612903225806451,
+      "f1": 0.7649253731343283,
+      "exactitude": 0.7428571428571429,
+      "vp": 205,
+      "fp": 105,
+      "fn": 21,
+      "vn": 159
+    },
+    "texte_seul_hors_pli": {
+      "rappel": 1.0,
+      "precision": 1.0,
+      "f1": 1.0,
+      "exactitude": 1.0,
+      "vp": 226,
+      "fp": 0,
+      "fn": 0,
+      "vn": 264
+    }
+  }
+}

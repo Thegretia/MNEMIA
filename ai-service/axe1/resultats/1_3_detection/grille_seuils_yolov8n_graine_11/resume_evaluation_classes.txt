@@ -1,0 +1,9 @@
+GRILLE D'ÉVALUATION PAR CLASSE & ANALYSE DES SEUILS (YOLOv8n)
+mAP@0,5 global       : 0.9998 (cible >= 0.40 -> ATTEINTE)
+Seuil global retenu  : 0.25 (F1=0.9917, P=0.9891, R=0.9945)
+
+--- MEILLEUR SEUIL PAR CLASSE ---
+  * THEME      | conf=0.50 | AP@0.5=1.0000 | F1=1.0000 | P=1.0000 | R=1.0000 | TP=45 FP=0 FN=0
+  * AUTEURS    | conf=0.40 | AP@0.5=1.0000 | F1=1.0000 | P=1.0000 | R=1.0000 | TP=45 FP=0 FN=0
+  * ENCADRANTS | conf=0.25 | AP@0.5=0.9991 | F1=0.9888 | P=1.0000 | R=0.9778 | TP=44 FP=0 FN=1
+  * ANNEE      | conf=0.45 | AP@0.5=1.0000 | F1=1.0000 | P=1.0000 | R=1.0000 | TP=45 FP=0 FN=0

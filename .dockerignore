@@ -1,0 +1,17 @@
+**
+!backend/
+!backend/**
+!ai-service/
+!ai-service/axe1/
+!ai-service/axe1/**
+
+backend/var/
+backend/.venv/
+backend/.pytest_cache/
+backend/tests/
+ai-service/axe1/tests/
+ai-service/axe1/notebooks/
+ai-service/axe1/resultats/
+ai-service/axe1/docs/
+ai-service/axe1/donnees_reelles/
+ai-service/axe1/sous_axe_1_1_corpus/scelle/

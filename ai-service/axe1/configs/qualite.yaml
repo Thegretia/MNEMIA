@@ -1,0 +1,14 @@
+# Contrôle de qualité d'une photographie de page de garde (commun/photo.py).
+# Point de départ : le tableau 5 du cahier des charges, valeurs « à calibrer ». Deux critères ont été assouplis après mesure :
+# le seuil de reflet du cahier (6 % de pixels blancs) refusait 6 scans réels sur 15, tous lisibles, et une page claire n'est pas
+# un défaut. Le protocole prévu (40 photographies jugées par deux personnes) reste à faire.
+date: "2026-12-24"
+
+resolution: {accepte_min: 2000, refus_sous: 1500}      # grand côté de l'image d'origine, en pixels
+cadrage: {accepte_min: 0.40, avertissement_min: 0.25}  # part de l'image couverte par la page ; jamais un refus
+nettete: {accepte_min: 100, refus_sous: 60}            # variance du laplacien, page ramenée à 1 600 pixels
+eblouissement: {accepte_max: 0.06}                     # part de pixels blancs d'une page redressée ; jamais un refus
+exposition: {accepte_min: 70, refus_sous: 50}          # luminance moyenne sur 255
+inclinaison: {accepte_max: 2.0, refus_au_dessus: 5.0}  # degrés
+# Papier blanc pur : image de scanner ou export, qui remplit le cadre par construction.
+papier_blanc_min: 245

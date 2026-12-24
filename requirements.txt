@@ -1,13 +1,24 @@
-# Environnement complet de développement : backend API + traitements IA.
-# L'image de l'API installe seulement backend/requirements.txt.
+# Dépendances Python de MNEMIA : backend/, ai-service/, scripts/ et tests/.
+# Versions figées, pour Python 3.12. Les dépendances du frontend sont dans frontend/package.json.
+#
+#   python -m venv .venv
+#   pip install -r requirements.txt
+#
+# Pour l'API seule (ce qu'utilise Docker) : pip install -r backend/requirements-dev.txt
+#
+# À installer en plus sur la machine (hors pip) : Tesseract avec les langues
+# fra et eng, et Poppler (utilisé par pdf2image).
+
+# API FastAPI (axe 2), avec ses dépendances de test :
+# FastAPI, SQLAlchemy, Alembic, PostgreSQL/pgvector, Celery/Redis, FastEmbed, pypdf, pytesseract…
 -r backend/requirements-dev.txt
 
-# Services IA et workers futurs.
-celery[redis]==5.7.0
+# Services IA (axe 1) : préparation des pages, MobileNetV3, GRU, YOLOv8n
 opencv-python==5.1.0.95
 pdf2image==1.17.1
-pypdf==7.4.0
 torch==2.14.1
 torchvision==0.29.2
 ultralytics==8.4.239
-pytesseract==0.3.13
+
+# Lint Python
+ruff==0.17.7

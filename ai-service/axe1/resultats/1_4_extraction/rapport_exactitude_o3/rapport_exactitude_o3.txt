@@ -1,0 +1,18 @@
+RAPPORT D'EXACTITUDE O3 : OCR, EXTRACTION STRUCTURÉE ET CATALOGUE
+Documents évalués       : 45 (manquants=0, orphelins=0)
+Champs évalués          : 225
+Champs exactement OK    : 214
+Taux d'exactitude exact : 95.11% (cible >= 55% -> ATTEINTE)
+
+--- EXACTITUDE PAR CHAMP ---
+  * theme        :  93.33% (42/45) | erreurs={'FORMAT_OU_CASSE': 2, 'VALEUR_INCORRECTE': 1}
+  * auteurs      :  97.78% (44/45) | erreurs={'VALEUR_INCORRECTE': 1}
+  * encadrants   :  95.56% (43/45) | erreurs={'TRONCATURE_OU_BRUIT_OCR': 2}
+  * annee        :  95.56% (43/45) | erreurs={'MANQUANT': 2}
+  * resume       :  93.33% (42/45) | erreurs={'TRONCATURE_OU_BRUIT_OCR': 3}
+
+--- CATÉGORIES D'ERREURS ---
+  * TRONCATURE_OU_BRUIT_OCR    : 5
+  * FORMAT_OU_CASSE            : 2
+  * MANQUANT                   : 2
+  * VALEUR_INCORRECTE          : 2

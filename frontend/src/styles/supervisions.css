@@ -1,0 +1,41 @@
+/*
+ * Interface 12 « Mes encadrements ».
+ * Réutilise les variables de tokens.css / app.css (charte #24423B, #E5A17E, #F8FAF9, Manrope)
+ * et les classes partagées (.card, .field, .btn, .alert, .pill, .empty, .skeleton).
+ * Importé par la page : aucune modification des styles globaux.
+ */
+
+.page-title { color: var(--green); }
+
+/* ---------- Encadrements (interface 12) ---------- */
+.sup-export { margin-top: 20px; height: 50px; font-size: 16px; }
+.year-filter { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.year-chip {
+  min-height: 44px; min-width: 76px; padding: 0 20px; border-radius: 22px;
+  border: 1px solid var(--couleur-bordure); background: var(--card); color: var(--green);
+  font-size: 15px; cursor: pointer;
+}
+.year-chip:hover { background: var(--track); }
+.year-chip[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; font-weight: 700; }
+.sup-group { margin-top: 22px; }
+.sup-group__head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.sup-group__year { font-size: 22px; font-weight: 800; color: var(--green); }
+.sup-group__count { font-size: 15px; font-weight: 500; color: var(--muted); }
+.sup-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.thesis {
+  display: block; text-decoration: none; background: var(--card);
+  border: 1px solid var(--couleur-bordure-douce); border-radius: 16px; padding: 20px 20px 18px;
+  transition: box-shadow 0.15s;
+}
+.thesis:hover { box-shadow: var(--shadow); }
+.thesis__title { margin: 0; font-size: 17px; line-height: 1.4; font-weight: 800; color: var(--green); }
+.thesis__meta { margin-top: 10px; color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
+.thesis__meta abbr { text-decoration: none; }
+.sup-skeleton { height: 120px; }
+.sup-state { margin-top: 18px; }
+.sup-state__icon {
+  width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 16px;
+  background: var(--accent-soft); color: var(--accent-ink); display: grid; place-items: center;
+}
+.sup-state h3 { color: var(--green); font-size: 17px; margin: 0 0 6px; }
+.sup-gap { margin-top: 18px; }

@@ -1,0 +1,52 @@
+{
+  "doc_id": "MNM-200006",
+  "source_kind": "synthetic",
+  "style": "classique",
+  "label": "memoire",
+  "width": 1240,
+  "height": 1754,
+  "fields": {
+    "THEME": {
+      "text": "Analyse et prédiction de la fréquentation des transports urbains : cas de Douala",
+      "box_px": [
+        142,
+        660,
+        913,
+        847
+      ]
+    },
+    "AUTEURS": {
+      "text": [
+        "Aïcha MBARGA",
+        "Linda ESSOMBA"
+      ],
+      "box_px": [
+        142,
+        1008,
+        496,
+        1112
+      ]
+    },
+    "ENCADRANTS": {
+      "text": [
+        "Dr. Ruth NJOYA",
+        "Mme Linda KAMGA"
+      ],
+      "box_px": [
+        142,
+        1248,
+        563,
+        1352
+      ]
+    },
+    "ANNEE": {
+      "text": "Année académique 2024-2025",
+      "box_px": [
+        142,
+        1516,
+        840,
+        1578
+      ]
+    }
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "predictions.json",
+  "type": "object",
+  "required": [
+    "version_contrat",
+    "modeles",
+    "documents"
+  ],
+  "properties": {
+    "version_contrat": {
+      "const": "1.0"
+    },
+    "modeles": {
+      "type": "object"
+    },
+    "jeu": {
+      "type": "string"
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "doc_id"
+        ],
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "pattern": "^MNM-[0-9]{6}$"
+          },
+          "classification": {
+            "type": "object",
+            "required": [
+              "score_fusion",
+              "label_predit",
+              "seuil",
+              "modalites"
+            ],
+            "properties": {
+              "score_cnn": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "score_texte": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "score_fusion": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "seuil": {
+                "type": "number"
+              },
+              "label_predit": {
+                "enum": [
+                  "memoire",
+                  "autre"
+                ]
+              },
+              "modalites": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "image",
+                    "texte"
+                  ]
+                }
+              }
+            }
+          },
+          "detection": {
+            "type": "object",
+            "required": [
+              "page",
+              "methode",
+              "boites"
+            ],
+            "properties": {
+              "page": {
+                "type": "integer"
+              },
+              "methode": {
+                "type": "string"
+              },
+              "boites": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "classe",
+                    "x0",
+                    "y0",
+                    "x1",
+                    "y1"
+                  ],
+                  "properties": {
+                    "classe": {
+                      "enum": [
+                        "THEME",
+                        "AUTEURS",
+                        "ENCADRANTS",
+                        "ANNEE"
+                      ]
+                    },
+                    "x0": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "y0": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "x1": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "y1": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "confiance": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

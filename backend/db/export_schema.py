@@ -18,7 +18,9 @@ def export_schema(destination: Path | None = None) -> Path:
     ]
 
     def collect(statement, *args, **kwargs) -> None:
-        compiled = str(statement.compile(dialect=engine.dialect)).strip()
+        compiled = "\n".join(
+            line.rstrip() for line in str(statement.compile(dialect=engine.dialect)).splitlines()
+        ).strip()
         if compiled:
             statements.append(f"{compiled};")
 

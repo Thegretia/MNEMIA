@@ -4,7 +4,7 @@ Date : 16/12/2026 · code : branche `axell-recherche-contextualisee` · vocabula
 
 ## Temps de réponse (objectif O4 : < 3 s, percentile retenu p95 — décision D10 à valider)
 
-Commande : `DATABASE_URL=… python scripts/measure_search.py`.
+Commande, sur une base PostgreSQL locale jetable (le script la vide) : `BENCHMARK_DATABASE_URL=… MNEMIA_BENCHMARK_CONFIRM=WIPE python scripts/measure_search.py`.
 Configuration : Linux, **1 CPU** partagée entre PostgreSQL 16.16, Python et le générateur de charge ; **1 000 mémoires fictives** (aléatoires, seed 42) ; sans PDF ; durée mesurée côté serveur (service + chargement des relations), hors réseau HTTP ; une requête de chauffe avant mesure (cache chaud).
 
 | Requête | Mode | p50 ms | p95 ms | max ms |

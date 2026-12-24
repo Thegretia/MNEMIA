@@ -1,0 +1,179 @@
+{
+  "contract_version": "1.0",
+  "status": "succeeded",
+  "error_code": null,
+  "error_message": null,
+  "model_versions": {
+    "pipeline": "v1.2.0",
+    "fallback_used": false,
+    "detection": "heuristique_couvertures",
+    "ocr": "tesseract"
+  },
+  "memory": {
+    "theme": "Analyse des sols forestiers par tests de sensibilité",
+    "abstract": "Les expériences ont été conduites sur un jeu de données construit pour cette étude. Une analyse des limites de la méthode est présentée et des pistes sont discutées. Nous proposons une démarche fondée sur cultures in vitro appliquée à l'étude des écosystèmes aquatiques. Les résultats obtenus montrent une amélioration par rapport à l'approche de référence.",
+    "year": 2017,
+    "authors": [
+      {
+        "full_name": "SOGUE Nado",
+        "source_text": "SOGUE Nado"
+      },
+      {
+        "full_name": "BIDJABI Dolu",
+        "source_text": "BIDJABI Dolu"
+      }
+    ],
+    "supervisors": [
+      {
+        "full_name": "LOPÉMÉ Mara",
+        "source_text": "Dr. LOPÉMÉ Mara"
+      },
+      {
+        "full_name": "NOUKA Milu",
+        "source_text": "Dr. NOUKA Milu"
+      }
+    ],
+    "program_code": null
+  },
+  "extraction": {
+    "classification_scores": {
+      "label": "memory",
+      "score": 0.9997,
+      "threshold": 0.5019,
+      "image_score": 0.158,
+      "text_score": 0.9997,
+      "modalities": [
+        "image",
+        "text"
+      ]
+    },
+    "zones": [
+      {
+        "field": "theme",
+        "page": 1,
+        "zone": [
+          0.11418,
+          0.23432,
+          0.77096,
+          0.03088
+        ],
+        "origin": "position"
+      },
+      {
+        "field": "authors",
+        "page": 1,
+        "zone": [
+          0.42482,
+          0.36319,
+          0.14968,
+          0.04466
+        ],
+        "origin": "libelle"
+      },
+      {
+        "field": "supervisors",
+        "page": 1,
+        "zone": [
+          0.40329,
+          0.47822,
+          0.19274,
+          0.04466
+        ],
+        "origin": "libelle"
+      },
+      {
+        "field": "year",
+        "page": 1,
+        "zone": [
+          0.45295,
+          0.70118,
+          0.09341,
+          0.01782
+        ],
+        "origin": "annee_lue"
+      }
+    ],
+    "fields_raw": {
+      "theme": "Analyse des sols forestiers par tests de sensibilité",
+      "authors": "SOGUE Nado\nBIDJABI Dolu",
+      "supervisors": "Dr. LOPÉMÉ Mara\nDr. NOUKA Milu",
+      "year": "Juillet 2017",
+      "abstract": "Les expériences ont été conduites sur un jeu de données construit pour cette étude. Une\nanalyse des limites de la méthode est présentée et des pistes sont discutées. Nous\nproposons une démarche fondée sur cultures in vitro appliquée à l'étude des\nécosystèmes aquatiques. Les résultats obtenus montrent une amélioration par rapport à\nl'approche de référence.",
+      "program_code": null
+    },
+    "fields_normalized": {
+      "theme": {
+        "value": "Analyse des sols forestiers par tests de sensibilité",
+        "confidence": 0.4655,
+        "reading_confidence": 1.0,
+        "state": "incertain",
+        "message": "Lecture peu sûre : à comparer avec la page de garde."
+      },
+      "authors": {
+        "value": [
+          "SOGUE Nado",
+          "BIDJABI Dolu"
+        ],
+        "confidence": 0.9008,
+        "reading_confidence": 1.0,
+        "state": "detecte",
+        "message": null
+      },
+      "supervisors": {
+        "value": [
+          "LOPÉMÉ Mara",
+          "NOUKA Milu"
+        ],
+        "confidence": 0.8884,
+        "reading_confidence": 1.0,
+        "state": "detecte",
+        "message": null
+      },
+      "year": {
+        "value": 2017,
+        "confidence": 0.9697,
+        "reading_confidence": 1.0,
+        "state": "detecte",
+        "message": null
+      },
+      "abstract": {
+        "value": "Les expériences ont été conduites sur un jeu de données construit pour cette étude. Une analyse des limites de la méthode est présentée et des pistes sont discutées. Nous proposons une démarche fondée sur cultures in vitro appliquée à l'étude des écosystèmes aquatiques. Les résultats obtenus montrent une amélioration par rapport à l'approche de référence.",
+        "confidence": 0.9,
+        "reading_confidence": 1.0,
+        "state": "detecte",
+        "message": null
+      },
+      "program_code": {
+        "value": null,
+        "confidence": null,
+        "reading_confidence": null,
+        "state": "vide",
+        "message": null
+      }
+    }
+  },
+  "confidence": 0.8061,
+  "review_reasons": [
+    {
+      "field": "theme",
+      "code": "low_confidence",
+      "message": "Lecture peu sûre : à comparer avec la page de garde."
+    }
+  ],
+  "document": {
+    "support": "digital_pdf",
+    "page_count": 4,
+    "page_rotation": 0,
+    "image_quality": null,
+    "text_source": "native_text"
+  },
+  "timings": {
+    "total_seconds": 0.394,
+    "cpu_seconds": {
+      "ingestion": 0.035,
+      "classification": 0.128,
+      "detection": 0.006,
+      "extraction": 0.22
+    }
+  }
+}

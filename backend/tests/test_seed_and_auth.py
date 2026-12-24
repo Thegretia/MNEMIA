@@ -12,6 +12,7 @@ ADMIN_PASSWORD = "MNEMIA-test-super-admin-2026!"
 
 def test_database_url_escapes_reserved_password_characters():
     settings = Settings(
+        _env_file=None,
         database_host="db",
         database_password="pass@word/with:reserved%chars",
     )

@@ -1,0 +1,31 @@
+{
+  "couvertures": 226,
+  "boites": 904,
+  "anomalies": {},
+  "cadrage_median_relatif": {
+    "THEME": {
+      "largeur": 0.729,
+      "hauteur": 0.0606,
+      "centre_x": 0.4997,
+      "centre_y": 0.2715
+    },
+    "AUTEURS": {
+      "largeur": 0.1524,
+      "hauteur": 0.0199,
+      "centre_x": 0.1958,
+      "centre_y": 0.4129
+    },
+    "ENCADRANTS": {
+      "largeur": 0.2944,
+      "hauteur": 0.0379,
+      "centre_x": 0.4997,
+      "centre_y": 0.4943
+    },
+    "ANNEE": {
+      "largeur": 0.2529,
+      "hauteur": 0.0186,
+      "centre_x": 0.4997,
+      "centre_y": 0.795
+    }
+  }
+}

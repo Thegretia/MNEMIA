@@ -1,0 +1,21 @@
+.page { width: min(1180px, 100%); min-height: 70vh; margin: 0 auto; padding: 20px; display: grid; grid-template-rows: auto auto minmax(420px,1fr); gap: 14px; color: var(--green); }
+.retour { display: inline-flex; align-items: center; gap: 6px; width: fit-content; color: var(--muted); font-size: 13px; text-decoration: none; }
+.retour:hover { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+.entete { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.titre { min-width: 0; display: flex; align-items: center; gap: 12px; }
+.icone { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--sage); }
+.surtitre { color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.titre h2 { margin-top: 3px; font-size: clamp(30px, 3vw, 36px); line-height: 1.16; letter-spacing: -.025em; }
+.titre p:last-child { margin-top: 4px; color: var(--muted); font-size: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions :global(.btn) { width: auto; min-height: 40px; font-size: 13px; }
+.lecteur { width: 100%; min-height: 68vh; border: 1px solid var(--border); border-radius: 12px; background: #e8ecea; }
+.attente { min-height: 54vh; display: grid; align-content: center; justify-items: center; gap: 14px; color: var(--muted); }
+.squelette { display: block; width: min(420px,80%); height: 54vh; border-radius: 10px; background: linear-gradient(90deg,#edf1ef 25%,#f7f8f8 50%,#edf1ef 75%); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
+.etat { display: grid; align-content: start; justify-items: start; gap: 12px; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@media (max-width: 720px) { .page { padding: 16px 13px 24px; grid-template-rows: auto auto minmax(380px,1fr); } .entete { align-items: start; flex-direction: column; } .actions { width: 100%; } .titre h2 { font-size: 30px; } .titre p:last-child { max-width: 45ch; } .lecteur { min-height: 65vh; } }
+@media (prefers-reduced-motion: reduce) { .squelette { animation: none; } }
+/* Safari iOS et Chrome Android n'affichent pas un PDF (blob:) dans une iframe : on propose d'ouvrir le fichier. */
+.mobile { display: none; color: var(--muted); font-size: 14px; }
+@media (hover: none) and (pointer: coarse) { .lecteur { display: none; } .mobile { display: block; } }

@@ -7,7 +7,7 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from backend.db.models.catalog import MemoryParticipant, Person
+from backend.db.models.catalog import Memory, MemoryParticipant, Person
 from backend.db.models.identity import User
 from backend.db.models.reference import Teacher
 from backend.domain.enums import ParticipantType
@@ -15,32 +15,44 @@ from backend.domain.names import normalize_person_name
 from backend.schemas.admin.references import TeacherCreate, TeacherRead, TeacherUpdate
 from backend.services.admin.common import AdminError, audit_and_commit, get_or_404
 from backend.services.roles import effective_role_codes
+from backend.services.search.visibility import is_staff, local_today, visible_memory_condition
 
 
-def _supervised_counts(session: Session, person_ids: list[UUID]) -> dict[UUID, int]:
+def _supervised_counts(
+    session: Session, person_ids: list[UUID], *, viewer: User | None = None
+) -> dict[UUID, int]:
     if not person_ids:
         return {}
-    rows = session.execute(
+    statement = (
         select(MemoryParticipant.person_id, func.count(func.distinct(MemoryParticipant.memory_id)))
         .where(
             MemoryParticipant.person_id.in_(person_ids),
             MemoryParticipant.participant_type == ParticipantType.SUPERVISOR,
         )
         .group_by(MemoryParticipant.person_id)
-    ).all()
-    return dict(rows)
+    )
+    if viewer is not None and not is_staff(viewer):
+        statement = statement.join(Memory, Memory.id == MemoryParticipant.memory_id).where(
+            visible_memory_condition(viewer, local_today())
+        )
+    return dict(session.execute(statement).all())
 
 
-def serialize_teachers(session: Session, teachers: list[Teacher]) -> list[TeacherRead]:
-    counts = _supervised_counts(session, [teacher.person_id for teacher in teachers])
+def serialize_teachers(
+    session: Session, teachers: list[Teacher], *, viewer: User | None = None
+) -> list[TeacherRead]:
+    counts = _supervised_counts(
+        session, [teacher.person_id for teacher in teachers], viewer=viewer
+    )
+    can_see_private = viewer is None or is_staff(viewer)
     return [
         TeacherRead(
             id=teacher.id,
             person_id=teacher.person_id,
             full_name=teacher.person.full_name,
-            email=teacher.person.email,
+            email=teacher.person.email if can_see_private else None,
             grade=teacher.grade,
-            user_id=teacher.user_id,
+            user_id=teacher.user_id if can_see_private else None,
             is_active=teacher.is_active,
             supervised_count=counts.get(teacher.person_id, 0),
         )

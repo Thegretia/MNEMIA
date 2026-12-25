@@ -21,6 +21,7 @@ from backend.schemas.admin.references import (
     TeacherUpdate,
 )
 from backend.services.admin import references
+from backend.services.search.visibility import is_staff
 
 
 router = APIRouter(prefix="/references", tags=["Listes de référence"])
@@ -40,9 +41,10 @@ WRITE_ERRORS = {
 
 @router.get("/programs", response_model=list[ProgramRead], summary="Lister les filières")
 def list_programs(
-    _: CurrentUser, session: DbSession, include_inactive: IncludeInactive = False
+    user: CurrentUser, session: DbSession, include_inactive: IncludeInactive = False
 ) -> list[Program]:
-    return references.list_programs(session, include_inactive=include_inactive)
+    effective_include_inactive = include_inactive if is_staff(user) else False
+    return references.list_programs(session, include_inactive=effective_include_inactive)
 
 
 @router.post(
@@ -85,9 +87,10 @@ def delete_program(program_id: UUID, actor: AdminUser, session: DbSession) -> No
 
 @router.get("/years", response_model=list[AcademicYearRead], summary="Lister les années")
 def list_years(
-    _: CurrentUser, session: DbSession, include_inactive: IncludeInactive = False
+    user: CurrentUser, session: DbSession, include_inactive: IncludeInactive = False
 ) -> list[AcademicYear]:
-    return references.list_years(session, include_inactive=include_inactive)
+    effective_include_inactive = include_inactive if is_staff(user) else False
+    return references.list_years(session, include_inactive=effective_include_inactive)
 
 
 @router.post(
@@ -130,13 +133,16 @@ def delete_year(year_id: UUID, actor: AdminUser, session: DbSession) -> None:
 
 @router.get("/teachers", response_model=list[TeacherRead], summary="Lister les enseignants")
 def list_teachers(
-    _: CurrentUser,
+    user: CurrentUser,
     session: DbSession,
     include_inactive: IncludeInactive = False,
     q: Annotated[str | None, Query(max_length=120, description="Recherche sur le nom.")] = None,
 ) -> list[TeacherRead]:
-    teachers = references.list_teachers(session, include_inactive=include_inactive, query=q)
-    return references.serialize_teachers(session, teachers)
+    effective_include_inactive = include_inactive if is_staff(user) else False
+    teachers = references.list_teachers(
+        session, include_inactive=effective_include_inactive, query=q
+    )
+    return references.serialize_teachers(session, teachers, viewer=user)
 
 
 @router.post(

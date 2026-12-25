@@ -313,6 +313,10 @@ class Settings(BaseSettings):
             "IMPORT_RATE_LIMIT_PER_IP": self.import_rate_limit_per_ip,
             "IMPORT_RATE_LIMIT_PER_USER": self.import_rate_limit_per_user,
             "IMPORT_RATE_WINDOW_SECONDS": self.import_rate_window_seconds,
+            "CHAT_RATE_LIMIT_PER_USER": self.chat_rate_limit_per_user,
+            "CHAT_RATE_WINDOW_SECONDS": self.chat_rate_window_seconds,
+            "PAGE_SEARCH_RATE_LIMIT_PER_USER": self.page_search_rate_limit_per_user,
+            "PAGE_SEARCH_RATE_WINDOW_SECONDS": self.page_search_rate_window_seconds,
         }
         for setting_name, value in positive_limits.items():
             if value < 1:

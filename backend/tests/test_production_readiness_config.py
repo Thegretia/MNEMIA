@@ -58,6 +58,10 @@ def test_production_accepts_real_tls_smtp_configuration() -> None:
         {"rate_limit_enabled": False},
         {"rate_limit_client_ip_header": "socket"},
         {"mail_from": "MNEMIA <no-reply@mnemia.local>"},
+        {"chat_rate_limit_per_user": 0},
+        {"chat_rate_window_seconds": 0},
+        {"page_search_rate_limit_per_user": 0},
+        {"page_search_rate_window_seconds": 0},
     ],
 )
 def test_production_rejects_unsafe_or_incomplete_settings(override: dict[str, object]) -> None:

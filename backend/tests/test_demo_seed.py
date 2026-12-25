@@ -50,3 +50,36 @@ def test_demo_seed_is_repeatable_and_keeps_all_demo_accounts_active(session):
         "admin_staff": 3,
         "administrator": 1,
     }
+
+
+def test_demo_seed_refuses_production_even_with_neon_flag(monkeypatch):
+    import sys
+
+    import pytest
+
+    from backend.core.config import Settings
+    from backend.db import seed_demo
+
+    monkeypatch.setattr(
+        seed_demo,
+        "get_settings",
+        lambda: Settings(
+            _env_file=None,
+            app_env="production",
+            database_url="postgresql://user:pass@ep-demo.eu-central-1.aws.neon.tech/db?sslmode=require",
+            migration_database_url="postgresql://user:pass@ep-demo.eu-central-1.aws.neon.tech/db?sslmode=require",
+            jwt_secret_key="a-unique-production-jwt-key-with-more-than-32-bytes",
+            auth_cookie_secure=True,
+            frontend_base_url="https://mnemia.org",
+            cors_origins="https://mnemia.org",
+            rate_limit_client_ip_header="cf-connecting-ip",
+            mail_backend="brevo",
+            mail_from="MNEMIA <no-reply@mnemia.org>",
+            brevo_api_key="test-brevo-api-key",
+        ),
+    )
+    monkeypatch.setattr(
+        sys, "argv", ["seed_demo", "--confirm-demo-data", "--target-neon-production"]
+    )
+    with pytest.raises(SystemExit, match="interdit en production"):
+        seed_demo.main()

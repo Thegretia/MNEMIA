@@ -221,6 +221,10 @@ def main() -> None:
     )
     args = parser.parse_args()
     settings = get_settings()
+    if settings.app_env == "production":
+        raise SystemExit(
+            "Refusé : ce seeder de démonstration (mot de passe 123456) est interdit en production."
+        )
     if args.target_neon_production:
         if not settings.database_url or not settings.migration_database_url:
             raise SystemExit(

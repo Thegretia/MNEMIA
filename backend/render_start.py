@@ -16,34 +16,40 @@ import time
 from backend.worker import celery_app
 
 
+API_STOP_TIMEOUT_SECONDS = 25
+WORKER_STOP_TIMEOUT_SECONDS = 75
+
+
+def _worker_command() -> list[str]:
+    return [
+        sys.executable,
+        "-m",
+        "celery",
+        "-A",
+        "backend.worker:celery_app",
+        "worker",
+        "--loglevel=INFO",
+        "--pool=solo",
+        "--prefetch-multiplier=1",
+    ]
+
+
 def _stop(processes: list[subprocess.Popen]) -> None:
-    for process in processes:
-        if process.poll() is None:
-            process.terminate()
-    deadline = time.monotonic() + 20
-    for process in processes:
-        if process.poll() is None:
-            try:
-                process.wait(timeout=max(0.1, deadline - time.monotonic()))
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait(timeout=5)
+    """Stop processes in reverse startup order (API before worker) within Render's 120s window."""
+    for index, process in enumerate(reversed(processes)):
+        if process.poll() is not None:
+            continue
+        timeout = API_STOP_TIMEOUT_SECONDS if index == 0 and len(processes) > 1 else WORKER_STOP_TIMEOUT_SECONDS
+        process.terminate()
+        try:
+            process.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(timeout=5)
 
 
 def main() -> int:
-    worker = subprocess.Popen(
-        [
-            sys.executable,
-            "-m",
-            "celery",
-            "-A",
-            "backend.worker:celery_app",
-            "worker",
-            "--loglevel=INFO",
-            "--concurrency=1",
-            "--prefetch-multiplier=1",
-        ]
-    )
+    worker = subprocess.Popen(_worker_command())
     processes = [worker]
     stopped = False
 

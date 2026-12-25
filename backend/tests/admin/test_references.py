@@ -135,3 +135,66 @@ def test_delete_unused_teacher(client, session):
     session.expire_all()
     assert session.scalar(select(Teacher)) is None
     assert session.scalar(select(Person)) is None
+
+
+def test_student_references_hide_private_teacher_fields_and_inactive_entries(client, session):
+    from backend.domain.enums import AccessLevel, PublicationStatus
+
+    seed_super_admin(session)
+    account = create_user(session, "prof.prive@example.org", "teacher")
+    create_user(session, "etudiant.ref@example.org", "student")
+    person = Person(
+        full_name="Dr Secret",
+        normalized_name="dr secret",
+        email="prof.prive@example.org",
+    )
+    active_teacher = Teacher(person=person, user_id=account.id, grade="MC", is_active=True)
+    inactive_person = Person(full_name="Dr Ancien", normalized_name="dr ancien")
+    inactive_teacher = Teacher(person=inactive_person, is_active=False)
+    hidden_memory = Memory(
+        theme="Mémoire confidentiel",
+        publication_status=PublicationStatus.PUBLISHED,
+        access_level=AccessLevel.CONFIDENTIAL,
+    )
+    public_memory = Memory(
+        theme="Mémoire public",
+        publication_status=PublicationStatus.PUBLISHED,
+        access_level=AccessLevel.NORMAL,
+    )
+    session.add_all([person, active_teacher, inactive_person, inactive_teacher, hidden_memory, public_memory])
+    session.flush()
+    session.add_all(
+        [
+            MemoryParticipant(
+                memory_id=hidden_memory.id,
+                person_id=person.id,
+                participant_type=ParticipantType.SUPERVISOR,
+            ),
+            MemoryParticipant(
+                memory_id=public_memory.id,
+                person_id=person.id,
+                participant_type=ParticipantType.SUPERVISOR,
+            ),
+        ]
+    )
+    session.add(Program(code="OLD", name="Ancienne", is_active=False))
+    session.commit()
+
+    # Admin sees full metadata, inactive records, and total supervised_count.
+    login_super_admin(client)
+    admin_teachers = client.get(f"{BASE}/teachers", params={"include_inactive": True}).json()
+    assert len(admin_teachers) == 2
+    admin_secret = next(t for t in admin_teachers if t["full_name"] == "Dr Secret")
+    assert admin_secret["email"] == "prof.prive@example.org"
+    assert admin_secret["user_id"] == str(account.id)
+    assert admin_secret["supervised_count"] == 2
+    assert len(client.get(f"{BASE}/programs", params={"include_inactive": True}).json()) == 1
+
+    # Student cannot enumerate inactive entries, private email/user_id, or confidential counts.
+    login(client, "etudiant.ref@example.org")
+    student_teachers = client.get(f"{BASE}/teachers", params={"include_inactive": True}).json()
+    assert [t["full_name"] for t in student_teachers] == ["Dr Secret"]
+    assert student_teachers[0]["email"] is None
+    assert student_teachers[0]["user_id"] is None
+    assert student_teachers[0]["supervised_count"] == 1
+    assert client.get(f"{BASE}/programs", params={"include_inactive": True}).json() == []

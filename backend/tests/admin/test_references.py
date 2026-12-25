@@ -138,7 +138,7 @@ def test_delete_unused_teacher(client, session):
 
 
 def test_student_references_hide_private_teacher_fields_and_inactive_entries(client, session):
-    from backend.domain.enums import AccessLevel, PublicationStatus
+    from backend.domain.enums import AccessLevel, PublicationStatus, ReviewStatus
 
     seed_super_admin(session)
     account = create_user(session, "prof.prive@example.org", "teacher")
@@ -154,11 +154,13 @@ def test_student_references_hide_private_teacher_fields_and_inactive_entries(cli
     hidden_memory = Memory(
         theme="Mémoire confidentiel",
         publication_status=PublicationStatus.PUBLISHED,
+        review_status=ReviewStatus.APPROVED,
         access_level=AccessLevel.CONFIDENTIAL,
     )
     public_memory = Memory(
         theme="Mémoire public",
         publication_status=PublicationStatus.PUBLISHED,
+        review_status=ReviewStatus.APPROVED,
         access_level=AccessLevel.NORMAL,
     )
     session.add_all([person, active_teacher, inactive_person, inactive_teacher, hidden_memory, public_memory])

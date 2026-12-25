@@ -72,6 +72,8 @@ def test_demo_seed_refuses_production_even_with_neon_flag(monkeypatch):
             auth_cookie_secure=True,
             frontend_base_url="https://mnemia.org",
             cors_origins="https://mnemia.org",
+            axe1_service_url="https://axe1.example.org",
+            axe1_service_token="test-axe1-service-token-with-over-32-characters",
             rate_limit_client_ip_header="cf-connecting-ip",
             mail_backend="brevo",
             mail_from="MNEMIA <no-reply@mnemia.org>",
